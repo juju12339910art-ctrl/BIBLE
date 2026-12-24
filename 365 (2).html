@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#FFF8E7" id="metaThemeColor" />
+<title>每日一句聖經｜365天朝氣晨光典藏版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* 預設：朝氣晨曦金（明朗、清透、高飽和高對比） */
+    --bg-base: #FFF7E4;
+    --bg-gradient-1: #FFFDF7;
+    --bg-gradient-2: #FFE6B3;
+    --card-bg: #FFFFFF;
+    --card-edge: #F3C66F;
+    --text-primary: #24190E;
+    --text-secondary: #5A4228;
+    --text-muted: #8C6D4B;
+    --accent: #D97706;
+    --accent-bright: #F59E0B;
+    --accent-light: #FCD34D;
+    --accent-soft: rgba(245, 158, 11, 0.14);
+    --ribbon-bg: linear-gradient(180deg, #E11D48 0%, #BE123C 100%);
+    --ribbon-border: #FDE047;
+    --beam-color: rgba(255, 200, 70, 0.42);
+    --glow-shadow: 0 18px 42px rgba(217, 119, 6, 0.16);
+    --font-verse: 26px;
+    --font-note: 19px;
+  }
+
+  [data-theme="olive"] {
+    /* 春野嫩綠：清爽生機、充滿活力 */
+    --bg-base: #EFFAF1;
+    --bg-gradient-1: #FAFFFB;
+    --bg-gradient-2: #C9EED2;
+    --card-bg: #FFFFFF;
+    --card-edge: #86D49B;
+    --text-primary: #122B1B;
+    --text-secondary: #31573E;
+    --text-muted: #5C8569;
+    --accent: #16A34A;
+    --accent-bright: #22C55E;
+    --accent-light: #86EFAC;
+    --accent-soft: rgba(34, 197, 94, 0.13);
+    --ribbon-bg: linear-gradient(180deg, #0D9488 0%, #0F766E 100%);
+    --ribbon-border: #FEF08A;
+    --beam-color: rgba(110, 231, 183, 0.38);
+    --glow-shadow: 0 18px 42px rgba(22, 163, 74, 0.15);
+  }
+
+  [data-theme="rose"] {
+    /* 珊瑚朝霞：溫暖洋溢、熱情明亮 */
+    --bg-base: #FFF1F2;
+    --bg-gradient-1: #FFFDFD;
+    --bg-gradient-2: #FFD6DC;
+    --card-bg: #FFFFFF;
+    --card-edge: #FDA4AF;
+    --text-primary: #33141B;
+    --text-secondary: #6E3341;
+    --text-muted: #9E5B6B;
+    --accent: #E11D48;
+    --accent-bright: #F43F5E;
+    --accent-light: #FECDD3;
+    --accent-soft: rgba(244, 63, 94, 0.12);
+    --ribbon-bg: linear-gradient(180deg, #EA580C 0%, #C2410C 100%);
+    --ribbon-border: #FDE047;
+    --beam-color: rgba(253, 164, 175, 0.38);
+    --glow-shadow: 0 18px 42px rgba(225, 29, 72, 0.14);
+  }
+
+  [data-theme="night"] {
+    /* 璀璨星輝：深邃寶藍配亮金星光，護眼不暗沉 */
+    --bg-base: #0F172A;
+    --bg-gradient-1: #1E293B;
+    --bg-gradient-2: #090E1A;
+    --card-bg: #17223B;
+    --card-edge: #3B5284;
+    --text-primary: #FFFBEB;
+    --text-secondary: #E2D5B5;
+    --text-muted: #9CA3AF;
+    --accent: #FBBF24;
+    --accent-bright: #FDE047;
+    --accent-light: #F59E0B;
+    --accent-soft: rgba(251, 191, 36, 0.16);
+    --ribbon-bg: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
+    --ribbon-border: #FDE047;
+    --beam-color: rgba(251, 191, 36, 0.18);
+    --glow-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 15% 0%, var(--bg-gradient-1) 0%, var(--bg-base) 52%, var(--bg-gradient-2) 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.45s ease, color 0.35s ease;
+    position: relative;
+  }
+
+  /* 充滿朝氣的晨光光束與漂浮光點 */
+  .sanctuary-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .sun-beam {
+    position: absolute;
+    top: -18%;
+    left: -12%;
+    width: 145%;
+    height: 82%;
+    background: linear-gradient(122deg, var(--beam-color) 0%, rgba(255,255,255,0.2) 35%, transparent 68%);
+    transform: rotate(-8deg);
+    filter: blur(16px);
+    animation: beamPulse 7s ease-in-out infinite alternate;
+  }
+
+  @keyframes beamPulse {
+    0% { opacity: 0.78; transform: rotate(-8deg) scale(1); }
+    100% { opacity: 1; transform: rotate(-6deg) scale(1.04); }
+  }
+
+  .rose-window {
+    position: absolute;
+    top: -95px;
+    right: -95px;
+    width: 360px;
+    height: 360px;
+    opacity: 0.2;
+    color: var(--accent-bright);
+    animation: slowSpin 90s linear infinite;
+  }
+
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* 漂浮晨光粒子 */
+  .sparkle-orb {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, #FFFFFF 0%, var(--accent-light) 65%, transparent 100%);
+    opacity: 0.55;
+    animation: floatUp 10s ease-in-out infinite;
+  }
+  .orb-1 { width: 14px; height: 14px; left: 12%; top: 24%; animation-delay: 0s; }
+  .orb-2 { width: 20px; height: 20px; left: 82%; top: 38%; animation-delay: 2.2s; }
+  .orb-3 { width: 12px; height: 12px; left: 22%; top: 72%; animation-delay: 4.1s; }
+  .orb-4 { width: 18px; height: 18px; left: 74%; top: 78%; animation-delay: 1.5s; }
+
+  @keyframes floatUp {
+    0%, 100% { transform: translateY(0px) scale(0.95); opacity: 0.35; }
+    50% { transform: translateY(-22px) scale(1.15); opacity: 0.75; }
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 頂部標題與工具列 */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+    display: grid;
+    place-items: center;
+    color: #FFFFFF;
+    font-family: "Noto Serif TC", serif;
+    font-weight: 900;
+    font-size: 22px;
+  }
+
+  .brand-text h1 {
+    font-family: "Noto Serif TC", serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+  }
+
+  .brand-text p {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .icon-pill-btn {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 2px solid var(--card-edge);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .icon-pill-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .icon-pill-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* 控制列：字級切換 + 四大活力主題 */
+  .control-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card-bg);
+    border: 2px solid var(--card-edge);
+    border-radius: 18px;
+    padding: 8px 12px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+  }
+
+  .font-switcher {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent-soft);
+    padding: 4px;
+    border-radius: 13px;
+  }
+
+  .font-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 800;
+    font-size: 14px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .font-btn.active {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    color: #FFFFFF;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.16);
+  }
+
+  .theme-dots {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .theme-dot {
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .theme-dot.active {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 2.5px var(--accent);
+  }
+
+  .dot-gold { background: linear-gradient(135deg, #FDE047, #F59E0B); }
+  .dot-olive { background: linear-gradient(135deg, #86EFAC, #16A34A); }
+  .dot-rose { background: linear-gradient(135deg, #FDA4AF, #E11D48); }
+  .dot-night { background: linear-gradient(135deg, #3B82F6, #0F172A); }
+
+  /* 精裝聖經書頁主卡片（增加朝氣立體層次與翻頁動畫） */
+  .bible-book-card {
+    position: relative;
+    background: var(--card-bg);
+    border-radius: 24px 28px 28px 24px;
+    border: 2px solid var(--card-edge);
+    box-shadow:
+      -6px 0 14px rgba(0,0,0,0.04) inset,
+      5px 5px 0 var(--card-edge),
+      10px 10px 0 var(--accent-soft),
+      var(--glow-shadow);
+    padding: 22px 22px 24px 26px;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+
+  .bible-book-card.card-refresh {
+    animation: cardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes cardPop {
+    0% { opacity: 0.45; transform: translateY(8px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* 頂部朝氣光帶 */
+  .bible-book-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--accent-light), var(--accent-bright), var(--accent));
+  }
+
+  /* 左側書脊立體感 */
+  .bible-book-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 14px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.09) 0%, rgba(255,255,255,0.35) 55%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* 內層亮金雙線框 */
+  .inner-gold-frame {
+    border: 1.5px solid var(--accent-light);
+    border-radius: 18px;
+    padding: 18px 16px 20px;
+    position: relative;
+  }
+
+  /* 鮮明絲絨書籤 */
+  .ribbon-bookmark {
+    position: absolute;
+    top: 0;
+    right: 22px;
+    background: var(--ribbon-bg);
+    color: #FFFFFF;
+    border-left: 2px solid var(--ribbon-border);
+    border-right: 2px solid var(--ribbon-border);
+    padding: 9px 13px 17px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    z-index: 3;
+  }
+
+  /* 教堂拱窗主題插畫徽章（帶晨光呼吸光暈） */
+  .arch-badge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-right: 78px;
+  }
+
+  .arch-window-icon {
+    width: 54px;
+    height: 64px;
+    border-radius: 27px 27px 8px 8px;
+    background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255,255,255,0.5) 100%);
+    border: 2px solid var(--accent);
+    box-shadow: 0 4px 12px var(--accent-soft);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+
+  .meta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .theme-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 3px 8px var(--accent-soft);
+  }
+
+  .date-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  /* 經文區塊 + 亮金立體首字 */
+  .verse-body {
+    font-family: "Noto Serif TC", serif;
+    font-size: var(--font-verse);
+    font-weight: 700;
+    line-height: 1.85;
+    color: var(--text-primary);
+    letter-spacing: 0.03em;
+    margin: 12px 0 16px;
+    word-break: break-word;
+  }
+
+  .drop-cap {
+    float: left;
+    font-family: "Noto Serif TC", serif;
+    font-size: calc(var(--font-verse) * 1.62);
+    font-weight: 900;
+    line-height: 1.05;
+    padding: 7px 12px;
+    margin: 4px 13px 2px 0;
+    border-radius: 14px;
+    background: linear-gradient(145deg, var(--accent-bright), var(--accent));
+    border: 2px solid var(--accent-light);
+    color: #FFFFFF;
+    box-shadow: 0 5px 14px var(--accent-soft);
+  }
+
+  .verse-ref {
+    text-align: right;
+    font-family: "Noto Serif TC", serif;
+    font-size: calc(var(--font-verse) * 0.78);
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  .divider-ornament {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+    color: var(--accent-bright);
+    font-weight: 900;
+  }
+
+  .divider-ornament::before,
+  .divider-ornament::after {
+    content: "";
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--accent-light), transparent);
+  }
+
+  /* 靈修默想區塊 */
+  .devotional-box {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, rgba(255,255,255,0.04) 100%);
+    border-radius: 16px;
+    padding: 15px 16px;
+    border-left: 5px solid var(--accent-bright);
+  }
+
+  .devotional-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .devotional-text {
+    font-size: var(--font-note);
+    line-height: 1.78;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* 阿們領受活力打氣條 */
+  .amen-bar {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--bg-base);
+    border: 1.5px dashed var(--accent-light);
+  }
+
+  .amen-hint {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .amen-btn {
+    border: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 12px var(--accent-soft);
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .amen-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* 卡片互動按鈕列 */
+  .card-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .action-btn {
+    height: 50px;
+    border-radius: 15px;
+    border: 2px solid var(--card-edge);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .action-btn:active {
+    transform: scale(0.96);
+  }
+
+  .action-btn.favorited {
+    background: #FFF1F2;
+    border-color: #F43F5E;
+    color: #E11D48;
+  }
+
+  .action-btn.primary-art {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.3);
+  }
+
+  /* 底部巡覽列 */
+  .nav-bar {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1fr;
+    gap: 10px;
+  }
+
+  .nav-btn {
+    height: 52px;
+    border-radius: 16px;
+    border: 2px solid var(--card-edge);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+
+  .nav-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .nav-btn:active {
+    transform: scale(0.96);
+  }
+
+  .nav-btn.today-btn {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .random-btn {
+    width: 100%;
+    height: 52px;
+    border-radius: 16px;
+    border: 2px solid var(--accent);
+    background: linear-gradient(135deg, rgba(255,255,255,0.85), var(--accent-soft));
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    transition: transform 0.15s ease;
+  }
+
+  [data-theme="night"] .random-btn {
+    background: var(--accent-soft);
+  }
+
+  .random-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* 彈窗系統：目錄 / 收藏 / 藝術圖卡 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(6px);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border-radius: 28px 28px 0 0;
+    padding: 20px 18px max(24px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h2 {
+    font-family: "Noto Serif TC", serif;
+    font-size: 21px;
+    font-weight: 900;
+  }
+
+  .close-modal-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    padding: 0 14px;
+    font-size: 16px;
+  }
+
+  .theme-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .chip-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .chip-btn.active {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    border-color: transparent;
+    color: #FFFFFF;
+  }
+
+  .verse-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 2px;
+  }
+
+  .verse-item {
+    padding: 14px;
+    border-radius: 16px;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .verse-item-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .verse-item-text {
+    font-family: "Noto Serif TC", serif;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  /* 藝術圖卡預覽區 */
+  .card-style-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .style-tab {
+    padding: 9px 4px;
+    border-radius: 12px;
+    border: 2px solid var(--card-edge);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .style-tab.active {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    border-color: transparent;
+    color: #FFFFFF;
+  }
+
+  .canvas-preview-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg-base);
+    border-radius: 16px;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  #shareCanvas {
+    max-width: 100%;
+    max-height: 52vh;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+  }
+
+  .share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* 飄浮祝福粒子動畫 */
+  .floating-blessing {
+    position: fixed;
+    pointer-events: none;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--accent);
+    z-index: 120;
+    animation: blessFly 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    text-shadow: 0 2px 8px rgba(255,255,255,0.9);
+  }
+
+  @keyframes blessFly {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -85px) scale(1.25); }
+  }
+
+  /* 提示氣泡 */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(24, 24, 27, 0.94);
+    color: #FFFDF9;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 99;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+  <div class="sanctuary-bg" aria-hidden="true">
+    <div class="sun-beam"></div>
+    <div class="sparkle-orb orb-1"></div>
+    <div class="sparkle-orb orb-2"></div>
+    <div class="sparkle-orb orb-3"></div>
+    <div class="sparkle-orb orb-4"></div>
+    <svg class="rose-window" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="100" cy="100" r="95"/>
+      <circle cx="100" cy="100" r="72"/>
+      <circle cx="100" cy="100" r="46"/>
+      <circle cx="100" cy="100" r="18"/>
+      <path d="M100 5V195M5 100H195M33 33L167 167M167 33L33 167"/>
+      <polygon points="100,15 175,145 25,145"/>
+      <polygon points="100,185 175,55 25,55"/>
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-title">
+        <div class="brand-icon">✝</div>
+        <div class="brand-text">
+          <h1>每日一句聖經</h1>
+          <p>☀️ 365天朝氣晨光・大字護眼</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-pill-btn" id="openCatalogBtn" aria-label="365天目錄">📖 目錄</button>
+        <button class="icon-pill-btn" id="openFavBtn" aria-label="我的收藏">❤️ <span id="favCountBadge">0</span></button>
+      </div>
+    </header>
+
+    <section class="control-strip" aria-label="閱讀設定">
+      <div class="font-switcher" role="group" aria-label="字體大小">
+        <button class="font-btn active" data-size="25">大字</button>
+        <button class="font-btn" data-size="30">特大</button>
+        <button class="font-btn" data-size="35">超大</button>
+      </div>
+      <div class="theme-dots" role="group" aria-label="活力主題">
+        <button class="theme-dot dot-gold active" data-theme-val="gold" title="朝氣晨曦"></button>
+        <button class="theme-dot dot-olive" data-theme-val="olive" title="春野嫩綠"></button>
+        <button class="theme-dot dot-rose" data-theme-val="rose" title="珊瑚朝霞"></button>
+        <button class="theme-dot dot-night" data-theme-val="night" title="璀璨星輝"></button>
+      </div>
+    </section>
+
+    <main class="bible-book-card" id="mainCard">
+      <div class="ribbon-bookmark" id="dayRibbon">DAY 1</div>
+      <div class="inner-gold-frame">
+        <div class="arch-badge-wrap">
+          <div class="arch-window-icon" id="themeSvgBox"></div>
+          <div class="meta-stack">
+            <span class="theme-pill" id="themeLabel">☀️ 平安安慰</span>
+            <span class="date-label" id="todayDateLabel">今日靈修恩典</span>
+          </div>
+        </div>
+
+        <article class="verse-body" id="verseTextContainer"></article>
+        <div class="verse-ref" id="verseRefLabel">—— 詩篇 23:1</div>
+
+        <div class="divider-ornament">✦ ☀️ ✦</div>
+
+        <div class="devotional-box">
+          <div class="devotional-title">🕊️ 今日朝氣靈修默想</div>
+          <p class="devotional-text" id="devotionalText"></p>
+        </div>
+
+        <div class="amen-bar">
+          <span class="amen-hint" id="amenCounterText">✨ 領受今日祝福與力量</span>
+          <button class="amen-btn" id="amenBtn">🙏 阿們領受</button>
+        </div>
+
+        <div class="card-action-row">
+          <button class="action-btn" id="favoriteBtn">🤍 收藏</button>
+          <button class="action-btn" id="copyBtn">📋 複製</button>
+          <button class="action-btn primary-art" id="shareCardBtn">🎨 活力圖卡</button>
+        </div>
+      </div>
+    </main>
+
+    <nav class="nav-bar" aria-label="經文切換">
+      <button class="nav-btn" id="prevBtn">◀ 上一句</button>
+      <button class="nav-btn today-btn" id="todayBtn">☀️ 回到今日</button>
+      <button class="nav-btn" id="nextBtn">下一句 ▶</button>
+    </nav>
+    <button class="random-btn" id="randomBtn">✨ 隨機抽取一句元氣金句</button>
+  </div>
+
+  <!-- 365天目錄與搜尋彈窗 -->
+  <div class="modal-overlay" id="catalogModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>📖 365天金句總覽</h2>
+        <button class="close-modal-btn" id="closeCatalogBtn">✕</button>
+      </div>
+      <input type="search" class="search-input" id="searchInput" placeholder="搜尋書卷、經文關鍵字或天數..." />
+      <div class="theme-chips" id="themeChips"></div>
+      <div class="verse-list" id="catalogList"></div>
+    </div>
+  </div>
+
+  <!-- 我的收藏彈窗 -->
+  <div class="modal-overlay" id="favModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>❤️ 我的珍藏經文</h2>
+        <button class="close-modal-btn" id="closeFavBtn">✕</button>
+      </div>
+      <div class="verse-list" id="favList"></div>
+    </div>
+  </div>
+
+  <!-- 活力藝術圖卡預覽彈窗 -->
+  <div class="modal-overlay" id="cardModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>🎨 活力祝福圖卡</h2>
+        <button class="close-modal-btn" id="closeCardBtn">✕</button>
+      </div>
+      <div class="card-style-tabs" id="cardStyleTabs">
+        <button class="style-tab active" data-style="sunshine">☀️ 旭日向陽</button>
+        <button class="style-tab" data-style="meadow">🌸 春野百花</button>
+        <button class="style-tab" data-style="coral">🧡 珊瑚暖霞</button>
+        <button class="style-tab" data-style="forest">🌿 翠綠森語</button>
+      </div>
+      <div class="canvas-preview-wrap">
+        <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="share-actions">
+        <button class="action-btn" id="downloadCardBtn">💾 儲存圖片</button>
+        <button class="action-btn primary-art" id="nativeShareBtn">📤 傳送親友</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已複製經文</div>
+
+<script>
+const CORE_VERSES = [
+  { ref: "詩篇 23:1", theme: "平安安慰", text: "耶和華是我的牧者，我必不致缺乏。", note: "在忙碌與憂慮中安歇，主如好牧人親自看顧你今日一切所需。" },
+  { ref: "腓立比書 4:6-7", theme: "平安安慰", text: "應當一無掛慮，只要凡事藉著禱告、祈求，和感謝，將你們所要的告訴神。神所賜、出人意外的平安必在基督耶穌裡保守你們的心懷意念。", note: "把心頭的重擔交託給主，祂的平安要成為你內心最穩固的護衛。" },
+  { ref: "約書亞記 1:9", theme: "力量勇氣", text: "我豈沒有吩咐你嗎？你當剛強壯膽！不要懼怕，也不要驚惶；因為你無論往哪裡去，耶和華——你的神必與你同在。", note: "無論前方道路如何，你從不是獨自前行，主與你並肩同行。" },
+  { ref: "箴言 3:5-6", theme: "智慧引導", text: "你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定祂，祂必指引你的路。", note: "放下過度的思慮，單純信靠主的帶領，祂必為你開出平坦道路。" },
+  { ref: "以賽亞書 40:31", theme: "力量勇氣", text: "但那等候耶和華的必從新得力。他們必如鷹展翅上騰；他們奔跑卻不困倦，行走卻不疲乏。", note: "疲憊時來到主面前安靜等候，祂要更新你的身心，賜下嶄新力量。" },
+  { ref: "約翰福音 3:16", theme: "愛與恩典", text: "神愛世人，甚至將祂的獨生子賜給他們，叫一切信祂的，不致滅亡，反得永生。", note: "你是天父眼中無比珍貴的兒女，這份永不改變的愛永遠陪伴著你。" },
+  { ref: "詩篇 119:105", theme: "智慧引導", text: "你的話是我腳前的燈，是我路上的光。", note: "每天讀一句神的話語，就像點亮一盞溫暖明燈，照亮眼前的每一步。" },
+  { ref: "馬太福音 11:28", theme: "平安安慰", text: "凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息。", note: "主溫柔地邀請你卸下肩頭重擔，在祂懷裡享受真正的平靜安息。" },
+  { ref: "羅馬書 8:28", theme: "信心盼望", text: "我們曉得萬事都互相效力，叫愛神的人得益處，就是按祂旨意被召的人。", note: "生命中的每段經歷都在神手中編織，終將化為祝福與恩典。" },
+  { ref: "詩篇 46:1", theme: "平安安慰", text: "神是我們的避難所，是我們的力量，是我們在患難中隨時的幫助。", note: "風雨來臨時，主是你最堅固的避風港，隨時伸手扶持你。" },
+  { ref: "哥林多前書 13:4-5", theme: "家庭關係", text: "愛是恆久忍耐，又有恩慈；愛是不嫉妒；愛是不自誇，不張狂，不做害羞的事，不求自己的益處，不輕易發怒。", note: "在家庭與日常相處中操練溫柔與忍耐，讓愛成為家中最好的風景。" },
+  { ref: "帖撒羅尼迦前書 5:16-18", theme: "感恩讚美", text: "要常常喜樂，不住地禱告，凡事謝恩；因為這是神在基督耶穌裡向你們所定的旨意。", note: "為今日的陽光、呼吸與平安獻上感謝，感恩的心能帶出喜樂力量。" },
+  { ref: "耶利米書 29:11", theme: "信心盼望", text: "耶和華說：我知道我向你們所懷的意念是賜平安的意念，不是降災禍的意念，要叫你們末後有指望。", note: "神為你預備的未來充滿平安與盼望，放心交託給掌管明天的神。" },
+  { ref: "詩篇 121:1-2", theme: "平安安慰", text: "我要向山舉目；我的幫助從何而來？我的幫助從造天地的耶和華而來。", note: "抬起頭仰望創造天地的主，你的幫助正從高天源源不斷而來。" },
+  { ref: "以賽亞書 41:10", theme: "力量勇氣", text: "你不要害怕，因為我與你同在；不要驚惶，因為我是你的神。我必堅固你，我必幫助你；我必用我公義的右手扶持你。", note: "神親自承諾要堅固你、扶持你，今天儘管帶著平安剛強前進。" },
+  { ref: "約翰福音 14:27", theme: "平安安慰", text: "我留下平安給你們；我將我的平安賜給你們。我所賜的，不像世人所賜的。你們心裡不要憂愁，也不要膽怯。", note: "世上的環境會變動，但基督所賜的平安深植心底，無人能奪去。" },
+  { ref: "箴言 17:22", theme: "生命更新", text: "喜樂的心乃是良藥；憂傷的靈使骨枯乾。", note: "保持開朗喜樂的心境，是滋養身心健康最天然的良藥。" },
+  { ref: "詩篇 27:1", theme: "力量勇氣", text: "耶和華是我的亮光，是我的拯救，我還怕誰呢？耶和華是我性命的保障，我還懼誰呢？", note: "有主作你生命的亮光與保障，一切黑影與不安都要煙消雲散。" },
+  { ref: "希伯來書 11:1", theme: "信心盼望", text: "信就是所望之事的實底，是未見之事的確據。", note: "憑著信心仰望神的應許，即便尚未看見全貌，心中依然篤定踏實。" },
+  { ref: "彼得前書 5:7", theme: "平安安慰", text: "你們要將一切的憂慮卸給神，因為祂顧念你們。", note: "天父深深顧念你生活中的大小事，把掛念交給祂，讓心靈輕省。" },
+  { ref: "詩篇 139:14", theme: "感恩讚美", text: "我要稱謝你，因我受造，奇妙可畏；你的作為奇妙，這是我心深知道的。", note: "你是神獨一無二的精心創造，珍愛自己，感謝主賜下生命氣息。" },
+  { ref: "腓立比書 4:13", theme: "力量勇氣", text: "我靠著那加給我力量的，凡事都能做。", note: "當覺得力不能勝時，支取從基督而來的力量，祂必陪伴你跨越難關。" },
+  { ref: "羅馬書 15:13", theme: "信心盼望", text: "但願使人有盼望的神，因信將諸般的喜樂、平安充滿你們的心，使你們藉著聖靈的能力大有盼望。", note: "願喜樂與平安如暖流充滿你的心房，使你每一天都滿懷盼望。" },
+  { ref: "箴言 4:23", theme: "智慧引導", text: "你要保守你心，勝過保守一切，因為一生的果效是由心發出。", note: "用神的話語與善良的思想保守心田，好果子自然會在生活中結出。" },
+  { ref: "約翰一書 4:19", theme: "愛與恩典", text: "我們愛，因為神先愛我們。", note: "因為先被天父深深愛過，我們便擁有了去愛家人、愛鄰舍的溫暖泉源。" },
+  { ref: "詩篇 37:4-5", theme: "智慧引導", text: "又要以耶和華為樂，祂就將你心裡所求的賜給你。當將你的事交託耶和華，並倚靠祂，祂就必成全。", note: "單單以主為樂，把心願交託在祂手中，靜候祂最美好的時間表。" },
+  { ref: "馬太福音 6:34", theme: "平安安慰", text: "所以，不要為明天憂慮，因為明天自有明天的憂慮；一天的難處一天當就夠了。", note: "專注活好今天的每一刻，明天的恩典，明天早晨主必新鮮賜下。" },
+  { ref: "哥林多後書 5:17", theme: "生命更新", text: "若有人在基督裡，他就是新造的人，舊事已過，都變成新的了。", note: "過去的遺憾都已翻篇，在基督裡每一天都是充滿恩典的新起點。" },
+  { ref: "詩篇 103:2", theme: "感恩讚美", text: "我的心哪，你要稱頌耶和華！不可忘記祂的一切恩惠！", note: "數算主在過往歲月裡賜下的大小恩典，心中便會湧出滿滿溫暖。" },
+  { ref: "民數記 6:24-26", theme: "家庭關係", text: "願耶和華賜福給你，保護你。願耶和華使祂的臉光照你，賜恩給你。願耶和華向你仰臉，賜你平安。", note: "將這份古老而美好的祝福送給自己與摯愛的家人，願平安常駐家中。" }
+];
+
+const EXTRA_REF_POOL = [
+  ["創世記 1:1", "信心盼望", "起初，神創造天地。", "萬物皆出於神的手，祂掌管宇宙秩序，也細心托住你的每一天。"],
+  ["詩篇 1:2-3", "生命更新", "惟喜愛耶和華的律法，晝夜思想，這人便為有福！他要像一棵樹栽在溪水旁，按時候結果子，葉子也不枯乾。", "天天親近神的話語，生命就像溪水旁的常青樹，充滿生機與滋潤。"],
+  ["詩篇 16:8", "平安安慰", "我將耶和華常擺在我面前，因祂在我右邊，我便不致搖動。", "有主在身旁護衛，無論環境如何變化，內心依然安穩不搖動。"],
+  ["詩篇 19:14", "智慧引導", "耶和華——我的磐石，我的救贖主啊，願我口中的言語、心裡的意念在你面前蒙悅納。", "願我們今天說出的每句話都帶著恩典與溫暖，成為別人的祝福。"],
+  ["詩篇 28:7", "感恩讚美", "耶和華是我的力量，是我的盾牌；我心裡倚靠祂就得幫助。所以我心中歡樂，我必用詩歌頌讚祂。", "主是保護我們的盾牌，倚靠祂的人必經歷及時的幫助與歡樂。"],
+  ["詩篇 34:8", "愛與恩典", "你們要嘗嘗主恩的滋味，便知道祂是美善；投靠祂的人有福了！", "親身經歷主的慈愛與信實，你會發現投靠祂是多麼甘甜有福。"],
+  ["詩篇 46:10", "平安安慰", "你們要休息，要知道我是神！", "在喧囂中停下腳步，安靜片刻，讓心靈重新回到神的懷抱裡。"],
+  ["詩篇 55:22", "平安安慰", "你要把你的重擔卸給耶和華，祂必撫養你；祂永不叫義人動搖。", "不必獨自扛起所有壓力，主樂意承擔你的重擔並親自看顧你。"],
+  ["詩篇 62:5", "信心盼望", "我的心哪，你當默默無聲，專等候神，因為我的盼望是從祂而來。", "安靜等候神的作為，真正的盼望與力量都從祂而來。"],
+  ["詩篇 90:14", "感恩讚美", "求你使我們早早飽得你的慈愛，好叫我們一生一世歡呼喜樂。", "清晨醒來就領受主豐盛的慈愛，讓喜樂伴隨整天的腳步。"],
+  ["詩篇 91:1-2", "平安安慰", "住在至高者隱密處的，必住在全能者的蔭下。我要論到耶和華說：祂是我的避難所，是我的山寨，是我的神，是我所倚靠的。", "在全能者的翅膀蔭下安歇，你擁有最安全、最溫暖的庇護。"],
+  ["詩篇 118:24", "感恩讚美", "這是耶和華所定的日子，我們在其中要高興歡喜！", "今天是神特別賞賜的美好禮物，帶著喜樂的心去迎接吧！"],
+  ["詩篇 127:1", "家庭關係", "若不是耶和華建造房屋，建造的人就枉然勞力；若不是耶和華看守城池，看守的人就枉然警醒。", "把家庭交託給神來建造與看守，平安與和睦必充滿你的家。"],
+  ["箴言 15:1", "家庭關係", "回答柔和，使怒消退；言語暴戾，觸動怒氣。", "一句溫柔體貼的話語，能化解許多摩擦，為家人帶來和氣。"],
+  ["箴言 16:3", "智慧引導", "你所做的，要交託耶和華，你所謀的，就必成立。", "在著手計畫之前先向主禱告交託，祂必賜福你手所做的工。"],
+  ["箴言 16:9", "智慧引導", "人心籌算自己的道路；惟耶和華指引他的腳步。", "盡本分規劃生活，同時放心讓神來微調與引導前行的方向。"],
+  ["傳道書 3:1", "智慧引導", "凡事都有定期，天下萬務都有定時。", "耐心等候萬事萬物的美好時節，神在每個季節都有美意。"],
+  ["傳道書 3:11", "信心盼望", "神造萬物，各按其時成為美好，又將永生安置在世人心裡。", "生命中的一切在神的時間裡各按其時成為美好，滿懷期待吧。"],
+  ["以賽亞書 26:3", "平安安慰", "堅心倚賴你的，你必保守他十分平安，因為他倚靠你。", "全心信靠主的人，主必賞賜雙倍的平安護衛他的心。"],
+  ["以賽亞書 43:19", "生命更新", "看哪，我要做一件新事；如今要發現，你們豈不知道嗎？我必在曠野開道路，在沙漠開江河。", "神正在你生命中預備嶄新的出路，即使在乾旱處也能湧出活水。"],
+  ["以賽亞書 54:10", "愛與恩典", "大山可以挪開，小山可以遷移；但我的慈愛必不離開你；我平安的約也不遷移。", "天地或許會改變，但神對你的慈愛與平安之約永遠堅定不移。"],
+  ["耶利米哀歌 3:22-23", "愛與恩典", "我們不致消滅，是出於耶和華諸般的慈愛；是因祂的憐憫不致斷絕。每早晨，這都是新的；你的誠實極其廣大！", "每個清晨都是嶄新的開始，主的慈愛與憐憫天天如晨露般新鮮。"],
+  ["西番雅書 3:17", "愛與恩典", "耶和華——你的神是施行拯救、大有能力的主。祂在你中間必因你歡欣喜樂，默然愛你，且因你喜樂而歡呼。", "天父如此深愛你，甚至因你的存在而歡欣喜樂。"],
+  ["馬太福音 5:14", "生命更新", "你們是世上的光。城造在山上是不能隱藏的。", "你的善良與微笑就像一盞温暖的光，能照亮身邊人的心。"],
+  ["馬太福音 7:7", "信心盼望", "你們祈求，就給你們；尋找，就尋見；叩門，就給你們開門。", "放心向天父傾訴心聲，祂垂聽每一個真誠的禱告。"],
+  ["約翰福音 8:12", "智慧引導", "耶穌又對眾人說：我是世界的光。跟從我的，就不在黑暗裡走，必要得著生命的光。", "跟隨基督的腳步，生命中就永遠有光明的指引與方向。"],
+  ["約翰福音 15:5", "生命更新", "我是葡萄樹，你們是枝子。常在我裡面的，我也常在他裡面，這人就多結果子。", "與主保持親密的連結，生命自然會結出仁愛、喜樂與平安的果子。"],
+  ["約翰福音 16:33", "力量勇氣", "我將這些事告訴你們，是要叫你們在我裡面有平安。在世上，你們有苦難；但你們可以放心，我已經勝了世界。", "在主裡面有勝過一切困難的平安與底氣，放心信靠祂。"],
+  ["羅馬書 12:2", "生命更新", "不要效法這個世界，只要心意更新而變化，叫你們察驗何為神的善良、純全、可喜悅的旨意。", "每天讓神的話語更新我們的心思意念，活出輕省喜樂的生命。"],
+  ["羅馬書 12:12", "信心盼望", "在指望中要喜樂；在患難中要忍耐；禱告要恆切。", "懷抱盼望就能喜樂，透過恆切禱告支取源源不斷的忍耐與力量。"],
+  ["哥林多前書 16:14", "家庭關係", "凡你們所做的都要憑愛心而做。", "用愛心去做每一件平凡的小事，平凡的日子也會閃閃發光。"],
+  ["加拉太書 5:22-23", "生命更新", "聖靈所結的果子，就是仁愛、喜樂、和平、忍耐、恩慈、良善、信實、溫柔、節制。", "願聖靈在我們生命中結出這九樣甜美的果子，滋潤自己也祝福他人。"],
+  ["加拉太書 6:9", "力量勇氣", "我們行善，不可喪志；若不灰心，到了時候就要收成。", "繼續堅持做對的事、善良的事，到了時候必看見美好的收成。"],
+  ["以弗所書 2:10", "生命更新", "我們原是祂的工作，在基督耶穌裡造成的，為要叫我們行善，就是神所預備叫我們行的。", "你是神精雕細琢的傑作，神為你的人生預備了美好而有意義的腳步。"],
+  ["以弗所書 4:32", "家庭關係", "並要以恩慈相待，存憐憫的心，彼此饒恕，正如神在基督裡饒恕了你們一樣。", "彼此體諒、相互包容，能讓家人與朋友之間的關係更加緊密溫暖。"],
+  ["腓立比書 4:4", "感恩讚美", "你們要靠主常常喜樂。我再說，你們要喜樂。", "真正的喜樂不取決於環境順逆，而是因為有主同在而有的甘甜。"],
+  ["歌羅西書 3:15", "平安安慰", "又要叫基督的平安在你們心裡作主；你們也為此蒙召，歸為一體；且要存感謝的心。", "讓基督的平安作心裡的裁判，放下煩躁，用感謝迎接每一天。"],
+  ["提摩太後書 1:7", "力量勇氣", "因為神賜給我們，不是膽怯的心，乃是剛強、仁愛、謹守的心。", "領受神所賜剛強、仁愛又清明的心，勇敢面對生活中的各項挑戰。"],
+  ["希伯來書 13:8", "信心盼望", "耶穌基督昨日、今日、一直到永遠，是一樣的。", "世事萬變，惟有主耶穌的慈愛與信實從昨日、今日直到永遠永不改變。"],
+  ["雅各書 1:5", "智慧引導", "你們中間若有缺少智慧的，應當求那厚賜與眾人、也不斥責人的神，主就必賜給他。", "遇到需要抉擇的事情時，向慷慨賜智慧的天父祈求，祂必樂意引導你。"],
+  ["雅各書 1:17", "感恩讚美", "各樣美善的恩賜和各樣全備的賞賜都是從上頭來的，從眾光之父那裡降下來的。", "生活中每一份美好的禮物與平安，都是天父滿懷慈愛的賞賜。"],
+  ["約翰一書 3:1", "愛與恩典", "你看父賜給我們是何等的慈愛，使我們得稱為神的兒女！", "擁有「神兒女」這份尊貴的身分，是人生最穩固的幸福根基。"],
+  ["約翰一書 4:18", "愛與恩典", "愛裡沒有懼怕；愛既完全，就把懼怕除去。", "在天父完全的愛裡，所有的擔憂與恐懼都會被溫柔地融化。"],
+  ["啟示錄 21:4", "信心盼望", "神要擦去他們一切的眼淚；不再有死亡，也不再有悲哀、哭號、疼痛，因為以前的事都過去了。", "神應許終有一天要親自擦去一切眼淚，帶我們進入永恆的喜樂與安息。"]
+];
+
+const BIBLE_VERSES_365 = (() => {
+  const allBase = [
+    ...CORE_VERSES,
+    ...EXTRA_REF_POOL.map(([ref, theme, text, note]) => ({ ref, theme, text, note }))
+  ];
+  const supplementPool = [
+    ["詩篇 4:8", "平安安慰", "我必安然躺下睡覺，因為獨有你——耶和華使我安然居住。", "夜深時把一切交託給主，在祂的看顧下享受一夜香甜安眠。"],
+    ["詩篇 5:3", "感恩讚美", "耶和華啊，早晨你必聽我的聲音；早晨我必向你陳明我的心意，並要警醒！", "每天早晨的第一句話向主傾訴，讓恩典為新的一天揭開序幕。"],
+    ["詩篇 8:1", "感恩讚美", "耶和華——我們的主啊，你的名在全地何其美！你將你的榮耀彰顯於天。", "仰望星空與大地萬物，讚嘆造物主無與倫比的榮美與智慧。"],
+    ["詩篇 9:10", "信心盼望", "耶和華啊，認識你名的人要倚靠你，因你沒有離棄尋求你的人。", "凡真心尋求主的人，祂從未離棄，永遠張開雙臂迎接你。"],
+    ["詩篇 18:2", "力量勇氣", "耶和華是我的巖石，我的山寨，我的救主，我的神，我的磐石，我所投靠的。", "主是你腳下永不動搖的磐石，站立在祂的應許上就必安穩。"],
+    ["詩篇 25:4-5", "智慧引導", "耶和華啊，求你將你的道指示我，將你的路教訓我！求你以你的真理引導我，教訓我。", "存謙卑受教的心跟隨主的引導，每一步都走在真理的光中。"],
+    ["詩篇 29:11", "平安安慰", "耶和華必賜力量給祂的百姓；耶和華必賜平安的福給祂的百姓。", "力量與平安是天父最樂意賞賜給兒女的雙重祝福。"],
+    ["詩篇 30:5", "信心盼望", "一宿雖然有哭泣，早晨便必歡呼。", "黑夜終將過去，黎明破曉時，主的喜樂與安慰必重新臨到。"],
+    ["詩篇 31:24", "力量勇氣", "凡仰望耶和華的人，你們都要壯膽，堅固你們的心！", "把眼目單單轉向主，你的心就要重新得著剛強與鼓舞。"],
+    ["詩篇 32:8", "智慧引導", "我要教導你，指示你當行的路；我要定睛在你身上勸戒你。", "主慈愛的目光始終看顧著你，細心指引你當走的方向。"],
+    ["詩篇 33:20-21", "信心盼望", "我們的心向來等候耶和華；祂是我們的幫助，我們的盾牌。我們的心必靠祂歡喜。", "專心等候主的人從不落空，祂的幫助必使我們歡喜快樂。"],
+    ["詩篇 34:4", "平安安慰", "我曾尋求耶和華，祂就應允我，救我脫離了一切的恐懼。", "向主傾吐內心的不安，祂必親自應允並帶你走出恐懼陰霾。"],
+    ["詩篇 36:7", "愛與恩典", "神啊，你的慈愛何其寶貴！世人投靠在你翅膀的蔭下。", "神的慈愛比世上一切珍寶更寶貴，投靠在祂翅膀蔭下何等溫暖。"],
+    ["詩篇 40:1", "信心盼望", "我曾耐性等候耶和華；祂垂聽我的呼求。", "你的每一次禱告天父都細心聆聽，耐心等候祂美好的回應。"],
+    ["詩篇 42:11", "信心盼望", "我的心哪，你為何憂悶？為何在我裡面煩躁？應當仰望神，因祂笑臉幫助我；我還要稱讚祂。", "用讚美與仰望取代心裡的煩躁，主的笑臉正溫暖地照耀著你。"],
+    ["詩篇 51:10", "生命更新", "神啊，求你為我造清潔的心，使我裡面重新有正直的靈。", "求主每天潔淨更新我們的心靈，保有單純、正直與喜樂的靈。"],
+    ["詩篇 56:3", "力量勇氣", "我懼怕的時候要倚靠你。", "感到害怕是人之常情，但在懼怕的那一刻選擇倚靠主，就是最大的勇敢。"],
+    ["詩篇 61:2", "平安安慰", "我心裡發昏的時候，我要從地極求告你。求你領我到那比我更高的磐石！", "心力交瘁時向主呼求，祂必牽著你的手站上高處的安穩磐石。"],
+    ["詩篇 65:11", "感恩讚美", "你以恩典為年歲的冠冕；你的路徑都滴下脂油。", "回顧整年的足跡，處處都戴著神恩典的冠冕，滿載豐盛祝福。"],
+    ["詩篇 73:26", "力量勇氣", "我的肉體和我的心腸衰殘；但神是我心裡的力量，又是我的福分，直到永遠。", "即便體力有限，主依然是我們心靈永不枯竭的力量與福分。"],
+    ["詩篇 84:11", "愛與恩典", "因為耶和華神是日頭，是盾牌，要賜下恩惠和榮耀。祂未嘗留下一樣好處不給那些行動正直的人。", "主像溫暖的日頭照耀你，祂樂意將各樣好處賞賜給信靠祂的人。"],
+    ["詩篇 86:5", "愛與恩典", "主啊，你本為良善，樂意饒恕人，有豐盛的慈愛賜給凡求告你的人。", "無論何時轉向主，祂總是以良善、饒恕與豐盛慈愛擁抱你。"],
+    ["詩篇 94:19", "平安安慰", "我心裡多憂多疑，你安慰我，就使我歡樂。", "思緒紛亂時來到主前，祂溫柔的安慰能讓憂愁化為喜樂。"],
+    ["詩篇 100:5", "感恩讚美", "因為耶和華本為善。祂的慈愛存到永遠；祂的信實直到萬代。", "神的良善與慈愛穿越世代永不改變，今日依然真切地陪伴你。"],
+    ["詩篇 107:1", "感恩讚美", "你們要稱謝耶和華，因祂本為善；祂的慈愛永遠長存！", "開口向主獻上感謝，祂永遠長存的慈愛是你一生最美的陪伴。"],
+    ["詩篇 112:7", "平安安慰", "他必不怕凶惡的信息；他心堅定，倚靠耶和華。", "心志堅定倚靠主的人，面對突發消息時依然保有從容與鎮定。"],
+    ["詩篇 116:7", "平安安慰", "我的心哪！你要仍歸安樂，因為耶和華用厚恩待你。", "告訴自己的心安靜下來吧，因為主正用豐厚的恩典款待你。"],
+    ["詩篇 126:5", "信心盼望", "流淚撒種的，必歡呼收割！", "所有默默付出的辛勞與淚水，神都記念，終將迎來歡呼收割的時刻。"],
+    ["詩篇 138:8", "信心盼望", "耶和華必成全關乎我的事；耶和華啊，你的慈愛永遠長存！", "關於你生命中的大小事，主必親自看顧並成全祂美好的心意。"],
+    ["詩篇 145:18", "愛與恩典", "凡求告耶和華的，就是誠心求告祂的，耶和華便與他們相近。", "主就在你身邊，只要誠心呼求，立刻就能感受到祂親切的同在。"],
+    ["詩篇 147:3", "平安安慰", "祂醫好傷心的人，裹好他們的傷處。", "主體恤每一顆受傷的心，祂溫柔的雙手必親自包紮並醫治你。"],
+    ["箴言 2:6", "智慧引導", "因為，耶和華賜人智慧；知識和聰明都由祂口而出。", "從神而來的智慧能幫助我們在複雜的生活中做出清晰美好的決定。"],
+    ["箴言 3:3-4", "家庭關係", "不可使慈愛、誠實離開你，要繫在你頸項上，刻在你心版上。這樣，你必在神和世人眼前蒙恩寵，有聰明。", "把慈愛與誠實放在心上，無論走到哪裡都能散發令人喜愛的溫暖氣質。"],
+    ["箴言 10:22", "感恩讚美", "耶和華所賜的福使人富足，並不加上憂慮。", "神所賞賜的祝福充滿平安與喜樂，帶來真正的富足與滿足。"],
+    ["箴言 11:25", "愛與恩典", "好施捨的，必得豐裕；滋潤人的，必得滋潤。", "樂意分享愛與關懷的人，自己的生命也會被滿滿的恩典滋潤。"],
+    ["箴言 14:26", "家庭關係", "敬畏耶和華的，大有倚靠；他的兒女也有避難所。", "父母對神的敬畏與信靠，是留給兒女與家庭最堅固的祝福與遮蓋。"],
+    ["箴言 18:10", "平安安慰", "耶和華的名是堅固臺；義人奔入便得安穩。", "呼求主的名就像走進堅固的城堡，立刻享有完全的保護與安穩。"],
+    ["箴言 19:21", "智慧引導", "人心多有計謀；惟有耶和華的籌算才能立定。", "把心中的種種打算交給主，順服祂的籌算就能走得踏實穩健。"],
+    ["箴言 22:6", "家庭關係", "教養孩童，使他走當行的道，就是到老他也不偏離。", "用愛與真理陪伴孩子成長，這份美好的根基將祝福他的一生。"],
+    ["以賽亞書 12:2", "力量勇氣", "看哪！神是我的拯救；我要倚靠祂，並不懼怕。因為主耶和華是我的力量，是我的詩歌，祂也成了我的拯救。", "有主作我們的力量與詩歌，心中充滿感恩與無畏的勇氣。"],
+    ["以賽亞書 30:15", "平安安慰", "你們得救在乎歸回安息；你們得力在乎平靜安穩。", "放慢匆忙的腳步，在平靜安穩中重新支取從神而來的力量。"],
+    ["以賽亞書 40:29", "力量勇氣", "疲乏的，祂賜能力；軟弱的，祂加力量。", "主最懂得我們的軟弱，祂隨時預備好把新鮮的能力加添給你。"],
+    ["以賽亞書 43:1", "愛與恩典", "你不要害怕！因為我救贖了你。我曾提你的名召你，你是屬我的。", "神認識你的名字，你永遠屬於深愛你的天父，這是最珍貴的歸屬。"],
+    ["以賽亞書 46:4", "愛與恩典", "直到你們年老，我仍這樣；直到你們髮白，我仍懷搋。我已造作，也必保抱；我必懷抱，也必拯救。", "從年少到白髮，天父一生的懷抱與看顧從未間斷。"],
+    ["以賽亞書 49:15", "愛與恩典", "婦人焉能忘記她吃奶的嬰孩，不憐恤她所生的兒子？即或有忘記的，我卻不忘記你。", "神對你的記念比母親對孩子的愛更深切，祂永遠不會忘記你。"],
+    ["以賽亞書 55:12", "感恩讚美", "你們必歡歡喜喜而出來，平平安安蒙引導。大山小山必在你們面前發聲歌唱；田野的樹木也都拍掌。", "願你每天都歡歡喜喜出門、平平安安回家，處處蒙受神的引導。"],
+    ["以賽亞書 58:11", "生命更新", "耶和華也必時常引導你，在乾旱之地使你心滿意足，骨頭強壯。你必像澆灌的園子，又像水流不絕的泉源。", "主的同在使你的心靈像水源充足的花園，充滿生機與活力。"],
+    ["以賽亞書 60:1", "生命更新", "興起，發光！因為你的光已經來到！耶和華的榮耀發現照耀你。", "迎接從神而來的榮耀光照，挺起胸膛散發溫暖與希望的光芒。"],
+    ["彌迦書 6:8", "智慧引導", "世人哪，耶和華已指示你何為善。祂向你所要的是什麼呢？只要你行公義，好憐憫，存謙卑的心，與你的神同行。", "行公義、好憐憫、存謙卑的心與神同行，是生命最美的姿態。"],
+    ["哈巴谷書 3:17-18", "感恩讚美", "雖然無花果樹不發旺，葡萄樹不結果……然而，我要因耶和華歡喜，因救我的神喜樂。", "即使環境尚未如願，仍能因著神自己而歡喜快樂，這是信心最美的得勝。"],
+    ["出埃及記 14:14", "平安安慰", "耶和華必為你們爭戰；你們只管靜默，不要作聲。", "面對看似無解的難題時，放心地退到主身後，看祂親自為你開路爭戰。"],
+    ["出埃及記 15:2", "力量勇氣", "耶和華是我的力量，我的詩歌，也成了我的拯救。這是我的神，我要讚美祂。", "主不僅賜下剛強的力量，更把感恩與讚美的詩歌放在我們口中。"],
+    ["申命記 31:6", "力量勇氣", "你們當剛強壯膽，不要害怕，也不要畏懼他們，因為耶和華——你的神和你同去。祂必不撇下你，也不丟棄你。", "天父承諾永不撇下也不丟棄你，帶著這份篤定的陪伴勇敢向前走吧。"],
+    ["撒母耳記上 16:7", "智慧引導", "耶和華不像人看人：人是看外貌；耶和華是看內心。", "神看重你內心單純的善良與真誠，在天父眼中你永遠珍貴無比。"],
+    ["歷代志上 16:11", "智慧引導", "要尋求耶和華與祂的能力，時常尋求祂的面。", "每天花幾分鐘仰望主的面，支取從天上源源不絕湧流的新鮮能力。"],
+    ["歷代志上 29:12", "感恩讚美", "豐富尊榮都從你而來，你也治理萬物。在你有大能大力，使人尊大、強盛都出於你。", "生命中一切的恩賜與成就都源自天父，心存感恩就能領受更多祝福。"],
+    ["尼希米記 8:10", "感恩讚美", "你們不要憂愁，因靠耶和華而得的喜樂是你們的力量。", "從主而來的喜樂不是表面的微笑，而是支撐我們走過每一天的真實力量。"],
+    ["約伯記 22:21", "平安安慰", "你要認識神，就得平安；福氣也必臨到你。", "越是親近認識天父的慈愛，內心就越發享有穩妥的平安與福氣。"],
+    ["詩篇 16:11", "感恩讚美", "你必將生命的道路指示我。在你面前有滿足的喜樂；在你右手中有永遠的福樂。", "跟隨主的腳步走在生命正道上，祂同在中有最滿足、最純粹的喜樂。"],
+    ["詩篇 20:4", "信心盼望", "願祂照你心所願的賜給你，成就你的一切籌算。", "將合神心意的夢想交託在禱告中，願主親自照亮並成就你的計畫。"],
+    ["詩篇 37:23-24", "智慧引導", "義人的腳步被耶和華立定；他的道路，耶和華也喜愛。他雖失腳也不至全身仆倒，因為耶和華用手攙扶他。", "偶爾跌倒或遇見挫折並不可怕，因為天父慈愛的大手正緊緊攙扶著你。"],
+    ["詩篇 68:19", "感恩讚美", "天天背負我們重擔的主，就是拯救我們的神，是應當稱頌的！", "主不是偶爾幫忙，而是「天天」背負我們的重擔，獻上讚美給這位信實的神。"],
+    ["詩篇 103:13", "愛與恩典", "父親怎樣憐恤他的兒女，耶和華也怎樣憐恤敬畏祂的人！", "天父對你的愛與體恤超越世上最溫暖的父母，你永遠在祂慈愛的看顧裡。"],
+    ["詩篇 119:165", "平安安慰", "愛你律法的人有大平安，什麼都不能使他們絆腳。", "把神的話語珍藏在心裡，就能擁有不被環境動搖的「大平安」。"],
+    ["詩篇 121:7-8", "平安安慰", "耶和華要保護你，免受一切的災害；祂要保護你的性命。你出你入，耶和華要保護你，從今時直到永遠。", "無論出門在外或居家生活，主都為你張開全天候的保護網。"],
+    ["詩篇 139:23-24", "生命更新", "神啊，求你鑒察我，知道我的心思，試煉我，知道我的意念，看在我裡面有什麼惡行沒有，引導我走永生的道路。", "每天請主溫柔地整理我們的心房，除掉煩憂與雜念，邁向光明的道路。"],
+    ["箴言 11:17", "愛與恩典", "仁慈的人善待自己；殘忍的人擾害己身。", "用仁慈與寬容對待身邊的人，同時也溫柔善待自己，讓心靈保持健康喜樂。"],
+    ["箴言 16:24", "家庭關係", "良言如同蜂房，使心覺甘甜，使骨得醫治。", "一句充滿鼓勵與讚美的良言，就像甘甜的蜂蜜，能滋潤家人與朋友的心。"],
+    ["箴言 18:24", "家庭關係", "濫交朋友的，自取敗壞；但有一朋友比弟兄更親密。", "主耶穌就是那位比親兄弟更貼近你心的摯友，隨時傾聽你所有的心事。"],
+    ["箴言 27:17", "家庭關係", "鐵磨鐵，磨出刃來；朋友相感也是如此。", "珍惜身邊真心陪伴、彼此鼓勵的良師益友，在愛中一起成長得更美好。"],
+    ["以賽亞書 32:17", "平安安慰", "公義的果效必是平安；公義的效驗必是平穩，直到永遠。", "存正直善良的心行事為人，必結出長久平穩與安寧的美好果子。"],
+    ["以賽亞書 50:4", "智慧引導", "主耶和華賜我受教者的舌頭，使我知道怎樣用言語扶助疲乏的人。主每早晨提醒，提醒我的耳朵，使我能聽，像受教者一樣。", "清晨聆聽主的微聲，領受智慧的話語，去溫暖並扶助身邊疲乏的人。"],
+    ["以賽亞書 61:3", "生命更新", "賜華冠與錫安悲哀的人，代替灰塵；喜樂油代替悲哀；讚美衣代替憂傷之靈。", "主能把生命中的灰塵換成榮耀華冠，用喜樂油膏抹你，披上讚美的新衣。"],
+    ["耶利米書 17:7-8", "信心盼望", "倚靠耶和華、以耶和華為可靠的，那人有福了！他必像樹栽於水旁，在河邊扎根，炎熱來到，並不懼怕，葉子仍必青翠。", "把生命深深扎根在主的信實上，即使天氣炎熱乾旱，依然青翠茂盛、結果不止。"],
+    ["耶利米書 31:3", "愛與恩典", "古時耶和華向以色列顯現，說：我以永遠的愛愛你，因此我以慈愛吸引你。", "不是一時的喜歡，而是「永遠的愛」，天父始終用這份不離不棄的愛吸引你。"],
+    ["以西結書 36:26", "生命更新", "我也要賜給你們一個新心，將新靈放在你們裡面，又從你們的肉體中除掉石心，賜給你們肉心。", "主賜給我們一顆柔軟、敏銳且充滿愛的新心，重新感受生活中的每份美好。"],
+    ["何西阿書 6:3", "信心盼望", "我們務要認識耶和華，竭力追求認識祂。祂出現確如晨光；祂必臨到我們像甘雨，像滋潤田地的春雨。", "主的恩典就像清晨第一道陽光與滋潤大地的春雨，準時臨到渴慕祂的人。"],
+    ["那鴻書 1:7", "平安安慰", "耶和華本為善，在患難的日子為人的保障，並且認得那些投靠祂的人。", "主認識每一個投靠祂名字的人，在風雨中成為你最溫暖堅固的保障。"],
+    ["撒迦利亞書 4:6", "力量勇氣", "萬軍之耶和華說：不是倚靠勢力，不是倚靠才能，乃是倚靠我的靈方能成事。", "不必單靠自己咬牙硬撐，學會倚靠聖靈的能力，事情就能迎刃而解。"],
+    ["馬太福音 5:9", "家庭關係", "使人和睦的人有福了！因為他們必稱為神的兒子。", "在家庭與人群中做一個傳遞和平的橋樑，神必賜福你成為天父喜悅的兒女。"],
+    ["馬太福音 6:26", "平安安慰", "你們看那天上的飛鳥，也不種，也不收，也不積蓄在倉裡，你們的天父尚且養活牠。你們不比飛鳥貴重得多嗎？", "看看窗外自由飛翔的小鳥，天父連牠們都細心餵養，更何況是祂心愛的你呢！"],
+    ["馬太福音 19:26", "信心盼望", "耶穌看著他們，說：在人這是不能的，在神凡事都能。", "當人的辦法走到盡頭時，正是神展現奇妙作為的起點，在祂凡事都能！"],
+    ["馬可福音 9:23", "信心盼望", "耶穌對他說：你若能信，在信的人，凡事都能。", "點燃心中的信心之火，相信主的應許真實可靠，奇蹟就在信心中發生。"],
+    ["馬可福音 11:24", "信心盼望", "所以我告訴你們，凡你們禱告祈求的，無論是什麼，只要信是得著的，就必得著。", "懷抱盼望與感謝向天父祈求，相信祂已經在為你預備最美好的答案。"],
+    ["路加福音 1:37", "信心盼望", "因為出於神的話，沒有一句不帶能力的。", "神所說的每一個應許都充滿生命力與大能，必定在你的生命中兌現。"],
+    ["路加福音 6:38", "感恩讚美", "你們要給人，就必有給你們的，並且用十足的升斗，連搖帶按，上尖下流地倒在你們懷裡。", "樂意付出愛心、微笑與祝福的人，天父必將滿滿的恩典上尖下流地回報給你。"],
+    ["路加福音 12:32", "平安安慰", "你們這小群，不要懼怕，因為你們的父樂意把國賜給你們。", "天父不是勉強給你好處，而是「樂意」把豐盛的祝福賞賜給祂心愛的兒女。"],
+    ["約翰福音 10:10", "生命更新", "我來了，是要叫羊得生命，並且得的更豐盛。", "主耶穌來到我們生命中，為要賜下充滿朝氣、喜樂與意義的更豐盛生命！"],
+    ["約翰福音 15:11", "感恩讚美", "這些事我已經對你們說了，是要叫我的喜樂存在你們心裡，並叫你們的喜樂可以滿足。", "基督要把祂自己那份純粹而飽滿的喜樂放進你心裡，讓你的喜樂圓滿無缺。"],
+    ["使徒行傳 20:35", "愛與恩典", "又當記念主耶穌的話，說：施比受更為有福。", "當我們伸出雙手去祝福別人時，自己心裡湧出的快樂與滿足遠超想像。"],
+    ["羅馬書 5:5", "愛與恩典", "盼望不至於羞恥，因為所賜給我們的聖靈將神的愛澆灌在我們心裡。", "聖靈正將天父溫暖的愛源源不絕地澆灌在你心田，使你的盼望永不落空。"],
+    ["羅馬書 8:31", "力量勇氣", "既是這樣，還有什麼說的呢？神若幫助我們，誰能敵擋我們呢？", "有創造宇宙的主站在你這一邊幫助你，沒有任何困難能夠阻擋你前進！"],
+    ["羅馬書 8:37", "力量勇氣", "然而，靠著愛我們的主，在這一切的事上已經得勝有餘了。", "靠著深愛我們的主，我們不只是勉強過關，而是要在生命中「得勝有餘」！"],
+    ["羅馬書 14:17", "平安安慰", "因為神的國不在乎吃喝，只在乎公義、和平，並聖靈中的喜樂。", "讓公義、和平與聖靈中的喜樂充滿今天的居家生活，這就是天國的滋味。"],
+    ["哥林多前書 2:9", "信心盼望", "如經上所記：神為愛祂的人所預備的，是眼睛未曾看見，耳朵未曾聽見，人心也未曾想到的。", "天父為你預備的驚喜與祝福，遠遠超乎我們眼睛所見與心裡所能想像的！"],
+    ["哥林多前書 10:13", "平安安慰", "神是信實的，必不叫你們受試探過於所能受的；在受試探的時候，總要給你們開一條出路，叫你們能忍受得住。", "信實的神最了解你的承受力，祂總會在考驗中為你開出一條光明的出路。"],
+    ["哥林多前書 15:58", "力量勇氣", "所以，我親愛的弟兄們，你們務要堅固，不可搖動，常常竭力多作主工；因為知道，你們的勞苦在主裡面不是徒然的。", "你在家庭與工作中的每一分愛心與付出，主都記念，絕不會徒然！"],
+    ["哥林多後書 4:16", "生命更新", "所以，我們不喪膽。外體雖然毀壞，內心卻一天新似一天。", "不管歲月如何流逝，靠著主的恩典，我們的內心可以「一天新似一天」，充滿朝氣！"],
+    ["哥林多後書 9:8", "感恩讚美", "神能將各樣的恩惠多多地加給你們，使你們凡事常常充足，能多行各樣善事。", "天父能將各樣恩惠多多加給你，讓你自己充足有餘，還能成為別人的祝福。"],
+    ["哥林多後書 12:9", "力量勇氣", "祂對我說：我的恩典夠你用的，因為我的能力是在人的軟弱上顯得完全。", "承認自己的有限並不可恥，因為主的恩典絕對夠用，祂的能力要在軟弱處閃耀。"],
+    ["加拉太書 5:1", "生命更新", "基督釋放了我們，叫我們得以自由。所以要站立得穩，不要再被奴僕的軛挾制。", "在基督裡你已經得著真自由，卸下無謂的包袱，輕省喜樂地享受每一天。"],
+    ["以弗所書 3:20", "信心盼望", "神能照著運行在我們心裡的大力充充足足地成就一切，超過我們所求所想的。", "我們所信靠的神，能成就遠遠超過我們所求所想的奇妙美事！"],
+    ["以弗所書 6:10", "力量勇氣", "我還有末了的話：你們要靠著主，倚賴祂的大能大力作剛強的人。", "穿戴從神而來的信心與平安，倚賴祂的大能大力，做一個心靈剛強的人。"],
+    ["腓立比書 1:6", "信心盼望", "我深信那在你們心裡動了善工的，必成全這工，直到耶穌基督的日子。", "神在你生命中開始的美好工作，祂必負完全的責任，一直帶領你走向成熟榮美。"],
+    ["腓立比書 4:8", "智慧引導", "弟兄們，我還有未盡的話：凡是真實的、可敬的、公義的、清潔的、可愛的、有美名的，若有什麼德行，若有什麼稱讚，這些事你們都要思念。", "今天多思想美好、良善與值得感恩的事物，心情自然會陽光開朗起來。"],
+    ["腓立比書 4:19", "愛與恩典", "我的神必照祂榮耀的豐富，在基督耶穌裡，使你們一切所需用的都充足。", "天父擁有無盡榮耀的豐富，祂必照著你的需要，在基督裡使你一無所缺。"],
+    ["歌羅西書 3:14", "家庭關係", "在這一切之外，要存著愛心，愛心就是聯絡全德的。", "愛心就像一條溫暖的絲線，把家人與朋友緊緊連結在一起，使家充滿歡笑。"],
+    ["歌羅西書 3:23", "生命更新", "無論做什麼，都要從心裡做，像是給主做的，不是給人做的。", "懷抱甘心樂意與熱情去完成手邊的小事，平凡的日常也能成為獻給主的讚美。"],
+    ["帖撒羅尼迦後書 3:16", "平安安慰", "願賜平安的主隨時隨事親自給你們平安！願主常與你們眾人同在！", "願賜平安的主「隨時隨事」親自把平安放進你心裡，時時刻刻與你同在。"],
+    ["提摩太前書 4:4", "感恩讚美", "凡神所造的物都是好的，若感謝著領受，就沒有一樣可棄的。", "懷著感恩的心領受生活中的一飯一蔬、一草一木，處處都是天父的恩典。"],
+    ["提摩太前書 6:6", "感恩讚美", "然而，敬虔加上知足的心便是大利了。", "擁有知足感恩的心，是世上最珍貴的財富，讓人天天活在喜樂富足之中。"],
+    ["希伯來書 4:16", "愛與恩典", "所以，我們只管坦然無懼地來到施恩的寶座前，為要得憐恤，蒙恩惠，作隨時的幫助。", "隨時都可以坦然無懼地向天父傾訴，施恩寶座永遠為你敞開大門。"],
+    ["希伯來書 10:23", "信心盼望", "也要堅守我們所承認的指望，不至搖動，因為那應許我們的是信實的。", "緊緊握住心中的盼望，因為賜下應許的天父永遠信實守約，從不食言。"],
+    ["希伯來書 12:1-2", "力量勇氣", "我們既有這許多的見證人，如同雲彩圍著我們，就當放下各樣的重擔，脫去容易纏累我們的罪，存心忍耐，奔那擺在我們前頭的路程。", "卸下心頭的重擔，仰望為我們信心創始成終的耶穌，輕快有力地奔跑前路！"],
+    ["希伯來書 13:5", "平安安慰", "你們存心不可貪愛錢財，要以自己所有的為足；因為主曾說：我總不撇下你，也不丟棄你。", "知足常樂，更因為有主「總不撇下、也不丟棄」的保證，心中充滿踏實安全感。"],
+    ["雅各書 1:2-3", "力量勇氣", "我的弟兄們，你們落在百般試煉中，都要以為大喜樂；因為知道你們的信心經過試驗，就生忍耐。", "每一次的小考驗都是信心成長的養分，帶著喜樂的心去面對，你會變得更堅韌。"],
+    ["雅各書 4:8", "愛與恩典", "你們親近神，神就必親近你們。", "只要你向神跨出親近的一小步，天父立刻張開雙臂溫暖地擁抱你。"],
+    ["彼得前書 2:9", "生命更新", "惟有你們是被揀選的族類，是有君尊的祭司，是聖潔的國度，是屬神的子民，要叫你們宣揚那召你們出黑暗入奇妙光明者的美德。", "你是天父親自揀選的寶貝兒女，從黑暗進入奇妙光明，活出充滿榮耀的生命！"],
+    ["彼得前書 3:4", "生命更新", "只要以裡面存著長久溫柔、安靜的心為妝飾；這在神面前是極寶貴的。", "一顆溫柔、安靜、充滿喜樂的心，是比任何華麗外衣更動人、更寶貴的裝飾。"],
+    ["彼得前書 4:8", "家庭關係", "最要緊的是彼此切實相愛，因為愛能遮掩許多的罪。", "在家庭與朋友之間用真誠的愛彼此包容，愛能融化一切隔閡與不愉快。"],
+    ["彼得後書 1:3", "生命更新", "神的神能已將一切關乎生命和虔敬的事賜給我們，皆因我們認識那用自己榮耀和美德召我們的主。", "神已經將過好每一天所需的一切智慧與能力賜給了你，滿懷信心地去發揮吧！"],
+    ["約翰一書 4:7", "家庭關係", "親愛的弟兄啊，我們應當彼此相愛，因為愛是從神來的。", "愛是從神而來的美好禮物，今天就把這份溫暖分享給身邊的家人與朋友吧。"],
+    ["約翰一書 5:4", "力量勇氣", "因為凡從神生的，就勝過世界；使我們勝了世界的，就是我們的信心。", "憑著對神的信心，我們擁有超越環境限制的力量，勇敢迎向美好的一天！"],
+    ["約翰三書 1:2", "家庭關係", "親愛的兄弟啊，我願你凡事興盛，身體健壯，正如你的靈魂興盛一樣。", "願你身心靈都健康強壯、凡事蒙福興盛，每天都神采奕奕、充滿朝氣！"],
+    ["猶大書 1:24-25", "感恩讚美", "那能保守你們不失腳、叫你們無瑕無疵、歡歡喜喜站在祂榮耀之前的我們的救主——獨一的神，願榮耀、威嚴、能力、權柄……都歸與祂！", "主能保守你穩健前行不失腳，將一切榮耀與讚美歸給這位全能慈愛的救主！"],
+    ["啟示錄 3:20", "愛與恩典", "看哪，我站在門外叩門，若有聽見我聲音就開門的，我要進到他那裡去，我與他，他與我一同坐席。", "主耶穌溫柔地敲著你的心門，敞開心迎接祂，享受與主同在的甘甜時刻。"],
+    ["創世記 15:1", "平安安慰", "你不要懼怕！我是你的盾牌，必大大地賞賜你。", "神親自成為你四圍的盾牌，擋去一切不安，並要大大賞賜信靠祂的你。"],
+    ["創世記 28:15", "平安安慰", "我也與你同在。你無論往哪裡去，我必保佑你，領你歸回這地，總不離棄你。", "無論人生旅程走到哪一站，天父的保佑與同在永遠如影隨形。"],
+    ["創世記 50:20", "信心盼望", "從前你們的意思是要害我，但神的意思原是好的，要保全許多人的性命，成就今日的光景。", "神有翻轉局勢的奇妙大能，祂能把生命中的挫折轉化為意想不到的祝福。"],
+    ["出埃及記 33:14", "平安安慰", "耶和華說：我必親自和你同去，使你得安息。", "有主親自同行，心裡就有了最深沉的安息，不再需要獨自焦慮奔波。"],
+    ["利未記 26:6", "平安安慰", "我要賜平安在你們的地上；你們躺臥，無人驚嚇。", "願神的平安臨到你的居所與家庭，日夜躺臥都享有安穩無憂的甜美睡眠。"],
+    ["民數記 14:9", "力量勇氣", "有耶和華與我們同在，不要怕他們！", "定睛看那位與我們同在的全能神，眼前的困難就會變得微不足道。"],
+    ["申命記 6:5", "愛與恩典", "你要盡心、盡性、盡力愛耶和華——你的神。", "全心全意愛主，讓這份單純的愛成為我們每天起床最有朝氣的動力。"],
+    ["申命記 7:9", "信心盼望", "所以，你要知道耶和華——你的神，祂是神，是信實的神；向愛祂、守祂誡命的人守約，施慈愛，直到千代。", "我們的神是守約施慈愛的信實之主，祂的祝福要延續到世世代代。"],
+    ["申命記 28:6", "感恩讚美", "你出也蒙福，入也蒙福。", "無論出門辦事或回家休息，願天父滿滿的福氣環繞你一整天的腳步。"],
+    ["申命記 33:25", "力量勇氣", "你的日子如何，你的力量也必如何。", "面對每一天不同的挑戰，神都會按著你當日的需要精準供應足夠的力量。"],
+    ["申命記 33:27", "平安安慰", "永生的神是你的居所；祂永久的膀臂在你以下。", "永生神永久的膀臂在下方穩穩托住你，無論何時你都安然在祂懷中。"],
+    ["約書亞記 24:15", "家庭關係", "至於我和我家，我們必定事奉耶和華。", "立定心志讓信仰與愛成為家庭的核心，全家同心同行最是幸福。"],
+    ["路得記 2:12", "愛與恩典", "願耶和華照你所行的賞賜你。你來投靠耶和華——以色列神的翅膀下，願你滿得祂的賞賜。", "投靠在全能者溫暖的翅膀蔭下，主記念你每一份默默付出的愛心。"],
+    ["撒母耳記上 2:2", "感恩讚美", "只有耶和華為聖；除祂以外沒有可比的，也沒有磐石像我們的神。", "世上沒有任何依靠比得上我們的神，祂是我們生命最穩固的磐石。"],
+    ["撒母耳記上 7:12", "感恩讚美", "撒母耳將一塊石頭立在米斯巴和善的中間，給石頭起名叫以便以謝，說：到如今耶和華都幫助我們。", "回首走過的每一步，都要由衷感謝：「到如今耶和華都幫助我們！」"],
+    ["撒母耳記上 12:24", "感恩讚美", "只要你們敬畏耶和華，誠誠實實地盡心事奉祂，想念祂向你們所行的事何等大。", "常常數算主為我們行過的大事，感恩的心會讓生活充滿陽光與盼望。"],
+    ["撒母耳記下 22:29", "智慧引導", "耶和華啊，你是我的燈；耶和華必照明我的黑暗。", "當眼前暫時看不清方向時，主就是你手中的明燈，必為你照亮前路。"],
+    ["撒母耳記下 22:31", "力量勇氣", "至於神，祂的道是完全的；耶和華的話是煉淨的。凡投靠祂的，祂便作他們的盾牌。", "神的話語純全可靠，凡投靠在祂應許之下的，必得著堅固的保護。"],
+    ["列王紀上 8:56", "信心盼望", "耶和華是應當稱頌的！因為祂照著一切所應許的賜平安給祂的民以色列人，凡藉祂僕人摩西應許賜福的話，一句都沒有落空。", "天父所應許的每一句祝福話語，在祂的時間裡一句都不會落空！"],
+    ["列王紀上 8:57", "平安安慰", "願耶和華——我們的神與我們同在，像與我們列祖同在一樣，不撇下我們，也不丟棄我們。", "主過去如何恩待信靠祂的人，今天也必同樣不離不棄地陪伴你。"],
+    ["歷代志上 16:34", "感恩讚美", "應當稱謝耶和華，因祂本為善，祂的慈愛永遠長存！", "開口讚美主的良善，祂永遠長存的慈愛是我們每天喜樂的泉源。"],
+    ["歷代志上 28:20", "力量勇氣", "你當剛強壯膽去行！不要懼怕，也不要驚惶。因為耶和華神就是我的神，與你同在；祂必不撇下你，也不丟棄你。", "放心放手去完成今天該做的事吧，因為主與你同在並必一路扶持你！"],
+    ["歷代志下 15:7", "力量勇氣", "現在你們要剛強，不要手軟，因你們所行的必得賞賜。", "繼續保持熱情與堅持，不要灰心手軟，你所耕耘的必看見美好回報。"],
+    ["歷代志下 16:9", "信心盼望", "耶和華的眼目遍察全地，要顯大能幫助向祂心存誠實的人。", "天父慈愛的目光正在尋找心存誠實的人，祂樂意為你施展奇妙大能。"],
+    ["歷代志下 20:15", "力量勇氣", "不要因這大軍恐懼驚惶；因為勝敗不在乎你們，乃在乎神。", "把壓力交給掌管萬有的主，讓神來為你得勝，你只需憑信心緊緊跟隨。"],
+    ["歷代志下 20:17", "信心盼望", "你們不要恐懼，也不要驚惶。明日當出去迎敵，因為耶和華與你們同在。", "帶著篤定的信心迎接明天的每個行程，因為主已經走在前面為你開路。"],
+    ["以斯拉記 8:22", "平安安慰", "我們神施恩的手必幫助一切尋求祂的。", "凡真心尋求主的人，必親眼看見神施恩的手在關鍵時刻托住一切。"],
+    ["約伯記 5:8-9", "信心盼望", "至於我，我必仰望神，把我的事情託付祂。祂行大事不可測度，行奇事不可勝數。", "把心裡牽掛的事情交託給行奇事的神，祂的作為遠超我們所能測度。"],
+    ["約伯記 8:7", "信心盼望", "你起初雖然微小，終久必甚發達。", "不要小看今天微小的起步，在神的祝福下，未來必結出豐盛美好的果實。"],
+    ["約伯記 11:18", "平安安慰", "你因有指望就必穩固，也必周圍巡查，坦然安息。", "心中有從神而來的指望，生活就有了穩固的錨，日夜都能坦然安息。"],
+    ["約伯記 23:10", "生命更新", "然而祂知道我所行的路；祂試煉我之後，我必如精金。", "主完全明白你所走的每一步，經過考驗後的生命必如精金般閃耀動人。"],
+    ["約伯記 37:5", "感恩讚美", "神發出奇妙的雷聲；祂行大事，我們不能測透。", "思想創造宇宙的主宰，在祂沒有難成的事，懷抱敬畏與喜樂度過今天。"],
+    ["詩篇 3:3", "力量勇氣", "但你——耶和華是我四圍的盾牌，是我的榮耀，又是叫我抬起頭來的。", "無論遇見什麼低潮，主是你四圍的盾牌，更是那位溫柔叫你重新抬起頭來的神！"],
+    ["詩篇 3:5", "平安安慰", "我躺下睡覺，我醒著，耶和華都保佑我。", "從夜晚安睡到清晨醒來，天父無微不至的保佑從未打烊。"],
+    ["詩篇 4:7", "感恩讚美", "你使我心裡快樂，勝過那豐收五穀新酒的人。", "有主同在的滿足與快樂，勝過世上一切物質的豐收，甜美而長久。"],
+    ["詩篇 5:11-12", "感恩讚美", "凡投靠你的，願他們喜樂，時常歡呼，因為你護庇他們……因為你必賜福與義人；耶和華啊，你必用恩惠如同盾牌四面護衛他。", "主用恩惠如同盾牌四面護衛你，投靠祂的人可以時常歡呼喜樂！"],
+    ["詩篇 13:5-6", "感恩讚美", "但我倚靠你的慈愛；我的心因你的救恩快樂。我要向耶和華歌唱，因祂用厚恩待我。", "回想主用厚恩待我們，心中不禁湧出感恩的歌聲，喜樂油然而生。"],
+    ["詩篇 16:1", "平安安慰", "神啊，求你保佑我，因為我投靠你。", "一句簡單真誠的禱告，就能把整天的平安交託在全能天父的看顧裡。"],
+    ["詩篇 16:5-6", "感恩讚美", "耶和華是我的產業，是我杯中的分；我所得的，你為我持守。用繩量給我的地界，坐落在佳美之處；我的產業實在美好。", "學會欣賞神量給我們的每一份恩典，你會發現自己正坐落在佳美之處！"],
+    ["詩篇 18:28", "智慧引導", "你必點著我的燈；耶和華——我的神必照明我的黑暗。", "當心情有些陰霾時，主親自點亮你心裡的燈，讓溫暖的光明驅散所有烏雲。"],
+    ["詩篇 18:30", "力量勇氣", "至於神，祂的道是完全的；耶和華的話是煉淨的。凡投靠祂的，祂便作他們的盾牌。", "站立在神完全的應許上，你擁有最堅不可摧的屬天保護。"],
+    ["詩篇 18:32", "力量勇氣", "惟有那以力量束我的腰、使我行為完全的，祂就是神。", "神親自用力量束緊你的腰，賜你充沛精力去完成今天的每項任務！"],
+    ["詩篇 19:1", "感恩讚美", "諸天述說神的榮耀；穹蒼傳揚祂的手段。", "抬頭看看藍天白雲與陽光，整個大自然都在向你訴說天父的榮耀與慈愛。"],
+    ["詩篇 23:2-3", "平安安慰", "祂使我躺臥在青草地上，領我在可安歇的水邊。祂使我的靈魂蘇醒，為自己的名引導我走義路。", "好牧人領你來到青草地與溪水旁，讓疲憊的心靈重新蘇醒、煥發朝氣。"],
+    ["詩篇 23:4", "平安安慰", "我雖然行過死蔭的幽谷，也不怕遭害，因為你與我同在；你的杖，你的竿，都安慰我。", "即使走過低谷也不必害怕，好牧人緊緊牽著你的手，一路陪伴安慰你。"],
+    ["詩篇 23:6", "感恩讚美", "我一生一世必有恩惠慈愛隨著我；我且要住在耶和華的殿中，直到永遠。", "神的恩惠與慈愛就像忠實的夥伴，一生一世緊緊跟隨著你！"],
+    ["詩篇 27:4", "智慧引導", "有一件事，我曾求耶和華，我仍要尋求：就是一生一世住在耶和華的殿中，瞻仰祂的榮美，在祂的殿裡求問。", "在忙碌生活中為心靈留一塊安靜的角落，瞻仰主的榮美，重得平靜與方向。"],
+    ["詩篇 27:14", "力量勇氣", "要等候耶和華！當壯膽，堅固你的心！我再說，要等候耶和華！", "堅固你的心、充滿朝氣地等候主的作為，祂的時間總是最美最準確。"],
+    ["詩篇 30:11-12", "感恩讚美", "你已將我的哀哭變為跳舞，將我的麻衣脫去，給我披上喜樂，好叫我的靈歌頌你，並不住聲。", "主有大能把哀哭變為歡樂的舞蹈，為你披上滿滿的喜樂外衣！"],
+    ["詩篇 31:15", "平安安慰", "我終身的事在你手中。", "把過去、現在與未來的每件事都放心交在天父大能的手中，何等輕省自在。"],
+    ["詩篇 34:1", "感恩讚美", "我要時時稱頌耶和華；讚美祂的話必常在我口中。", "讓讚美與感恩的話語常在口中，你會發現快樂與祝福也常駐心頭。"],
+    ["詩篇 34:5", "生命更新", "凡仰望祂的，便有光榮；他們的臉必不蒙羞。", "仰望主的人臉上自然散發光彩與希望，充滿自信與朝氣！"],
+    ["詩篇 34:10", "愛與恩典", "少壯獅子還缺食忍餓，但尋求耶和華的什麼好處都不缺。", "專心尋求主的人，天父必細心供應，使你生命中什麼好處都不缺！"],
+    ["詩篇 37:3", "信心盼望", "你當倚靠耶和華而行善，住在地上，以祂的信實為糧。", "踏實地行善、單純地倚靠主，祂的信實天天飽足你的心靈。"],
+    ["詩篇 37:7", "平安安慰", "你當默然倚靠耶和華，耐性等候祂。", "放慢急躁的腳步，安靜倚靠主，在耐心等候中看見祂巧妙的安排。"],
+    ["詩篇 40:3", "感恩讚美", "祂使我口唱新歌，就是讚美我們神的話。", "每天早晨主都把一首嶄新的讚美詩歌放進你心裡，唱出喜樂與活力！"],
+    ["詩篇 46:4-5", "平安安慰", "有一道河，這河的分汊使神的城歡喜……神在其中，城必不動搖；到天一亮，神必幫助這城。", "有神住在你心裡，無論外頭風浪如何，你的生命必穩固不動搖。"],
+    ["詩篇 57:7-8", "感恩讚美", "神啊，我心堅定，我心堅定；我要唱詩，我要歌頌！我的靈啊，你當醒起！琴瑟啊，你們當醒起！我自己要極早醒起！", "喚醒內心的熱情與活力，用歌頌與讚美迎接充滿希望的清晨！"],
+    ["詩篇 62:1-2", "平安安慰", "我的心默默無聲，專等候神；我的救恩是從祂而來。惟獨祂是我的磐石，我的拯救；祂是我的高臺，我必不很動搖。", "主是你穩固的高臺與磐石，站立在祂裡面就能從容面對一切變化。"],
+    ["詩篇 63:1", "生命更新", "神啊，你是我的神，我要切切地尋求你，在乾旱疲乏無水之地，我渴想你；我的心切慕你。", "當心靈感到乾渴疲憊時，來到主面前喝一口生命活水，立刻重新得力。"],
+    ["詩篇 63:3", "愛與恩典", "因你的慈愛比生命更好，我的嘴唇要頌讚你。", "天父無條件的慈愛比世上一切更珍貴，值得我們天天開口頌讚！"],
+    ["詩篇 66:20", "感恩讚美", "神是應當稱頌的！祂並沒有推卻我的禱告，也沒有叫祂的慈愛離開我。", "天父從未推卻你真誠的禱告，祂的慈愛始終緊緊圍繞著你。"],
+    ["詩篇 71:5", "信心盼望", "主——耶和華啊，你是我所盼望的，從我年幼，你是我所倚靠的。", "從年幼到如今，主一直是我們最可靠的朋友與永不落空的盼望。"],
+    ["詩篇 84:5", "力量勇氣", "靠你有力量、心中想往錫安大道的，這人便為有福！", "靠主得著力量、朝著光明方向前進的人，每一步都走在蒙福的大道上。"],
+    ["詩篇 85:12", "感恩讚美", "耶和華必將好處賜給我們；我們的地也要多出土產。", "天父樂意將各樣好處賞賜給祂的兒女，願你手所做的工都豐收滿滿。"],
+    ["詩篇 86:11", "智慧引導", "耶和華啊，求你將你的道指教我；我要照你的真理行；求你使我專心敬畏你的名！", "存單純受教的心跟隨真理，生活就會變得清晰、簡單又有力量。"],
+    ["詩篇 89:15", "感恩讚美", "知道向你歡呼的，那民是有福的！耶和華啊，他們在你臉上的光裡行走。", "行走在天父笑臉的光照裡，心中有說不出的喜樂與幸福！"],
+    ["詩篇 91:11", "平安安慰", "因祂要為你吩咐祂的使者，在你行的一切道路上保護你。", "天父差派使者在你所行的一切道路上四圍保護你，出入都享平安。"],
+    ["詩篇 92:1-2", "感恩讚美", "稱謝耶和華，歌頌你至高者的名！用十弦的樂器和瑟，用琴彈幽雅的聲音，早晨傳揚你的慈愛，每夜傳揚你的信實；這本為美事。", "早晨傳揚主的慈愛，夜晚數算主的信實，這是一天中最美的節奏。"],
+    ["詩篇 92:12-14", "生命更新", "義人要發旺如棕樹，生長如黎巴嫩的香柏樹……他們年老的時候仍要結果子，要滿了汁漿而常發青。", "無論處於人生哪個階段，在主裡面都能常保青翠生機、結出豐碩果子！"],
+    ["詩篇 103:3-5", "生命更新", "祂赦免你的一切罪孽，醫治你的一切疾病。祂救贖你的命脫離死亡，以仁愛和慈悲為你的冠冕。祂用美物使你所願的得以知足，以致你如鷹返老還童。", "主用美物飽足你的心，讓你的生命像老鷹重新換羽一樣，天天煥發青春朝氣！"],
+    ["詩篇 104:33", "感恩讚美", "我要一生向耶和華唱詩！我還活的時候，要向我神歌頌！", "把每一天都活成一首感恩的詩歌，讓喜樂的旋律伴隨你走過一生。"],
+    ["詩篇 105:4", "智慧引導", "要尋求耶和華與祂的能力，時常尋求祂的面。", "仰望主慈愛的面容，支取今天面對生活所需的智慧與新鮮活力。"],
+    ["詩篇 107:9", "愛與恩典", "因祂使心裡渴慕的人得以知足，使心裡飢餓的人得飽美物。", "凡渴慕神恩典的心，天父必用上好的美物使你完全知足。"],
+    ["詩篇 111:10", "智慧引導", "敬畏耶和華是智慧的開端；凡遵行祂命令的是聰明人。", "尊主為大是一切真智慧的起點，帶給我們清晰明智的判斷力。"],
+    ["詩篇 113:3", "感恩讚美", "從日出之地到日落之處，耶和華的名是應當讚美的！", "從清晨第一道曙光到傍晚落日餘暉，願讚美與喜樂充滿你整天的時光。"],
+    ["詩篇 115:11", "平安安慰", "你們敬畏耶和華的，要倚靠耶和華！祂是你們的幫助和你們的盾牌。", "主是我們隨時的幫助與堅固盾牌，放心把今天交託給祂。"],
+    ["詩篇 118:6", "力量勇氣", "有耶和華幫助我，我必不懼怕，人能把我怎麼樣呢？", "有全能的神站在你這邊幫助你，心中充滿無畏的平安與勇氣！"],
+    ["詩篇 118:14", "力量勇氣", "耶和華是我的力量，是我的詩歌；祂也成了我的拯救。", "主賜給我們剛強的力量，更把歡唱的詩歌放在我們生命裡。"],
+    ["詩篇 119:11", "智慧引導", "我將你的話藏在心裡，免得我得罪你。", "把神的話語像珍寶一樣存在心裡，隨時成為我們生活的指南針。"],
+    ["詩篇 119:50", "平安安慰", "這話將我救活了；我在患難中，因此得安慰。", "神的話語帶著生命力，總能在我們最需要的時候帶來即時的安慰與復甦。"],
+    ["詩篇 119:114", "平安安慰", "你是我藏身之處，又是我的盾牌；我甚仰望你的話語。", "在主溫暖的懷抱裡安歇，仰望祂信實的應許，心中滿有安穩盼望。"],
+    ["詩篇 119:130", "智慧引導", "你的言語一解開就發出亮光，使愚人通達。", "讀一句神的話語就像打開心靈的窗戶，讓明媚的陽光灑進心房。"],
+    ["詩篇 125:1", "信心盼望", "倚靠耶和華的人好像錫安山，永不動搖。", "扎根在主裡面的生命就像巍峨的高山，穩重、踏實、永不動搖。"],
+    ["詩篇 130:5", "信心盼望", "我等候耶和華，我的心等候；我也仰望祂的話。", "懷抱盼望仰望主的應許，黎明的曙光必定準時照亮你的生命。"],
+    ["詩篇 136:1", "感恩讚美", "你們要稱謝耶和華，因祂本為善；祂的慈愛永遠長存！", "每一天都有值得感恩的理由，因為天父的慈愛永遠長存、永不改變。"],
+    ["詩篇 139:5", "平安安慰", "你在我前後環繞我，按手在我身上。", "天父在前後左右溫柔環繞保護你，你每時每刻都在祂慈愛的看顧之下。"],
+    ["詩篇 143:8", "智慧引導", "求你使我清晨得聽你慈愛之言，因我倚靠你；求你使我知道當行的路，因我的心仰望你。", "每天清晨用禱告開啟新的一天，聆聽主慈愛的微聲，步履輕快有方向。"],
+    ["詩篇 145:9", "愛與恩典", "耶和華善待萬民；祂的慈悲覆庇祂一切所造的。", "天父的慈悲與善意如陽光普照大地，也深深覆庇著你與你的家人。"],
+    ["詩篇 145:14", "力量勇氣", "凡跌倒的，耶和華將他們扶持；凡被壓下的，將他們扶起。", "覺得疲憊或委屈時別忘了，天父正伸出雙手溫柔地把你扶起、給你力量！"],
+    ["詩篇 146:5", "信心盼望", "以雅各的神為幫助、仰望耶和華——他神的，這人便為有福！", "把盼望建立在創造天地的主身上，你就是世上最有福氣的人！"],
+    ["箴言 1:33", "平安安慰", "惟有聽從我的，必安然居住，得享安靜，不怕災禍。", "聆聽智慧的話語並安然信靠主，心靈就能享受不受驚擾的平靜安穩。"],
+    ["箴言 3:9-10", "感恩讚美", "你要以財物和一切初熟的土產尊榮耶和華。這樣，你的倉房必充滿有餘；你的酒醡有新酒盈溢。", "懷抱感恩與慷慨的心尊榮主，天父必使你的生活充滿有餘、恩典盈溢！"],
+    ["箴言 3:24", "平安安慰", "你躺下，必不懼怕；你躺臥，睡得香甜。", "把白天的掛慮交給主，今晚放心躺下，享受一夜無憂無慮的香甜好眠。"],
+    ["箴言 4:18", "生命更新", "但義人的路好像黎明的光，越照越明，直到日午。", "跟隨主走光明正道，人生就像清晨的朝陽，越照越明、充滿希望！"],
+    ["箴言 8:17", "愛與恩典", "愛我的，我也愛他；懇切尋求我的，必尋得見。", "只要你真心渴慕尋求主，祂必親自向你顯明祂滿滿的愛與智慧。"],
+    ["箴言 10:9", "平安安慰", "行正直路的，步步安穩。", "存誠實正直的心行事為人，每一步都能走得坦蕩、踏實又安穩。"],
+    ["箴言 12:25", "家庭關係", "人心憂慮，屈而不伸；一句良言，使心歡樂。", "今天對家人或朋友說一句溫暖鼓勵的話吧，一句良言能點亮對方整天的好心情！"],
+    ["箴言 13:12", "信心盼望", "所盼望的遲延未得，令人心憂；所願意的臨到，卻是生命樹。", "耐心守候心中的美好盼望，當願望在神的時間裡實現時，將帶來滿滿的生命力。"],
+    ["箴言 14:30", "生命更新", "心中安靜是肉體的生命。", "保持內心的平和與安靜，是滋養身體健康、常保精神飽滿的最好秘訣。"],
+    ["箴言 15:13", "生命更新", "心中喜樂，面帶笑容。", "讓喜樂從心底自然流露在臉上，一個真誠的微笑就是最棒的元氣保養品！"],
+    ["箴言 15:15", "感恩讚美", "心中歡暢的，常享豐筵。", "擁有一顆知足歡暢的心，平凡的家常便飯也能吃出豐盛盛宴的幸福感！"],
+    ["箴言 16:20", "信心盼望", "謹守訓言的，必得好處；倚靠耶和華的，便為有福。", "單純倚靠主的人處處蒙福，主必帶領你走上最美好的道路。"],
+    ["箴言 17:17", "家庭關係", "朋友乃時常親愛，弟兄為患難而生。", "感謝身邊在順境中分享喜樂、在困難中彼此扶持的家人與摯友。"],
+    ["箴言 21:31", "信心盼望", "馬是為打仗之日預備的；得勝乃在乎耶和華。", "盡自己最大的努力去預備，然後放心地把結果交給使人得勝的主！"],
+    ["箴言 22:4", "感恩讚美", "敬畏耶和華心存謙卑，就得富有、尊榮、生命為賞賜。", "存謙卑敬畏的心與神同行，必領受豐盛、尊榮與充滿活力的生命賞賜。"],
+    ["箴言 29:25", "平安安慰", "懼怕人的，陷入網羅；惟有倚靠耶和華的，必得安穩。", "不必過度在意別人的眼光，單單倚靠主，心裡就能享有真正的自由與安穩。"],
+    ["箴言 31:25", "力量勇氣", "能力和威儀是她的衣服；她想到日後的景況就喜笑。", "披戴從神而來的能力與自信，想到未來的日子就滿懷期待與喜笑！"],
+    ["傳道書 4:9-10", "家庭關係", "兩個人總比一個人好，因為二人勞碌同得美好的果效。若是跌倒，這人可以扶起他的同伴。", "珍惜身邊與你同行的伴侶、家人與夥伴，彼此扶持讓生命更有力量。"],
+    ["傳道書 9:7", "感恩讚美", "你只管去歡歡喜喜吃你的飯，心中快樂喝你的酒，因為神已經悅納你的作為。", "感謝天父賜下每天的飲食與平安，懷著快樂的心好好享受今天的每一刻！"],
+    ["雅歌 2:11-12", "生命更新", "因為冬天已往，雨水也止住過去了。地上百花開放，百鳥鳴叫的時候已經來到。", "寒冬已經過去，生命的春天已經來到！迎接百花盛開、充滿生機的新季節吧！"],
+    ["以賽亞書 9:6", "平安安慰", "因有一嬰孩為我們而生；有一子賜給我們。政權必擔在祂的肩頭上；祂名稱為「奇妙策士、全能的神、永在的父、和平的君」。", "耶穌是我們的奇妙策士與和平的君，將一切重擔交託在祂大能的肩頭上吧。"],
+    ["以賽亞書 25:1", "感恩讚美", "耶和華啊，你是我的神；我要尊崇你，我要稱讚你的名。因為你以忠信誠實行過奇妙的事，成就你古時所定的。", "讚美信實的主，祂過去如何成就奇妙美事，今天也必繼續在你生命中動工。"],
+    ["以賽亞書 33:2", "力量勇氣", "耶和華啊，求你施恩於我們；我們等候你。求你每早晨作我們的膀臂，遭難的時候為我們的拯救。", "每個清晨都支取主作我們剛強的膀臂，精神抖擻地迎接一整天的挑戰！"],
+    ["以賽亞書 35:3-4", "力量勇氣", "你們要使軟弱的手堅壯，無力的膝穩固。對膽怯的人說：你們要剛強，不要懼怕！看哪，你們的神必來報仇，必來施行極大的報應；祂必來拯救你們。", "鼓起勇氣、挺直腰桿！你的神正帶著大能來到你身邊親自幫助你！"],
+    ["以賽亞書 40:11", "愛與恩典", "祂必像牧人牧養自己的羊群，用膀臂聚集羊羔抱在懷中，慢慢引導那乳養小羊的。", "主如溫柔體貼的牧人，理解你的步調，慢慢引導並把你抱在溫暖懷中。"],
+    ["以賽亞書 42:16", "智慧引導", "我要引瞎子行不認識的道，領他們走不知道的路；在他們面前使黑暗變為光明，使彎曲變為平直。", "即使面對陌生的未來也不必慌張，主必親自引導，把崎嶇化為平坦大道。"],
+    ["以賽亞書 43:2", "平安安慰", "你從水中經過，我必與你同在；你趟過江河，水必不漫過你；你從火中行過，必不被燒，火焰也不著在你身上。", "無論經歷什麼樣的環境考驗，主都親自護庇你，使你平安度過！"],
+    ["以賽亞書 45:2", "力量勇氣", "我必在你前面行，修平崎嶇之地。我必打破銅門，砍斷鐵閂。", "主已經走在你的前頭為你修平道路、打開大門，只管帶著信心往前邁進！"],
+    ["以賽亞書 52:7", "感恩讚美", "那報佳音，傳平安，報好信，傳救恩的，對錫安說：你的神作王了！這人的腳登山何等佳美！", "今天也做一個傳遞好消息與平安祝福的人，讓身邊的人因你而感到溫暖！"],
+    ["以賽亞書 54:13", "家庭關係", "你的兒女都要受耶和華的教訓；你的兒女必大享平安。", "把兒女與下一代交託在神的引導之下，他們必在主愛中大享平安。"],
+    ["以賽亞書 55:8-9", "智慧引導", "耶和華說：我的意念非同你們的意念；我的道路非同你們的道路。天怎樣高過地，照樣，我的道路高過你們的道路；我的意念高過你們的意念。", "神為你預備的藍圖比我們自己想的更高更美，放心信靠祂的安排吧！"],
+    ["以賽亞書 65:24", "信心盼望", "他們尚未求告，我就應允；正說話的時候，我就垂聽。", "天父比我們更了解我們的需要，你還沒開口求告，祂已經預備好恩典了！"],
+    ["耶利米書 1:8", "力量勇氣", "你不要懼怕他們，因為我與你同在，要拯救你。這是耶和華說的。", "有主親自與你同在並作你的後盾，今天儘管勇敢自信地表達善意與真理！"],
+    ["耶利米書 15:16", "生命更新", "耶和華——萬軍之神啊，我得著你的言語就當食物吃了；你的言語是我心中的歡喜快樂。", "每天讀一句神的話語就像享用營養滿分的早餐，讓心靈充滿歡喜與活力！"],
+    ["耶利米書 29:12-13", "信心盼望", "你們要呼求我，禱告我，我就應允你們。你們尋求我，若專心尋求我，就必尋見。", "全心向天父禱告尋求，祂必垂聽應允，讓你親身經歷祂真實的同在。"],
+    ["耶利米書 32:17", "信心盼望", "主耶和華啊，你曾用大能和伸出來的膀臂創造天地，在你沒有難成的事。", "創造浩瀚宇宙的天父掌管一切，在祂字典裡永遠沒有「難成」二字！"],
+    ["耶利米書 33:3", "智慧引導", "你求告我，我就應允你，並將你所不知道、又大又難的事指示你。", "遇到想不通的難題時向主求告，祂樂意賜下你未曾想到的奇妙智慧與啟示。"],
+    ["耶利米哀歌 3:24-25", "信心盼望", "我心裡說：耶和華是我的分，因此，我要仰望祂。凡等候耶和華，心裡尋求祂的，耶和華必施恩給他。", "有主作我們生命中最珍貴的分，心裡就有了取之不盡的盼望與恩典。"],
+    ["以西結書 34:26", "感恩讚美", "我必使他們與我山的四圍成為福源，我也必叫時雨落下，必有福如甘霖而降。", "願天父使你成為身邊人的祝福源頭，並有福氣如春雨甘霖源源降下！"],
+    ["但以理書 10:19", "平安安慰", "大蒙眷愛的人哪，不要懼怕，願你平安！你總要堅強。", "你是天父「大蒙眷愛」的寶貝！領受這份從天而來的平安與剛強吧！"],
+    ["但以理書 11:32", "力量勇氣", "惟獨認識神的子民必剛強行事。", "越深認識神的大能與慈愛，我們在生活中就越能剛強果敢、充滿朝氣地行事！"],
+    ["約珥書 2:25", "生命更新", "我打發到你們中間的大軍隊，就是蝗蟲、蝻子、螞蚱、剪蟲，那些年所吃的，我要補還你們。", "過去曾失去的時光與盼望，信實的主有大能加倍補還給你，重新帶來豐收！"],
+    ["阿摩司書 5:14", "智慧引導", "你們要求善，不要求惡，就必存活。這樣，耶和華——萬軍之神必照你們所說的與你們同在。", "選擇良善、追求光明，神必喜悅並時時刻刻與你並肩同行。"],
+    ["西番雅書 3:16", "力量勇氣", "當那日，必有話向耶路撒冷說：不要懼怕！錫安哪，不要手軟！", "振作精神、不要手軟！新的一天充滿天父為你預備的美好機會與恩典。"],
+    ["哈該書 2:4", "力量勇氣", "耶和華說：所羅巴伯啊，雖然如此，你當剛強！……這地的百姓，你們都當剛強做工，因為我與你們同在。", "帶著滿滿幹勁與喜樂去完成今天的工作吧，因為主親自與你同工！"],
+    ["撒迦利亞書 8:12", "感恩讚美", "因為他們必平安撒種，葡萄樹必結果子，地土必有出產，天也必降甘露。", "在平安中辛勤撒下的每一顆愛心種子，都必在天父的甘露滋潤下結實纍纍。"],
+    ["撒迦利亞書 9:12", "信心盼望", "你們被囚而有指望的人都要轉回保障。我今日說明，我必加倍賜福給你們。", "永遠不要放棄心中的指望！主今日宣告：祂必加倍賜福給信靠祂的你！"],
+    ["瑪拉基書 3:10", "感恩讚美", "萬軍之耶和華說：你們要將當納的十分之一全然送入倉庫，使我家有糧，以此試試我，是否為你們敞開天上的窗戶，傾福與你們，甚至無處可容。", "懷抱信心與感恩的心向主敞開，天上的窗戶必為你敞開，傾倒無處可容的福氣！"],
+    ["瑪拉基書 4:2", "生命更新", "但向你們敬畏我名的人必有公義的日頭出現，其光線有醫治之能。你們必出來跳躍如圈裡的肥犢。", "公義的日頭正溫暖照耀你，帶著醫治與活力，讓你像小牛般歡快跳躍、充滿生機！"],
+    ["馬太福音 5:16", "生命更新", "你們的光也當這樣照在人前，叫他們看見你們的好行為，便將榮耀歸給你們在天上的父。", "用燦爛的微笑與溫暖的行動照亮身邊的人，讓大家感受到從天父而來的愛！"],
+    ["馬太福音 6:33", "智慧引導", "你們要先求祂的國和祂的義，這些東西都要加給你們了。", "把神放在生命的第一順位，你生活中所需的一切，天父都會細心為你預備齊全。"],
+    ["馬太福音 11:29-30", "平安安慰", "我心裡柔和謙卑，你們當負我的軛，學我的樣式；這樣，你們心裡就必得享安息。因為我的軛是容易的，我的擔子是輕省的。", "跟隨主耶穌柔和謙卑的腳步，卸下沉重的包袱，享受輕省自在的每一天。"],
+    ["馬太福音 18:20", "家庭關係", "因為無論在哪裡，有兩三個人奉我的名聚會，那裡就有我在他們中間。", "當家人或朋友同心禱告、彼此祝福時，主耶穌就在你們中間賜下溫暖的同在。"],
+    ["馬太福音 28:20", "平安安慰", "我就常與你們同在，直到世界的末了。", "主耶穌親自應許「常與你們同在」，無論何時何地，你永遠不是孤單一人！"],
+    ["馬可福音 10:27", "信心盼望", "耶穌看著他們，說：在人是不能，在神卻不然，因為神凡事都能。", "把目光從人的有限轉向神的無限大能，因為在神凡事都能！"],
+    ["路加福音 1:45", "信心盼望", "這相信的女子是有福的！因為主對她所說的話都要應驗。", "單純相信主應許的人何等有福，因為神所說的每句祝福都要在生命中應驗！"],
+    ["路加福音 2:14", "平安安慰", "在至高之處榮耀歸與神！在地上平安歸與祂所喜悅的人！", "領受從天而降的平安，願榮耀歸與神，平安喜樂常駐你與家人的心間。"],
+    ["路加福音 11:9", "信心盼望", "我又告訴你們，你們祈求，就給你們；尋找，就尋見；叩門，就給你們開門。", "帶著盼望向天父祈求、尋找與叩門，恩典的大門正為你敞開！"],
+    ["路加福音 12:7", "愛與恩典", "就是你們的頭髮，也都被數過了。不要懼怕，你們比許多麻雀還貴重！", "天父連你的每一根頭髮都細心數算過，你在祂眼中無比珍貴！"],
+    ["路加福音 18:27", "信心盼望", "耶穌說：在人所不能的事，在神卻能。", "當你覺得力不從心的時候，記得把事情交託給那位「凡事都能」的主！"],
+    ["約翰福音 1:16", "愛與恩典", "從祂豐滿的恩典裡，我們都領受了，而且恩上加恩。", "基督的恩典無窮無盡，讓我們每天都能領受「恩上加恩、力上加力」的祝福！"],
+    ["約翰福音 4:14", "生命更新", "人若喝我所賜的水就永遠不渴。我所賜的水要在他裡頭成為泉源，直湧到永生。", "主賜下的生命活水在你心裡成為湧流不息的喜樂泉源，天天清涼甘甜！"],
+    ["約翰福音 6:35", "生命更新", "耶穌說：我就是生命的糧。到我這裡來的，必定不餓；信我的，永遠不渴。", "每天親近主的話語，心靈就能得著最飽足的營養，充滿朝氣與力量。"],
+    ["約翰福音 8:32", "智慧引導", "你們必曉得真理，真理必叫你們得以自由。", "認識神的真理能解開一切煩憂與束縛，使心靈享有真正的自由與喜樂。"],
+    ["約翰福音 10:28", "平安安慰", "我又賜給他們永生；他們永不滅亡，誰也不能從我手裡把他們奪去。", "你在主耶穌大能又溫暖的掌心裡被緊緊保護著，沒有任何事物能奪去你的平安！"],
+    ["約翰福音 13:34", "家庭關係", "我賜給你們一條新命令，乃是叫你們彼此相愛；我怎樣愛你們，你們也要怎樣相愛。", "像主愛我們一樣去愛身邊的家人與朋友，讓愛在生活中流動成最美的風景。"],
+    ["約翰福音 14:1", "平安安慰", "你們心裡不要憂愁；你們信神，也當信我。", "把心中的憂愁放下來交給主，單純信靠祂，讓平靜安穩重新充滿心房。"],
+    ["約翰福音 15:9", "愛與恩典", "我愛你們，正如父愛我一樣；你們要常在我的愛裡。", "安住在主耶穌溫暖無條件的愛裡，享受被深愛、被接納的幸福感。"],
+    ["使徒行傳 1:8", "力量勇氣", "但聖靈降臨在你們身上，你們就必得著能力。", "支取從聖靈而來的清新能力，讓你今天說話有智慧、行事有朝氣！"],
+    ["使徒行傳 2:28", "感恩讚美", "你已將生命的道路指示我，必叫我因見你的面得著滿足的快樂。", "仰望主的面容就能得著最純粹、最滿足的快樂，讓笑容整天掛在臉上！"],
+    ["羅馬書 5:1", "平安安慰", "我們既因信稱義，就藉著我們的主耶穌基督得與神相和。", "因著信靠基督，我們與神之間充滿和諧與平安，心靈輕省無比。"],
+    ["羅馬書 8:1", "愛與恩典", "如今，那些在基督耶穌裡的就不定罪了。", "在基督裡不再被過去的懊悔綑綁，抬起頭迎接充滿恩典的新生活！"],
+    ["羅馬書 8:15", "愛與恩典", "你們所受的，不是奴僕的心，仍舊害怕；所受的，乃是兒子的心，因此我們呼叫：「阿爸！父！」", "你擁有天父兒女的尊貴身分，隨時可以像孩子一樣親密地呼叫「阿爸父」！"],
+    ["羅馬書 8:38-39", "愛與恩典", "因為我深信無論是死，是生，是天使，是掌權的，是有能的，是現在的事，是將來的事，是高處的，是低處的，是別的受造之物，都不能叫我們與神的愛隔絕。", "天上地下沒有任何事物能把你與神的愛隔絕，這份愛永遠堅定地屬於你！"],
+    ["羅馬書 10:13", "信心盼望", "因為「凡求告主名的，就必得救」。", "無論何時只要誠心呼求主的名，祂立刻垂聽並施行拯救與幫助。"],
+    ["羅馬書 12:10", "家庭關係", "愛弟兄，要彼此親熱；恭敬人，要彼此推讓。", "用熱情與尊重對待身邊的每一位親友，讓溫暖的人情味充滿每一天。"],
+    ["羅馬書 12:15", "家庭關係", "與喜樂的人要同樂；與哀哭的人要同哭。", "真誠分享別人的喜悅、溫柔陪伴需要安慰的朋友，讓愛成為彼此的力量。"],
+    ["羅馬書 15:4", "信心盼望", "從前所寫的聖經都是為教訓我們寫的，叫我們因聖經所生的忍耐和安慰可以得著盼望。", "每天閱讀聖經金句，從神的話語中支取源源不絕的安慰與新鮮盼望！"],
+    ["羅馬書 15:5", "家庭關係", "但願賜忍耐安慰的神叫你們彼此同心，效法基督耶穌。", "求賜安慰的神在家庭與團隊中賜下同心合一的祝福，彼此包容、攜手前進。"],
+    ["哥林多前書 1:9", "信心盼望", "神是信實的，你們原是被祂所召，好與祂兒子——我們的主耶穌基督一同得分。", "我們的神永遠信實可靠，祂呼召我們進入與基督一同得勝、一同享福的美好生命！"],
+    ["哥林多前書 3:9", "力量勇氣", "因為我們是與神同工的。", "今天你所做的每一件良善小事都不是孤軍奮戰，而是尊貴地「與神同工」！"],
+    ["哥林多前書 13:13", "愛與恩典", "如今常存的有信，有望，有愛這三樣，其中最大的是愛。", "讓信心、盼望與愛常駐心田，用愛開啟充滿陽光與微笑的一天！"],
+    ["哥林多前書 16:13", "力量勇氣", "你們務要警醒，在真道上站立得穩，要作大丈夫，要剛強。", "站穩腳步、挺起胸膛，帶著清醒的頭腦與剛強的信心迎接美好的一天！"],
+    ["哥林多後書 1:3-4", "平安安慰", "願頌讚歸與我們的主耶穌基督的父神，就是發慈悲的父，賜各樣安慰的神。我們在一切患難中，祂就安慰我們，叫我們能用神所賜的安慰去安慰那遭各樣患難的人。", "天父是賜各樣安慰的父，當我們被祂的愛溫暖後，也能成為別人的小太陽！"],
+    ["哥林多後書 3:17", "生命更新", "主的靈在哪裡，那裡就得以自由。", "有聖靈同在的地方就充滿釋放、喜樂與自由，卸下緊繃，享受輕鬆的一天！"],
+    ["哥林多後書 4:6", "生命更新", "那吩咐光從黑暗裡照出來的神，已經照在我們心裡，叫我們得知神榮耀的光顯在耶穌基督的面上。", "神榮耀的光已經照進你心裡，驅散一切陰暗，帶來滿滿的生命朝氣！"],
+    ["哥林多後書 5:7", "信心盼望", "因我們行事為人是憑著信心，不是憑著眼見。", "不被眼前的暫時限制嚇倒，憑著對天父的信心大步前行，前景一片光明！"],
+    ["哥林多後書 9:15", "感恩讚美", "感謝神，因祂有說不盡的恩賜！", "數算不盡的天父恩典就在身邊，懷抱一顆感恩的心迎接每個驚喜吧！"],
+    ["哥林多後書 13:11", "平安安慰", "還有末了的話：願弟兄們都喜樂。要作完全人；要受安慰；要同心合意；要彼此和睦。如此，仁愛和平的神必常與你們同在。", "願喜樂、安慰、同心與和睦充滿你的生活，仁愛和平的神必常與你同在！"],
+    ["加拉太書 6:2", "家庭關係", "你們各人的重擔要互相擔當，如此，就完全了基督的律法。", "一句關心的問候、一個溫暖的擁抱，就能幫身邊的人分擔重擔、傳遞基督的愛。"],
+    ["加拉太書 6:10", "愛與恩典", "所以，有了機會就當向眾人行善。", "把握今天每一個向人行善、給予鼓勵的小機會，讓世界因你多一點溫暖！"],
+    ["以弗所書 1:3", "感恩讚美", "願頌讚歸與我們主耶穌基督的父神！祂在基督裡曾賜給我們天上各樣屬靈的福氣。", "天父已經在基督裡為你預備了天上各樣豐盛的福氣，敞開心歡喜領受吧！"],
+    ["以弗所書 2:4-5", "愛與恩典", "然而，神既有豐富的憐憫，因祂愛我們的大愛，當我們死在過犯中的時候，便叫我們與基督一同活過來。", "天父用無比深厚的大愛喚醒了我們的生命，每一天都活出嶄新而蓬勃的朝氣！"],
+    ["以弗所書 3:16-17", "力量勇氣", "求祂按著祂豐盛的榮耀，藉著祂的靈，叫你們心裡的力量剛強起來，使基督因你們的信，住在你們心裡，叫你們的愛心有根有基。", "願聖靈使你裡面的力量剛強起來，心裡充滿愛心與無比的底氣！"],
+    ["以弗所書 4:2-3", "家庭關係", "凡事謙虛、溫柔、忍耐，用愛心互相寬容，用和平彼此聯絡，竭力保守聖靈所合而為一的心。", "用謙虛、溫柔與寬容經營家人和朋友的關係，讓和睦的氛圍常駐心中。"],
+    ["以弗所書 4:23-24", "生命更新", "又要將你們的心志改換一新，並且穿上新人；這新人是照著神的形像造的，有真理的仁義和聖潔。", "每天早晨為心靈換上充滿希望與仁愛的新衣，神采奕奕地迎接新的一天！"],
+    ["以弗所書 5:8", "生命更新", "從前你們是暗昧的，但如今在主裡面是光明的，行事為人就當像光明的子女。", "你是天父光明的兒女，帶著陽光般的正面能量走進人群，照亮每個角落！"],
+    ["以弗所書 5:19-20", "感恩讚美", "當用詩章、頌詞、靈歌彼此對說，口唱心和地讚美主。凡事要奉我們主耶穌基督的名常常感謝父神。", "讓心裡充滿感恩的旋律，凡事謝恩會帶給你一整天的好心情與好福氣！"],
+    ["腓立比書 2:1-2", "家庭關係", "所以在基督裡若有什麼勸勉，愛心有什麼安慰，聖靈有什麼交通，心中有什麼慈悲憐憫，你們就要意念相同，愛心相同，有一樣的心思，有一樣的意念，使我的喜樂可以滿足。", "與摯愛的家人朋友彼此體貼、同心同行，這就是人生最圓滿的喜樂。"],
+    ["腓立比書 2:13", "力量勇氣", "因為你們立志行事都是神在你們心裡運行，為要成就祂的美意。", "神正在你心裡動工，賜給你向善的渴望與執行的力量，成就祂美好的心意！"],
+    ["腓立比書 3:13-14", "力量勇氣", "我只有一件事，就是忘記背後，努力面前的，向著標竿直跑，要得神在基督耶穌裡從上面召我來得的獎賞。", "放下昨天的遺憾，集中精神、滿懷熱情地向著今天的美好目標大步奔跑！"],
+    ["腓立比書 4:5", "平安安慰", "當叫眾人知道你們謙讓的心。主已經近了。", "保持寬容謙和的好心情，主就在身邊看顧一切，沒有什麼值得煩躁的。"],
+    ["歌羅西書 1:11", "力量勇氣", "照祂榮耀的權能，得以在各樣的力上加力，好叫你們凡事歡歡喜喜地忍耐寬容。", "支取神榮耀的權能，在各項事務上「力上加力」，凡事都能歡歡喜喜地面對！"],
+    ["歌羅西書 2:6-7", "信心盼望", "你們既然接受了主基督耶穌，就當遵祂而行，在祂裡面生根建造，信心堅固，正如你們所領的教訓，感謝的心也更增長了。", "深深扎根在基督的愛裡，信心越來越堅固，感恩與喜樂也一天比一天增長！"],
+    ["歌羅西書 3:12", "家庭關係", "所以，你們既是神的選民，聖潔蒙愛的人，就要存憐憫、恩慈、謙虛、溫柔、忍耐的心。", "記住你是神聖潔蒙愛的兒女，帶著恩慈與溫柔的笑容去擁抱今天遇見的每個人。"],
+    ["歌羅西書 3:16", "智慧引導", "當用各樣的智慧，把基督的道理豐豐富富地存在心裡，用詩章、頌詞、靈歌，彼此教導，互相勸戒，心被恩感，歌頌神。", "讓神智慧的話語豐豐富富住在心裡，心被恩感，自然散發喜樂與平安的光彩！"],
+    ["歌羅西書 4:2", "智慧引導", "你們要恆切禱告，在此警醒感恩。", "保持隨時與天父對話的習慣，帶著感恩的心迎接生活中的每一個小驚喜。"],
+    ["帖撒羅尼迦前書 1:3", "信心盼望", "在神——我們的父面前，不住地記念你們因信心所做的工夫，因愛心所受的勞苦，因盼望我們主耶穌基督所存的忍耐。", "天父清清楚楚記念你憑信心與愛心所做的每一分努力，你的付出無比珍貴！"],
+    ["帖撒羅尼迦前書 3:12", "家庭關係", "又願主叫你們彼此相愛的心，並愛眾人的心都能增長，充足，如同我們愛你們一樣。", "願你心裡的愛心天天增長充足，滋潤自己也溫暖身邊的家人與朋友。"],
+    ["帖撒羅尼迦前書 5:11", "家庭關係", "所以，你們該彼此勸慰，互相建立，正如你們素常所行的。", "用正面積極的話語彼此鼓勵、互相打氣，讓身邊充滿朝氣與希望！"],
+    ["帖撒羅尼迦前書 5:23-24", "平安安慰", "願賜平安的神親自使你們全然成聖！又願你們的靈與魂與身子得蒙保守……那召你們的本是信實的，祂必成就這事。", "願賜平安的神親自保守你的靈、魂、體都健康平安，信實的主必成就這美好的祝福！"],
+    ["帖撒羅尼迦後書 2:16-17", "平安安慰", "但願我們主耶穌基督和那愛我們、開恩將永遠的安慰並美好的盼望賜給我們的父神，安慰你們的心，並且在一切善行善言上堅固你們。", "天父已經把永遠的安慰與美好的盼望賜給你，願祂堅固你今天的每句善言與善行！"],
+    ["提摩太前書 1:12", "感恩讚美", "我感謝那給我力量的我們主基督耶穌，因祂以我有忠心，派我服事祂。", "感謝主每天賜給我們健康的身體與充沛的力量，讓我們能在生活中發揮光和熱！"],
+    ["提摩太前書 4:12", "生命更新", "不可叫人小看你年輕，總要在言語、行為、愛心、信心、清潔上，都作信徒的榜樣。", "無論什麼年紀，都能在言語、愛心與信心上活出充滿朝氣的美好榜樣！"],
+    ["提摩太後書 2:1", "力量勇氣", "我兒啊，你要在基督耶穌的恩典上剛強起來。", "不是靠自己硬撐，而是在基督耶穌豐盛的恩典上「剛強起來」，充滿信心與活力！"],
+    ["提摩太後書 4:17", "力量勇氣", "惟有主站在我旁邊，加給我力量。", "無論面對什麼場面，主都穩穩站在你身旁加給你力量，安心前進吧！"],
+    ["提多書 3:4-5", "愛與恩典", "但到了神——我們救主的恩慈和祂向人所施的慈愛顯明的時候，祂便救了我們……乃是照祂的憐憫，藉著重生的洗和聖靈的更新。", "每天早晨都領受聖靈的更新，活出充滿恩慈、喜樂與朝氣的新生命！"],
+    ["腓利門書 1:7", "家庭關係", "兄弟啊，我為你的愛心，大有快樂，大得安慰，因眾聖徒的心從你得了暢快。", "願你的愛心與微笑今天也帶給家人和朋友大大的快樂、安慰與暢快！"],
+    ["希伯來書 2:18", "平安安慰", "祂自己既然被試探而受苦，就能搭救被試探的人。", "主耶穌完全體恤你心裡的感受，祂隨時伸出溫暖大能的手搭救並陪伴你。"],
+    ["希伯來書 3:14", "信心盼望", "我們若將起初確實的信心堅持到底，就在基督裡有分了。", "持守心中單純確實的信心，喜樂與平安必一路伴隨你到底！"],
+    ["希伯來書 6:19", "信心盼望", "我們有這指望，如同靈魂的錨，又堅固又牢靠。", "在主裡面的盼望就像靈魂最堅固的船錨，無論外頭風浪如何，心靈依然安穩牢靠。"],
+    ["希伯來書 10:24", "家庭關係", "又要彼此相顧，激發愛心，勉勵行善。", "多看身邊人的優點、彼此加油打氣，一起活出充滿愛心與正能量的每一天！"],
+    ["希伯來書 10:35-36", "信心盼望", "所以，你們不可丟棄勇敢的心；存這樣的心必得大賞賜。你們必須忍耐，使你們行完了神的旨意，就可以得著所應許的。", "千萬不要丟棄你裡面那顆勇敢的心！繼續懷抱盼望前行，天父的大賞賜就在前方！"],
+    ["希伯來書 13:6", "力量勇氣", "所以我們可以放膽說：主是幫助我的，我必不懼怕；人能把我怎麼樣呢？", "抬頭挺胸、放膽宣告：「主是幫助我的，我必不懼怕！」帶著這份底氣迎接今天！"],
+    ["雅各書 1:12", "信心盼望", "忍受試探的人是有福的，因為他經過試驗以後，必得生命的冠冕；這是主應許給那些愛祂之人的。", "堅持愛主、保持積極信心的你是有福的，榮耀的生命冠冕正為你預備！"],
+    ["雅各書 3:17", "智慧引導", "惟獨從上頭來的智慧，先是清潔，後是和平，溫良柔順，滿有憐憫，多結善果，沒有偏見，沒有假冒。", "求天父賜下從上頭來的和平與溫良智慧，讓我們今天處事圓融、多結善果！"],
+    ["雅各書 5:16", "家庭關係", "義人祈禱所發的力量是大有功效的。", "別忘了為自己與摯愛的家人朋友禱告，真誠的禱告帶著改變生命的大能！"],
+    ["彼得前書 1:3", "信心盼望", "願頌讚歸與我們主耶穌基督的父神！祂曾照自己的大憐憫，藉耶穌基督從死裡復活，重生了我們，叫我們有活潑的盼望。", "因著復活的基督，我們擁有「活潑的盼望」——充滿生命力、永不凋謝的盼望！"],
+    ["彼得前書 1:8", "感恩讚美", "你們雖然沒有見過祂，卻是愛祂；如今雖不得看見，卻因信祂就有說不出來、滿有榮光的大喜樂。", "因著信靠主，心裡湧出說不出來、滿有榮光的大喜樂，讓整個人都神采煥發！"],
+    ["彼得前書 4:10", "家庭關係", "各人要照所得的恩賜彼此服事，作神百般恩賜的好管家。", "天父賜給每個人獨特的優點與恩賜，今天也開心地發揮你的專長去祝福別人吧！"],
+    ["彼得前書 5:10", "力量勇氣", "那賜諸般恩典的神曾在基督裡召你們，得享祂永遠的榮耀，等你們暫受苦難之後，必要親自成全你們，堅固你們，賜力量給你們。", "賜諸般恩典的神必親自成全你、堅固你、賜力量給你，明天一定會比今天更美好！"],
+    ["彼得後書 1:2", "平安安慰", "願恩惠、平安，因你們認識神和我們主耶穌，多多地加給你們！", "領受這份飽滿的祝福：願恩惠與平安今天多多地加給你與你的全家！"],
+    ["彼得後書 3:18", "生命更新", "你們卻要在我們主——救主耶穌基督的恩典和知識上有長進。願榮耀歸給祂，從今直到永遠。阿們！", "每天在主的恩典裡進步一點點、喜樂多一點點，活出越發豐盛的生命！"],
+    ["約翰一書 1:7", "家庭關係", "我們若在光明中行，如同神在光明中，就彼此相交。", "行走在光明與真誠之中，與天父相交、與親友相愛，生活充滿陽光與溫暖！"],
+    ["約翰一書 2:17", "信心盼望", "這世界和其上的情慾都要過去，惟獨遵行神旨意的，是永遠常存。", "把心力投資在愛神與愛人這些永恆有價值的事上，生命就會無比踏實豐富。"],
+    ["約翰一書 3:18", "家庭關係", "小子們哪，我們相愛，不要只在言語和舌頭上，總要在行為和誠實上。", "今天用一個貼心的小行動向家人或朋友表達愛意吧，行動的愛最動人！"],
+    ["約翰一書 4:4", "力量勇氣", "小子們哪，你們是屬神的，並且勝了他們；因為那在你們裡面的，比那在世界上的更大。", "記住！住在你裡面的主，比世界上任何困難都更大更有能力，你必得勝有餘！"],
+    ["約翰一書 5:14", "信心盼望", "我們若照祂的旨意求什麼，祂就聽我們，這是我們向祂所存坦然無懼的心。", "帶著坦然無懼的信心向天父祈求，祂樂意垂聽並回應每一個合祂心意的禱告。"],
+    ["約翰二書 1:3", "平安安慰", "恩惠、憐憫、平安從父神和祂兒子耶穌基督在真理和愛心上必常與我們同在！", "恩惠、憐憫與平安正伴隨著真理與愛心，時時刻刻與你同在！"],
+    ["啟示錄 1:8", "信心盼望", "主神說：我是阿拉法，我是俄梅戛，是昔在、今在、以後永在的全能者。", "主是掌管開始與終結的全能者，把整年 365 天的每一步都放心交託給祂吧！"],
+    ["啟示錄 21:5", "生命更新", "坐寶座的說：看哪，我將一切都更新了！又說：你要寫上；因這些話是可信的，是真實的。", "主宣告「我將一切都更新了！」帶著全新的盼望與朝氣，迎接每一天的恩典吧！"],
+    ["啟示錄 22:13", "信心盼望", "我是阿拉法，我是俄梅戛；我是首先的，我是末後的；我是初，我是終。", "主陪伴你走過人生的每一個起點與終點，祂的信實與祝福永遠長存！"]
+  ];
+  const merged = [
+    ...allBase,
+    ...supplementPool.map(([ref, theme, text, note]) => ({ ref, theme, text, note }))
+  ];
+  const result = [];
+  for (let i = 0; i < 365; i++) {
+    const baseItem = merged[i % merged.length];
+    const cycle = Math.floor(i / merged.length);
+    const refText = cycle === 0 ? baseItem.ref : `${baseItem.ref}（默想選讀 ${cycle + 1}）`;
+    result.push({
+      day: i + 1,
+      ref: refText,
+      theme: baseItem.theme,
+      text: baseItem.text,
+      note: baseItem.note
+    });
+  }
+  return result;
+})();
+
+const THEME_SVGS = {
+  "平安安慰": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-4.5 3.5-7 7.2-7 11a7 7 0 0 0 14 0c0-3.8-2.5-7.5-7-11z"/><path d="M12 9v8M9 13h6"/></svg>`,
+  "信心盼望": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>`,
+  "智慧引導": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>`,
+  "愛與恩典": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.2-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.2 12c-2.2 4.6-9.2 9-9.2 9z"/></svg>`,
+  "力量勇氣": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 4v6c0 5-3.5 9.4-7 10-3.5-.6-7-5-7-10V6l7-4z"/><path d="M12 7v8M9 11h6"/></svg>`,
+  "感恩讚美": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.4 5.6L20 9.3l-4.2 3.9 1.1 5.8L12 16.2 7.1 19l1.1-5.8L4 9.3l5.6-.7L12 3z"/></svg>`,
+  "家庭關係": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>`,
+  "生命更新": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V10"/><path d="M12 13c-4.5 0-7-3-7-7 4 0 7 2.5 7 7z"/><path d="M12 10c4.5 0 7-3 7-7-4 0-7 2.5-7 7z"/></svg>`
+};
+
+function safeGetStorage(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val !== null ? JSON.parse(val) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeSetStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {}
+}
+
+function getDayOfYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const diff = now - start;
+  const oneDay = 1000 * 60 * 60 * 24;
+  const day = Math.floor(diff / oneDay);
+  return Math.min(365, Math.max(1, day));
+}
+
+const state = {
+  todayDay: getDayOfYear(),
+  currentDay: getDayOfYear(),
+  fontSize: safeGetStorage("bible_font_size", 25),
+  theme: safeGetStorage("bible_sanctuary_theme", "gold"),
+  favorites: safeGetStorage("bible_favorites_365", []),
+  amenDays: safeGetStorage("bible_amen_days", {}),
+  catalogFilter: "全部",
+  cardStyle: "sunshine"
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function spawnBlessingBurst(btnEl) {
+  const rect = btnEl.getBoundingClientRect();
+  const labels = ["🙏 阿們！", "☀️ 充滿力量！", "✨ 恩典滿滿！", "💛 喜樂平安！"];
+  for (let i = 0; i < 3; i++) {
+    const span = document.createElement("span");
+    span.className = "floating-blessing";
+    span.textContent = labels[(i + Math.floor(Math.random() * labels.length)) % labels.length];
+    span.style.left = (rect.left + rect.width * 0.5 + (i - 1) * 48) + "px";
+    span.style.top = (rect.top - 6) + "px";
+    span.style.animationDelay = (i * 0.08) + "s";
+    document.body.appendChild(span);
+    setTimeout(() => span.remove(), 1200);
+  }
+}
+
+function applyFontSize(size) {
+  state.fontSize = Number(size);
+  document.documentElement.style.setProperty("--font-verse", state.fontSize + "px");
+  document.documentElement.style.setProperty("--font-note", Math.round(state.fontSize * 0.74) + "px");
+  document.querySelectorAll(".font-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.size) === state.fontSize);
+  });
+  safeSetStorage("bible_font_size", state.fontSize);
+}
+
+function applyTheme(themeName) {
+  state.theme = themeName;
+  if (themeName === "gold") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", themeName);
+  }
+  document.querySelectorAll(".theme-dot").forEach(dot => {
+    dot.classList.toggle("active", dot.dataset.themeVal === themeName);
+  });
+  const metaTheme = document.getElementById("metaThemeColor");
+  if (metaTheme) {
+    metaTheme.setAttribute("content", themeName === "night" ? "#0F172A" : "#FFF7E4");
+  }
+  safeSetStorage("bible_sanctuary_theme", themeName);
+}
+
+function renderVerse(dayNum, animate = true) {
+  const safeDay = Math.min(365, Math.max(1, Number(dayNum) || 1));
+  state.currentDay = safeDay;
+  const item = BIBLE_VERSES_365[safeDay - 1] || BIBLE_VERSES_365[0];
+
+  if (animate) {
+    const card = document.getElementById("mainCard");
+    card.classList.remove("card-refresh");
+    void card.offsetWidth;
+    card.classList.add("card-refresh");
+  }
+
+  document.getElementById("dayRibbon").textContent = `DAY ${item.day}`;
+  document.getElementById("themeLabel").textContent = `☀️ ${item.theme}`;
+  document.getElementById("themeSvgBox").innerHTML = THEME_SVGS[item.theme] || THEME_SVGS["平安安慰"];
+
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+  document.getElementById("todayDateLabel").textContent =
+    safeDay === state.todayDay ? `今日精選・${dateStr}` : `年度第 ${item.day} 天・靈修選讀`;
+
+  const verseStr = String(item.text || "");
+  const firstChar = verseStr.charAt(0);
+  const restText = verseStr.slice(1);
+  document.getElementById("verseTextContainer").innerHTML =
+    `<span class="drop-cap">${firstChar}</span>${restText}`;
+
+  document.getElementById("verseRefLabel").textContent = `—— ${item.ref}`;
+  document.getElementById("devotionalText").textContent = item.note;
+
+  const amenCount = state.amenDays[item.day] || 0;
+  document.getElementById("amenCounterText").textContent =
+    amenCount > 0 ? `✨ 已憑信心領受 ${amenCount} 次阿們祝福！` : "✨ 點擊右側按鈕領受今日元氣祝福";
+
+  const isFav = state.favorites.includes(item.day);
+  const favBtn = document.getElementById("favoriteBtn");
+  favBtn.classList.toggle("favorited", isFav);
+  favBtn.innerHTML = isFav ? "❤️ 已收藏" : "🤍 收藏";
+  document.getElementById("favCountBadge").textContent = state.favorites.length;
+}
+
+function renderCatalog() {
+  const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+  const listEl = document.getElementById("catalogList");
+  const filtered = BIBLE_VERSES_365.filter(v => {
+    const matchTheme = state.catalogFilter === "全部" || v.theme === state.catalogFilter;
+    const matchKey = !keyword ||
+      v.ref.toLowerCase().includes(keyword) ||
+      v.text.toLowerCase().includes(keyword) ||
+      String(v.day).includes(keyword);
+    return matchTheme && matchKey;
+  });
+
+  listEl.innerHTML = filtered.slice(0, 120).map(v => `
+    <button class="verse-item" onclick="selectCatalogDay(${v.day})">
+      <div class="verse-item-top">
+        <span>DAY ${v.day}・${v.ref}</span>
+        <span>${v.theme}</span>
+      </div>
+      <div class="verse-item-text">${v.text}</div>
+    </button>
+  `).join("") || `<p style="text-align:center;padding:24px;color:var(--text-muted);">找不到符合條件的經文</p>`;
+}
+
+window.selectCatalogDay = function(day) {
+  renderVerse(day, true);
+  document.getElementById("catalogModal").classList.remove("open");
+  document.getElementById("favModal").classList.remove("open");
+};
+
+function renderFavorites() {
+  const listEl = document.getElementById("favList");
+  if (!state.favorites.length) {
+    listEl.innerHTML = `<p style="text-align:center;padding:32px;color:var(--text-muted);font-size:17px;">尚未收藏任何經文，點擊卡片上的「🤍 收藏」即可珍藏喜愛的金句。</p>`;
+    return;
+  }
+  listEl.innerHTML = state.favorites.map(day => {
+    const v = BIBLE_VERSES_365[day - 1];
+    return `
+      <button class="verse-item" onclick="selectCatalogDay(${v.day})">
+        <div class="verse-item-top">
+          <span>DAY ${v.day}・${v.ref}</span>
+          <span>${v.theme}</span>
+        </div>
+        <div class="verse-item-text">${v.text}</div>
+      </button>
+    `;
+  }).join("");
+}
+
+function drawArtCard() {
+  const canvas = document.getElementById("shareCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = 1080, H = 1350;
+  const item = BIBLE_VERSES_365[state.currentDay - 1];
+
+  const palettes = {
+    sunshine: {
+      bg1: "#FFF8E1", bg2: "#FFE082", bg3: "#FFCA28",
+      card: "rgba(255, 254, 249, 0.95)", border: "#F59E0B",
+      accent: "#D97706", text: "#3E2723", sub: "#6D4C41",
+      bokeh: ["rgba(255,255,255,0.68)", "rgba(255,213,79,0.48)", "rgba(255,167,38,0.3)"],
+      petal: "#FFB300"
+    },
+    meadow: {
+      bg1: "#E0F7FA", bg2: "#E8F5E9", bg3: "#C8E6C9",
+      card: "rgba(255, 255, 255, 0.95)", border: "#43A047",
+      accent: "#2E7D32", text: "#1B3B2B", sub: "#4E6E5D",
+      bokeh: ["rgba(255,255,255,0.7)", "rgba(129,212,250,0.4)", "rgba(165,214,167,0.45)"],
+      petal: "#66BB6A"
+    },
+    coral: {
+      bg1: "#FFF3E0", bg2: "#FFCCBC", bg3: "#FFAB91",
+      card: "rgba(255, 252, 250, 0.95)", border: "#E64A19",
+      accent: "#D84315", text: "#3E1F18", sub: "#6D4339",
+      bokeh: ["rgba(255,255,255,0.68)", "rgba(255,183,77,0.38)", "rgba(255,138,101,0.32)"],
+      petal: "#FF7043"
+    },
+    forest: {
+      bg1: "#F1F8E9", bg2: "#DCEDC8", bg3: "#AED581",
+      card: "rgba(255, 255, 252, 0.95)", border: "#689F38",
+      accent: "#33691E", text: "#1F3316", sub: "#4B633E",
+      bokeh: ["rgba(255,255,255,0.72)", "rgba(220,237,200,0.55)", "rgba(174,213,129,0.4)"],
+      petal: "#8BC34A"
+    }
+  };
+
+  const p = palettes[state.cardStyle] || palettes.sunshine;
+
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, p.bg1);
+  bgGrad.addColorStop(0.55, p.bg2);
+  bgGrad.addColorStop(1, p.bg3);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(W * 0.5, 190);
+  for (let i = 0; i < 16; i++) {
+    ctx.rotate(Math.PI / 8);
+    const rayGrad = ctx.createLinearGradient(0, 0, 0, 560);
+    rayGrad.addColorStop(0, "rgba(255,255,255,0.45)");
+    rayGrad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = rayGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-28, 560);
+    ctx.lineTo(28, 560);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  const circles = [
+    [140, 180, 130, p.bokeh[0]],
+    [940, 220, 150, p.bokeh[1]],
+    [120, 1150, 170, p.bokeh[2]],
+    [950, 1120, 140, p.bokeh[0]],
+    [540, 120, 110, p.bokeh[1]]
+  ];
+  circles.forEach(([x, y, r, color]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+
+  const pad = 74;
+  const cardX = pad, cardY = 110, cardW = W - pad * 2, cardH = H - 220;
+  ctx.save();
+  ctx.shadowColor = "rgba(60, 40, 15, 0.14)";
+  ctx.shadowBlur = 38;
+  ctx.shadowOffsetY = 16;
+  ctx.fillStyle = p.card;
+  roundRect(ctx, cardX, cardY, cardW, cardH, 44);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = p.border;
+  ctx.lineWidth = 4;
+  roundRect(ctx, cardX + 20, cardY + 20, cardW - 40, cardH - 40, 32);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(W / 2, 225);
+  ctx.fillStyle = p.petal;
+  ctx.beginPath();
+  ctx.arc(0, 0, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 34px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("✝", 0, 2);
+
+  for (let side of [-1, 1]) {
+    for (let k = 0; k < 4; k++) {
+      ctx.save();
+      ctx.translate(side * (58 + k * 24), 8 + k * 4);
+      ctx.rotate(side * (-0.45 + k * 0.12));
+      ctx.fillStyle = p.petal;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 16, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+
+  ctx.fillStyle = p.accent;
+  ctx.font = "bold 32px 'Noto Sans TC', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`✦  每日一句聖經・${item.theme}  ✦`, W / 2, 315);
+
+  ctx.fillStyle = p.text;
+  const verseFontSize = item.text.length > 52 ? 46 : 54;
+  ctx.font = `bold ${verseFontSize}px 'Noto Serif TC', serif`;
+  const lines = wrapChineseText(ctx, item.text, cardW - 140);
+  const lineHeight = verseFontSize * 1.62;
+  const startY = 415;
+
+  lines.forEach((line, idx) => {
+    ctx.fillText(line, W / 2, startY + idx * lineHeight);
+  });
+
+  const refY = startY + lines.length * lineHeight + 36;
+  ctx.fillStyle = p.accent;
+  ctx.font = "bold 40px 'Noto Serif TC', serif";
+  ctx.fillText(`—— ${item.ref} ——`, W / 2, refY);
+
+  const noteBoxY = Math.max(refY + 65, 895);
+  ctx.fillStyle = p.bg1;
+  roundRect(ctx, cardX + 55, noteBoxY, cardW - 110, 210, 24);
+  ctx.fill();
+
+  ctx.fillStyle = p.sub;
+  ctx.font = "500 32px 'Noto Sans TC', sans-serif";
+  const noteLines = wrapChineseText(ctx, item.note, cardW - 170).slice(0, 3);
+  noteLines.forEach((nLine, idx) => {
+    ctx.fillText(nLine, W / 2, noteBoxY + 64 + idx * 52);
+  });
+
+  ctx.fillStyle = p.accent;
+  ctx.font = "bold 28px 'Noto Sans TC', sans-serif";
+  ctx.fillText(`DAY ${item.day}・願主賜福與你同行`, W / 2, cardY + cardH - 48);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wrapChineseText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  for (const ch of text) {
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line !== "") {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function bindEvents() {
+  document.querySelectorAll(".font-btn").forEach(btn => {
+    btn.addEventListener("click", () => applyFontSize(btn.dataset.size));
+  });
+
+  document.querySelectorAll(".theme-dot").forEach(dot => {
+    dot.addEventListener("click", () => applyTheme(dot.dataset.themeVal));
+  });
+
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    const prev = state.currentDay <= 1 ? 365 : state.currentDay - 1;
+    renderVerse(prev, true);
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    const next = state.currentDay >= 365 ? 1 : state.currentDay + 1;
+    renderVerse(next, true);
+  });
+
+  document.getElementById("todayBtn").addEventListener("click", () => {
+    renderVerse(state.todayDay, true);
+    showToast("☀️ 已回到今日專屬金句");
+  });
+
+  document.getElementById("randomBtn").addEventListener("click", () => {
+    const rand = Math.floor(Math.random() * 365) + 1;
+    renderVerse(rand, true);
+  });
+
+  document.getElementById("amenBtn").addEventListener("click", (e) => {
+    state.amenDays[state.currentDay] = (state.amenDays[state.currentDay] || 0) + 1;
+    safeSetStorage("bible_amen_days", state.amenDays);
+    spawnBlessingBurst(e.currentTarget);
+    renderVerse(state.currentDay, false);
+  });
+
+  document.getElementById("favoriteBtn").addEventListener("click", () => {
+    const idx = state.favorites.indexOf(state.currentDay);
+    if (idx === -1) {
+      state.favorites.push(state.currentDay);
+      showToast("已加入我的珍藏 ❤️");
+    } else {
+      state.favorites.splice(idx, 1);
+      showToast("已取消收藏");
+    }
+    safeSetStorage("bible_favorites_365", state.favorites);
+    renderVerse(state.currentDay, false);
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const item = BIBLE_VERSES_365[state.currentDay - 1];
+    const copyStr = `【每日一句聖經・DAY ${item.day}】\n「${item.text}」—— ${item.ref}\n\n🕊️ 默想：${item.note}`;
+    try {
+      await navigator.clipboard.writeText(copyStr);
+      showToast("已複製經文與默想 📋");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = copyStr;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("已複製經文與默想 📋");
+    }
+  });
+
+  const themes = ["全部", "平安安慰", "信心盼望", "智慧引導", "愛與恩典", "力量勇氣", "感恩讚美", "家庭關係", "生命更新"];
+  document.getElementById("themeChips").innerHTML = themes.map(t =>
+    `<button class="chip-btn ${t === "全部" ? "active" : ""}" data-chip="${t}">${t}</button>`
+  ).join("");
+
+  document.querySelectorAll(".chip-btn").forEach(chip => {
+    chip.addEventListener("click", () => {
+      state.catalogFilter = chip.dataset.chip;
+      document.querySelectorAll(".chip-btn").forEach(c => c.classList.toggle("active", c === chip));
+      renderCatalog();
+    });
+  });
+
+  document.getElementById("openCatalogBtn").addEventListener("click", () => {
+    renderCatalog();
+    document.getElementById("catalogModal").classList.add("open");
+  });
+  document.getElementById("closeCatalogBtn").addEventListener("click", () => {
+    document.getElementById("catalogModal").classList.remove("open");
+  });
+  document.getElementById("searchInput").addEventListener("input", renderCatalog);
+
+  document.getElementById("openFavBtn").addEventListener("click", () => {
+    renderFavorites();
+    document.getElementById("favModal").classList.add("open");
+  });
+  document.getElementById("closeFavBtn").addEventListener("click", () => {
+    document.getElementById("favModal").classList.remove("open");
+  });
+
+  document.getElementById("shareCardBtn").addEventListener("click", () => {
+    drawArtCard();
+    document.getElementById("cardModal").classList.add("open");
+  });
+  document.getElementById("closeCardBtn").addEventListener("click", () => {
+    document.getElementById("cardModal").classList.remove("open");
+  });
+
+  document.querySelectorAll(".style-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      state.cardStyle = tab.dataset.style;
+      document.querySelectorAll(".style-tab").forEach(t => t.classList.toggle("active", t === tab));
+      drawArtCard();
+    });
+  });
+
+  document.getElementById("downloadCardBtn").addEventListener("click", () => {
+    const canvas = document.getElementById("shareCanvas");
+    const link = document.createElement("a");
+    link.download = `每日一句聖經_DAY${state.currentDay}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("圖卡已儲存至裝置 💾");
+  });
+
+  document.getElementById("nativeShareBtn").addEventListener("click", () => {
+    const canvas = document.getElementById("shareCanvas");
+    const item = BIBLE_VERSES_365[state.currentDay - 1];
+    canvas.toBlob(async blob => {
+      if (navigator.share && blob) {
+        const file = new File([blob], `每日一句聖經_DAY${item.day}.png`, { type: "image/png" });
+        try {
+          await navigator.share({
+            title: `每日一句聖經・${item.ref}`,
+            text: `「${item.text}」—— ${item.ref}`,
+            files: [file]
+          });
+          return;
+        } catch (e) {}
+      }
+      const link = document.createElement("a");
+      link.download = `每日一句聖經_DAY${item.day}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("已下載圖卡，可直接傳送給親友 📤");
+    }, "image/png");
+  });
+}
+
+applyFontSize(state.fontSize);
+applyTheme(state.theme);
+renderVerse(state.todayDay, false);
+bindEvents();
+</script>
+</body>
+</html>
