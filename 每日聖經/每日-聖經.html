@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#FFF8E7" id="metaThemeColor" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FCD34D'/%3E%3Cstop offset='100%25' stop-color='%23D97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='28' y='28' width='456' height='456' rx='88' fill='none' stroke='%23FFFBEB' stroke-width='10' stroke-opacity='0.6'/%3E%3Cpath d='M234 118h44v96h92v44h-92v136h-44V258h-92v-44h92z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FCD34D'/%3E%3Cstop offset='100%25' stop-color='%23D97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M234 118h44v96h92v44h-92v136h-44V258h-92v-44h92z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-<title>每日一句聖經｜365天朝氣晨光典藏版</title>
+<title>每日一句聖經｜365天朝氣晨光語音典藏版</title>
 <style>
   :root {
     /* 系統原生高質感字體智慧自動切換（依裝置自動挑選最美字體，零網路下載、離線秒開） */
@@ -443,6 +443,14 @@
     color: var(--text-primary);
     letter-spacing: 0.02em;
     margin-bottom: 12px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    border-radius: 12px;
+    padding: 4px 6px;
+  }
+
+  .verse-body.speaking-highlight {
+    background-color: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--accent-light);
   }
 
   .drop-cap {
@@ -461,6 +469,89 @@
     font-weight: 900;
     color: var(--accent);
     margin-bottom: 14px;
+  }
+
+  /* 語音朗讀專屬控制條 */
+  .voice-player-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--bg-base) 100%);
+    border: 1.5px solid var(--card-edge);
+  }
+
+  .voice-play-btn {
+    flex: 1;
+    height: 46px;
+    border-radius: 13px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.24);
+    transition: transform 0.15s ease, filter 0.2s ease;
+  }
+
+  .voice-play-btn:active {
+    transform: scale(0.97);
+  }
+
+  .voice-play-btn.is-speaking {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.32);
+  }
+
+  .sound-wave {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 16px;
+  }
+
+  .sound-wave span {
+    display: block;
+    width: 3px;
+    height: 6px;
+    border-radius: 2px;
+    background: #FFFFFF;
+    animation: waveBounce 0.7s ease-in-out infinite alternate;
+  }
+
+  .sound-wave span:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+  .sound-wave span:nth-child(3) { animation-delay: 0.3s; height: 10px; }
+  .sound-wave span:nth-child(4) { animation-delay: 0.45s; height: 15px; }
+
+  @keyframes waveBounce {
+    0% { transform: scaleY(0.45); }
+    100% { transform: scaleY(1.15); }
+  }
+
+  .voice-rate-btn {
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 13px;
+    border: 1.5px solid var(--card-edge);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .voice-rate-btn:active {
+    transform: scale(0.95);
   }
 
   .divider-ornament {
@@ -486,6 +577,11 @@
     border-radius: 16px;
     padding: 15px 16px;
     border-left: 5px solid var(--accent-bright);
+    transition: box-shadow 0.25s ease;
+  }
+
+  .devotional-box.speaking-highlight {
+    box-shadow: 0 0 0 2px var(--accent-light);
   }
 
   .devotional-title {
@@ -877,7 +973,7 @@
         <div class="brand-icon">✝</div>
         <div class="brand-text">
           <h1>每日一句聖經</h1>
-          <p>☀️ 365天朝氣晨光・大字護眼</p>
+          <p>☀️ 365天朝氣晨光・語音大字</p>
         </div>
       </div>
       <div class="top-actions">
@@ -915,9 +1011,15 @@
         <article class="verse-body" id="verseTextContainer"></article>
         <div class="verse-ref" id="verseRefLabel">—— 詩篇 23:1</div>
 
+        <!-- 語音朗讀控制列 -->
+        <div class="voice-player-bar" role="region" aria-label="語音朗讀控制">
+          <button class="voice-play-btn" id="voicePlayBtn">🔊 聆聽經文與默想</button>
+          <button class="voice-rate-btn" id="voiceRateBtn" title="切換朗讀語速">語速：正常</button>
+        </div>
+
         <div class="divider-ornament">✦ ☀️ ✦</div>
 
-        <div class="devotional-box">
+        <div class="devotional-box" id="devotionalBox">
           <div class="devotional-title">🕊️ 今日朝氣靈修默想</div>
           <p class="devotional-text" id="devotionalText"></p>
         </div>
@@ -1534,7 +1636,9 @@ const state = {
   favorites: safeGetStorage("bible_favorites_365", []),
   amenDays: safeGetStorage("bible_amen_days", {}),
   catalogFilter: "全部",
-  cardStyle: "sunshine"
+  cardStyle: "sunshine",
+  isSpeaking: false,
+  speechRate: safeGetStorage("bible_speech_rate", 0.92)
 };
 
 function showToast(msg) {
@@ -1542,8 +1646,124 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
+
+/* ================= 語音朗讀引擎（Web Speech API） ================= */
+function getPreferredChineseVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  // 優先挑選台灣繁體中文女聲/自然語音
+  const priorityMatchers = [
+    v => /zh[-_]TW/i.test(v.lang) && /(Meijia|HsiaoChen|HsiaoYu|Yating|Google|Natural|Premium)/i.test(v.name),
+    v => /zh[-_]TW/i.test(v.lang),
+    v => /zh[-_]HK/i.test(v.lang),
+    v => /zh/i.test(v.lang)
+  ];
+  for (const match of priorityMatchers) {
+    const found = voices.find(match);
+    if (found) return found;
+  }
+  return null;
+}
+
+function formatRefForSpeech(refStr) {
+  // 將「詩篇 23:1-2」或「約翰福音 3:16」轉換為更自然的中文口語朗讀
+  const cleanRef = refStr.replace(/（.*?）/g, "");
+  return cleanRef
+    .replace(/(\d+)\s*[:：]\s*(\d+)\s*[-–~]\s*(\d+)/g, "第$1章第$2節到第$3節")
+    .replace(/(\d+)\s*[:：]\s*(\d+)/g, "第$1章第$2節");
+}
+
+function updateVoiceUI(speaking, stage = "") {
+  state.isSpeaking = speaking;
+  const playBtn = document.getElementById("voicePlayBtn");
+  const verseBox = document.getElementById("verseTextContainer");
+  const devBox = document.getElementById("devotionalBox");
+
+  if (!playBtn) return;
+
+  if (speaking) {
+    playBtn.classList.add("is-speaking");
+    playBtn.innerHTML = `
+      <span class="sound-wave" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span>⏹️ 停止朗讀</span>
+    `;
+  } else {
+    playBtn.classList.remove("is-speaking");
+    playBtn.innerHTML = "🔊 聆聽經文與默想";
+  }
+
+  verseBox.classList.toggle("speaking-highlight", speaking && stage === "verse");
+  devBox.classList.toggle("speaking-highlight", speaking && stage === "note");
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
+  updateVoiceUI(false, "");
+}
+
+function speakCurrentVerse() {
+  if (!("speechSynthesis" in window)) {
+    showToast("您的瀏覽器暫不支援語音朗讀功能");
+    return;
+  }
+
+  if (state.isSpeaking) {
+    stopSpeech();
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const item = BIBLE_VERSES_365[state.currentDay - 1];
+  const voice = getPreferredChineseVoice();
+  const spokenRef = formatRefForSpeech(item.ref);
+
+  const utterVerse = new SpeechSynthesisUtterance(`${item.text}。${spokenRef}。`);
+  const utterNote = new SpeechSynthesisUtterance(`今日靈修默想：${item.note}`);
+
+  [utterVerse, utterNote].forEach(u => {
+    u.lang = "zh-TW";
+    u.rate = state.speechRate;
+    u.pitch = 1.02;
+    if (voice) u.voice = voice;
+  });
+
+  utterVerse.onstart = () => updateVoiceUI(true, "verse");
+  utterVerse.onerror = () => updateVoiceUI(false, "");
+
+  utterNote.onstart = () => updateVoiceUI(true, "note");
+  utterNote.onend = () => updateVoiceUI(false, "");
+  utterNote.onerror = () => updateVoiceUI(false, "");
+
+  updateVoiceUI(true, "verse");
+  window.speechSynthesis.speak(utterVerse);
+  window.speechSynthesis.speak(utterNote);
+}
+
+function updateRateButtonText() {
+  const rateBtn = document.getElementById("voiceRateBtn");
+  if (!rateBtn) return;
+  if (state.speechRate <= 0.78) {
+    rateBtn.textContent = "語速：慢速";
+  } else if (state.speechRate >= 1.1) {
+    rateBtn.textContent = "語速：稍快";
+  } else {
+    rateBtn.textContent = "語速：正常";
+  }
+}
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    getPreferredChineseVoice();
+  };
+  window.addEventListener("beforeunload", stopSpeech);
+}
+/* ================================================================ */
 
 function spawnBlessingBurst(btnEl) {
   const rect = btnEl.getBoundingClientRect();
@@ -1588,6 +1808,9 @@ function applyTheme(themeName) {
 }
 
 function renderVerse(dayNum, animate = true) {
+  if (animate) {
+    stopSpeech();
+  }
   const safeDay = Math.min(365, Math.max(1, Number(dayNum) || 1));
   state.currentDay = safeDay;
   const item = BIBLE_VERSES_365[safeDay - 1] || BIBLE_VERSES_365[0];
@@ -1872,6 +2095,24 @@ function bindEvents() {
     dot.addEventListener("click", () => applyTheme(dot.dataset.themeVal));
   });
 
+  // 語音播放與語速調整按鈕
+  document.getElementById("voicePlayBtn").addEventListener("click", speakCurrentVerse);
+
+  document.getElementById("voiceRateBtn").addEventListener("click", () => {
+    const rates = [0.75, 0.92, 1.12];
+    const labels = ["慢速（適合長輩靜聽）", "正常語速", "稍快語速"];
+    const currentIdx = rates.findIndex(r => Math.abs(r - state.speechRate) < 0.05);
+    const nextIdx = (currentIdx + 1) % rates.length;
+    state.speechRate = rates[nextIdx];
+    safeSetStorage("bible_speech_rate", state.speechRate);
+    updateRateButtonText();
+    showToast(`🔊 已切換為${labels[nextIdx]}`);
+    if (state.isSpeaking) {
+      stopSpeech();
+      speakCurrentVerse();
+    }
+  });
+
   document.getElementById("prevBtn").addEventListener("click", () => {
     const prev = state.currentDay <= 1 ? 365 : state.currentDay - 1;
     renderVerse(prev, true);
@@ -2036,6 +2277,7 @@ function bindEvents() {
 
 applyFontSize(state.fontSize);
 applyTheme(state.theme);
+updateRateButtonText();
 renderVerse(state.todayDay, false);
 bindEvents();
 </script>
