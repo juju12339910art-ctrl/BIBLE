@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>昭和懷舊投幣式星座占卜機｜工藝典藏版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --showa-red: #c92a2a;
+      --showa-red-dark: #7a1212;
+      --showa-gold: #f59f00;
+      --paper-bg: #fcf6e8;
+      --firework-tint: rgba(255, 212, 59, 0);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background: radial-gradient(ellipse at 50% 15%, #1d2951 0%, #0d1530 58%, #050814 100%);
+      color: #fff9eb;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 背景花火畫布與夜空環境光反射 */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #ambient-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 25%, var(--firework-tint) 0%, transparent 65%);
+      transition: opacity 0.25s ease-out;
+    }
+
+    /* 遠景神社鳥居與山稜剪影 */
+    .shrine-horizon {
+      position: fixed;
+      bottom: 36px;
+      left: 0;
+      right: 0;
+      height: 180px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.72;
+    }
+
+    /* 祭典提燈搖曳 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-3.2deg); }
+      50% { transform: rotate(3.2deg); }
+    }
+    .lantern {
+      transform-origin: top center;
+      animation: lanternSway 4.2s ease-in-out infinite;
+    }
+    .lantern:nth-child(2n) { animation-duration: 4.8s; animation-delay: -1.4s; }
+    .lantern:nth-child(3n) { animation-duration: 3.9s; animation-delay: -2.2s; }
+
+    /* 屋台木質吧檯桌面（帶有木紋與微光倒影） */
+    .yatai-counter {
+      background:
+        linear-gradient(180deg, rgba(255, 215, 140, 0.14) 0%, rgba(0, 0, 0, 0.45) 100%),
+        repeating-linear-gradient(
+          90deg,
+          #58361e 0px,
+          #694226 48px,
+          #4b2d18 50px,
+          #5c3920 96px
+        );
+      box-shadow:
+        inset 0 6px 14px rgba(255, 220, 165, 0.22),
+        inset 0 -10px 22px rgba(0, 0, 0, 0.75),
+        0 -8px 28px rgba(0, 0, 0, 0.65);
+      border-top: 5px solid #9c663c;
+    }
+
+    /* 昭和工藝：琺瑯紅圓筒機身與側面散熱百葉窗 */
+    .machine-red-body {
+      background:
+        radial-gradient(circle at 38% 18%, rgba(255, 255, 255, 0.28) 0%, transparent 45%),
+        linear-gradient(
+          90deg,
+          #5c0b0b 0%,
+          #9e1919 13%,
+          #d62828 28%,
+          #ff6b6b 41%,
+          #c92a2a 58%,
+          #8c1414 86%,
+          #4f0909 100%
+        );
+      box-shadow:
+        inset 0 3px 8px rgba(255, 255, 255, 0.5),
+        inset 0 -10px 18px rgba(0, 0, 0, 0.6),
+        0 24px 40px rgba(0, 0, 0, 0.72);
+    }
+
+    /* 側面百葉窗散熱孔細紋 */
+    .louver-vents {
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(35, 5, 5, 0.85) 0px,
+        rgba(35, 5, 5, 0.85) 2px,
+        rgba(255, 160, 160, 0.35) 2px,
+        rgba(255, 160, 160, 0.35) 4px
+      );
+    }
+
+    /* 高光鍍鉻金屬環 */
+    .chrome-band {
+      background: linear-gradient(
+        90deg,
+        #495057 0%,
+        #ced4da 16%,
+        #ffffff 34%,
+        #868e96 50%,
+        #f8f9fa 72%,
+        #343a40 100%
+      );
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.5),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+    }
+
+    .chrome-base {
+      background: linear-gradient(
+        90deg,
+        #343a40 0%,
+        #adb5bd 18%,
+        #ffffff 36%,
+        #6c757d 56%,
+        #e9ecef 78%,
+        #212529 100%
+      );
+      box-shadow:
+        0 16px 26px rgba(0, 0, 0, 0.78),
+        inset 0 2px 5px rgba(255, 255, 255, 0.85);
+    }
+
+    /* 博物館級立體雙層透明玻璃圓頂 */
+    .glass-dome {
+      background:
+        radial-gradient(ellipse at 30% 22%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.18) 26%, transparent 55%),
+        radial-gradient(ellipse at 74% 32%, rgba(255, 240, 200, 0.35) 0%, transparent 32%),
+        radial-gradient(circle at 50% 50%, rgba(215, 240, 255, 0.08) 55%, rgba(12, 22, 44, 0.45) 100%);
+      box-shadow:
+        inset 0 10px 22px rgba(255, 255, 255, 0.7),
+        inset -6px -8px 18px rgba(0, 15, 40, 0.45),
+        0 8px 18px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(0.6px);
+    }
+
+    /* 玻璃圓頂弧形高光帶 */
+    .glass-specular-arc {
+      position: absolute;
+      top: 10px;
+      left: 18px;
+      width: 58px;
+      height: 85px;
+      border-radius: 50%;
+      border-left: 4px solid rgba(255, 255, 255, 0.65);
+      transform: rotate(24deg);
+      pointer-events: none;
+    }
+
+    /* 昭和金色立體浮雕銘牌 */
+    .showa-plaque {
+      background: linear-gradient(135deg, #fff3bf 0%, #ffe066 45%, #fcc419 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 電木（Bakelite）紅球拉桿與回彈震動 */
+    .lever-arm {
+      transform-origin: bottom center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lever-pulled {
+      transform: rotate(40deg) scaleY(0.86);
+    }
+    @keyframes leverSpringWobble {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(-7deg); }
+      55% { transform: rotate(4deg); }
+      80% { transform: rotate(-2deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .lever-wobble {
+      animation: leverSpringWobble 0.45s ease-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 212, 59, 0.45)); }
+      50% { filter: drop-shadow(0 0 15px rgba(255, 212, 59, 0.95)); }
+    }
+    .ready-glow {
+      animation: pulseGlow 1.4s infinite ease-in-out;
+    }
+
+    /* 100日圓硬幣 3D 翻轉入槽動畫 */
+    .coin-100 {
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #e9ecef 36%, #adb5bd 76%, #495057 100%);
+      box-shadow:
+        0 7px 14px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 3px #dee2e6,
+        inset 0 0 0 5px #868e96;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .coin-100:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.06);
+    }
+    @keyframes coinInsert3D {
+      0% { transform: translateY(0) scale(1) rotateY(0deg); opacity: 1; }
+      55% { transform: translateY(-38px) scale(0.85) rotateY(160deg); opacity: 1; }
+      100% { transform: translateY(-62px) scale(0.35) rotateY(270deg); opacity: 0; }
+    }
+    .coin-inserting {
+      animation: coinInsert3D 0.48s forwards ease-in;
+    }
+
+    /* 吐出的細長捲紙籤 */
+    @keyframes dispenseScroll {
+      0% { transform: translateY(-28px) scaleY(0.2); opacity: 0; }
+      65% { transform: translateY(8px) scaleY(1.08); opacity: 1; }
+      100% { transform: translateY(0) scaleY(1); opacity: 1; }
+    }
+    .paper-roll-dispensed {
+      animation: dispenseScroll 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes scrollWiggle {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2deg) scale(1.04); }
+    }
+    .paper-roll-idle {
+      animation: scrollWiggle 1.8s infinite ease-in-out;
+    }
+
+    /* 彈珠汽水瓶氣泡上浮動畫 */
+    @keyframes ramuneBubbleRise {
+      0% { transform: translateY(0) scale(0.6); opacity: 0.95; }
+      100% { transform: translateY(-42px) scale(1.25); opacity: 0; }
+    }
+    .ramune-bubble {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      animation: ramuneBubbleRise 0.95s ease-out forwards;
+    }
+
+    /* 結籤架上的紙籤隨風輕擺 */
+    @keyframes tiedPaperBreeze {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(5deg); }
+    }
+    .tied-paper-sway {
+      transform-origin: top center;
+      animation: tiedPaperBreeze 3.2s ease-in-out infinite;
+    }
+
+    /* 工藝和紙纖維紋理與燙金框 */
+    @keyframes unrollPaper {
+      0% { transform: scaleY(0.06) scaleX(0.92); opacity: 0.15; }
+      100% { transform: scaleY(1) scaleX(1); opacity: 1; }
+    }
+    .omikuji-unroll {
+      transform-origin: top center;
+      animation: unrollPaper 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .washi-paper {
+      background-color: #fcf6e8;
+      background-image:
+        radial-gradient(rgba(180, 145, 95, 0.1) 1px, transparent 0),
+        linear-gradient(125deg, rgba(255, 255, 255, 0.55) 0%, transparent 45%, rgba(212, 175, 115, 0.18) 100%);
+      background-size: 20px 20px, 100% 100%;
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.8),
+        inset 0 0 32px rgba(205, 165, 100, 0.35);
+    }
+
+    .gold-foil-box {
+      background: linear-gradient(135deg, rgba(255, 243, 191, 0.65), rgba(252, 196, 25, 0.22));
+      border: 2px solid #d97706;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+    }
+
+    .hanko-stamp {
+      border: 2.5px solid #c92a2a;
+      color: #c92a2a;
+      transform: rotate(-8deg);
+      box-shadow: inset 0 0 0 1px rgba(201, 42, 42, 0.35);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 159, 0, 0.5); border-radius: 999px; }
+  </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+  <!-- 背景夜空與多重花火 Canvas -->
+  <canvas id="fireworks-canvas"></canvas>
+  <div id="ambient-flash"></div>
+
+  <!-- 遠景神社鳥居與山稜剪影 SVG -->
+  <div class="shrine-horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none" class="w-full h-full">
+      <!-- 遠山 -->
+      <path d="M0,220 L0,145 Q240,85 520,135 T1040,115 T1440,140 L1440,220 Z" fill="#090f24" />
+      <path d="M0,220 L0,165 Q360,120 740,160 T1440,150 L1440,220 Z" fill="#060a18" />
+      <!-- 遠處神社鳥居剪影 -->
+      <g transform="translate(165, 68) scale(0.78)" fill="#060a18">
+        <path d="M-15,12 Q75,24 165,12 L160,22 Q75,32 -10,22 Z" />
+        <rect x="5" y="34" width="140" height="8" rx="2" />
+        <rect x="26" y="20" width="12" height="115" />
+        <rect x="112" y="20" width="12" height="115" />
+        <rect x="69" y="22" width="12" height="14" />
+        <!-- 鳥居旁小石燈籠微光 -->
+        <circle cx="-18" cy="108" r="4" fill="#fcc419" opacity="0.65" />
+        <circle cx="168" cy="108" r="4" fill="#fcc419" opacity="0.65" />
+      </g>
+      <!-- 遠處祭典燈海點點 -->
+      <g fill="#ff922b" opacity="0.45">
+        <circle cx="340" cy="155" r="2.2" />
+        <circle cx="365" cy="152" r="2" />
+        <circle cx="390" cy="156" r="2.4" />
+        <circle cx="1080" cy="148" r="2.2" />
+        <circle cx="1110" cy="145" r="2.5" />
+        <circle cx="1142" cy="150" r="2" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- 頂部祭典提燈串與功能列 -->
+  <header class="relative z-20 w-full">
+    <div class="w-full overflow-hidden pt-1 pb-2 pointer-events-none">
+      <div class="max-w-5xl mx-auto px-2 flex justify-around items-start">
+        <div class="lantern flex flex-col items-center">
+          <div class="w-0.5 h-3 bg-amber-900"></div>
+          <div class="w-10 h-13 sm:w-12 sm:h-15 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-amber-600 border-y-4 border-stone-900 shadow-[0_0_20px_rgba(255,107,107,0.75)] flex items-center justify-center">
+            <span class="font-serif-tc font-black text-amber-100 text-sm sm:text-base">祭</span>
+          </div>
+        </div>
+        <div class="lantern flex flex-col items-center">
+          <div class="w-0.5 h-5 bg-amber-900"></div>
+          <div class="w-10 h-13 sm:w-12 sm:h-15 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 border-y-4 border-stone-900 shadow-[0_0_20px_rgba(255,212,59,0.75)] flex items-center justify-center">
+            <span class="font-serif-tc font-black text-red-900 text-sm sm:text-base">星</span>
+          </div>
+        </div>
+        <div class="lantern flex flex-col items-center">
+          <div class="w-0.5 h-2 bg-amber-900"></div>
+          <div class="w-10 h-13 sm:w-12 sm:h-15 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-amber-600 border-y-4 border-stone-900 shadow-[0_0_20px_rgba(255,107,107,0.75)] flex items-center justify-center">
+            <span class="font-serif-tc font-black text-amber-100 text-sm sm:text-base">占</span>
+          </div>
+        </div>
+        <div class="lantern hidden sm:flex flex-col items-center">
+          <div class="w-0.5 h-4 bg-amber-900"></div>
+          <div class="w-12 h-15 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 border-y-4 border-stone-900 shadow-[0_0_20px_rgba(255,212,59,0.75)] flex items-center justify-center">
+            <span class="font-serif-tc font-black text-red-900 text-base">開</span>
+          </div>
+        </div>
+        <div class="lantern flex flex-col items-center">
+          <div class="w-0.5 h-5 bg-amber-900"></div>
+          <div class="w-10 h-13 sm:w-12 sm:h-15 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-amber-600 border-y-4 border-stone-900 shadow-[0_0_20px_rgba(255,107,107,0.75)] flex items-center justify-center">
+            <span class="font-serif-tc font-black text-amber-100 text-sm sm:text-base">運</span>
+          </div>
+        </div>
+        <div class="lantern flex flex-col items-center">
+          <div class="w-0.5 h-3 bg-amber-900"></div>
+          <div class="w-10 h-13 sm:w-12 sm:h-15 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 border-y-4 border-stone-900 shadow-[0_0_20px_rgba(255,212,59,0.75)] flex items-center justify-center">
+            <span class="font-serif-tc font-black text-red-900 text-sm sm:text-base">福</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 標題與功能按鈕列 -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 bg-stone-950/80 border border-amber-400/45 backdrop-blur-md px-3.5 py-1.5 rounded-2xl shadow-lg">
+        <span class="text-xl sm:text-2xl">🏮</span>
+        <div>
+          <h1 class="font-serif-tc font-black text-base sm:text-lg text-amber-200 tracking-wider leading-tight">
+            昭和星座占卜機
+          </h1>
+          <p class="text-[11px] text-amber-100/75 tracking-widest">ルーレット式おみくじ器・工藝典藏</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-firework-burst" type="button"
+          class="px-3 py-2 rounded-xl bg-indigo-950/85 hover:bg-indigo-900 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md transition active:scale-95">
+          <span>🎆</span><span class="hidden sm:inline">施放煙火</span>
+        </button>
+
+        <button id="btn-tied-rack" type="button"
+          class="px-3 py-2 rounded-xl bg-stone-900/85 hover:bg-stone-800 border border-red-400/50 text-amber-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md transition active:scale-95">
+          <span>⛩️</span>
+          <span>結籤架</span>
+          <span id="tied-count" class="bg-red-700 text-amber-100 text-xs px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button id="btn-collection" type="button"
+          class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs sm:text-sm font-black flex items-center gap-1.5 shadow-md transition active:scale-95">
+          <span>📜</span>
+          <span>御守手帳</span>
+          <span id="collection-count" class="bg-red-800 text-amber-100 text-xs px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button id="btn-sound" type="button"
+          class="p-2 rounded-xl bg-stone-900/85 hover:bg-stone-800 border border-amber-300/40 text-amber-200 text-sm shadow-md transition active:scale-95"
+          aria-label="切換音效">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要遊戲互動舞台 -->
+  <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-2 flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-7">
+
+    <!-- 左側：星座選擇與操作指引 -->
+    <section class="w-full lg:w-72 order-2 lg:order-1 flex flex-col gap-3">
+      <div class="bg-stone-950/80 border-2 border-amber-400/50 rounded-2xl p-3.5 backdrop-blur-md shadow-xl">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold tracking-wider text-amber-400 flex items-center gap-1">
+            <span>✨</span> 占卜步驟指引
+          </span>
+          <span id="status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-600/90 text-white">
+            等待投幣 100円
+          </span>
+        </div>
+        <p id="instruction-text" class="text-xs sm:text-sm text-amber-50 font-medium leading-relaxed">
+          1. 點選下方或<span class="text-amber-300 font-bold">直接點擊轉盤</span>切換星座。<br>
+          2. 點擊右側<span class="text-amber-300 font-bold">「100円硬幣」</span>投入占卜機！
+        </p>
+      </div>
+
+      <!-- 12星座選擇器 -->
+      <div class="bg-stone-950/80 border border-amber-300/30 rounded-2xl p-3 backdrop-blur-md shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-amber-200">🌟 選擇你的占卜星座</span>
+          <button id="btn-random-zodiac" type="button" class="text-[11px] bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-lg transition active:scale-95">
+            🎲 隨機命運
+          </button>
+        </div>
+        <div id="zodiac-grid" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-3 gap-1.5">
+          <!-- 由 JS 動態生成12星座按鈕 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 中央：博物館級昭和懷舊投幣式星座占卜機本體 -->
+    <section class="order-1 lg:order-2 flex flex-col items-center justify-center relative my-1">
+      <div class="relative flex items-center justify-center">
+
+        <!-- 占卜機主體容器 -->
+        <div class="relative w-[285px] sm:w-[315px] flex flex-col items-center">
+
+          <!-- 1. 頂部雙層透明玻璃圓頂與可點擊 12 星座齒輪轉盤 -->
+          <div class="relative w-60 h-34 sm:w-68 sm:h-38 rounded-t-full glass-dome border-2 border-white/60 overflow-hidden flex items-end justify-center z-10"
+            title="可直接點擊轉盤上的星座扇區切換星座！">
+            <!-- 玻璃圓頂頂端金屬寶珠飾鈕 -->
+            <div class="absolute top-1.5 w-7 h-3.5 rounded-full chrome-band border border-stone-600 z-20 shadow"></div>
+            <!-- 玻璃弧形高光反光 -->
+            <div class="glass-specular-arc z-20"></div>
+
+            <!-- 旋轉星座轉盤 (SVG 齒輪刻痕與星座圖示) -->
+            <div id="roulette-wheel-wrapper" class="w-52 h-52 sm:w-60 sm:h-60 -mb-26 sm:-mb-30 rounded-full shadow-inner relative flex items-center justify-center cursor-pointer" style="transform: rotate(0deg);">
+              <svg id="roulette-svg" viewBox="0 0 220 220" class="w-full h-full drop-shadow-md">
+                <!-- 由 JS 繪製齒輪邊緣與12星座微圖示 -->
+              </svg>
+            </div>
+
+            <!-- 底部中央黃銅指針固定座 -->
+            <div class="absolute bottom-1 flex flex-col items-center z-20 pointer-events-none">
+              <div class="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[16px] border-b-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.95)]"></div>
+              <div class="w-3 h-1.5 rounded-full bg-amber-600 border border-amber-200 -mt-0.5"></div>
+            </div>
+          </div>
+
+          <!-- 2. 頸部鍍鉻金屬壓圈（含細緻螺絲鉚釘紋理） -->
+          <div class="w-64 sm:w-72 h-4.5 chrome-band rounded-full border border-stone-600 z-20 -mt-1 flex items-center justify-between px-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-stone-600 shadow-inner"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-stone-600 shadow-inner"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-stone-600 shadow-inner"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-stone-600 shadow-inner"></span>
+          </div>
+
+          <!-- 3. 昭和琺瑯紅圓筒機身 -->
+          <div class="w-60 sm:w-68 machine-red-body rounded-b-2xl pt-2.5 pb-4 px-3.5 flex flex-col items-center relative border-x-2 border-red-950">
+
+            <!-- 頂部鉚釘與側面散熱百葉窗細紋 -->
+            <div class="w-full flex items-center justify-between px-0.5 mb-1.5">
+              <div class="w-3 h-5 louver-vents rounded-sm border border-red-950/60 opacity-80"></div>
+              <div class="flex gap-2">
+                <span class="w-2 h-2 rounded-full bg-stone-200 shadow-inner border border-stone-600"></span>
+                <span class="w-2 h-2 rounded-full bg-stone-200 shadow-inner border border-stone-600"></span>
+              </div>
+              <div class="w-3 h-5 louver-vents rounded-sm border border-red-950/60 opacity-80"></div>
+            </div>
+
+            <!-- 復古金色立體浮雕琺瑯銘牌 -->
+            <div class="w-full showa-plaque border-2 border-amber-700 rounded-xl py-1.5 px-2.5 text-center mb-2.5 relative">
+              <div class="flex items-center justify-between text-[9px] font-black text-red-800 tracking-widest">
+                <span>★ 昭和レトロ ★</span>
+                <span>星座占い 100円</span>
+              </div>
+              <div class="font-serif-tc font-black text-base sm:text-lg text-stone-900 tracking-wider leading-tight my-0.5">
+                ルーレット式 おみくじ器
+              </div>
+              <!-- 昭和注意事項小貼紙 -->
+              <div class="inline-block bg-red-800 text-amber-100 text-[9px] font-bold px-2 py-0.5 rounded border border-amber-300/60 tracking-wider">
+                硬貨は一枚ずつお入れ下さい
+              </div>
+            </div>
+
+            <!-- 投幣機構與狀態顯示窗 -->
+            <div class="w-full flex items-center justify-between gap-1.5 bg-red-950/65 border border-red-300/30 rounded-xl p-2 mb-2.5 shadow-inner">
+              <!-- 左側：投幣指示燈 -->
+              <div class="flex flex-col items-center min-w-[46px]">
+                <div id="coin-lamp" class="w-4 h-4 rounded-full bg-stone-700 border-2 border-stone-400 shadow-inner transition-all duration-300"></div>
+                <span id="coin-lamp-label" class="text-[10px] text-amber-100/80 mt-1 font-bold">請投幣</span>
+              </div>
+
+              <!-- 中央：金屬導槽投幣口 -->
+              <button id="coin-slot-target" type="button"
+                class="group relative flex flex-col items-center justify-center px-2.5 py-1.5 rounded-lg chrome-band border border-stone-700 shadow-md active:scale-95 transition"
+                title="點擊投入 100 日圓硬幣">
+                <span class="text-[9px] font-black text-stone-900 tracking-tighter mb-0.5">100円投入口</span>
+                <div class="w-3.5 h-8 bg-stone-800 rounded-full border border-stone-500 p-0.5 flex items-center justify-center shadow-inner">
+                  <div class="w-1.5 h-6 bg-stone-950 rounded-full group-hover:ring-2 group-hover:ring-amber-400"></div>
+                </div>
+              </button>
+
+              <!-- 右側：當前占卜星座視窗 -->
+              <div class="flex flex-col items-center bg-stone-950/90 border border-amber-400/50 rounded-lg px-2 py-1 min-w-[68px]">
+                <span class="text-[9px] text-amber-300/80">占卜星座</span>
+                <span id="machine-selected-zodiac" class="text-xs font-black text-amber-200 mt-0.5">牡羊座 ♈</span>
+              </div>
+            </div>
+
+            <!-- 底部紙籤吐出口與鍍鉻退幣口（返却口） -->
+            <div class="w-full flex items-end justify-between gap-2 px-1">
+              <!-- 左側：御神籤吐出口 -->
+              <div class="flex-1 flex flex-col items-center">
+                <div class="text-[9px] font-bold text-amber-200/90 tracking-widest mb-1">▼ おみくじ出口 ▼</div>
+                <div class="w-full h-9 bg-stone-950 rounded-xl border-2 border-stone-400 shadow-inner flex items-center justify-center relative overflow-visible">
+                  <div class="w-4/5 h-2 bg-stone-800 rounded-full"></div>
+
+                  <!-- 吐出的細長捲紙籤（帶紅色封印腰封與編號） -->
+                  <button id="dispensed-scroll-btn" type="button"
+                    class="hidden absolute -bottom-3.5 z-30 group flex flex-col items-center focus:outline-none"
+                    title="點擊拆開你的昭和御神籤！">
+                    <div class="paper-roll-dispensed paper-roll-idle flex items-center">
+                      <div class="w-36 h-7 rounded-full bg-gradient-to-b from-[#fffdf7] via-[#f4e8ce] to-[#d6be96] border border-amber-800/70 shadow-[0_6px_16px_rgba(0,0,0,0.75)] flex items-center justify-between px-1.5 relative">
+                        <div class="w-2.5 h-5 rounded-full bg-amber-950/35 border border-amber-900/50"></div>
+                        <div class="px-2 py-0.5 bg-red-700 text-amber-50 text-[10px] font-black tracking-widest rounded-sm border border-amber-300/60 shadow-sm">
+                          封・點擊拆籤
+                        </div>
+                        <div class="w-2.5 h-5 rounded-full bg-amber-950/35 border border-amber-900/50"></div>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 右側：鍍鉻退幣口（返却口）裝飾 -->
+              <button id="btn-coin-return" type="button"
+                class="w-11 h-9 rounded-lg chrome-band border border-stone-600 flex flex-col items-center justify-center shadow-inner active:scale-95 transition"
+                title="退幣口（返却口）">
+                <span class="text-[8px] font-black text-stone-800 leading-none mb-0.5">返却口</span>
+                <div class="w-7 h-4 bg-stone-900 rounded-sm border border-stone-500 shadow-inner"></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. 底部鍍鉻重型圓形底座 -->
+          <div class="w-68 sm:w-76 h-7 chrome-base rounded-b-3xl rounded-t-md border-t border-white/85 flex items-center justify-between px-8 -mt-1 z-10">
+            <span class="w-2 h-2 rounded-full bg-stone-500/60"></span>
+            <div class="w-24 h-1.5 rounded-full bg-stone-500/40"></div>
+            <span class="w-2 h-2 rounded-full bg-stone-500/60"></span>
+          </div>
+        </div>
+
+        <!-- 右側機械拉桿組件（鍍鉻連桿關節 + 電木紅球頭） -->
+        <div class="relative -ml-3 sm:-ml-2 mt-16 flex flex-col items-center z-20">
+          <!-- 鍍鉻連桿關節座 -->
+          <div class="w-8 h-14 chrome-band rounded-r-xl border border-stone-600 shadow-md flex flex-col items-center justify-around py-1.5">
+            <div class="w-2 h-2 rounded-full bg-stone-700"></div>
+            <div class="w-3.5 h-3.5 rounded-full bg-stone-800 border border-stone-400"></div>
+            <div class="w-2 h-2 rounded-full bg-stone-700"></div>
+          </div>
+          <!-- 可拉動的鍍鉻拉桿與電木（Bakelite）光澤球頭 -->
+          <button id="lever-btn" type="button" disabled
+            class="lever-arm absolute bottom-6 left-3.5 flex flex-col items-center cursor-not-allowed disabled:opacity-75 focus:outline-none group"
+            title="投幣後點擊撥動拉桿！">
+            <div id="lever-knob" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-red-400 via-red-600 to-red-950 border-2 border-red-200/75 shadow-[0_8px_15px_rgba(0,0,0,0.65)] flex items-center justify-center transition-transform group-hover:scale-105">
+              <div class="w-4 h-3 rounded-full bg-white/65 -mt-4 -ml-3 rotate-[-25deg] blur-[0.4px]"></div>
+            </div>
+            <div class="w-3 h-20 sm:h-24 chrome-band border-x border-stone-600 -mt-1 rounded-b-md"></div>
+          </button>
+          <span id="lever-hint" class="mt-2 text-[11px] font-bold text-amber-200/75 bg-stone-950/80 px-2 py-0.5 rounded-full border border-amber-400/30">
+            拉桿
+          </span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 右側：祭典小錢包 + 屋台互動擺飾（昭和彈珠汽水 & 祈願繪馬） -->
+    <section class="w-full lg:w-72 order-3 flex flex-col gap-3">
+      <!-- 祭典零錢包投幣區 -->
+      <div class="w-full bg-stone-950/80 border-2 border-amber-400/50 rounded-2xl p-3.5 backdrop-blur-md shadow-xl flex flex-col items-center text-center">
+        <div class="flex items-center gap-1.5 text-amber-300 font-bold text-sm mb-0.5">
+          <span>👛</span>
+          <span>祭典零錢包（無限暢玩）</span>
+        </div>
+        <p class="text-xs text-amber-100/75 mb-2">點擊 <strong class="text-amber-300">100円硬幣</strong> 投入占卜機</p>
+
+        <div class="relative h-22 w-24 flex items-center justify-center my-0.5">
+          <button id="coin-btn" type="button"
+            class="coin-100 w-19 h-19 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center text-stone-800 font-serif-tc cursor-pointer relative"
+            title="點擊投入 100 日圓硬幣">
+            <span class="text-[9px] font-bold tracking-widest text-stone-600">日本国</span>
+            <span class="text-2xl font-black leading-none tracking-tight text-stone-900 my-0.5">100</span>
+            <span class="text-[9px] font-bold text-stone-600">昭和五十八年</span>
+          </button>
+        </div>
+
+        <div class="mt-1.5 text-[11px] text-amber-200/85 bg-stone-900/80 px-3 py-0.5 rounded-full border border-amber-500/25">
+          已投入枚數：<span id="coins-spent" class="font-bold text-amber-300">0</span> 枚
+        </div>
+      </div>
+
+      <!-- 屋台桌面互動擺飾：昭和玻璃彈珠汽水 & 祈願繪馬小木牌 -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <!-- 1. 昭和玻璃彈珠汽水瓶（ラムネ） -->
+        <button id="btn-ramune" type="button"
+          class="relative overflow-hidden bg-sky-950/75 hover:bg-sky-900/80 border border-sky-400/40 rounded-2xl p-2.5 backdrop-blur-md shadow-lg flex flex-col items-center text-center transition active:scale-95 group"
+          title="點擊搖晃昭和彈珠汽水！">
+          <div id="ramune-bubble-zone" class="relative w-12 h-16 flex items-center justify-center">
+            <!-- 精緻 SVG 玻璃彈珠汽水瓶 -->
+            <svg viewBox="0 0 60 90" class="w-11 h-15 drop-shadow-[0_4px_8px_rgba(56,189,248,0.45)] group-hover:rotate-6 transition-transform">
+              <defs>
+                <linearGradient id="ramuneGlass" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
+                  <stop offset="35%" stop-color="#bae6fd" stop-opacity="0.95" />
+                  <stop offset="75%" stop-color="#0284c7" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#0369a1" stop-opacity="0.95" />
+                </linearGradient>
+              </defs>
+              <!-- 瓶口綠蓋 -->
+              <rect x="21" y="4" width="18" height="7" rx="2" fill="#2f9e44" />
+              <!-- 瓶頸與玻璃彈珠 -->
+              <path d="M23,11 L37,11 L39,28 C44,32 45,38 42,43 L44,80 C44,84 40,86 30,86 C20,86 16,84 16,80 L18,43 C15,38 16,32 21,28 Z" fill="url(#ramuneGlass)" stroke="#e0f2fe" stroke-width="1.5" />
+              <!-- 瓶頸內玻璃彈珠 -->
+              <circle cx="30" cy="33" r="5.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1" />
+              <circle cx="28.5" cy="31.5" r="1.8" fill="#ffffff" />
+              <!-- 復古標籤 -->
+              <rect x="19" y="50" width="22" height="22" rx="3" fill="#fff9eb" stroke="#0284c7" stroke-width="1" />
+              <text x="30" y="60" text-anchor="middle" font-size="6.5" font-weight="900" fill="#0369a1">ラムネ</text>
+              <text x="30" y="68" text-anchor="middle" font-size="5.5" font-weight="700" fill="#c92a2a">彈珠汽水</text>
+            </svg>
+          </div>
+          <span class="text-xs font-black text-sky-200 mt-1">昭和彈珠汽水</span>
+          <span class="text-[10px] text-sky-300/75">點擊冒泡消暑</span>
+        </button>
+
+        <!-- 2. 祈願繪馬小木牌 -->
+        <button id="btn-ema" type="button"
+          class="relative bg-amber-950/75 hover:bg-amber-900/80 border border-amber-400/45 rounded-2xl p-2.5 backdrop-blur-md shadow-lg flex flex-col items-center text-center transition active:scale-95 group"
+          title="點擊寫下今日夏祭祈願繪馬！">
+          <div class="relative w-14 h-16 flex items-center justify-center">
+            <svg viewBox="0 0 80 72" class="w-14 h-14 drop-shadow-md group-hover:-rotate-6 transition-transform">
+              <!-- 紅白祈願繩結 -->
+              <path d="M40,4 Q32,12 40,18 Q48,12 40,4" fill="none" stroke="#e03131" stroke-width="2.5" />
+              <!-- 五角形木質繪馬 -->
+              <polygon points="40,14 72,30 66,66 14,66 8,30" fill="#f3d9a4" stroke="#9c663c" stroke-width="2.5" />
+              <circle cx="40" cy="22" r="2.2" fill="#7a1212" />
+              <text x="40" y="42" text-anchor="middle" font-size="11" font-weight="900" fill="#7a1212" font-family="Noto Serif TC, serif">祈願</text>
+              <text id="ema-preview-tag" x="40" y="56" text-anchor="middle" font-size="7.5" font-weight="700" fill="#5c3a21">心想事成</text>
+            </svg>
+          </div>
+          <span class="text-xs font-black text-amber-200 mt-1">祭典祈願繪馬</span>
+          <span id="ema-status-sub" class="text-[10px] text-amber-300/80">點擊寫下心願</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部屋台木質吧檯桌面 -->
+  <footer class="relative z-10 w-full h-11 sm:h-12 yatai-counter flex items-center justify-center text-amber-200/80 text-xs">
+    <span>🏮 昭和レトロ・夏祭り星座おみくじ屋台 🏮</span>
+  </footer>
+
+  <!-- ==================== 展開工藝和紙御神籤 Modal ==================== -->
+  <div id="omikuji-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="omikuji-unroll washi-paper text-stone-900 w-full max-w-md rounded-2xl border-4 border-double border-red-800 p-4 sm:p-6 relative my-auto">
+      <!-- 頂部裝飾與神社朱印 -->
+      <div class="flex items-start justify-between border-b-2 border-red-800/40 pb-3 mb-3">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="bg-red-800 text-amber-50 text-xs font-bold px-2 py-0.5 rounded">夏祭限定御神籤</span>
+            <span id="slip-zodiac" class="text-sm font-black text-red-900">牡羊座 ♈</span>
+          </div>
+          <p id="slip-number" class="text-xs text-stone-600 mt-1 font-serif-tc">第 一 番・昭和星座占卜</p>
+        </div>
+
+        <div class="hanko-stamp px-2 py-1 rounded text-xs font-serif-tc font-black leading-tight text-center">
+          星宮<br>神社
+        </div>
+      </div>
+
+      <!-- 運勢等級燙金邊框 -->
+      <div class="gold-foil-box text-center my-2.5 py-2.5 px-3 rounded-xl relative">
+        <div class="text-[11px] font-bold tracking-[0.3em] text-amber-900 mb-0.5">運勢結果</div>
+        <div id="slip-rank" class="font-serif-tc font-black text-4xl sm:text-5xl text-red-700 tracking-widest drop-shadow-sm">
+          大吉
+        </div>
+        <p id="slip-poem" class="font-serif-tc text-xs sm:text-sm text-stone-900 font-bold mt-2">
+          「夏夜尺玉照晴空，心想事成好運來。」
+        </p>
+      </div>
+
+      <!-- 三項開運指標：祭典小物、幸運色票、幸運方位 -->
+      <div class="grid grid-cols-3 gap-1.5 mb-3 text-xs">
+        <div class="bg-amber-100/85 border border-amber-700/25 rounded-xl p-2 flex flex-col items-center text-center">
+          <span id="slip-item-icon" class="text-xl mb-0.5">🎐</span>
+          <span class="text-[10px] text-stone-500 font-bold">開運小物</span>
+          <span id="slip-item-name" class="font-black text-stone-900 text-[11px] leading-tight mt-0.5">江戶金魚風鈴</span>
+        </div>
+        <div class="bg-amber-100/85 border border-amber-700/25 rounded-xl p-2 flex flex-col items-center text-center">
+          <span id="slip-color-dot" class="w-5 h-5 rounded-full border border-stone-500 shadow-inner mb-1" style="background-color:#e03131;"></span>
+          <span class="text-[10px] text-stone-500 font-bold">幸運色票</span>
+          <span id="slip-color-name" class="font-black text-stone-900 text-[11px] leading-tight mt-0.5">祭典朱紅</span>
+        </div>
+        <div class="bg-amber-100/85 border border-amber-700/25 rounded-xl p-2 flex flex-col items-center text-center">
+          <span class="text-xl mb-0.5">🧭</span>
+          <span class="text-[10px] text-stone-500 font-bold">幸運方位</span>
+          <span id="slip-direction" class="font-black text-stone-900 text-[11px] leading-tight mt-0.5">東南方</span>
+        </div>
+      </div>
+
+      <!-- 詳細運勢條目 -->
+      <div class="space-y-1.5 text-xs sm:text-sm border-t border-red-800/30 pt-2.5 mb-4">
+        <div class="flex gap-1.5">
+          <span class="font-serif-tc font-black text-red-800 shrink-0">【整體運勢】</span>
+          <span id="slip-overall" class="text-stone-800 leading-snug">如夜空綻放的尺玉煙火，光芒四射。</span>
+        </div>
+        <div class="flex gap-1.5">
+          <span class="font-serif-tc font-black text-red-800 shrink-0">【願望祈求】</span>
+          <span id="slip-wish" class="text-stone-800 leading-snug">誠心許願，不久便會有好消息傳來。</span>
+        </div>
+        <div class="flex gap-1.5">
+          <span class="font-serif-tc font-black text-red-800 shrink-0">【戀愛人際】</span>
+          <span id="slip-love" class="text-stone-800 leading-snug">在熱鬧氛圍中容易遇見契合的夥伴。</span>
+        </div>
+        <div class="flex gap-1.5">
+          <span class="font-serif-tc font-black text-red-800 shrink-0">【財運金運】</span>
+          <span id="slip-wealth" class="text-stone-800 leading-snug">小有偏財，適合品嚐屋台美食犒賞自己。</span>
+        </div>
+        <div class="flex gap-1.5">
+          <span class="font-serif-tc font-black text-red-800 shrink-0">【健康日常】</span>
+          <span id="slip-health" class="text-stone-800 leading-snug">身心舒暢，記得適時補充清涼飲品。</span>
+        </div>
+      </div>
+
+      <!-- 底部三種儀式感操作按鈕 -->
+      <div class="flex flex-col gap-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-save-slip" type="button"
+            class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1">
+            <span>🔖</span>
+            <span id="save-slip-text">收進御守手帳</span>
+          </button>
+          <button id="btn-tie-slip" type="button"
+            class="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 border border-amber-400/50 font-black text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1">
+            <span>⛩️</span>
+            <span id="tie-slip-text">繫上結籤架祈福</span>
+          </button>
+        </div>
+        <button id="btn-close-slip" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-600 text-amber-50 font-black text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1.5">
+          <span>🪙</span>
+          <span>收起並繼續占卜</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 神社結籤納奉架 Modal ==================== -->
+  <div id="tied-rack-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-stone-900 border-2 border-red-400/55 text-amber-50 w-full max-w-lg rounded-2xl p-4 sm:p-6 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-red-400/30 pb-3 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">⛩️</span>
+          <div>
+            <h2 class="font-serif-tc font-black text-lg text-amber-200">星宮神社・結籤納奉架</h2>
+            <p class="text-xs text-amber-100/70">將紙籤繫在木架上隨夏風搖曳，轉化厄運、祈求神明庇佑</p>
+          </div>
+        </div>
+        <button id="btn-close-tied-rack" type="button"
+          class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <!-- 木質結籤橫桿視覺化舞台 -->
+      <div class="relative bg-gradient-to-b from-indigo-950/90 to-stone-950 border border-amber-400/30 rounded-xl p-4 min-h-[210px] overflow-y-auto">
+        <!-- 橫向木桿 -->
+        <div class="w-full h-2.5 bg-gradient-to-r from-amber-900 via-amber-700 to-amber-900 rounded-full shadow-md mb-1"></div>
+        <div id="tied-rack-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-3 pt-1">
+          <!-- 由 JS 動態渲染繫在橫桿上的白色紙籤 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 御守手帳收藏 Modal ==================== -->
+  <div id="collection-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-stone-900 border-2 border-amber-400/60 text-amber-50 w-full max-w-lg rounded-2xl p-4 sm:p-6 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-amber-400/30 pb-3 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📜</span>
+          <div>
+            <h2 class="font-serif-tc font-black text-lg text-amber-300">夏祭御守手帳</h2>
+            <p class="text-xs text-amber-100/70">珍藏您在昭和占卜機抽到的每一份祝福</p>
+          </div>
+        </div>
+        <button id="btn-close-collection" type="button"
+          class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div id="collection-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+        <!-- 由 JS 動態渲染已收藏的紙籤 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 祈願繪馬書寫 Modal ==================== -->
+  <div id="ema-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#f4dfb6] text-stone-900 border-4 border-amber-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-amber-800/30 pb-2 mb-3">
+        <h3 class="font-serif-tc font-black text-lg text-red-900 flex items-center gap-1.5">
+          <span>🪵</span> 寫下今日祭典繪馬
+        </h3>
+        <button id="btn-close-ema" type="button" class="w-7 h-7 rounded-full bg-amber-900/15 font-bold text-stone-800">✕</button>
+      </div>
+      <p class="text-xs text-stone-700 mb-2.5">寫下您的心願，繪馬將掛在占卜機旁為您加持運勢：</p>
+      <input id="ema-input" type="text" maxlength="16" placeholder="例如：今年夏祭遇見好運！"
+        class="w-full px-3 py-2 rounded-xl bg-amber-50 border-2 border-amber-700/60 text-stone-900 font-bold text-sm focus:outline-none focus:border-red-700 mb-3" />
+      <div class="flex flex-wrap gap-1.5 mb-4">
+        <button type="button" class="ema-preset text-xs bg-amber-800/15 hover:bg-amber-800/25 px-2.5 py-1 rounded-lg font-bold text-stone-800">身體健康平安</button>
+        <button type="button" class="ema-preset text-xs bg-amber-800/15 hover:bg-amber-800/25 px-2.5 py-1 rounded-lg font-bold text-stone-800">戀愛良緣成就</button>
+        <button type="button" class="ema-preset text-xs bg-amber-800/15 hover:bg-amber-800/25 px-2.5 py-1 rounded-lg font-bold text-stone-800">財運大吉大利</button>
+      </div>
+      <button id="btn-save-ema" type="button"
+        class="w-full py-2.5 rounded-xl bg-red-700 hover:bg-red-600 text-amber-50 font-black text-sm shadow-md transition active:scale-95">
+        ✨ 掛上祈願繪馬
+      </button>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toast-box" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-stone-950/95 text-amber-200 border border-amber-400/60 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-xl whitespace-nowrap">
+      提示訊息
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================
+     * 1. Web Audio API 昭和工藝機械與祭典音效引擎
+     * ==========================================
+     */
+    class ShowaSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      // 100日圓硬幣投入與金屬滑道滾落聲
+      playCoinClink() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        const freqs = [2480, 4190, 6350, 3120];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.045);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.015, now + 0.38);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+          gain.gain.linearRampToValueAtTime(0.15 / (idx + 1), now + idx * 0.045 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + 0.5);
+        });
+      }
+
+      // 拉桿機械彈簧與連桿卡榫聲
+      playLeverPull() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        for (let i = 0; i < 5; i++) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(210 + i * 62, now + i * 0.042);
+          osc.frequency.exponentialRampToValueAtTime(85, now + i * 0.042 + 0.038);
+
+          gain.gain.setValueAtTime(0.18, now + i * 0.042);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.042 + 0.042);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.042);
+          osc.stop(now + i * 0.042 + 0.048);
+        }
+      }
+
+      // 轉盤單格「喀噠」機械齒輪棘輪聲
+      playRouletteTick(pitchFactor = 1) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(660 * pitchFactor, now);
+        osc.frequency.exponentialRampToValueAtTime(155, now + 0.026);
+
+        gain.gain.setValueAtTime(0.085, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }
+
+      // 紙籤吐出「啵！」清脆彈出聲
+      playDispensePop() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(310, now);
+        osc.frequency.exponentialRampToValueAtTime(790, now + 0.13);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      // 和紙展開沙沙聲 + 神社清鈴
+      playPaperUnroll() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        const bufferSize = this.ctx.sampleRate * 0.36;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1850, now);
+        filter.Q.setValueAtTime(1.4, now);
+
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.22, now);
+        nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        const bell = this.ctx.createOscillator();
+        const bGain = this.ctx.createGain();
+        bell.type = 'sine';
+        bell.frequency.setValueAtTime(1567.98, now + 0.08);
+        bGain.gain.setValueAtTime(0.001, now + 0.08);
+        bGain.gain.linearRampToValueAtTime(0.12, now + 0.1);
+        bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+        bell.connect(bGain);
+        bGain.connect(this.ctx.destination);
+        bell.start(now + 0.08);
+        bell.stop(now + 0.68);
+      }
+
+      // 彈珠汽水玻璃叮噹與氣泡聲
+      playRamuneClink() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        [1980, 2640].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.12, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.32);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.34);
+        });
+      }
+
+      // 遠方煙火低沉綻放聲
+      playFireworkBoom() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      }
+    }
+
+    const sound = new ShowaSoundEngine();
+
+    /**
+     * ==========================================
+     * 2. 12星座與昭和御神籤資料庫
+     * ==========================================
+     */
+    const ZODIACS = [
+      { id: 'aries', name: '牡羊座', jp: 'おひつじ', symbol: '♈', num: 1, color: '#e03131' },
+      { id: 'taurus', name: '金牛座', jp: 'おうし', symbol: '♉', num: 2, color: '#f08c00' },
+      { id: 'gemini', name: '雙子座', jp: 'ふたご', symbol: '♊', num: 3, color: '#e67700' },
+      { id: 'cancer', name: '巨蟹座', jp: 'かに', symbol: '♋', num: 4, color: '#2b8a3e' },
+      { id: 'leo', name: '獅子座', jp: 'しし', symbol: '♌', num: 5, color: '#0ca678' },
+      { id: 'virgo', name: '處女座', jp: 'おとめ', symbol: '♍', num: 6, color: '#1098ad' },
+      { id: 'libra', name: '天秤座', jp: 'てんびん', symbol: '♎', num: 7, color: '#1c7ed6' },
+      { id: 'scorpio', name: '天蠍座', jp: 'さそり', symbol: '♏', num: 8, color: '#3b5bdb' },
+      { id: 'sagittarius', name: '射手座', jp: 'いて', symbol: '♐', num: 9, color: '#7048e8' },
+      { id: 'capricorn', name: '摩羯座', jp: 'やぎ', symbol: '♑', num: 10, color: '#ae3ec9' },
+      { id: 'aquarius', name: '水瓶座', jp: 'みずがめ', symbol: '♒', num: 11, color: '#d6336c' },
+      { id: 'pisces', name: '雙魚座', jp: 'うお', symbol: '♓', num: 12, color: '#fa5252' }
+    ];
+
+    const FORTUNE_RANKS = [
+      { rank: '大吉', weight: 28, numberLabel: '第 一 番・特選大吉' },
+      { rank: '中吉', weight: 26, numberLabel: '第 三 番・招福中吉' },
+      { rank: '吉', weight: 22, numberLabel: '第 五 番・安泰之吉' },
+      { rank: '小吉', weight: 16, numberLabel: '第 八 番・和樂小吉' },
+      { rank: '末吉', weight: 8, numberLabel: '第 十一 番・漸進末吉' }
+    ];
+
+    const LUCKY_ITEMS = [
+      { icon: '🥅', name: '祭典金魚撈網' },
+      { icon: '🍎', name: '亮晶晶蘋果糖' },
+      { icon: '🎇', name: '職人線香花火' },
+      { icon: '🫧', name: '冰鎮彈珠汽水' },
+      { icon: '🎐', name: '江戶金魚風鈴' },
+      { icon: '🦊', name: '祭典白狐面具' },
+      { icon: '🍧', name: '宇治金時刨冰' },
+      { icon: '🍡', name: '三色花見糰子' }
+    ];
+
+    const LUCKY_COLORS = [
+      { name: '祭典朱紅', hex: '#e03131' },
+      { name: '花火金黃', hex: '#fcc419' },
+      { name: '彈珠琉璃藍', hex: '#228be6' },
+      { name: '抹茶翠綠', hex: '#40c057' },
+      { name: '紫陽花紫', hex: '#7950f2' },
+      { name: '桃子糖粉', hex: '#f783ac' }
+    ];
+
+    const LUCKY_DIRECTIONS = ['東南方', '正東方', '正南方', '西南方', '東北方', '正北方'];
+
+    const FORTUNE_TEXTS = {
+      '大吉': [
+        {
+          poem: '「夏夜尺玉照晴空，心想事成好運來。」',
+          overall: '運勢如盛夏夜空最燦爛的尺玉煙火，氣勢如虹，所行之事皆能迎刃而解。',
+          wish: '心中長久期盼的心願將出現轉機，大膽邁出第一步便能水到渠成。',
+          love: '魅力十足，在熱鬧的祭典或好友聚會中容易迎來令人心動的契機。',
+          wealth: '財氣亨通，偶爾請親友吃支屋台刨冰或章魚燒，福氣會加倍回流！',
+          health: '精神飽滿、活力充沛，保持愉悅心情就是最好的開運秘訣。'
+        },
+        {
+          poem: '「清風拂面鈴聲響，貴人相逢笑顏開。」',
+          overall: '如同在昭和喫茶店喝到第一口冰涼蘇打，煩惱一掃而空，好運接踵而至。',
+          wish: '順其自然便有貴人暗中相助，比預期更早達成理想目標。',
+          love: '真誠的讚美與笑容是最佳橋樑，與重要之人的默契更加深厚。',
+          wealth: '正財穩健且有意外小驚喜，適合為自己添購一件喜歡的小飾品。',
+          health: '作息規律、神清氣爽，傍晚散步吹吹夏風能帶來更多靈感。'
+        }
+      ],
+      '中吉': [
+        {
+          poem: '「提燈映水波光暖，步步踏實福自生。」',
+          overall: '運勢穩中帶旺，只要保持從容不迫的步調，每一步都能踩在好運上。',
+          wish: '雖需一點耐心等待，但結果定不會辜負您的用心準備。',
+          love: '細水長流的陪伴最動人，不妨主動分享生活中的有趣小事。',
+          wealth: '收支平衡且略有盈餘，撈金魚或射擊攤等小遊戲手氣不錯喔！',
+          health: '注意補充水分與充足睡眠，保持微笑能讓整天都神采奕奕。'
+        }
+      ],
+      '吉': [
+        {
+          poem: '「竹葉沙沙傳佳音，平凡日常藏小確幸。」',
+          overall: '平穩安泰的好日子，許多看似微小的巧合其實都是好運的伏筆。',
+          wish: '將大目標拆成小步驟執行，很快就能看見令人滿意的成果。',
+          love: '溫柔傾聽對方的想法，能讓彼此的距離在不知不覺中拉近。',
+          wealth: '理性規劃開銷，把錢花在能讓心情變好的美食與體驗上最值得。',
+          health: '適度伸展筋骨，抬頭看看夜空煙火，眼睛與心靈都會更放鬆。'
+        }
+      ],
+      '小吉': [
+        {
+          poem: '「線香花火閃微光，靜待時機花自開。」',
+          overall: '好運正在悄悄醞釀中，不急不躁、享受當下的祭典時光最為吉利。',
+          wish: '先把手邊的小事做好，時機成熟時自然會有人為你點亮明燈。',
+          love: '保持輕鬆自然的態度，不刻意討好反而能展現最真實的可愛。',
+          wealth: '適合儲蓄與整理錢包，把零錢整齊收好能提升財運磁場。',
+          health: '天熱記得多喝水，來一瓶冰涼的彈珠汽水提振精神吧！'
+        }
+      ],
+      '末吉': [
+        {
+          poem: '「雲開終見明月出，蓄勢待發迎曙光。」',
+          overall: '先苦後甘、漸入佳境的運勢，現在的累積都是為了下一次的綻放。',
+          wish: '多聽取身邊親友的建議，換個角度思考就能找到突破口；亦可將紙籤繫上結籤架祈福！',
+          love: '給彼此一點空間與體貼，真摯的心意終究會被看見。',
+          wealth: '避免衝動購物，把預算留給真正有紀念價值的事物。',
+          health: '早點休息養足精神，明天醒來又是一尾活龍！'
+        }
+      ]
+    };
+
+    /**
+     * ==========================================
+     * 3. 遊戲狀態管理與本地儲存
+     * ==========================================
+     */
+    const state = {
+      selectedZodiac: ZODIACS[0],
+      machinePhase: 'IDLE', // 'IDLE' | 'COIN_INSERTED' | 'SPINNING' | 'DISPENSED'
+      currentRotation: 0,
+      coinsSpent: 0,
+      currentSlip: null,
+      savedSlips: [],
+      tiedSlips: [],
+      emaWish: '心想事成'
+    };
+
+    try {
+      const storedSlips = localStorage.getItem('showa_omikuji_collection_v2');
+      if (storedSlips) state.savedSlips = JSON.parse(storedSlips);
+      const storedTied = localStorage.getItem('showa_omikuji_tied_v2');
+      if (storedTied) state.tiedSlips = JSON.parse(storedTied);
+      const storedEma = localStorage.getItem('showa_omikuji_ema_v2');
+      if (storedEma) state.emaWish = storedEma;
+    } catch (e) {
+      console.warn('無法讀取本地儲存紀錄', e);
+    }
+
+    const els = {
+      zodiacGrid: document.getElementById('zodiac-grid'),
+      btnRandomZodiac: document.getElementById('btn-random-zodiac'),
+      machineSelectedZodiac: document.getElementById('machine-selected-zodiac'),
+      rouletteSvg: document.getElementById('roulette-svg'),
+      rouletteWrapper: document.getElementById('roulette-wheel-wrapper'),
+      coinBtn: document.getElementById('coin-btn'),
+      coinSlotTarget: document.getElementById('coin-slot-target'),
+      btnCoinReturn: document.getElementById('btn-coin-return'),
+      coinLamp: document.getElementById('coin-lamp'),
+      coinLampLabel: document.getElementById('coin-lamp-label'),
+      coinsSpent: document.getElementById('coins-spent'),
+      leverBtn: document.getElementById('lever-btn'),
+      leverHint: document.getElementById('lever-hint'),
+      dispensedScrollBtn: document.getElementById('dispensed-scroll-btn'),
+      statusBadge: document.getElementById('status-badge'),
+      instructionText: document.getElementById('instruction-text'),
+      // Modal 紙籤
+      omikujiModal: document.getElementById('omikuji-modal'),
+      slipZodiac: document.getElementById('slip-zodiac'),
+      slipNumber: document.getElementById('slip-number'),
+      slipRank: document.getElementById('slip-rank'),
+      slipPoem: document.getElementById('slip-poem'),
+      slipItemIcon: document.getElementById('slip-item-icon'),
+      slipItemName: document.getElementById('slip-item-name'),
+      slipColorDot: document.getElementById('slip-color-dot'),
+      slipColorName: document.getElementById('slip-color-name'),
+      slipDirection: document.getElementById('slip-direction'),
+      slipOverall: document.getElementById('slip-overall'),
+      slipWish: document.getElementById('slip-wish'),
+      slipLove: document.getElementById('slip-love'),
+      slipWealth: document.getElementById('slip-wealth'),
+      slipHealth: document.getElementById('slip-health'),
+      btnSaveSlip: document.getElementById('btn-save-slip'),
+      saveSlipText: document.getElementById('save-slip-text'),
+      btnTieSlip: document.getElementById('btn-tie-slip'),
+      tieSlipText: document.getElementById('tie-slip-text'),
+      btnCloseSlip: document.getElementById('btn-close-slip'),
+      // 結籤架
+      btnTiedRack: document.getElementById('btn-tied-rack'),
+      tiedCount: document.getElementById('tied-count'),
+      tiedRackModal: document.getElementById('tied-rack-modal'),
+      tiedRackGrid: document.getElementById('tied-rack-grid'),
+      btnCloseTiedRack: document.getElementById('btn-close-tied-rack'),
+      // 收藏手帳
+      btnCollection: document.getElementById('btn-collection'),
+      collectionCount: document.getElementById('collection-count'),
+      collectionModal: document.getElementById('collection-modal'),
+      collectionList: document.getElementById('collection-list'),
+      btnCloseCollection: document.getElementById('btn-close-collection'),
+      // 彈珠汽水與祈願繪馬
+      btnRamune: document.getElementById('btn-ramune'),
+      ramuneBubbleZone: document.getElementById('ramune-bubble-zone'),
+      btnEma: document.getElementById('btn-ema'),
+      emaPreviewTag: document.getElementById('ema-preview-tag'),
+      emaStatusSub: document.getElementById('ema-status-sub'),
+      emaModal: document.getElementById('ema-modal'),
+      emaInput: document.getElementById('ema-input'),
+      btnSaveEma: document.getElementById('btn-save-ema'),
+      btnCloseEma: document.getElementById('btn-close-ema'),
+      // 音效與花火按鈕
+      btnSound: document.getElementById('btn-sound'),
+      btnFireworkBurst: document.getElementById('btn-firework-burst'),
+      ambientFlash: document.getElementById('ambient-flash'),
+      toastBox: document.getElementById('toast-box'),
+      toastMsg: document.getElementById('toast-msg')
+    };
+
+    function showToast(message) {
+      els.toastMsg.textContent = message;
+      els.toastBox.classList.remove('opacity-0');
+      els.toastBox.classList.add('opacity-100');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        els.toastBox.classList.remove('opacity-100');
+        els.toastBox.classList.add('opacity-0');
+      }, 2300);
+    }
+
+    function selectZodiac(zodiacObj, playTick = true) {
+      if (state.machinePhase === 'SPINNING') return;
+      state.selectedZodiac = zodiacObj;
+      els.machineSelectedZodiac.textContent = `${zodiacObj.name} ${zodiacObj.symbol}`;
+      renderZodiacButtons();
+
+      // 若處於閒置狀態，將轉盤平滑轉向對應星座
+      if (state.machinePhase === 'IDLE') {
+        const idx = ZODIACS.findIndex((z) => z.id === zodiacObj.id);
+        const targetAngle = (180 - idx * 30 + 360) % 360;
+        state.currentRotation = targetAngle;
+        els.rouletteWrapper.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+        els.rouletteWrapper.style.transform = `rotate(${targetAngle}deg)`;
+        setTimeout(() => {
+          els.rouletteWrapper.style.transition = 'none';
+        }, 460);
+      }
+
+      if (playTick) sound.playRouletteTick(1.35);
+      updateMachineUI();
+    }
+
+    /**
+     * ==========================================
+     * 4. 繪製12星座按鈕與立體齒輪刻痕轉盤
+     * ==========================================
+     */
+    function renderZodiacButtons() {
+      els.zodiacGrid.innerHTML = '';
+      ZODIACS.forEach((z) => {
+        const isSelected = state.selectedZodiac.id === z.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-1.5 px-1 rounded-xl text-xs font-bold flex flex-col items-center justify-center border transition active:scale-95 ${
+          isSelected
+            ? 'bg-amber-400 text-stone-950 border-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.65)]'
+            : 'bg-stone-900/80 hover:bg-stone-800 text-amber-100 border-stone-700'
+        }`;
+        btn.innerHTML = `<span class="text-sm leading-none">${z.symbol}</span><span class="mt-0.5 text-[11px]">${z.name}</span>`;
+        btn.addEventListener('click', () => selectZodiac(z, true));
+        els.zodiacGrid.appendChild(btn);
+      });
+    }
+
+    function renderRouletteSVG() {
+      const cx = 110;
+      const cy = 110;
+      const outerR = 104;
+      const innerR = 96;
+
+      // 繪製外圈立體齒輪刻痕（36齒）
+      let gearTeeth = '';
+      for (let t = 0; t < 36; t++) {
+        const angle = (t * 10 * Math.PI) / 180;
+        const x1 = cx + innerR * Math.cos(angle);
+        const y1 = cy + innerR * Math.sin(angle);
+        const x2 = cx + outerR * Math.cos(angle);
+        const y2 = cy + outerR * Math.sin(angle);
+        gearTeeth += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#92400e" stroke-width="2.2" />`;
+      }
+
+      let svgHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${outerR}" fill="#f59f00" stroke="#78350f" stroke-width="2" />
+        ${gearTeeth}
+        <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="#fff9eb" stroke="#b45309" stroke-width="2.5" />
+        <circle cx="${cx}" cy="${cy}" r="60" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 2" />
+      `;
+
+      const sliceAngle = 360 / 12;
+      ZODIACS.forEach((z, i) => {
+        const startDeg = i * sliceAngle - 90 - sliceAngle / 2;
+        const endDeg = startDeg + sliceAngle;
+        const startRad = (startDeg * Math.PI) / 180;
+        const endRad = (endDeg * Math.PI) / 180;
+
+        const x1 = cx + innerR * Math.cos(startRad);
+        const y1 = cy + innerR * Math.sin(startRad);
+        const x2 = cx + innerR * Math.cos(endRad);
+        const y2 = cy + innerR * Math.sin(endRad);
+
+        const fill = i % 2 === 0 ? '#fff3bf' : '#ffe8cc';
+        svgHTML += `<path data-zodiac-id="${z.id}" class="roulette-slice cursor-pointer hover:opacity-85" d="M ${cx} ${cy} L ${x1} ${y1} A ${innerR} ${innerR} 0 0 1 ${x2} ${y2} Z" fill="${fill}" stroke="#d97706" stroke-width="1"/>`;
+
+        const midDeg = i * sliceAngle - 90;
+        const midRad = (midDeg * Math.PI) / 180;
+        const tx = cx + 77 * Math.cos(midRad);
+        const ty = cy + 77 * Math.sin(midRad);
+        const nx = cx + 46 * Math.cos(midRad);
+        const ny = cy + 46 * Math.sin(midRad);
+
+        svgHTML += `
+          <g pointer-events="none" transform="translate(${tx}, ${ty}) rotate(${midDeg + 90})">
+            <text x="0" y="-3" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="900" fill="${z.color}">${z.symbol}</text>
+            <text x="0" y="7" text-anchor="middle" dominant-baseline="middle" font-size="6.2" font-weight="900" fill="#49280a">${z.name}</text>
+            <text x="0" y="14" text-anchor="middle" dominant-baseline="middle" font-size="4.6" font-weight="700" fill="#8c4a12">${z.jp}</text>
+          </g>
+          <g pointer-events="none" transform="translate(${nx}, ${ny}) rotate(${midDeg + 90})">
+            <text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="8" font-weight="900" fill="#c92a2a">${z.num}</text>
+          </g>
+        `;
+      });
+
+      // 中心昭和紅黃銅軸蓋
+      svgHTML += `
+        <circle cx="${cx}" cy="${cy}" r="25" fill="#c92a2a" stroke="#f59f00" stroke-width="3" />
+        <circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="#ffd43b" stroke-width="1" stroke-dasharray="2 2" />
+        <circle cx="${cx}" cy="${cy}" r="8" fill="#f8f9fa" stroke="#495057" stroke-width="2" />
+      `;
+      els.rouletteSvg.innerHTML = svgHTML;
+
+      // 允許直接點擊轉盤上的星座扇區切換星座
+      els.rouletteSvg.querySelectorAll('.roulette-slice').forEach((pathEl) => {
+        pathEl.addEventListener('click', () => {
+          const zId = pathEl.getAttribute('data-zodiac-id');
+          const found = ZODIACS.find((item) => item.id === zId);
+          if (found) {
+            selectZodiac(found, true);
+            showToast(`✨ 已切換占卜星座為「${found.name} ${found.symbol}」`);
+          }
+        });
+      });
+    }
+
+    /**
+     * ==========================================
+     * 5. 占卜機核心互動流程
+     * ==========================================
+     */
+    function updateMachineUI() {
+      els.coinsSpent.textContent = state.coinsSpent;
+      els.collectionCount.textContent = state.savedSlips.length;
+      els.tiedCount.textContent = state.tiedSlips.length;
+      els.emaPreviewTag.textContent = state.emaWish.slice(0, 6);
+      els.emaStatusSub.textContent = `「${state.emaWish}」`;
+
+      if (state.machinePhase === 'IDLE') {
+        els.coinLamp.className = 'w-4 h-4 rounded-full bg-stone-700 border-2 border-stone-400 shadow-inner transition-all';
+        els.coinLampLabel.textContent = '請投幣';
+        els.coinLampLabel.className = 'text-[10px] text-amber-100/80 mt-1 font-bold';
+
+        els.leverBtn.disabled = true;
+        els.leverBtn.classList.add('cursor-not-allowed', 'disabled:opacity-75');
+        els.leverBtn.classList.remove('cursor-pointer', 'ready-glow');
+        els.leverHint.textContent = '拉桿';
+        els.leverHint.className = 'mt-2 text-[11px] font-bold text-amber-200/75 bg-stone-950/80 px-2 py-0.5 rounded-full border border-amber-400/30';
+
+        els.dispensedScrollBtn.classList.add('hidden');
+        els.coinBtn.disabled = false;
+
+        els.statusBadge.textContent = '等待投幣 100円';
+        els.statusBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-600/90 text-white';
+        els.instructionText.innerHTML = `1. 目前占卜星座：<span class="text-amber-300 font-bold">${state.selectedZodiac.name} ${state.selectedZodiac.symbol}</span>（可直接點擊轉盤切換）。<br>2. 點擊右側<span class="text-amber-300 font-bold">「100円硬幣」</span>投入機器！`;
+      } else if (state.machinePhase === 'COIN_INSERTED') {
+        els.coinLamp.className = 'w-4 h-4 rounded-full bg-emerald-400 border-2 border-emerald-100 shadow-[0_0_12px_#34d399] transition-all';
+        els.coinLampLabel.textContent = '已投幣 OK';
+        els.coinLampLabel.className = 'text-[10px] text-emerald-300 mt-1 font-black';
+
+        els.leverBtn.disabled = false;
+        els.leverBtn.classList.remove('cursor-not-allowed', 'disabled:opacity-75');
+        els.leverBtn.classList.add('cursor-pointer', 'ready-glow');
+        els.leverHint.textContent = '點我拉動！';
+        els.leverHint.className = 'mt-2 text-[11px] font-black text-stone-950 bg-amber-400 px-2.5 py-0.5 rounded-full shadow animate-bounce';
+
+        els.coinBtn.disabled = true;
+
+        els.statusBadge.textContent = '請撥動右側拉桿！';
+        els.statusBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-stone-950';
+        els.instructionText.innerHTML = `叮咚！100円硬幣已就位。<br>請點擊右側的<span class="text-amber-300 font-bold">「電木紅球拉桿」</span>啟動星座轉盤！`;
+      } else if (state.machinePhase === 'SPINNING') {
+        els.leverBtn.disabled = true;
+        els.leverBtn.classList.remove('ready-glow');
+        els.leverHint.textContent = '占卜中...';
+        els.leverHint.className = 'mt-2 text-[11px] font-bold text-amber-200 bg-stone-950/80 px-2 py-0.5 rounded-full';
+
+        els.statusBadge.textContent = '星座轉盤旋轉中...';
+        els.statusBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-stone-950';
+        els.instructionText.innerHTML = `喀啦喀啦喀啦——<br>玻璃圓頂內的<span class="text-amber-300 font-bold">星座齒輪轉盤</span>正在感應夏夜運勢！`;
+      } else if (state.machinePhase === 'DISPENSED') {
+        els.dispensedScrollBtn.classList.remove('hidden');
+        els.statusBadge.textContent = '御神籤已吐出！';
+        els.statusBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-stone-950';
+        els.instructionText.innerHTML = `啵！帶紅色封條的細長捲紙籤已吐出！<br>快點擊占卜機下方的<span class="text-amber-300 font-bold">「封・點擊拆籤」</span>展開！`;
+      }
+    }
+
+    function handleInsertCoin() {
+      if (state.machinePhase !== 'IDLE') {
+        if (state.machinePhase === 'COIN_INSERTED') {
+          showToast('已經投幣囉！請撥動右側電木紅球拉桿～');
+        } else if (state.machinePhase === 'DISPENSED') {
+          showToast('請先點擊下方吐出的捲紙籤拆開查看喔！');
+        }
+        return;
+      }
+
+      sound.playCoinClink();
+      els.coinBtn.classList.add('coin-inserting');
+
+      setTimeout(() => {
+        els.coinBtn.classList.remove('coin-inserting');
+        state.coinsSpent += 1;
+        state.machinePhase = 'COIN_INSERTED';
+        updateMachineUI();
+      }, 450);
+    }
+
+    function handlePullLever() {
+      if (state.machinePhase !== 'COIN_INSERTED') return;
+
+      state.machinePhase = 'SPINNING';
+      updateMachineUI();
+      sound.playLeverPull();
+
+      els.leverBtn.classList.add('lever-pulled');
+      setTimeout(() => {
+        els.leverBtn.classList.remove('lever-pulled');
+        els.leverBtn.classList.add('lever-wobble');
+        setTimeout(() => els.leverBtn.classList.remove('lever-wobble'), 460);
+      }, 360);
+
+      const targetIndex = ZODIACS.findIndex((z) => z.id === state.selectedZodiac.id);
+      const sliceAngle = 360 / 12;
+      const targetStopAngle = (180 - targetIndex * sliceAngle + 360) % 360;
+      const extraSpins = (5 + Math.floor(Math.random() * 2)) * 360;
+      const startRotation = state.currentRotation;
+      const currentMod = ((startRotation % 360) + 360) % 360;
+      const deltaAngle = extraSpins + ((targetStopAngle - currentMod + 360) % 360);
+      const finalRotation = startRotation + deltaAngle;
+
+      const duration = 3000;
+      const startTime = performance.now();
+      let lastTickStep = Math.floor(startRotation / 30);
+
+      function animateWheel(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3.3);
+        const currentAngle = startRotation + deltaAngle * easeOut;
+
+        els.rouletteWrapper.style.transform = `rotate(${currentAngle}deg)`;
+
+        const currentTickStep = Math.floor(currentAngle / 30);
+        if (currentTickStep !== lastTickStep) {
+          lastTickStep = currentTickStep;
+          sound.playRouletteTick(0.9 + (1 - progress) * 0.45);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateWheel);
+        } else {
+          state.currentRotation = finalRotation;
+          generateOmikujiResult();
+          setTimeout(() => {
+            sound.playDispensePop();
+            state.machinePhase = 'DISPENSED';
+            updateMachineUI();
+          }, 220);
+        }
+      }
+
+      requestAnimationFrame(animateWheel);
+    }
+
+    function generateOmikujiResult() {
+      const totalWeight = FORTUNE_RANKS.reduce((acc, r) => acc + r.weight, 0);
+      let rand = Math.random() * totalWeight;
+      let chosenRankObj = FORTUNE_RANKS[0];
+      for (const r of FORTUNE_RANKS) {
+        if (rand < r.weight) {
+          chosenRankObj = r;
+          break;
+        }
+        rand -= r.weight;
+      }
+
+      const pool = FORTUNE_TEXTS[chosenRankObj.rank];
+      const textData = pool[Math.floor(Math.random() * pool.length)];
+      const item = LUCKY_ITEMS[Math.floor(Math.random() * LUCKY_ITEMS.length)];
+      const color = LUCKY_COLORS[Math.floor(Math.random() * LUCKY_COLORS.length)];
+      const direction = LUCKY_DIRECTIONS[Math.floor(Math.random() * LUCKY_DIRECTIONS.length)];
+
+      state.currentSlip = {
+        id: Date.now(),
+        zodiacName: state.selectedZodiac.name,
+        zodiacSymbol: state.selectedZodiac.symbol,
+        rank: chosenRankObj.rank,
+        numberLabel: chosenRankObj.numberLabel,
+        poem: textData.poem,
+        overall: textData.overall,
+        wish: textData.wish,
+        love: textData.love,
+        wealth: textData.wealth,
+        health: textData.health,
+        itemIcon: item.icon,
+        itemName: item.name,
+        colorName: color.name,
+        colorHex: color.hex,
+        direction,
+        saved: false,
+        tied: false
+      };
+    }
+
+    function openSlipModal(slip, isViewOnly = false) {
+      sound.playPaperUnroll();
+
+      els.slipZodiac.textContent = `${slip.zodiacName} ${slip.zodiacSymbol}`;
+      els.slipNumber.textContent = `${slip.numberLabel}・昭和星座占卜`;
+      els.slipRank.textContent = slip.rank;
+      els.slipPoem.textContent = slip.poem;
+      els.slipItemIcon.textContent = slip.itemIcon;
+      els.slipItemName.textContent = slip.itemName;
+      els.slipColorDot.style.backgroundColor = slip.colorHex;
+      els.slipColorName.textContent = slip.colorName;
+      els.slipDirection.textContent = slip.direction || '東南方';
+      els.slipOverall.textContent = slip.overall;
+      els.slipWish.textContent = slip.wish;
+      els.slipLove.textContent = slip.love;
+      els.slipWealth.textContent = slip.wealth;
+      els.slipHealth.textContent = slip.health;
+
+      if (slip.rank === '大吉' && !isViewOnly) {
+        launchFirework(window.innerWidth * 0.28, window.innerHeight * 0.24, 'chrysanthemum');
+        setTimeout(() => launchFirework(window.innerWidth * 0.72, window.innerHeight * 0.22, 'star'), 280);
+      }
+
+      if (slip.saved || isViewOnly) {
+        els.btnSaveSlip.disabled = true;
+        els.btnSaveSlip.classList.add('opacity-60', 'cursor-default');
+        els.saveSlipText.textContent = slip.saved ? '已收進御守手帳' : '御守手帳珍藏';
+      } else {
+        els.btnSaveSlip.disabled = false;
+        els.btnSaveSlip.classList.remove('opacity-60', 'cursor-default');
+        els.saveSlipText.textContent = '收進御守手帳';
+      }
+
+      if (slip.tied || isViewOnly) {
+        els.btnTieSlip.disabled = true;
+        els.btnTieSlip.classList.add('opacity-60', 'cursor-default');
+        els.tieSlipText.textContent = slip.tied ? '已繫上結籤架' : '繫上結籤架祈福';
+      } else {
+        els.btnTieSlip.disabled = false;
+        els.btnTieSlip.classList.remove('opacity-60', 'cursor-default');
+        els.tieSlipText.textContent = '繫上結籤架祈福';
+      }
+
+      els.omikujiModal.classList.remove('hidden');
+      els.omikujiModal.classList.add('flex');
+    }
+
+    function closeSlipModalAndReset() {
+      els.omikujiModal.classList.add('hidden');
+      els.omikujiModal.classList.remove('flex');
+      if (state.machinePhase === 'DISPENSED') {
+        state.machinePhase = 'IDLE';
+        updateMachineUI();
+      }
+    }
+
+    function saveCurrentSlip() {
+      if (!state.currentSlip || state.currentSlip.saved) return;
+      state.currentSlip.saved = true;
+      state.savedSlips.unshift({ ...state.currentSlip });
+      try {
+        localStorage.setItem('showa_omikuji_collection_v2', JSON.stringify(state.savedSlips.slice(0, 30)));
+      } catch (e) {}
+      els.btnSaveSlip.disabled = true;
+      els.btnSaveSlip.classList.add('opacity-60', 'cursor-default');
+      els.saveSlipText.textContent = '已收進御守手帳';
+      updateMachineUI();
+      showToast('✨ 已將御神籤珍藏至「御守手帳」！');
+    }
+
+    // 將紙籤繫上神社結籤納奉架
+    function tieCurrentSlipToRack() {
+      if (!state.currentSlip || state.currentSlip.tied) return;
+      state.currentSlip.tied = true;
+      state.tiedSlips.unshift({ ...state.currentSlip });
+      try {
+        localStorage.setItem('showa_omikuji_tied_v2', JSON.stringify(state.tiedSlips.slice(0, 25)));
+      } catch (e) {}
+      els.btnTieSlip.disabled = true;
+      els.btnTieSlip.classList.add('opacity-60', 'cursor-default');
+      els.tieSlipText.textContent = '已繫上結籤架';
+      sound.playPaperUnroll();
+      updateMachineUI();
+      showToast('⛩️ 已將御神籤繫上結籤架，夏風將為您化凶為吉、加持好運！');
+    }
+
+    function renderTiedRack() {
+      if (state.tiedSlips.length === 0) {
+        els.tiedRackGrid.innerHTML = `
+          <div class="col-span-full text-center py-10 text-amber-100/65">
+            <div class="text-3xl mb-1.5">🎐</div>
+            <p class="text-sm font-bold">結籤架上尚未繫有紙籤</p>
+            <p class="text-xs mt-1">拆開御神籤後，可選擇「繫上結籤架祈福」讓紙籤在夜風中搖曳！</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.tiedRackGrid.innerHTML = '';
+      state.tiedSlips.forEach((slip, idx) => {
+        const strip = document.createElement('div');
+        strip.style.animationDelay = `${(idx % 5) * -0.45}s`;
+        strip.className = 'tied-paper-sway flex flex-col items-center cursor-pointer group';
+        strip.innerHTML = `
+          <!-- 蝴蝶結打結處 -->
+          <div class="w-4 h-2.5 bg-[#fcf6e8] border border-amber-700/50 rounded-full shadow-sm -mt-1 z-10"></div>
+          <!-- 垂直細長白紙籤 -->
+          <div class="w-8 sm:w-9 h-28 bg-gradient-to-b from-[#fffdf7] to-[#efe2c4] border border-amber-800/40 rounded-b-sm shadow-md flex flex-col items-center justify-between py-2 px-1 group-hover:scale-105 transition">
+            <span class="text-[10px] font-black text-red-800 leading-none">${slip.zodiacSymbol}</span>
+            <span class="font-serif-tc font-black text-xs text-stone-900 writing-vertical">${slip.rank}</span>
+            <span class="w-2 h-2 rounded-full bg-red-700/80"></span>
+          </div>
+        `;
+        strip.addEventListener('click', () => {
+          els.tiedRackModal.classList.add('hidden');
+          els.tiedRackModal.classList.remove('flex');
+          openSlipModal(slip, true);
+        });
+        els.tiedRackGrid.appendChild(strip);
+      });
+    }
+
+    function renderCollectionList() {
+      if (state.savedSlips.length === 0) {
+        els.collectionList.innerHTML = `
+          <div class="text-center py-10 text-amber-100/60">
+            <div class="text-4xl mb-2">🎐</div>
+            <p class="text-sm font-bold">手帳目前還是空的喔！</p>
+            <p class="text-xs mt-1">快投下 100円 抽取您的第一張昭和御神籤吧～</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.collectionList.innerHTML = '';
+      state.savedSlips.forEach((slip) => {
+        const card = document.createElement('div');
+        card.className = 'bg-stone-800/90 hover:bg-stone-800 border border-amber-400/30 rounded-xl p-3 flex items-center justify-between gap-3 cursor-pointer transition';
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-red-800 border border-amber-300/60 flex flex-col items-center justify-center shrink-0">
+              <span class="font-serif-tc font-black text-base text-amber-100 leading-none">${slip.rank}</span>
+              <span class="text-[10px] text-amber-200/80 mt-0.5">${slip.zodiacSymbol}</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-amber-200">${slip.zodiacName}</span>
+                <span class="text-[11px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">${slip.itemIcon} ${slip.itemName}</span>
+              </div>
+              <p class="text-xs text-amber-100/75 line-clamp-1 mt-1">${slip.poem}</p>
+            </div>
+          </div>
+          <span class="text-xs text-amber-300 font-bold shrink-0">查看 ›</span>
+        `;
+        card.addEventListener('click', () => {
+          els.collectionModal.classList.add('hidden');
+          els.collectionModal.classList.remove('flex');
+          openSlipModal(slip, true);
+        });
+        els.collectionList.appendChild(card);
+      });
+    }
+
+    /**
+     * ==========================================
+     * 6. 綁定事件與桌面互動擺飾（彈珠汽水 & 祈願繪馬）
+     * ==========================================
+     */
+    els.coinBtn.addEventListener('click', handleInsertCoin);
+    els.coinSlotTarget.addEventListener('click', handleInsertCoin);
+    els.leverBtn.addEventListener('click', handlePullLever);
+
+    els.btnCoinReturn.addEventListener('click', () => {
+      sound.playRouletteTick(1.8);
+      showToast('🪙 退幣口（返却口）空空如也，硬幣已化作神明祝福囉！');
+    });
+
+    els.dispensedScrollBtn.addEventListener('click', () => {
+      if (state.currentSlip) openSlipModal(state.currentSlip, false);
+    });
+
+    els.btnSaveSlip.addEventListener('click', saveCurrentSlip);
+    els.btnTieSlip.addEventListener('click', tieCurrentSlipToRack);
+    els.btnCloseSlip.addEventListener('click', closeSlipModalAndReset);
+
+    els.btnRandomZodiac.addEventListener('click', () => {
+      if (state.machinePhase === 'SPINNING') return;
+      const randomZ = ZODIACS[Math.floor(Math.random() * ZODIACS.length)];
+      selectZodiac(randomZ, true);
+      showToast(`🎲 命運為您選定了「${randomZ.name} ${randomZ.symbol}」！`);
+    });
+
+    // 彈珠汽水互動
+    els.btnRamune.addEventListener('click', () => {
+      sound.playRamuneClink();
+      for (let i = 0; i < 7; i++) {
+        const b = document.createElement('span');
+        b.className = 'ramune-bubble';
+        const size = 4 + Math.random() * 5;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${14 + Math.random() * 20}px`;
+        b.style.bottom = `${10 + Math.random() * 16}px`;
+        b.style.animationDelay = `${i * 0.06}s`;
+        els.ramuneBubbleZone.appendChild(b);
+        setTimeout(() => b.remove(), 1100);
+      }
+      showToast('🫧 叮噹！冰涼的昭和彈珠汽水冒出清涼氣泡～');
+    });
+
+    // 祈願繪馬互動
+    els.btnEma.addEventListener('click', () => {
+      els.emaInput.value = state.emaWish;
+      els.emaModal.classList.remove('hidden');
+      els.emaModal.classList.add('flex');
+    });
+    els.btnCloseEma.addEventListener('click', () => {
+      els.emaModal.classList.add('hidden');
+      els.emaModal.classList.remove('flex');
+    });
+    document.querySelectorAll('.ema-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        els.emaInput.value = btn.textContent.trim();
+      });
+    });
+    els.btnSaveEma.addEventListener('click', () => {
+      const val = els.emaInput.value.trim();
+      if (val) {
+        state.emaWish = val;
+        try {
+          localStorage.setItem('showa_omikuji_ema_v2', val);
+        } catch (e) {}
+        updateMachineUI();
+        sound.playPaperUnroll();
+        showToast(`🪵 已將祈願繪馬「${val}」掛在屋台旁！`);
+      }
+      els.emaModal.classList.add('hidden');
+      els.emaModal.classList.remove('flex');
+    });
+
+    // 結籤架 Modal
+    els.btnTiedRack.addEventListener('click', () => {
+      renderTiedRack();
+      els.tiedRackModal.classList.remove('hidden');
+      els.tiedRackModal.classList.add('flex');
+    });
+    els.btnCloseTiedRack.addEventListener('click', () => {
+      els.tiedRackModal.classList.add('hidden');
+      els.tiedRackModal.classList.remove('flex');
+    });
+
+    // 御守手帳 Modal
+    els.btnCollection.addEventListener('click', () => {
+      renderCollectionList();
+      els.collectionModal.classList.remove('hidden');
+      els.collectionModal.classList.add('flex');
+    });
+    els.btnCloseCollection.addEventListener('click', () => {
+      els.collectionModal.classList.add('hidden');
+      els.collectionModal.classList.remove('flex');
+    });
+
+    // 音效開關
+    els.btnSound.addEventListener('click', () => {
+      const isMuted = sound.toggleMute();
+      els.btnSound.textContent = isMuted ? '🔇' : '🔊';
+      showToast(isMuted ? '音效已靜音' : '昭和機械音效已開啟');
+    });
+
+    /**
+     * ==========================================
+     * 7. 細膩多重花火引擎（菊花、柳樹垂絲、星形、愛心 + 環境光同步）
+     * ==========================================
+     */
+    const canvas = document.getElementById('fireworks-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.72,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.02 + 0.005
+      }));
+    }
+
+    function triggerAmbientGlow(hexColor) {
+      document.documentElement.style.setProperty('--firework-tint', `${hexColor}26`);
+      els.ambientFlash.style.opacity = '1';
+      clearTimeout(triggerAmbientGlow._timer);
+      triggerAmbientGlow._timer = setTimeout(() => {
+        els.ambientFlash.style.opacity = '0';
+      }, 320);
+    }
+
+    function launchFirework(x, y, forcedType = null) {
+      const targetX = x ?? (canvas.width * (0.14 + Math.random() * 0.72));
+      const targetY = y ?? (canvas.height * (0.1 + Math.random() * 0.3));
+      const types = ['chrysanthemum', 'willow', 'star', 'heart'];
+      const fwType = forcedType || types[Math.floor(Math.random() * types.length)];
+
+      const palettes = [
+        ['#ff6b6b', '#ffd43b', '#fff9db'],
+        ['#4dabf7', '#a5d8ff', '#fcc419'],
+        ['#f783ac', '#ffdeeb', '#ffd43b'],
+        ['#69db7c', '#ffe066', '#ffffff']
+      ];
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      triggerAmbientGlow(palette[0]);
+      sound.playFireworkBoom();
+
+      const count = fwType === 'willow' ? 54 : 48;
+      for (let i = 0; i < count; i++) {
+        const t = (Math.PI * 2 * i) / count;
+        let vx = 0;
+        let vy = 0;
+
+        if (fwType === 'heart') {
+          // 愛心參數方程式
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          vx = hx * 0.17;
+          vy = hy * 0.17;
+        } else if (fwType === 'star') {
+          // 五芒星波形
+          const starRadius = 2.4 + 1.35 * Math.cos(5 * t);
+          vx = Math.cos(t) * starRadius;
+          vy = Math.sin(t) * starRadius;
+        } else {
+          // 菊花煙火或柳樹垂絲煙火
+          const speed = (fwType === 'willow' ? 1.8 : 1.5) + Math.random() * 2.5;
+          vx = Math.cos(t) * speed;
+          vy = Math.sin(t) * speed;
+        }
+
+        particles.push({
+          x: targetX,
+          y: targetY,
+          vx,
+          vy,
+          alpha: 1,
+          decay: fwType === 'willow' ? 0.0085 + Math.random() * 0.005 : 0.013 + Math.random() * 0.009,
+          gravity: fwType === 'willow' ? 0.048 : 0.028,
+          drag: fwType === 'willow' ? 0.972 : 0.985,
+          color: fwType === 'willow' ? '#ffd43b' : palette[i % palette.length],
+          size: fwType === 'willow' ? 1.7 : 2.1,
+          trail: []
+        });
+      }
+    }
+
+    els.btnFireworkBurst.addEventListener('click', () => {
+      launchFirework(undefined, undefined, 'chrysanthemum');
+      setTimeout(() => launchFirework(undefined, undefined, 'heart'), 240);
+    });
+
+    function animateSky() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      stars.forEach((s) => {
+        s.alpha += s.speed;
+        const a = 0.25 + Math.abs(Math.sin(s.alpha)) * 0.75;
+        ctx.fillStyle = `rgba(255, 250, 225, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 4) p.trail.shift();
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= p.drag;
+        p.vy *= p.drag;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size * 0.9;
+        if (p.trail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(p.trail[0].x, p.trail[0].y);
+          for (let j = 1; j < p.trail.length; j++) {
+            ctx.lineTo(p.trail[j].x, p.trail[j].y);
+          }
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 9;
+        ctx.shadowColor = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (Math.random() < 0.013) {
+        launchFirework();
+      }
+
+      requestAnimationFrame(animateSky);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      renderZodiacButtons();
+      renderRouletteSVG();
+      updateMachineUI();
+      animateSky();
+      setTimeout(() => launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.22, 'chrysanthemum'), 550);
+    };
+  </script>
+</body>
+</html>

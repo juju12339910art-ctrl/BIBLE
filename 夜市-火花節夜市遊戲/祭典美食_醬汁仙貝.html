@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>醬汁仙貝轉盤｜日本夏夜花火祭典屋台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-deep: #090e24;
+      --sky-mid: #162247;
+      --sky-horizon: #2d264b;
+      --cedar-dark: #2c1608;
+      --cedar-rich: #4a2511;
+      --cedar-mid: #753e1d;
+      --cedar-warm: #a66232;
+      --cedar-light: #d9a066;
+      --paper-cream: #fff9ed;
+      --paper-aged: #f3e2c3;
+      --vermilion: #d9381e;
+      --indigo-dye: #1e3a5f;
+      --gold-leaf: #f5b041;
+      --text-ink: #2c1608;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      color: var(--text-ink);
+      background: linear-gradient(180deg, var(--sky-deep) 0%, var(--sky-mid) 58%, var(--sky-horizon) 100%);
+    }
+
+    /* 背景夜空、遠山神社剪影與菊花花火畫布 */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* 暖色環境光暈 */
+    .ambient-glow {
+      position: fixed;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(960px, 110vw);
+      height: 460px;
+      background: radial-gradient(ellipse at 50% 25%, rgba(255, 183, 77, 0.22) 0%, rgba(217, 56, 30, 0.08) 45%, transparent 72%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* 主遊戲外框 */
+    .yatai-world {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 12px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* ================= 屋台木造瓦片屋簷與暖簾 ================= */
+    .yatai-roof-assembly {
+      position: relative;
+      margin: 0 -12px;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+    }
+
+    /* 瓦片屋簷橫樑 */
+    .tiled-eaves {
+      height: 24px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #1f2433 0px,
+          #1f2433 22px,
+          #353d54 22px,
+          #353d54 26px
+        );
+      border-bottom: 5px solid var(--cedar-dark);
+      position: relative;
+    }
+
+    .tiled-eaves::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -10px;
+      height: 8px;
+      background: linear-gradient(180deg, var(--cedar-mid), var(--cedar-dark));
+    }
+
+    /* 傳統藍染與朱紅暖簾 (Noren) */
+    .noren-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px 0;
+    }
+
+    .noren-flap {
+      flex: 1;
+      max-width: 78px;
+      height: 42px;
+      background: linear-gradient(180deg, #1b365d 0%, #142847 88%, #0e1d36 100%);
+      border-left: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-right: 1.5px solid rgba(0, 0, 0, 0.45);
+      border-bottom: 3px solid #f3e2c3;
+      border-radius: 0 0 6px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff9ed;
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+      transform-origin: top center;
+      animation: norenBreeze 4.2s ease-in-out infinite alternate;
+    }
+
+    .noren-flap:nth-child(odd) {
+      background: linear-gradient(180deg, #b8291c 0%, #8f1d13 90%, #6b120b 100%);
+      animation-delay: -1.3s;
+    }
+
+    .noren-flap:nth-child(3n) {
+      animation-delay: -2.6s;
+    }
+
+    @keyframes norenBreeze {
+      from { transform: skewX(-1.2deg) scaleY(0.99); }
+      to { transform: skewX(1.4deg) scaleY(1.01); }
+    }
+
+    /* 懸掛提燈 (Chochin) 列 */
+    .lantern-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0 18px;
+      margin-top: -12px;
+      pointer-events: none;
+    }
+
+    .lantern-pair {
+      display: flex;
+      gap: 12px;
+    }
+
+    .chochin-lantern {
+      position: relative;
+      width: 40px;
+      height: 58px;
+      border-radius: 20px / 24px;
+      background: radial-gradient(circle at 50% 48%, #fffbe6 0%, #ffd166 42%, #f77f00 78%, #d62828 100%);
+      border-top: 6px solid #1f1108;
+      border-bottom: 6px solid #1f1108;
+      box-shadow:
+        0 0 28px rgba(255, 190, 70, 0.85),
+        inset 0 0 10px rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+      font-size: 13px;
+      color: #3b0d06;
+      transform-origin: top center;
+      animation: lanternSway 3.6s ease-in-out infinite alternate;
+    }
+
+    /* 提燈竹骨橫紋 */
+    .chochin-lantern::before {
+      content: "";
+      position: absolute;
+      inset: 4px 0;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 7px,
+        rgba(92, 25, 10, 0.22) 7px,
+        rgba(92, 25, 10, 0.22) 8.5px
+      );
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    /* 提燈下方流蘇 */
+    .chochin-lantern::after {
+      content: "";
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 10px;
+      background: #f5b041;
+      border-radius: 2px;
+    }
+
+    .chochin-lantern.crimson {
+      background: radial-gradient(circle at 50% 48%, #ffe5d9 0%, #ff758f 42%, #d90429 85%, #8d0801 100%);
+      color: #fff9ed;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      animation-delay: -1.8s;
+    }
+
+    @keyframes lanternSway {
+      from { transform: rotate(-3.2deg); }
+      to { transform: rotate(3.2deg); }
+    }
+
+    /* 招牌與功能按鈕列 */
+    .stall-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: -34px;
+      position: relative;
+      z-index: 6;
+    }
+
+    /* 手寫木牌招牌 */
+    .wooden-signboard {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(117, 62, 29, 0.06) 0px,
+          rgba(117, 62, 29, 0.06) 3px,
+          transparent 3px,
+          transparent 14px
+        ),
+        linear-gradient(180deg, #f9e8c8 0%, #e5be82 100%);
+      border: 3.5px solid var(--cedar-dark);
+      border-radius: 14px;
+      padding: 6px 18px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.6),
+        0 5px 0 var(--cedar-dark),
+        0 10px 20px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      position: relative;
+    }
+
+    .wooden-signboard h1 {
+      margin: 0;
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(1.08rem, 3.6vw, 1.48rem);
+      font-weight: 900;
+      color: #5c190b;
+      letter-spacing: 2px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .wooden-signboard .tagline {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #8c3b19;
+      letter-spacing: 1px;
+    }
+
+    .hud-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .wood-chip-btn {
+      background: linear-gradient(180deg, #fff9ed 0%, #f1d7a8 100%);
+      border: 2.5px solid var(--cedar-dark);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--cedar-dark);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--cedar-dark), 0 5px 10px rgba(0, 0, 0, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .wood-chip-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .wood-chip-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--cedar-dark);
+    }
+
+    /* ================= 柴犬老闆「豆助」互動區 ================= */
+    .owner-stage {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(255, 250, 240, 0.96) 0%, rgba(247, 232, 202, 0.96) 100%);
+      border: 3px solid var(--cedar-dark);
+      border-radius: 20px;
+      padding: 8px 14px;
+      margin-top: 8px;
+      box-shadow:
+        inset 0 2px 0 #ffffff,
+        0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    .mamesuke-box {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      position: relative;
+      animation: shibaBreathe 2.8s ease-in-out infinite;
+    }
+
+    .mamesuke-box.cheer {
+      animation: shibaCheer 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes shibaBreathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-2px) scaleY(1.02); }
+    }
+
+    @keyframes shibaCheer {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      30% { transform: translateY(-11px) rotate(-5deg) scale(1.08); }
+      65% { transform: translateY(2px) rotate(4deg) scale(0.96); }
+    }
+
+    /* 眨眼動畫 */
+    .shiba-eyelid {
+      animation: shibaBlink 4.6s infinite;
+      transform-origin: center;
+    }
+
+    @keyframes shibaBlink {
+      0%, 94%, 100% { opacity: 0; }
+      96%, 98% { opacity: 1; }
+    }
+
+    .dialogue-bubble {
+      flex: 1;
+      position: relative;
+    }
+
+    .owner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(90deg, #c8281e 0%, #9e1b13 100%);
+      color: #fff9ed;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .dialogue-text {
+      margin: 0;
+      font-size: clamp(0.88rem, 2.7vw, 1.02rem);
+      font-weight: 700;
+      color: var(--text-ink);
+      line-height: 1.4;
+    }
+
+    /* ================= 屋台杉木主工作檯 ================= */
+    .yatai-workbench {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(44, 22, 8, 0.04) 0px,
+          rgba(44, 22, 8, 0.04) 2px,
+          transparent 2px,
+          transparent 24px
+        ),
+        linear-gradient(180deg, #deb278 0%, #c68d4c 65%, #b37838 100%);
+      border: 4px solid var(--cedar-dark);
+      border-radius: 24px;
+      margin-top: 10px;
+      padding: 14px 14px 12px;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 245, 220, 0.45),
+        inset 0 -6px 14px rgba(44, 22, 8, 0.25),
+        0 10px 0 var(--cedar-dark),
+        0 18px 32px rgba(0, 0, 0, 0.52);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phase-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      position: relative;
+      z-index: 3;
+      animation: panelFadeIn 0.35s ease;
+    }
+
+    .phase-panel.active {
+      display: flex;
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================= 階段一：江戶木頭輪盤博弈 ================= */
+    .roulette-arena {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 2px 0 10px;
+    }
+
+    /* 攤位側邊小擺飾（粉彩蝦餅罐與價目木牌） */
+    .stall-prop-card {
+      background: rgba(255, 249, 237, 0.9);
+      border: 2.5px solid var(--cedar-dark);
+      border-radius: 16px;
+      padding: 8px 10px;
+      width: 118px;
+      text-align: center;
+      box-shadow: 0 4px 0 var(--cedar-dark);
+    }
+
+    @media (max-width: 680px) {
+      .stall-prop-card {
+        display: none;
+      }
+    }
+
+    .prop-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #7c2d12;
+      border-bottom: 1.5px dashed #b87a46;
+      padding-bottom: 3px;
+      margin-bottom: 5px;
+    }
+
+    .wheel-housing {
+      position: relative;
+      width: min(74vw, 316px);
+      height: min(74vw, 316px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #roulette-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      cursor: grab;
+      filter: drop-shadow(0 12px 16px rgba(44, 22, 8, 0.48));
+      touch-action: none;
+    }
+
+    #roulette-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* 頂部彈性竹片撥針 */
+    .bamboo-clapper {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      pointer-events: none;
+      transform-origin: 50% 15px;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+    }
+
+    /* 祭典立體按鈕 */
+    .matsuri-cta {
+      background: linear-gradient(180deg, #ff595e 0%, #d92638 100%);
+      color: #fff9ed;
+      border: 3px solid var(--cedar-dark);
+      border-radius: 999px;
+      padding: 12px 30px;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.45),
+        0 5px 0 var(--cedar-dark),
+        0 10px 20px rgba(217, 38, 56, 0.38);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .matsuri-cta:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+
+    .matsuri-cta:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--cedar-dark);
+    }
+
+    .matsuri-cta:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .matsuri-cta.gold {
+      background: linear-gradient(180deg, #fcd34d 0%, #e08e16 100%);
+      color: #3b1904;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.65),
+        0 5px 0 var(--cedar-dark),
+        0 10px 20px rgba(224, 142, 22, 0.38);
+    }
+
+    .matsuri-cta.emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.45),
+        0 5px 0 var(--cedar-dark),
+        0 10px 20px rgba(5, 150, 105, 0.38);
+    }
+
+    .sub-pill-hint {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #4a2511;
+      background: rgba(255, 249, 237, 0.78);
+      border: 1.5px solid rgba(74, 37, 17, 0.25);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    /* 中獎慶祝獎牌遮罩 */
+    .prize-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 14, 6, 0.65);
+      backdrop-filter: blur(4px);
+      border-radius: 20px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      padding: 16px;
+    }
+
+    .prize-overlay.show {
+      display: flex;
+      animation: bouncePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bouncePop {
+      from { opacity: 0; transform: scale(0.75); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .prize-plaque {
+      background:
+        radial-gradient(circle at 50% 0%, #fffbeb 0%, #fef3c7 100%);
+      border: 4px solid var(--cedar-dark);
+      border-radius: 24px;
+      padding: 20px 24px;
+      max-width: 350px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 9px 0 var(--cedar-dark), 0 18px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .prize-big-num {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 3.1rem;
+      font-weight: 900;
+      color: #d92638;
+      line-height: 1.05;
+      margin: 6px 0;
+      text-shadow: 2px 3px 0 #fde047;
+    }
+
+    /* ================= 階段二：職人塗醬與 2.5D 疊疊樂 ================= */
+    .craft-status-ribbon {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--paper-cream);
+      border: 2.5px solid var(--cedar-dark);
+      border-radius: 14px;
+      padding: 6px 14px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: 0 3px 0 rgba(44, 22, 8, 0.25);
+    }
+
+    .cracker-color-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cedar-dark);
+      vertical-align: -1px;
+      margin-right: 4px;
+    }
+
+    .craft-bench-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 650px) {
+      .craft-bench-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    .bench-side-card {
+      background: rgba(255, 249, 237, 0.9);
+      border: 2.5px solid var(--cedar-dark);
+      border-radius: 18px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 138px;
+      box-shadow: 0 4px 0 rgba(44, 22, 8, 0.25);
+    }
+
+    .bench-label {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #6b210c;
+      background: #fde68a;
+      border: 1.5px solid #b45309;
+      padding: 1px 10px;
+      border-radius: 999px;
+    }
+
+    /* 2.5D 即時疊疊塔畫布 */
+    #mini-tower-canvas {
+      width: 128px;
+      height: 92px;
+    }
+
+    /* 中央圓形檜木塗醬砧板 */
+    .hinoki-board {
+      position: relative;
+      width: min(64vw, 254px);
+      height: min(64vw, 254px);
+      margin: 0 auto;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, #faebd7 0%, #e5be8a 68%, #c99355 100%);
+      border: 5px solid var(--cedar-dark);
+      box-shadow:
+        0 8px 0 var(--cedar-dark),
+        0 14px 22px rgba(0, 0, 0, 0.35),
+        inset 0 3px 8px rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #senbei-paint-canvas {
+      width: 92%;
+      height: 92%;
+      border-radius: 50%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .board-floating-tip {
+      position: absolute;
+      bottom: 10px;
+      background: rgba(44, 22, 8, 0.86);
+      color: #fff9ed;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+
+    /* 5種屋台經典配料陶罐列 */
+    .topping-jars-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 12px;
+    }
+
+    .jar-btn {
+      background: linear-gradient(180deg, #fff9ed 0%, #f3dfc1 100%);
+      border: 2.5px solid var(--cedar-dark);
+      border-radius: 16px;
+      padding: 7px 3px 6px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 0 var(--cedar-dark);
+      transition: transform 0.12s ease, background 0.15s ease;
+      position: relative;
+    }
+
+    .jar-btn.selected {
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 0 var(--cedar-dark);
+      border-color: #b91c1c;
+    }
+
+    .jar-btn.selected::after {
+      content: "✓";
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      border-radius: 50%;
+      border: 1.5px solid var(--cedar-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jar-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--cedar-dark);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.65);
+    }
+
+    .jar-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--text-ink);
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    /* ================= 階段三：大口享用與熱氣柴魚舞動 ================= */
+    .feast-stage {
+      position: relative;
+      width: 280px;
+      height: 245px;
+      margin: 2px auto 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #eat-canvas {
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .onomatopoeia-pop {
+      position: absolute;
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: #d92638;
+      background: #fef08a;
+      border: 3px solid var(--cedar-dark);
+      border-radius: 14px;
+      padding: 3px 12px;
+      pointer-events: none;
+      box-shadow: 3px 4px 0 var(--cedar-dark);
+      animation: comicPop 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    @keyframes comicPop {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.5) rotate(-10deg); }
+      25% { opacity: 1; transform: translate(-50%, -14px) scale(1.12) rotate(4deg); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(0.95) rotate(-2deg); }
+    }
+
+    /* ================= 屋台底部陳列裝飾條 ================= */
+    .yatai-counter-trim {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 2px dashed rgba(74, 37, 17, 0.35);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #4a2511;
+      z-index: 3;
+    }
+
+    .trim-jars {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-prop-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1.5px solid var(--cedar-dark);
+    }
+
+    /* ================= 御朱印結算與圖鑑 Modal ================= */
+    .modal-veil {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 14, 36, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-veil.open {
+      display: flex;
+      animation: panelFadeIn 0.28s ease;
+    }
+
+    .goshuin-card {
+      background:
+        radial-gradient(circle at 90% 12%, rgba(217, 56, 30, 0.08) 0%, transparent 45%),
+        repeating-linear-gradient(
+          0deg,
+          #fffdf7 0px,
+          #fffdf7 22px,
+          #f9f1df 22px,
+          #f9f1df 23px
+        );
+      border: 4px solid var(--cedar-dark);
+      border-radius: 26px;
+      max-width: 430px;
+      width: 100%;
+      padding: 22px 20px;
+      box-shadow: 0 10px 0 var(--cedar-dark), 0 24px 48px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      position: relative;
+    }
+
+    /* 紅色御朱印方章 */
+    .red-hanko-seal {
+      display: inline-block;
+      border: 3px solid #c8281e;
+      color: #c8281e;
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 3px 12px;
+      border-radius: 6px;
+      transform: rotate(-3deg);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 0 0 1px rgba(200, 40, 30, 0.35);
+      margin-bottom: 6px;
+    }
+
+    .goshuin-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #5c190b;
+      margin: 4px 0 8px;
+    }
+
+    .stats-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2.5px solid var(--cedar-dark);
+      border-radius: 16px;
+      padding: 10px 6px;
+      margin: 14px 0;
+    }
+
+    .stat-cell span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #78350f;
+    }
+
+    .stat-cell strong {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: #c8281e;
+    }
+
+    .stamp-book-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 4px;
+      margin: 10px 0 14px;
+      text-align: left;
+    }
+
+    .stamp-entry {
+      background: #fffaf0;
+      border: 2px solid var(--cedar-dark);
+      border-radius: 12px;
+      padding: 8px 10px;
+      position: relative;
+    }
+
+    .stamp-entry.locked {
+      opacity: 0.55;
+      background: #efe6d5;
+      border-style: dashed;
+    }
+
+    .stamp-entry-name {
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: #5c190b;
+      margin-bottom: 2px;
+    }
+
+    .stamp-entry-hint {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #78350f;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 夜空星空、遠山神社剪影、螢火蟲與多層花火畫布 -->
+  <canvas id="sky-canvas"></canvas>
+  <div class="ambient-glow"></div>
+
+  <div class="yatai-world">
+    <!-- 屋台瓦片屋簷、藍染朱紅暖簾與提燈 -->
+    <header class="yatai-roof-assembly">
+      <div class="tiled-eaves"></div>
+      <div class="noren-row">
+        <div class="noren-flap">祭</div>
+        <div class="noren-flap">江戶</div>
+        <div class="noren-flap">名物</div>
+        <div class="noren-flap">仙貝</div>
+        <div class="noren-flap">緣日</div>
+        <div class="noren-flap">花火</div>
+      </div>
+
+      <div class="lantern-bar">
+        <div class="lantern-pair">
+          <div class="chochin-lantern crimson">納涼</div>
+          <div class="chochin-lantern">仙貝</div>
+        </div>
+        <div class="lantern-pair">
+          <div class="chochin-lantern">花火</div>
+          <div class="chochin-lantern crimson">屋台</div>
+        </div>
+      </div>
+
+      <div class="stall-header-bar">
+        <button class="wood-chip-btn" id="btn-open-book" title="查看屋台御朱印圖鑑">
+          📜 御朱印帳 <span id="book-progress">0/8</span>
+        </button>
+
+        <div class="wooden-signboard">
+          <h1>🏮 醬汁仙貝轉盤 🏮</h1>
+          <div class="tagline">お品書き・特製ソースせんべい</div>
+        </div>
+
+        <div class="hud-btn-group">
+          <button class="wood-chip-btn" id="btn-bgm" title="切換祭典夜風與三味線背景音">
+            🎶 祭典音
+          </button>
+          <button class="wood-chip-btn" id="btn-sfx" title="切換音效">
+            🔊 音效
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 柴犬老闆「豆助」角色與互動對話 -->
+    <section class="owner-stage" aria-live="polite">
+      <div class="mamesuke-box" id="mamesuke-avatar">
+        <svg viewBox="0 0 110 110" width="100%" height="100%">
+          <!-- 祭典靛藍法被外衣 -->
+          <path d="M16 105 C18 78, 92 78, 94 105 Z" fill="#1e3a5f" stroke="#2c1608" stroke-width="3.5"/>
+          <path d="M42 80 L55 105 L68 80" fill="#fff9ed" stroke="#2c1608" stroke-width="3"/>
+          <path d="M36 80 L49 105 M74 80 L61 105" stroke="#d9381e" stroke-width="4.5"/>
+          <!-- 柴犬立耳 -->
+          <polygon points="24,45 16,13 44,29" fill="#df8a3c" stroke="#2c1608" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="26,39 22,21 38,30" fill="#fbd5c4"/>
+          <polygon points="86,45 94,13 66,29" fill="#df8a3c" stroke="#2c1608" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="84,39 88,21 72,30" fill="#fbd5c4"/>
+          <!-- 圓潤臉龐 -->
+          <ellipse cx="55" cy="56" rx="35" ry="30" fill="#df8a3c" stroke="#2c1608" stroke-width="3.5"/>
+          <!-- 奶油白吻部與臉頰 -->
+          <path d="M22 58 C22 81, 88 81, 88 58 C76 58, 68 50, 55 50 C42 50, 34 58, 22 58 Z" fill="#fffaf0"/>
+          <!-- 招牌豆豆眉 -->
+          <circle cx="41" cy="43" r="3" fill="#fffaf0"/>
+          <circle cx="69" cy="43" r="3" fill="#fffaf0"/>
+          <!-- 開心彎彎眼 -->
+          <path d="M33 52 Q40 45 47 52" fill="none" stroke="#2c1608" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M63 52 Q70 45 77 52" fill="none" stroke="#2c1608" stroke-width="3.4" stroke-linecap="round"/>
+          <!-- 眨眼眼皮 -->
+          <line class="shiba-eyelid" x1="33" y1="51" x2="47" y2="51" stroke="#2c1608" stroke-width="3.4" stroke-linecap="round"/>
+          <line class="shiba-eyelid" x1="63" y1="51" x2="77" y2="51" stroke="#2c1608" stroke-width="3.4" stroke-linecap="round"/>
+          <!-- 暖紅腮紅 -->
+          <ellipse cx="30" cy="61" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.65"/>
+          <ellipse cx="80" cy="61" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.65"/>
+          <!-- 鼻頭與微笑 -->
+          <ellipse cx="55" cy="59" rx="4.5" ry="3.2" fill="#2c1608"/>
+          <path d="M47 65 Q55 73 63 65" fill="none" stroke="#2c1608" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- 紅白扭轉祭典頭帶 (鉢巻) -->
+          <rect x="22" y="26" width="66" height="10" rx="5" fill="#ffffff" stroke="#2c1608" stroke-width="3"/>
+          <path d="M25 31 L37 31 M49 31 L61 31 M73 31 L85 31" stroke="#d9381e" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="88" cy="29" r="5.5" fill="#d9381e" stroke="#2c1608" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+      <div class="dialogue-bubble">
+        <span class="owner-badge">🐕 屋台店主・豆助</span>
+        <p class="dialogue-text" id="owner-dialogue">
+          いらっしゃい！夏夜花火祭典開張啦！快來轉動江戶木輪盤，指到數字幾就送你幾片薄脆海老仙貝！
+        </p>
+      </div>
+    </section>
+
+    <!-- 屋台杉木主工作檯 -->
+    <main class="yatai-workbench">
+
+      <!-- ================= PHASE 1: 木頭輪盤博弈 ================= -->
+      <section class="phase-panel active" id="panel-roulette">
+        <div class="roulette-arena">
+          <!-- 左側屋台擺飾：價目木牌 -->
+          <div class="stall-prop-card">
+            <div class="prop-title">🏮 屋台規則</div>
+            <div style="font-size:0.74rem; font-weight:800; color:#4a2511; line-height:1.45;">
+              一局 100 円<br>
+              保底 2 片起<br>
+              <span style="color:#d92638;">★ 特賞 10 片！</span>
+            </div>
+          </div>
+
+          <!-- 中央江戶木輪盤 -->
+          <div class="wheel-housing">
+            <div class="bamboo-clapper" id="bamboo-clapper">
+              <svg width="38" height="52" viewBox="0 0 38 52">
+                <polygon points="19,50 6,13 32,13" fill="#d9381e" stroke="#2c1608" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="19,43 11,16 27,16" fill="#ff758f" opacity="0.45"/>
+                <circle cx="19" cy="15" r="8.5" fill="#f5b041" stroke="#2c1608" stroke-width="3"/>
+                <circle cx="19" cy="15" r="3" fill="#2c1608"/>
+              </svg>
+            </div>
+            <canvas id="roulette-canvas"></canvas>
+          </div>
+
+          <!-- 右側屋台擺飾：粉彩海老仙貝罐 -->
+          <div class="stall-prop-card">
+            <div class="prop-title">🍘 現烤蝦餅</div>
+            <svg width="64" height="52" viewBox="0 0 64 52" style="margin:2px auto; display:block;">
+              <ellipse cx="32" cy="42" rx="24" ry="7" fill="#a7f3d0" stroke="#2c1608" stroke-width="2"/>
+              <ellipse cx="32" cy="36" rx="24" ry="7" fill="#fef08a" stroke="#2c1608" stroke-width="2"/>
+              <ellipse cx="32" cy="30" rx="24" ry="7" fill="#fff8eb" stroke="#2c1608" stroke-width="2"/>
+              <ellipse cx="32" cy="24" rx="24" ry="7" fill="#fecdd3" stroke="#2c1608" stroke-width="2"/>
+            </svg>
+            <div style="font-size:0.7rem; font-weight:800; color:#78350f;">四色薄脆入口即化</div>
+          </div>
+        </div>
+
+        <button class="matsuri-cta" id="btn-spin">🎯 轉動木輪盤！</button>
+        <div class="sub-pill-hint">💡 點擊按鈕或直接用手指／滑鼠撥動輪盤皆可旋轉！</div>
+
+        <!-- 中獎慶祝彈出獎牌 -->
+        <div class="prize-overlay" id="prize-overlay">
+          <div class="prize-plaque">
+            <div style="font-weight:900; color:#9a3412; font-size:0.95rem;">✨ 輪盤指針停下啦！ ✨</div>
+            <div class="prize-big-num" id="prize-count-text">5 片！</div>
+            <p style="margin:0 0 16px; font-size:0.88rem; font-weight:700; color:#4a2511;" id="prize-desc-text">
+              剛出爐的粉彩薄脆海老仙貝到手囉！
+            </p>
+            <button class="matsuri-cta gold" id="btn-start-craft">🖌️ 開始塗醬疊疊樂！</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PHASE 2: 職人塗醬與 2.5D 疊疊樂 ================= -->
+      <section class="phase-panel" id="panel-craft">
+        <div class="craft-status-ribbon">
+          <span>
+            <span class="cracker-color-dot" id="current-cracker-dot" style="background:#fecdd3;"></span>
+            第 <strong id="craft-step-idx" style="color:#d92638;">1</strong> / <strong id="craft-step-total">5</strong> 片（<span id="current-cracker-name">櫻花粉蝦餅</span>）
+          </span>
+          <span>待疊：<strong id="craft-left-count">4</strong> 片</span>
+        </div>
+
+        <div class="craft-bench-grid">
+          <!-- 左側：2.5D 立體疊疊塔即時預覽 -->
+          <div class="bench-side-card">
+            <span class="bench-label">🗼 2.5D 仙貝高塔</span>
+            <canvas id="mini-tower-canvas"></canvas>
+            <span style="font-size:0.72rem; font-weight:800; color:#6b210c;">已疊 <strong id="tower-layer-num">0</strong> 層</span>
+          </div>
+
+          <!-- 中央：檜木塗醬圓砧板 -->
+          <div class="hinoki-board">
+            <canvas id="senbei-paint-canvas"></canvas>
+            <div class="board-floating-tip" id="board-tip">👆 在仙貝上滑動塗抹醬汁！</div>
+          </div>
+
+          <!-- 右側：職人風味指南與重塗按鈕 -->
+          <div class="bench-side-card">
+            <span class="bench-label">✨ 職人秘傳</span>
+            <p id="topping-tip-text" style="margin:4px 0; font-size:0.75rem; font-weight:700; color:#3b1904; line-height:1.38; text-align:center;">
+              刷上秘傳酸甜醬再撒海苔粉，就是最道地的昭和古早味！
+            </p>
+            <button class="wood-chip-btn" id="btn-reset-slice" style="font-size:0.72rem; padding:4px 10px;">🔄 重塗這片</button>
+          </div>
+        </div>
+
+        <!-- 5 種祭典配料陶罐選擇列 -->
+        <div class="topping-jars-row" id="topping-jars">
+          <button class="jar-btn selected" data-topping="worcester">
+            <span class="jar-icon" style="background: radial-gradient(circle at 35% 30%, #a14114, #3d1604);"></span>
+            <span class="jar-label">特製酸甜醬</span>
+          </button>
+          <button class="jar-btn" data-topping="milk">
+            <span class="jar-icon" style="background: radial-gradient(circle at 35% 30%, #ffffff, #fef3c7);"></span>
+            <span class="jar-label">香濃白煉乳</span>
+          </button>
+          <button class="jar-btn" data-topping="ume">
+            <span class="jar-icon" style="background: radial-gradient(circle at 35% 30%, #fb7185, #be123c);"></span>
+            <span class="jar-label">紅寶梅子醬</span>
+          </button>
+          <button class="jar-btn" data-topping="aonori">
+            <span class="jar-icon" style="background: radial-gradient(circle at 35% 30%, #34d399, #065f46);"></span>
+            <span class="jar-label">翠綠海苔粉</span>
+          </button>
+          <button class="jar-btn" data-topping="katsuobushi">
+            <span class="jar-icon" style="background: radial-gradient(circle at 35% 30%, #fed7aa, #c2410c);"></span>
+            <span class="jar-label">舞動柴魚片</span>
+          </button>
+        </div>
+
+        <button class="matsuri-cta gold" id="btn-stack-slice">📥 疊上一片！</button>
+      </section>
+
+      <!-- ================= PHASE 3: 大口享用與熱氣柴魚舞動 ================= -->
+      <section class="phase-panel" id="panel-eat">
+        <div class="craft-status-ribbon" style="justify-content:center; gap:16px;">
+          <span>✨ <strong id="feast-layer-total">5</strong> 層特製仙貝塔完成！</span>
+          <span>剩餘咬口：<strong id="bites-remaining" style="color:#d92638;">4</strong> 口</span>
+        </div>
+
+        <div class="feast-stage" id="feast-stage">
+          <canvas id="eat-canvas"></canvas>
+        </div>
+
+        <button class="matsuri-cta emerald" id="btn-bite">😋 大口咬下！（點擊仙貝塔）</button>
+        <div class="sub-pill-hint">💥 連續點擊仙貝塔，看柴魚片隨熱氣舞動並享受多層碎裂酥脆感！</div>
+      </section>
+
+      <!-- 屋台底部木櫃陳列細節 -->
+      <footer class="yatai-counter-trim">
+        <div class="trim-jars">
+          <span class="mini-prop-dot" style="background:#7c2d12;"></span>
+          <span class="mini-prop-dot" style="background:#fef9c3;"></span>
+          <span class="mini-prop-dot" style="background:#e11d48;"></span>
+          <span>昭和三十八年創業・豆助屋台</span>
+        </div>
+        <div>已集得御朱印：<strong id="footer-stamp-total" style="color:#9a3412;">0</strong> 枚</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 御朱印完食結算 Modal -->
+  <div class="modal-veil" id="result-modal">
+    <div class="goshuin-card">
+      <div class="red-hanko-seal">🏮 祭典屋台・完食御朱印 🏮</div>
+      <div style="font-size:0.82rem; font-weight:800; color:#8c3b19;">本次獲得風味稱號</div>
+      <div class="goshuin-title" id="res-title">昭和經典雙醬塔</div>
+      <p style="margin:0; font-size:0.85rem; font-weight:700; color:#4a2511; line-height:1.45;" id="res-desc">
+        酸甜醬汁滲入四色薄脆海老仙貝，每一口都是夏夜花火下最難忘的幸福滋味！
+      </p>
+
+      <div class="stats-trio">
+        <div class="stat-cell">
+          <span>仙貝層數</span>
+          <strong id="res-layers">5 片</strong>
+        </div>
+        <div class="stat-cell">
+          <span>職人評價</span>
+          <strong id="res-score">98 分</strong>
+        </div>
+        <div class="stat-cell">
+          <span>累計集點</span>
+          <strong id="res-stamps">1 枚</strong>
+        </div>
+      </div>
+
+      <button class="matsuri-cta" id="btn-next-round" style="width:100%;">🎡 再轉一局！</button>
+    </div>
+  </div>
+
+  <!-- 屋台御朱印圖鑑 Modal -->
+  <div class="modal-veil" id="book-modal">
+    <div class="goshuin-card">
+      <div class="red-hanko-seal">📜 豆助屋台・美味御朱印帳</div>
+      <div class="goshuin-title" style="font-size:1.32rem;">收集全 8 種祭典風味稱號</div>
+      <div class="stamp-book-grid" id="stamp-book-grid"></div>
+      <button class="matsuri-cta gold" id="btn-close-book" style="width:100%;">返回屋台</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. Web Audio API 祭典音響引擎（木輪盤、刷醬、脆裂聲 + 柔和祭典三味線夜曲）
+     * =========================================================================
+     */
+    class FestivalSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.sfxMuted = false;
+        this.bgmPlaying = false;
+        this.bgmTimer = null;
+        this.noteStep = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleSfx() {
+        this.sfxMuted = !this.sfxMuted;
+        return this.sfxMuted;
+      }
+
+      toggleBgm() {
+        this.init();
+        if (this.bgmPlaying) {
+          this.bgmPlaying = false;
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        } else {
+          this.bgmPlaying = true;
+          this.playBgmTick();
+          this.bgmTimer = setInterval(() => this.playBgmTick(), 520);
+        }
+        return this.bgmPlaying;
+      }
+
+      // 柔和的日本祭典五聲音階撥弦 (Yo scale: D, E, G, A, B)
+      playBgmTick() {
+        if (!this.bgmPlaying || !this.ctx) return;
+        const scale = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63];
+        const pattern = [0, 2, 3, 5, 4, 3, 2, 1, 2, 3, 4, 2, 0, -1, 0, -1];
+        const idx = pattern[this.noteStep % pattern.length];
+        this.noteStep++;
+        if (idx < 0) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(scale[idx], now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.46);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.48);
+      }
+
+      // 木頭輪盤與竹片撥針清脆聲
+      playWheelClick(velocityRatio = 1) {
+        if (this.sfxMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const freq = 480 + Math.min(320, velocityRatio * 200);
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(145, now + 0.042);
+
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.048);
+      }
+
+      // 刷醬沙沙聲
+      playSauceBrush() {
+        if (this.sfxMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * 0.055);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1550;
+        filter.Q.value = 1.6;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      // 疊上一片仙貝聲
+      playStackLayer() {
+        if (this.sfxMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.11);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      // 中獎太鼓＋鐘琴慶祝音效
+      playWinCelebration(isJackpot = false) {
+        if (this.sfxMuted) return;
+        this.init();
+        const notes = isJackpot ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [440, 554.37, 659.25, 880];
+        notes.forEach((f, i) => {
+          const t = this.ctx.currentTime + i * 0.085;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.22, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.46);
+        });
+      }
+
+      // 大口咬下多層酥脆碎裂聲
+      playCrispyBite() {
+        if (this.sfxMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const duration = 0.24;
+        const len = Math.floor(this.ctx.sampleRate * duration);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const burst = Math.pow(1 - i / len, 1.3) * (0.55 + 0.45 * Math.sin(i * 0.095));
+          data[i] = (Math.random() * 2 - 1) * burst;
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 920;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.42, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      // 遠處花火低沉回響
+      playFireworkBoom() {
+        if (this.sfxMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(105, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      }
+    }
+
+    const sfx = new FestivalSoundEngine();
+
+    /**
+     * =========================================================================
+     * 2. 夏夜遠山鳥居剪影、螢火蟲微光與多層菊花/柳樹花火畫布
+     * =========================================================================
+     */
+    const skyCanvas = document.getElementById('sky-canvas');
+    const skyCtx = skyCanvas.getContext('2d');
+    let starField = [];
+    let fireflies = [];
+    let fwParticles = [];
+
+    function initSkyElements() {
+      skyCanvas.width = window.innerWidth;
+      skyCanvas.height = window.innerHeight;
+      starField = Array.from({ length: 65 }, () => ({
+        x: Math.random() * skyCanvas.width,
+        y: Math.random() * skyCanvas.height * 0.62,
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2
+      }));
+      fireflies = Array.from({ length: 18 }, () => ({
+        x: Math.random() * skyCanvas.width,
+        y: skyCanvas.height * (0.45 + Math.random() * 0.48),
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -0.15 - Math.random() * 0.25,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function launchFirework(cx, cy) {
+      const x = cx ?? (0.14 + Math.random() * 0.72) * skyCanvas.width;
+      const y = cy ?? (0.12 + Math.random() * 0.3) * skyCanvas.height;
+      const themes = [
+        { outer: '#ff595e', inner: '#ffca3a', core: '#ffffff' },
+        { outer: '#38bdf8', inner: '#a5f3fc', core: '#fef08a' },
+        { outer: '#f472b6', inner: '#fbcfe8', core: '#fde047' },
+        { outer: '#34d399', inner: '#a7f3d0', core: '#fffbeb' }
+      ];
+      const theme = themes[Math.floor(Math.random() * themes.length)];
+
+      // 外圈大菊花綻放
+      const outerCount = 44;
+      for (let i = 0; i < outerCount; i++) {
+        const angle = (Math.PI * 2 * i) / outerCount;
+        const speed = 2.2 + Math.random() * 1.3;
+        fwParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: theme.outer,
+          alpha: 1,
+          decay: 0.013,
+          size: 2.5,
+          trail: []
+        });
+      }
+      // 內圈金色花蕊
+      const innerCount = 22;
+      for (let i = 0; i < innerCount; i++) {
+        const angle = (Math.PI * 2 * i) / innerCount + 0.15;
+        const speed = 1.1 + Math.random() * 0.7;
+        fwParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: i % 2 === 0 ? theme.inner : theme.core,
+          alpha: 1,
+          decay: 0.017,
+          size: 2.0,
+          trail: []
+        });
+      }
+      sfx.playFireworkBoom();
+    }
+
+    function drawDistantHillsAndTorii() {
+      const w = skyCanvas.width;
+      const h = skyCanvas.height;
+
+      // 遠山剪影
+      skyCtx.fillStyle = '#0d132e';
+      skyCtx.beginPath();
+      skyCtx.moveTo(0, h);
+      skyCtx.lineTo(0, h * 0.76);
+      skyCtx.quadraticCurveTo(w * 0.25, h * 0.64, w * 0.52, h * 0.75);
+      skyCtx.quadraticCurveTo(w * 0.8, h * 0.84, w, h * 0.69);
+      skyCtx.lineTo(w, h);
+      skyCtx.closePath();
+      skyCtx.fill();
+
+      // 山丘上的遠景神社鳥居剪影
+      const tx = w * 0.14;
+      const ty = h * 0.71;
+      skyCtx.fillStyle = '#18142c';
+      skyCtx.fillRect(tx - 16, ty - 24, 32, 3.5);
+      skyCtx.fillRect(tx - 13, ty - 18, 26, 2.5);
+      skyCtx.fillRect(tx - 10, ty - 24, 3, 26);
+      skyCtx.fillRect(tx + 7, ty - 24, 3, 26);
+    }
+
+    let lastFwTimestamp = 0;
+    function renderSkyLoop(ts) {
+      skyCtx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+      // 閃爍星斗
+      starField.forEach(s => {
+        const a = 0.4 + 0.6 * Math.sin(ts * 0.0028 + s.phase);
+        skyCtx.fillStyle = `rgba(255, 250, 224, ${a})`;
+        skyCtx.beginPath();
+        skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        skyCtx.fill();
+      });
+
+      drawDistantHillsAndTorii();
+
+      // 飄浮螢火蟲與屋台暖火花
+      fireflies.forEach(f => {
+        f.x += f.vx + Math.sin(ts * 0.002 + f.phase) * 0.25;
+        f.y += f.vy;
+        if (f.y < skyCanvas.height * 0.35) {
+          f.y = skyCanvas.height * 0.95;
+          f.x = Math.random() * skyCanvas.width;
+        }
+        const glow = 0.35 + 0.65 * Math.sin(ts * 0.004 + f.phase);
+        skyCtx.fillStyle = `rgba(253, 224, 71, ${glow})`;
+        skyCtx.beginPath();
+        skyCtx.arc(f.x, f.y, 1.8, 0, Math.PI * 2);
+        skyCtx.fill();
+      });
+
+      // 定時施放夏夜花火
+      if (ts - lastFwTimestamp > 3400) {
+        launchFirework();
+        lastFwTimestamp = ts;
+      }
+
+      // 更新並繪製帶拖尾的花火粒子
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 5) p.trail.shift();
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.036;
+        p.vx *= 0.982;
+        p.vy *= 0.982;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        // 拖尾光痕
+        if (p.trail.length > 1) {
+          skyCtx.strokeStyle = p.color;
+          skyCtx.globalAlpha = p.alpha * 0.45;
+          skyCtx.lineWidth = p.size * 0.8;
+          skyCtx.beginPath();
+          skyCtx.moveTo(p.trail[0].x, p.trail[0].y);
+          for (let t = 1; t < p.trail.length; t++) {
+            skyCtx.lineTo(p.trail[t].x, p.trail[t].y);
+          }
+          skyCtx.stroke();
+        }
+
+        skyCtx.globalAlpha = p.alpha;
+        skyCtx.fillStyle = p.color;
+        skyCtx.beginPath();
+        skyCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        skyCtx.fill();
+      }
+      skyCtx.globalAlpha = 1;
+      requestAnimationFrame(renderSkyLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 3. 遊戲核心資料定義（四色海老仙貝、五種配料、八種御朱印圖鑑）
+     * =========================================================================
+     */
+    const WHEEL_SECTORS = [
+      { count: 10, label: '10', tag: '特賞!', bg: '#fde047', fg: '#b91c1c', jackpot: true },
+      { count: 2,  label: '2',  tag: '片',    bg: '#fff9ed', fg: '#3b1904' },
+      { count: 5,  label: '5',  tag: '片',    bg: '#fecdd3', fg: '#9f1239' },
+      { count: 3,  label: '3',  tag: '片',    bg: '#fff9ed', fg: '#3b1904' },
+      { count: 6,  label: '6',  tag: '吉',    bg: '#bae6fd', fg: '#075985' },
+      { count: 2,  label: '2',  tag: '片',    bg: '#fff9ed', fg: '#3b1904' },
+      { count: 8,  label: '8',  tag: '大盛',  bg: '#bbf7d0', fg: '#166534' },
+      { count: 4,  label: '4',  tag: '片',    bg: '#fff9ed', fg: '#3b1904' },
+      { count: 3,  label: '3',  tag: '片',    bg: '#fed7aa', fg: '#9a3412' },
+      { count: 4,  label: '4',  tag: '片',    bg: '#fff9ed', fg: '#3b1904' }
+    ];
+
+    // 日本廟會經典四色薄脆海老仙貝
+    const CRACKER_VARIETIES = [
+      { name: '櫻花粉蝦餅', base: '#ffd6de', mid: '#fbc2ce', edge: '#e0899b', fleck: 'rgba(225, 29, 72, 0.28)' },
+      { name: '原味米香餅', base: '#fff3db', mid: '#fae1b8', edge: '#d4a36a', fleck: 'rgba(180, 83, 9, 0.18)' },
+      { name: '若草海苔餅', base: '#dcfce7', mid: '#bbf7d0', edge: '#65a30d', fleck: 'rgba(21, 128, 61, 0.25)' },
+      { name: '柚香淡黃餅', base: '#fef9c3', mid: '#fef08a', edge: '#ca8a04', fleck: 'rgba(202, 138, 4, 0.24)' }
+    ];
+
+    const TOPPINGS = {
+      worcester: {
+        name: '特製酸甜醬',
+        stroke: 'rgba(105, 36, 10, 0.9)',
+        gloss: 'rgba(245, 158, 11, 0.45)',
+        layerColor: '#69240a',
+        tip: '刷滿秘傳酸甜醬再撒海苔粉，就是最道地的昭和古早味！'
+      },
+      milk: {
+        name: '香濃白煉乳',
+        stroke: 'rgba(255, 253, 242, 0.95)',
+        gloss: 'rgba(255, 255, 255, 0.85)',
+        layerColor: '#fef9c3',
+        tip: '東京下町最愛在夾層塗滿白煉乳，吃起來像酥脆日式法蘭酥！'
+      },
+      ume: {
+        name: '紅寶梅子醬',
+        stroke: 'rgba(225, 29, 72, 0.85)',
+        gloss: 'rgba(254, 205, 211, 0.55)',
+        layerColor: '#e11d48',
+        tip: '酸甜清爽的梅子果醬，搭配煉乳或酸甜醬都超級開胃！'
+      },
+      aonori: {
+        name: '翠綠海苔粉',
+        layerColor: '#15803d',
+        tip: '在濕潤醬汁上撒一層翠綠海苔粉，海潮香氣瞬間撲鼻而來！'
+      },
+      katsuobushi: {
+        name: '舞動柴魚片',
+        layerColor: '#ea580c',
+        tip: '撒上輕盈柴魚片，剛烤好的仙貝熱氣會讓柴魚片輕輕跳舞喔！'
+      }
+    };
+
+    const STAMP_BOOK_CATALOG = [
+      { id: 'classic_sauce', title: '昭和正統・醬汁海苔塔', hint: '使用特製酸甜醬＋翠綠海苔粉' },
+      { id: 'sweet_milk',    title: '下町名物・甜蜜煉乳千層', hint: '使用香濃白煉乳塗抹夾層' },
+      { id: 'dual_sauce',    title: '老饕秘傳・鹹甜雙醬二重奏', hint: '同時搭配酸甜醬與白煉乳' },
+      { id: 'ume_romance',   title: '夏夜初戀・紅梅煉乳風', hint: '搭配紅寶梅子醬與白煉乳' },
+      { id: 'dancing_bonito',title: '祭典之舞・柴魚片飄香塔', hint: '撒上會隨熱氣舞動的柴魚片' },
+      { id: 'grand_five',    title: '豪華滿漢・五味全制霸', hint: '單份仙貝塔集滿全部 5 種配料' },
+      { id: 'sky_tower_10',  title: '傳說十層・花火摩天高塔', hint: '轉中特賞 10 片並全部疊完' },
+      { id: 'pure_crisp',    title: '職人初心・原味四色蝦餅', hint: '品嚐純粹無沾醬的薄脆仙貝' }
+    ];
+
+    const game = {
+      wonCount: 5,
+      sliceIdx: 1,
+      layers: [], // Array of { variety, toppings: Set }
+      currentVariety: CRACKER_VARIETIES[0],
+      currentToppings: new Set(),
+      selectedTopping: 'worcester',
+      bitesLeft: 4,
+      stampsEarned: 0,
+      unlockedStampIds: new Set()
+    };
+
+    const dialogueEl = document.getElementById('owner-dialogue');
+    const avatarEl = document.getElementById('mamesuke-avatar');
+
+    function speakOwner(msg, cheer = true) {
+      dialogueEl.textContent = msg;
+      if (cheer) {
+        avatarEl.classList.remove('cheer');
+        void avatarEl.offsetWidth;
+        avatarEl.classList.add('cheer');
+      }
+    }
+
+    function showPanel(name) {
+      document.querySelectorAll('.phase-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`panel-${name}`).classList.add('active');
+    }
+
+    /**
+     * =========================================================================
+     * 4. PHASE 1: 精緻木紋輪盤與彈性竹片撥針物理模擬
+     * =========================================================================
+     */
+    const wheelCanvas = document.getElementById('roulette-canvas');
+    const wCtx = wheelCanvas.getContext('2d');
+    const clapperEl = document.getElementById('bamboo-clapper');
+    const btnSpin = document.getElementById('btn-spin');
+    const prizeOverlay = document.getElementById('prize-overlay');
+
+    let wheelAngle = 0;
+    let wheelVel = 0;
+    let spinning = false;
+    let prevPeg = -1;
+    let clapperBend = 0;
+    let lastTeaseTime = 0;
+
+    function initWheelCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const size = 320;
+      wheelCanvas.width = size * dpr;
+      wheelCanvas.height = size * dpr;
+      wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderWheel();
+    }
+
+    function renderWheel() {
+      const size = 320;
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerR = 152;
+      const rimR = 140;
+      const n = WHEEL_SECTORS.length;
+      const arc = (Math.PI * 2) / n;
+
+      wCtx.clearRect(0, 0, size, size);
+
+      // 深杉木外框與木紋同心圓
+      const woodGrad = wCtx.createRadialGradient(cx, cy, rimR - 6, cx, cy, outerR);
+      woodGrad.addColorStop(0, '#753e1d');
+      woodGrad.addColorStop(1, '#3b1904');
+      wCtx.beginPath();
+      wCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      wCtx.fillStyle = woodGrad;
+      wCtx.fill();
+      wCtx.lineWidth = 4;
+      wCtx.strokeStyle = '#2c1608';
+      wCtx.stroke();
+
+      // 繪製江戶扇形格
+      for (let i = 0; i < n; i++) {
+        const sec = WHEEL_SECTORS[i];
+        const a0 = wheelAngle - Math.PI / 2 - arc / 2 + i * arc;
+        const a1 = a0 + arc;
+
+        wCtx.beginPath();
+        wCtx.moveTo(cx, cy);
+        wCtx.arc(cx, cy, rimR, a0, a1);
+        wCtx.closePath();
+        wCtx.fillStyle = sec.bg;
+        wCtx.fill();
+        wCtx.lineWidth = 2;
+        wCtx.strokeStyle = '#753e1d';
+        wCtx.stroke();
+
+        // 特賞金箔內光環
+        if (sec.jackpot) {
+          wCtx.save();
+          wCtx.beginPath();
+          wCtx.moveTo(cx, cy);
+          wCtx.arc(cx, cy, rimR - 6, a0 + 0.03, a1 - 0.03);
+          wCtx.closePath();
+          wCtx.strokeStyle = '#d9381e';
+          wCtx.lineWidth = 2.5;
+          wCtx.stroke();
+          wCtx.restore();
+        }
+
+        // 數字與小字標籤
+        wCtx.save();
+        wCtx.translate(cx, cy);
+        wCtx.rotate(a0 + arc / 2);
+        wCtx.textAlign = 'center';
+        wCtx.textBaseline = 'middle';
+
+        wCtx.fillStyle = sec.fg;
+        wCtx.font = sec.jackpot
+          ? '900 28px "Noto Serif TC", serif'
+          : '900 25px "Zen Maru Gothic", sans-serif';
+        wCtx.fillText(sec.label, rimR * 0.68, 0);
+
+        wCtx.font = '900 11px "Zen Maru Gothic", sans-serif';
+        wCtx.fillText(sec.tag, rimR * 0.44, 0);
+        wCtx.restore();
+      }
+
+      // 外圈立體黃銅釘
+      for (let i = 0; i < n; i++) {
+        const pegA = wheelAngle - Math.PI / 2 - arc / 2 + i * arc;
+        const px = cx + Math.cos(pegA) * (rimR - 6);
+        const py = cy + Math.sin(pegA) * (rimR - 6);
+
+        wCtx.beginPath();
+        wCtx.arc(px, py, 4.8, 0, Math.PI * 2);
+        wCtx.fillStyle = '#fbbf24';
+        wCtx.fill();
+        wCtx.lineWidth = 1.5;
+        wCtx.strokeStyle = '#4a2511';
+        wCtx.stroke();
+
+        // 黃銅釘高光
+        wCtx.beginPath();
+        wCtx.arc(px - 1.2, py - 1.2, 1.5, 0, Math.PI * 2);
+        wCtx.fillStyle = '#fffbeb';
+        wCtx.fill();
+      }
+
+      // 中央朱紅漆器軸蓋與家紋裝飾
+      wCtx.beginPath();
+      wCtx.arc(cx, cy, 31, 0, Math.PI * 2);
+      wCtx.fillStyle = '#c8281e';
+      wCtx.fill();
+      wCtx.lineWidth = 3.5;
+      wCtx.strokeStyle = '#2c1608';
+      wCtx.stroke();
+
+      wCtx.beginPath();
+      wCtx.arc(cx, cy, 22, 0, Math.PI * 2);
+      wCtx.fillStyle = '#fff9ed';
+      wCtx.fill();
+      wCtx.lineWidth = 1.5;
+      wCtx.strokeStyle = '#d97706';
+      wCtx.stroke();
+
+      wCtx.fillStyle = '#9e1b13';
+      wCtx.font = '900 14px "Noto Serif TC", serif';
+      wCtx.textAlign = 'center';
+      wCtx.textBaseline = 'middle';
+      wCtx.fillText('祭', cx, cy);
+    }
+
+    function spinWheel(boost = 0) {
+      if (spinning) return;
+      sfx.init();
+      spinning = true;
+      btnSpin.disabled = true;
+      prizeOverlay.classList.remove('show');
+      wheelVel = boost > 0 ? boost : (0.35 + Math.random() * 0.17);
+      speakOwner('好耶～木輪盤轉起來囉！看準頂端的竹片指針會停在哪一格！');
+      requestAnimationFrame(stepWheelPhysics);
+    }
+
+    function stepWheelPhysics(ts) {
+      if (!spinning) return;
+
+      wheelAngle += wheelVel;
+      wheelVel *= 0.986;
+
+      if (wheelVel < 0.14 && wheelVel > 0.045 && ts - lastTeaseTime > 1250) {
+        speakOwner('要停囉～要停囉～！會不會指到金色的 10 片特賞呢？！', false);
+        lastTeaseTime = ts;
+      }
+
+      const n = WHEEL_SECTORS.length;
+      const arc = (Math.PI * 2) / n;
+      const norm = (((-wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const pegIdx = Math.floor((norm + arc / 2) / arc) % n;
+
+      if (pegIdx !== prevPeg) {
+        prevPeg = pegIdx;
+        clapperBend = -28;
+        sfx.playWheelClick(wheelVel * 3);
+      }
+
+      clapperBend *= 0.76;
+      clapperEl.style.transform = `translateX(-50%) rotate(${clapperBend}deg)`;
+      renderWheel();
+
+      if (wheelVel < 0.002) {
+        spinning = false;
+        wheelVel = 0;
+        clapperEl.style.transform = 'translateX(-50%) rotate(0deg)';
+        finishWheelSpin();
+      } else {
+        requestAnimationFrame(stepWheelPhysics);
+      }
+    }
+
+    function finishWheelSpin() {
+      const n = WHEEL_SECTORS.length;
+      const arc = (Math.PI * 2) / n;
+      const norm = (((-wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const winIdx = Math.floor((norm + arc / 2) / arc) % n;
+      const sector = WHEEL_SECTORS[winIdx];
+
+      game.wonCount = sector.count;
+      sfx.playWinCelebration(sector.jackpot);
+
+      if (sector.jackpot) {
+        launchFirework(skyCanvas.width * 0.28, skyCanvas.height * 0.2);
+        launchFirework(skyCanvas.width * 0.72, skyCanvas.height * 0.22);
+        speakOwner(`天啊！！是最大獎 ${sector.count} 片特賞！！豆助我把整疊剛烤好的蝦餅都送給你！`);
+      } else if (sector.count >= 6) {
+        speakOwner(`太厲害啦！指到 ${sector.count} 片薄脆仙貝！疊成高塔一定超級壯觀！`);
+      } else {
+        speakOwner(`恭喜轉到 ${sector.count} 片四色薄脆仙貝！快拿去檜木砧板上塗醬吧！`);
+      }
+
+      document.getElementById('prize-count-text').textContent = `${sector.count} 片！`;
+      document.getElementById('prize-desc-text').textContent = sector.jackpot
+        ? '🎊 恭喜轉中屋台特賞！獲得整整 10 片四色薄脆海老仙貝！'
+        : `老闆剛烤好的 ${sector.count} 片四色薄脆海老仙貝到手囉！`;
+
+      setTimeout(() => {
+        prizeOverlay.classList.add('show');
+        btnSpin.disabled = false;
+      }, 360);
+    }
+
+    // 支援直接手指/滑鼠撥動輪盤
+    let wheelDragOffset = 0;
+    let draggingWheel = false;
+    function getWheelPointerAngle(e) {
+      const rect = wheelCanvas.getBoundingClientRect();
+      return Math.atan2(
+        e.clientY - (rect.top + rect.height / 2),
+        e.clientX - (rect.left + rect.width / 2)
+      );
+    }
+
+    wheelCanvas.addEventListener('pointerdown', (e) => {
+      if (spinning) return;
+      draggingWheel = true;
+      wheelDragOffset = getWheelPointerAngle(e) - wheelAngle;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!draggingWheel || spinning) return;
+      const nextA = getWheelPointerAngle(e) - wheelDragOffset;
+      const diff = nextA - wheelAngle;
+      wheelAngle = nextA;
+      renderWheel();
+      if (Math.abs(diff) > 0.08) {
+        draggingWheel = false;
+        spinWheel(Math.min(0.54, Math.max(0.28, Math.abs(diff) * 2.6)));
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      draggingWheel = false;
+    });
+
+    btnSpin.addEventListener('click', () => spinWheel());
+
+    /**
+     * =========================================================================
+     * 5. PHASE 2: 四色海老仙貝塗醬畫布與 2.5D 即時疊疊塔
+     * =========================================================================
+     */
+    const paintCanvas = document.getElementById('senbei-paint-canvas');
+    const pCtx = paintCanvas.getContext('2d');
+    const boardTip = document.getElementById('board-tip');
+    const miniTowerCanvas = document.getElementById('mini-tower-canvas');
+    const mtCtx = miniTowerCanvas.getContext('2d');
+
+    let painting = false;
+    let prevPt = null;
+    let lastBrushSfx = 0;
+
+    function enterCraftStage() {
+      game.sliceIdx = 1;
+      game.layers = [];
+      game.currentToppings = new Set();
+      pickCrackerVariety(0);
+      setupPaintBoard();
+      renderMiniTower();
+      updateCraftLabels();
+      showPanel('craft');
+      speakOwner('用手指或滑鼠在仙貝上塗抹醬汁、撒海苔或柴魚片，塗好就按「疊上一片！」');
+    }
+
+    function pickCrackerVariety(index) {
+      game.currentVariety = CRACKER_VARIETIES[index % CRACKER_VARIETIES.length];
+      document.getElementById('current-cracker-dot').style.background = game.currentVariety.mid;
+      document.getElementById('current-cracker-name').textContent = game.currentVariety.name;
+    }
+
+    function updateCraftLabels() {
+      document.getElementById('craft-step-idx').textContent = game.sliceIdx;
+      document.getElementById('craft-step-total').textContent = game.wonCount;
+      document.getElementById('craft-left-count').textContent = Math.max(0, game.wonCount - game.sliceIdx);
+      document.getElementById('tower-layer-num').textContent = game.layers.length;
+
+      const btn = document.getElementById('btn-stack-slice');
+      if (game.sliceIdx >= game.wonCount) {
+        btn.textContent = '✨ 疊上最後一片並開動！';
+        btn.classList.remove('gold');
+        btn.classList.add('emerald');
+      } else {
+        btn.textContent = '📥 疊上一片！';
+        btn.classList.remove('emerald');
+        btn.classList.add('gold');
+      }
+    }
+
+    function setupPaintBoard() {
+      const dpr = window.devicePixelRatio || 1;
+      const size = 240;
+      paintCanvas.width = size * dpr;
+      paintCanvas.height = size * dpr;
+      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawTexturedSenbei(pCtx, size, game.currentVariety);
+      boardTip.style.opacity = '1';
+    }
+
+    // 繪製帶有微氣泡、蝦點與焦香烤邊的薄脆海老仙貝
+    function drawTexturedSenbei(ctx, size, variety) {
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = size * 0.46;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      const grad = ctx.createRadialGradient(cx - 24, cy - 24, 12, cx, cy, r);
+      grad.addColorStop(0, variety.base);
+      grad.addColorStop(0.76, variety.mid);
+      grad.addColorStop(1, variety.edge);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // 烘焙微氣泡與蝦米斑紋
+      for (let i = 0; i < 64; i++) {
+        const angle = (i * 137.508 * Math.PI) / 180;
+        const dist = Math.sqrt(i / 64) * (r * 0.9);
+        const px = cx + Math.cos(angle) * dist;
+        const py = cy + Math.sin(angle) * dist;
+        ctx.fillStyle = i % 2 === 0 ? variety.fleck : 'rgba(255, 255, 255, 0.25)';
+        ctx.beginPath();
+        ctx.arc(px, py, (i % 4) + 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 外圈焦香烤邊
+      ctx.strokeStyle = variety.edge;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function getBoardPoint(e) {
+      const rect = paintCanvas.getBoundingClientRect();
+      const scale = 240 / rect.width;
+      return {
+        x: (e.clientX - rect.left) * scale,
+        y: (e.clientY - rect.top) * scale
+      };
+    }
+
+    function paintToppingStroke(p0, p1) {
+      const key = game.selectedTopping;
+      const info = TOPPINGS[key];
+      game.currentToppings.add(key);
+      boardTip.style.opacity = '0';
+
+      const now = performance.now();
+      if (now - lastBrushSfx > 90) {
+        sfx.playSauceBrush();
+        lastBrushSfx = now;
+      }
+
+      if (key === 'aonori') {
+        // 翠綠海苔粉細末
+        for (let i = 0; i < 16; i++) {
+          const ox = p1.x + (Math.random() - 0.5) * 36;
+          const oy = p1.y + (Math.random() - 0.5) * 36;
+          pCtx.save();
+          pCtx.translate(ox, oy);
+          pCtx.rotate(Math.random() * Math.PI);
+          pCtx.fillStyle = Math.random() > 0.35 ? '#15803d' : '#166534';
+          pCtx.fillRect(-2.6, -1.2, 5.2, 2.4);
+          pCtx.restore();
+        }
+      } else if (key === 'katsuobushi') {
+        // 輕盈半透明琥珀色柴魚片
+        for (let i = 0; i < 5; i++) {
+          const ox = p1.x + (Math.random() - 0.5) * 32;
+          const oy = p1.y + (Math.random() - 0.5) * 32;
+          pCtx.save();
+          pCtx.translate(ox, oy);
+          pCtx.rotate(Math.random() * Math.PI * 2);
+          pCtx.fillStyle = 'rgba(217, 119, 6, 0.58)';
+          pCtx.strokeStyle = 'rgba(146, 64, 14, 0.65)';
+          pCtx.lineWidth = 1;
+          pCtx.beginPath();
+          pCtx.ellipse(0, 0, 9, 4.5, 0.2, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.stroke();
+          pCtx.restore();
+        }
+      } else {
+        // 液態濃郁醬汁（酸甜醬、白煉乳、紅寶梅子醬）
+        pCtx.lineCap = 'round';
+        pCtx.lineJoin = 'round';
+        pCtx.strokeStyle = info.stroke;
+        pCtx.lineWidth = 24;
+        pCtx.beginPath();
+        pCtx.moveTo(p0.x, p0.y);
+        pCtx.lineTo(p1.x, p1.y);
+        pCtx.stroke();
+
+        // 醬汁高光
+        pCtx.strokeStyle = info.gloss;
+        pCtx.lineWidth = 5.5;
+        pCtx.beginPath();
+        pCtx.moveTo(p0.x - 3, p0.y - 3);
+        pCtx.lineTo(p1.x - 3, p1.y - 3);
+        pCtx.stroke();
+      }
+    }
+
+    paintCanvas.addEventListener('pointerdown', (e) => {
+      painting = true;
+      paintCanvas.setPointerCapture(e.pointerId);
+      const pt = getBoardPoint(e);
+      prevPt = pt;
+      paintToppingStroke(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
+    });
+
+    paintCanvas.addEventListener('pointermove', (e) => {
+      if (!painting) return;
+      const pt = getBoardPoint(e);
+      paintToppingStroke(prevPt, pt);
+      prevPt = pt;
+    });
+
+    paintCanvas.addEventListener('pointerup', () => {
+      painting = false;
+      prevPt = null;
+    });
+
+    // 即時 2.5D 立體疊疊塔側視預覽
+    function renderMiniTower() {
+      const dpr = window.devicePixelRatio || 1;
+      miniTowerCanvas.width = 128 * dpr;
+      miniTowerCanvas.height = 92 * dpr;
+      mtCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = 64;
+      const baseY = 78;
+      mtCtx.clearRect(0, 0, 128, 92);
+
+      // 小木盤
+      mtCtx.fillStyle = '#753e1d';
+      mtCtx.beginPath();
+      mtCtx.ellipse(cx, baseY + 4, 52, 10, 0, 0, Math.PI * 2);
+      mtCtx.fill();
+      mtCtx.strokeStyle = '#2c1608';
+      mtCtx.lineWidth = 1.8;
+      mtCtx.stroke();
+
+      const gap = Math.min(6.2, 54 / Math.max(game.layers.length, 1));
+      game.layers.forEach((layer, idx) => {
+        const y = baseY - idx * gap;
+        mtCtx.fillStyle = layer.variety.mid;
+        mtCtx.beginPath();
+        mtCtx.ellipse(cx, y, 42, 11, 0, 0, Math.PI * 2);
+        mtCtx.fill();
+        mtCtx.strokeStyle = layer.variety.edge;
+        mtCtx.lineWidth = 1.5;
+        mtCtx.stroke();
+
+        // 夾層醬汁露出
+        const firstTop = Array.from(layer.toppings)[0];
+        if (firstTop && TOPPINGS[firstTop]) {
+          mtCtx.fillStyle = TOPPINGS[firstTop].layerColor;
+          mtCtx.beginPath();
+          mtCtx.ellipse(cx, y - 1, 35, 7.5, 0, 0, Math.PI * 2);
+          mtCtx.fill();
+        }
+      });
+    }
+
+    document.getElementById('topping-jars').addEventListener('click', (e) => {
+      const btn = e.target.closest('.jar-btn');
+      if (!btn) return;
+      document.querySelectorAll('.jar-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      game.selectedTopping = btn.dataset.topping;
+      document.getElementById('topping-tip-text').textContent = TOPPINGS[game.selectedTopping].tip;
+    });
+
+    document.getElementById('btn-reset-slice').addEventListener('click', () => {
+      game.currentToppings.clear();
+      setupPaintBoard();
+    });
+
+    document.getElementById('btn-start-craft').addEventListener('click', () => {
+      prizeOverlay.classList.remove('show');
+      enterCraftStage();
+    });
+
+    document.getElementById('btn-stack-slice').addEventListener('click', () => {
+      sfx.playStackLayer();
+      game.layers.push({
+        variety: game.currentVariety,
+        toppings: new Set(game.currentToppings)
+      });
+      renderMiniTower();
+
+      if (game.sliceIdx >= game.wonCount) {
+        enterFeastStage();
+      } else {
+        game.sliceIdx++;
+        game.currentToppings.clear();
+        pickCrackerVariety(game.sliceIdx - 1);
+        setupPaintBoard();
+        updateCraftLabels();
+        if (game.sliceIdx === game.wonCount) {
+          speakOwner('最後一片囉！塗上最豪華的頂層醬汁和柴魚片吧！');
+        }
+      }
+    });
+
+    /**
+     * =========================================================================
+     * 6. PHASE 3: 大口享用與隨熱氣舞動的柴魚片、多層酥脆咬口動畫
+     * =========================================================================
+     */
+    const eatCanvas = document.getElementById('eat-canvas');
+    const eCtx = eatCanvas.getContext('2d');
+    const feastStage = document.getElementById('feast-stage');
+    let flyingCrumbs = [];
+    let feastLoopId = null;
+
+    function enterFeastStage() {
+      game.bitesLeft = 4;
+      flyingCrumbs = [];
+      document.getElementById('feast-layer-total').textContent = game.wonCount;
+      document.getElementById('bites-remaining').textContent = game.bitesLeft;
+      showPanel('eat');
+      speakOwner('哇～好香啊！快點擊仙貝塔「大口咬下」，享受多層薄脆蝦餅同時碎裂的快感！');
+
+      const dpr = window.devicePixelRatio || 1;
+      eatCanvas.width = 280 * dpr;
+      eatCanvas.height = 245 * dpr;
+      eCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (feastLoopId) cancelAnimationFrame(feastLoopId);
+      renderFeastLoop(0);
+    }
+
+    function renderFeastTower(ts) {
+      const cx = 140;
+      const baseY = 192;
+      const bitesTaken = 4 - game.bitesLeft;
+
+      eCtx.clearRect(0, 0, 280, 245);
+
+      // 杉木圓托盤
+      eCtx.fillStyle = '#753e1d';
+      eCtx.beginPath();
+      eCtx.ellipse(cx, baseY + 14, 114, 26, 0, 0, Math.PI * 2);
+      eCtx.fill();
+      eCtx.lineWidth = 3.5;
+      eCtx.strokeStyle = '#2c1608';
+      eCtx.stroke();
+
+      eCtx.strokeStyle = '#a66232';
+      eCtx.lineWidth = 2;
+      eCtx.beginPath();
+      eCtx.ellipse(cx, baseY + 12, 102, 21, 0, 0, Math.PI * 2);
+      eCtx.stroke();
+
+      if (game.bitesLeft <= 0) return;
+
+      // 依據咬口數裁切圓弧咬痕
+      eCtx.save();
+      if (bitesTaken > 0) {
+        eCtx.beginPath();
+        eCtx.rect(0, 0, 280, 245);
+        if (bitesTaken >= 1) eCtx.arc(cx + 62, baseY - game.layers.length * 4, 48, 0, Math.PI * 2, true);
+        if (bitesTaken >= 2) eCtx.arc(cx - 56, baseY - game.layers.length * 4, 54, 0, Math.PI * 2, true);
+        if (bitesTaken >= 3) eCtx.arc(cx, baseY - game.layers.length * 3, 70, 0, Math.PI * 2, true);
+        eCtx.clip();
+      }
+
+      const gap = Math.min(9.5, 86 / Math.max(game.layers.length, 1));
+      game.layers.forEach((layer, idx) => {
+        const y = baseY - idx * gap;
+
+        // 仙貝餅身
+        eCtx.fillStyle = layer.variety.mid;
+        eCtx.beginPath();
+        eCtx.ellipse(cx, y, 90, 27, 0, 0, Math.PI * 2);
+        eCtx.fill();
+        eCtx.lineWidth = 2;
+        eCtx.strokeStyle = layer.variety.edge;
+        eCtx.stroke();
+
+        // 該層塗抹的所有配料
+        layer.toppings.forEach(tKey => {
+          if (tKey === 'aonori') {
+            eCtx.fillStyle = '#15803d';
+            for (let k = -50; k <= 50; k += 14) {
+              eCtx.fillRect(cx + k, y - 4 + (k % 4), 5, 2.5);
+            }
+          } else if (tKey === 'katsuobushi') {
+            // 隨熱氣輕輕搖擺舞動的柴魚片
+            for (let k = -42; k <= 42; k += 21) {
+              const wave = Math.sin(ts * 0.006 + idx + k) * 0.35;
+              eCtx.save();
+              eCtx.translate(cx + k, y - 5);
+              eCtx.rotate(wave);
+              eCtx.fillStyle = 'rgba(234, 88, 12, 0.72)';
+              eCtx.beginPath();
+              eCtx.ellipse(0, 0, 9, 4, 0, 0, Math.PI * 2);
+              eCtx.fill();
+              eCtx.restore();
+            }
+          } else if (TOPPINGS[tKey]) {
+            eCtx.fillStyle = TOPPINGS[tKey].stroke;
+            eCtx.beginPath();
+            eCtx.ellipse(cx, y - 1, 78, 20, 0, 0, Math.PI * 2);
+            eCtx.fill();
+          }
+        });
+      });
+
+      eCtx.restore();
+    }
+
+    function renderFeastLoop(ts) {
+      renderFeastTower(ts);
+
+      // 飛濺四色餅乾碎屑
+      for (let i = flyingCrumbs.length - 1; i >= 0; i--) {
+        const c = flyingCrumbs[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.28;
+        c.rot += c.vRot;
+        c.life -= 0.024;
+
+        if (c.life <= 0) {
+          flyingCrumbs.splice(i, 1);
+          continue;
+        }
+
+        eCtx.save();
+        eCtx.globalAlpha = c.life;
+        eCtx.translate(c.x, c.y);
+        eCtx.rotate(c.rot);
+        eCtx.fillStyle = c.color;
+        eCtx.strokeStyle = '#2c1608';
+        eCtx.lineWidth = 1;
+        eCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.7);
+        eCtx.strokeRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.7);
+        eCtx.restore();
+      }
+
+      feastLoopId = requestAnimationFrame(renderFeastLoop);
+    }
+
+    function performBite() {
+      if (game.bitesLeft <= 0) return;
+
+      sfx.playCrispyBite();
+      game.bitesLeft--;
+      document.getElementById('bites-remaining').textContent = game.bitesLeft;
+
+      const crumbColors = ['#fecdd3', '#fef08a', '#bbf7d0', '#fff3db', '#7c2d12'];
+      for (let i = 0; i < 20; i++) {
+        flyingCrumbs.push({
+          x: 140 + (Math.random() - 0.5) * 68,
+          y: 135 + (Math.random() - 0.5) * 44,
+          vx: (Math.random() - 0.5) * 8.5,
+          vy: -2.2 - Math.random() * 5.2,
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.35,
+          size: 5 + Math.random() * 6,
+          color: crumbColors[i % crumbColors.length],
+          life: 1
+        });
+      }
+
+      const words = ['サクッ！酥脆！', 'パリッ！卡滋！', 'うま～い！絕品！', '完食！大滿足！'];
+      const pop = document.createElement('div');
+      pop.className = 'onomatopoeia-pop';
+      pop.textContent = words[3 - game.bitesLeft] || 'サクッ！';
+      pop.style.left = `${28 + Math.random() * 44}%`;
+      pop.style.top = `${22 + Math.random() * 26}%`;
+      feastStage.appendChild(pop);
+      setTimeout(() => pop.remove(), 800);
+
+      if (game.bitesLeft <= 0) {
+        setTimeout(showGoshuinResult, 550);
+      }
+    }
+
+    feastStage.addEventListener('click', performBite);
+    document.getElementById('btn-bite').addEventListener('click', performBite);
+
+    /**
+     * =========================================================================
+     * 7. 御朱印稱號判定與圖鑑系統
+     * =========================================================================
+     */
+    function analyzeComboStamp() {
+      const used = new Set();
+      game.layers.forEach(l => l.toppings.forEach(t => used.add(t)));
+      const count = game.wonCount;
+
+      let stampId = 'pure_crisp';
+      let title = '職人初心・原味四色蝦餅';
+      let desc = '不加任何沾醬，細細品嚐四色海老仙貝最純粹的酥脆米香與海味！';
+
+      if (count === 10) {
+        stampId = 'sky_tower_10';
+        title = '傳說十層・花火摩天高塔';
+        desc = '轉中特賞 10 片並親手疊成高塔，整座花火祭典最令人羨慕的豪華巨作！';
+      } else if (used.size === 5) {
+        stampId = 'grand_five';
+        title = '豪華滿漢・五味全制霸';
+        desc = '酸甜醬、白煉乳、梅子醬、海苔粉與舞動柴魚片齊聚一堂，層次驚為天人！';
+      } else if (used.has('worcester') && used.has('milk')) {
+        stampId = 'dual_sauce';
+        title = '老饕秘傳・鹹甜雙醬二重奏';
+        desc = '鹹香微酸的醬汁遇上濃郁白煉乳，甜鹹交織的昭和駄菓子屋傳奇吃法！';
+      } else if (used.has('ume') && used.has('milk')) {
+        stampId = 'ume_romance';
+        title = '夏夜初戀・紅梅煉乳風';
+        desc = '酸甜紅寶梅子醬搭配香濃白煉乳，宛如夏夜花火下微甜的戀愛滋味！';
+      } else if (used.has('katsuobushi')) {
+        stampId = 'dancing_bonito';
+        title = '祭典之舞・柴魚片飄香塔';
+        desc = '在仙貝熱氣上輕輕舞動的柴魚片，帶來滿滿日式屋台的靈魂香氣！';
+      } else if (used.has('worcester') && used.has('aonori')) {
+        stampId = 'classic_sauce';
+        title = '昭和正統・醬汁海苔塔';
+        desc = '特製酸甜醬撒上翠綠海苔粉，日本緣日攤位流傳半世紀的經典美味！';
+      } else if (used.has('milk')) {
+        stampId = 'sweet_milk';
+        title = '下町名物・甜蜜煉乳千層';
+        desc = '層層夾滿香濃白煉乳，大口咬下就像高級日式法蘭酥般幸福！';
+      } else if (used.has('worcester')) {
+        stampId = 'classic_sauce';
+        title = '昭和正統・醬汁海苔塔';
+        desc = '刷滿甘醇特製酸甜醬的薄脆仙貝，簡單卻讓人一口接一口！';
+      } else if (used.has('ume')) {
+        stampId = 'ume_romance';
+        title = '夏夜初戀・紅梅煉乳風';
+        desc = '清爽酸甜的紅梅果醬滲入薄脆仙貝，夏夜裡最開胃的祭典小點！';
+      }
+
+      const score = Math.min(100, 80 + used.size * 4 + Math.floor(count / 2));
+      return { stampId, title, desc, score };
+    }
+
+    function showGoshuinResult() {
+      const { stampId, title, desc, score } = analyzeComboStamp();
+      game.stampsEarned++;
+      game.unlockedStampIds.add(stampId);
+
+      document.getElementById('footer-stamp-total').textContent = game.stampsEarned;
+      document.getElementById('book-progress').textContent = `${game.unlockedStampIds.size}/${STAMP_BOOK_CATALOG.length}`;
+
+      document.getElementById('res-title').textContent = title;
+      document.getElementById('res-desc').textContent = desc;
+      document.getElementById('res-layers').textContent = `${game.wonCount} 片`;
+      document.getElementById('res-score').textContent = `${score} 分`;
+      document.getElementById('res-stamps').textContent = `${game.stampsEarned} 枚`;
+
+      sfx.playWinCelebration(true);
+      launchFirework(skyCanvas.width * 0.5, skyCanvas.height * 0.18);
+      speakOwner('多謝惠顧！看你吃得這麼香，豆助我也好開心呀！御朱印已經幫你蓋好囉！');
+
+      document.getElementById('result-modal').classList.add('open');
+    }
+
+    document.getElementById('btn-next-round').addEventListener('click', () => {
+      document.getElementById('result-modal').classList.remove('open');
+      showPanel('roulette');
+      speakOwner('歡迎再來挑戰！這次會轉中幾片呢？');
+    });
+
+    // 御朱印帳圖鑑彈窗
+    document.getElementById('btn-open-book').addEventListener('click', () => {
+      const grid = document.getElementById('stamp-book-grid');
+      grid.innerHTML = STAMP_BOOK_CATALOG.map(item => {
+        const unlocked = game.unlockedStampIds.has(item.id);
+        return `
+          <div class="stamp-entry ${unlocked ? '' : 'locked'}">
+            <div class="stamp-entry-name">${unlocked ? '💮 ' + item.title : '🔒 未解鎖風味'}</div>
+            <div class="stamp-entry-hint">${item.hint}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('book-modal').classList.add('open');
+    });
+
+    document.getElementById('btn-close-book').addEventListener('click', () => {
+      document.getElementById('book-modal').classList.remove('open');
+    });
+
+    // 音效與背景三味線切換
+    const btnSfx = document.getElementById('btn-sfx');
+    btnSfx.addEventListener('click', () => {
+      const muted = sfx.toggleSfx();
+      btnSfx.textContent = muted ? '🔇 靜音' : '🔊 音效';
+    });
+
+    const btnBgm = document.getElementById('btn-bgm');
+    btnBgm.addEventListener('click', () => {
+      const playing = sfx.toggleBgm();
+      btnBgm.textContent = playing ? '🎵 演奏中' : '🎶 祭典音';
+    });
+
+    // 啟動遊戲
+    window.addEventListener('resize', initSkyElements);
+    initSkyElements();
+    requestAnimationFrame(renderSkyLoop);
+    initWheelCanvas();
+  </script>
+</body>
+</html>

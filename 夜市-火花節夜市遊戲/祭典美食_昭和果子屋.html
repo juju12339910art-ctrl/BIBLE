@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>昭和駄菓子屋・きらきらシール帳｜日本花火節夜市貼紙簿</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-night: #0d162c;
+      --wood-dark: #4a2c18;
+      --wood-mid: #754627;
+      --wood-light: #a66a3f;
+      --paper-cream: #fcf6e8;
+      --paper-warm: #f4e6cc;
+      --lantern-glow: #ffcf56;
+      --vermilion: #d94336;
+      --gold-foil: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+      background-color: var(--bg-night);
+      color: #3b2314;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 和紙紋理與復古網點背景 */
+    .washi-paper {
+      background-color: var(--paper-cream);
+      background-image:
+        radial-gradient(rgba(180, 140, 90, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(217, 67, 54, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    .wood-texture {
+      background: linear-gradient(180deg, #683c1e 0%, #4e2b14 50%, #3d200d 100%);
+      box-shadow: inset 0 2px 4px rgba(255, 210, 160, 0.2), 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .wood-counter {
+      background: repeating-linear-gradient(
+        90deg,
+        #8c522b 0px,
+        #8c522b 48px,
+        #7a4522 49px,
+        #965a32 52px
+      );
+      border-top: 6px solid #b57343;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 暖簾波浪與燈籠搖曳動畫 */
+    @keyframes sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 207, 86, 0.75)); }
+      50% { filter: drop-shadow(0 0 16px rgba(255, 175, 40, 0.95)); }
+    }
+
+    .lantern-sway {
+      transform-origin: top center;
+      animation: sway 3.6s ease-in-out infinite, pulseGlow 2.8s ease-in-out infinite;
+    }
+
+    .lantern-sway-delay {
+      transform-origin: top center;
+      animation: sway 4.2s ease-in-out 1.1s infinite, pulseGlow 3.1s ease-in-out 0.5s infinite;
+    }
+
+    .float-item {
+      animation: floatSoft 3s ease-in-out infinite;
+    }
+
+    /* 昭和キラキラ全息雷射閃卡質感 */
+    .holo-card {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(234, 179, 8, 0.35), inset 0 0 0 3px #fde047;
+    }
+
+    .holo-card::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 0, 128, 0.25),
+        rgba(255, 215, 0, 0.3),
+        rgba(0, 255, 200, 0.25),
+        rgba(120, 100, 255, 0.25),
+        rgba(255, 0, 128, 0.25)
+      );
+      mix-blend-mode: color-dodge;
+      animation: holoSpin 6s linear infinite;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .holo-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.65) 45%,
+        rgba(255, 240, 150, 0.4) 50%,
+        transparent 75%
+      );
+      transform: translateX(-100%);
+      animation: holoShine 3.2s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    @keyframes holoSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes holoShine {
+      0%, 20% { transform: translateX(-120%) skewX(-15deg); }
+      60%, 100% { transform: translateX(140%) skewX(-15deg); }
+    }
+
+    /* 中吉金箔質感 */
+    .gold-card {
+      box-shadow: 0 8px 18px rgba(217, 119, 6, 0.25), inset 0 0 0 2.5px #f59e0b;
+      background: linear-gradient(145deg, #fffdf5 0%, #fef3c7 100%);
+    }
+
+    /* 小吉和紙溫馨質感 */
+    .washi-card {
+      box-shadow: 0 6px 14px rgba(120, 72, 36, 0.18), inset 0 0 0 2px #d6b892;
+      background: linear-gradient(145deg, #fcf8f0 0%, #f5ead6 100%);
+    }
+
+    /* 零食包裝鋸齒邊緣 */
+    .snack-pack-top {
+      background-image: linear-gradient(135deg, transparent 50%, currentColor 50%),
+                        linear-gradient(225deg, transparent 50%, currentColor 50%);
+      background-position: bottom left, bottom left;
+      background-size: 14px 10px;
+      background-repeat: repeat-x;
+    }
+
+    /* 撕開包裝動畫 */
+    @keyframes tearTop {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-45px) rotate(-14deg) translateX(-20px); opacity: 0; }
+    }
+
+    .tearing-off {
+      animation: tearTop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 蓋章落印動畫 */
+    @keyframes stampDown {
+      0% { transform: scale(2.4) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-10deg); opacity: 0.92; }
+    }
+
+    .stamp-animate {
+      animation: stampDown 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(74, 44, 24, 0.1);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #a66a3f;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- 夜空花火背景 Canvas -->
+  <canvas id="fireworksCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- 頂部夏祭燈籠與駄菓子屋招牌 -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto px-3 pt-2 pb-1">
+    <!-- 左右搖曳提燈 -->
+    <div class="flex justify-between items-start pointer-events-none px-1 sm:px-6 -mb-6 sm:-mb-8">
+      <!-- 左燈籠 -->
+      <div class="lantern-sway flex flex-col items-center">
+        <div class="w-1 h-4 bg-amber-900"></div>
+        <div class="w-12 h-16 sm:w-14 sm:h-20 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 border-2 border-amber-900 flex flex-col items-center justify-center shadow-lg relative">
+          <div class="w-8 h-1.5 bg-stone-900 rounded-full -mt-2 mb-1"></div>
+          <span class="font-serif-jp font-black text-red-900 text-xs sm:text-sm leading-tight">花火</span>
+          <span class="font-serif-jp font-black text-red-900 text-xs sm:text-sm leading-tight">夏祭</span>
+          <div class="w-8 h-1.5 bg-stone-900 rounded-full mt-1 -mb-2"></div>
+        </div>
+      </div>
+
+      <!-- 中央昭和木製招牌 -->
+      <div class="pointer-events-auto mt-2 wood-texture border-4 border-amber-300/80 rounded-2xl px-4 py-2.5 sm:px-8 sm:py-3 text-center shadow-2xl relative">
+        <div class="flex items-center justify-center gap-2 text-amber-300 text-[11px] sm:text-xs tracking-widest font-bold">
+          <span>★ 昭和レトロ</span>
+          <span>・</span>
+          <span>縁日屋台 ★</span>
+        </div>
+        <h1 class="font-serif-jp font-black text-xl sm:text-3xl text-amber-50 tracking-wider drop-shadow">
+          昭和駄菓子屋・きらきらシール帳
+        </h1>
+        <p class="text-amber-200/90 text-[11px] sm:text-xs mt-0.5">
+          買懷舊零食抽幸運籤 ✦ 蒐集閃卡貼紙與昭和夏祭小故事
+        </p>
+      </div>
+
+      <!-- 右燈籠 -->
+      <div class="lantern-sway-delay flex flex-col items-center">
+        <div class="w-1 h-4 bg-amber-900"></div>
+        <div class="w-12 h-16 sm:w-14 sm:h-20 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-red-800 border-2 border-amber-950 flex flex-col items-center justify-center shadow-lg relative">
+          <div class="w-8 h-1.5 bg-stone-900 rounded-full -mt-2 mb-1"></div>
+          <span class="font-serif-jp font-black text-amber-200 text-xs sm:text-sm leading-tight">駄菓</span>
+          <span class="font-serif-jp font-black text-amber-200 text-xs sm:text-sm leading-tight">子屋</span>
+          <div class="w-8 h-1.5 bg-stone-900 rounded-full mt-1 -mb-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 昭和暖簾（布簾）裝飾條 -->
+    <div class="mt-5 sm:mt-6 grid grid-cols-5 sm:grid-cols-7 gap-1 sm:gap-1.5 px-2">
+      <div class="bg-indigo-900/95 border-b-4 border-amber-200 text-amber-100 rounded-b-xl py-1.5 text-center font-serif-jp font-bold text-xs sm:text-sm shadow">駄</div>
+      <div class="bg-red-800/95 border-b-4 border-amber-200 text-amber-100 rounded-b-xl py-1.5 text-center font-serif-jp font-bold text-xs sm:text-sm shadow">菓</div>
+      <div class="bg-indigo-900/95 border-b-4 border-amber-200 text-amber-100 rounded-b-xl py-1.5 text-center font-serif-jp font-bold text-xs sm:text-sm shadow">子</div>
+      <div class="bg-amber-600/95 border-b-4 border-amber-100 text-white rounded-b-xl py-1.5 text-center font-serif-jp font-bold text-xs sm:text-sm shadow">当たり</div>
+      <div class="bg-indigo-900/95 border-b-4 border-amber-200 text-amber-100 rounded-b-xl py-1.5 text-center font-serif-jp font-bold text-xs sm:text-sm shadow">占</div>
+      <div class="hidden sm:block bg-red-800/95 border-b-4 border-amber-200 text-amber-100 rounded-b-xl py-1.5 text-center font-serif-jp font-bold text-sm shadow">い</div>
+      <div class="hidden sm:block bg-indigo-900/95 border-b-4 border-amber-200 text-amber-100 rounded-b-xl py-1.5 text-center font-serif-jp font-bold text-sm shadow">処</div>
+    </div>
+  </header>
+
+  <!-- 狀態列與模式切換按鈕 -->
+  <nav class="relative z-10 w-full max-w-5xl mx-auto px-3 mt-2">
+    <div class="washi-paper border-2 border-amber-800/40 rounded-2xl p-2.5 sm:px-5 sm:py-3 shadow-xl flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- 零錢盤與神社參拜賺零錢 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 bg-amber-900/10 border border-amber-800/30 rounded-xl px-3 py-1.5">
+          <!-- 昭和十円銅板 SVG -->
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="16" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+            <circle cx="18" cy="18" r="12" fill="none" stroke="#fde68a" stroke-width="1" stroke-dasharray="2 2"/>
+            <text x="18" y="22" text-anchor="middle" font-size="12" font-weight="bold" fill="#fef3c7">十円</text>
+          </svg>
+          <div>
+            <div class="text-[10px] text-amber-900/70 font-bold leading-none">零錢盤</div>
+            <div class="text-base sm:text-lg font-black text-amber-950 leading-tight"><span id="coinCount">150</span> <span class="text-xs font-bold">円</span></div>
+          </div>
+        </div>
+
+        <button id="btnEarnCoin" onclick="earnCoinsMiniEvent()" class="bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-95 text-amber-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border border-amber-700 shadow transition flex items-center gap-1.5 cursor-pointer" title="幫老闆娘看店或搖鈴參拜獲得零錢">
+          <span>⛩️</span>
+          <span>神社搖鈴賺零錢</span>
+        </button>
+      </div>
+
+      <!-- 主視圖切換分頁：屋台買零食 vs 專屬貼紙簿 -->
+      <div class="flex items-center gap-2">
+        <button id="tabShop" onclick="switchTab('shop')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow cursor-pointer bg-red-600 text-white border-2 border-red-800">
+          <span>🏮</span>
+          <span>駄菓子屋台</span>
+        </button>
+
+        <button id="tabAlbum" onclick="switchTab('album')" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow cursor-pointer bg-amber-100 text-amber-950 border-2 border-amber-800/40 hover:bg-amber-200 relative">
+          <span>📒</span>
+          <span>昭和貼紙簿</span>
+          <span id="albumBadge" class="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0/12</span>
+          <span id="unpastedDot" class="hidden absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full animate-bounce"></span>
+        </button>
+
+        <button id="btnMute" onclick="toggleMute()" class="p-2 rounded-xl bg-amber-900/10 hover:bg-amber-900/20 border border-amber-800/30 text-amber-950 transition cursor-pointer" title="音效開關">
+          <span id="muteIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主要遊戲內容容器 -->
+  <main class="relative z-10 w-full max-w-5xl mx-auto px-3 pt-3 pb-16">
+
+    <!-- ==================== 視圖 1：駄菓子屋台（買零食・抽幸運籤與閃卡貼紙） ==================== -->
+    <section id="viewShop" class="space-y-4">
+      
+      <!-- 老闆娘貓咪對話框與今日運勢推薦盲包 -->
+      <div class="washi-paper border-2 border-amber-800/40 rounded-2xl p-3 sm:p-4 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- 三花貓老闆娘 SVG -->
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-200 border-2 border-amber-800 flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
+            <svg viewBox="0 0 80 80" class="w-14 h-14">
+              <circle cx="40" cy="44" r="24" fill="#fffaf0" stroke="#4a2c18" stroke-width="2.5"/>
+              <!-- 耳朵 -->
+              <polygon points="18,28 24,10 35,22" fill="#d97706" stroke="#4a2c18" stroke-width="2.5" stroke-linejoin="round"/>
+              <polygon points="62,28 56,10 45,22" fill="#3b2314" stroke="#4a2c18" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- 花紋 -->
+              <ellipse cx="26" cy="34" rx="7" ry="5" fill="#d97706" opacity="0.85"/>
+              <ellipse cx="55" cy="36" rx="6" ry="5" fill="#3b2314" opacity="0.85"/>
+              <!-- 眼睛與腮紅 -->
+              <path d="M27 42 Q31 38 35 42" fill="none" stroke="#4a2c18" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M45 42 Q49 38 53 42" fill="none" stroke="#4a2c18" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="25" cy="48" r="3.5" fill="#fca5a5" opacity="0.7"/>
+              <circle cx="55" cy="48" r="3.5" fill="#fca5a5" opacity="0.7"/>
+              <!-- 嘴巴與鬍鬚 -->
+              <path d="M36 48 Q40 52 44 48" fill="none" stroke="#4a2c18" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="44" x2="21" y2="45" stroke="#4a2c18" stroke-width="1.5"/>
+              <line x1="59" y1="45" x2="68" y2="44" stroke="#4a2c18" stroke-width="1.5"/>
+              <!-- 紅色領巾 -->
+              <path d="M24 63 Q40 69 56 63" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="40" cy="66" r="3.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="bg-red-700 text-amber-50 text-[11px] font-bold px-2 py-0.5 rounded-md">看板娘・小玉</span>
+              <span class="text-xs text-amber-800 font-bold">「いらっしゃい！歡迎光臨花火夜市的駄菓子屋～」</span>
+            </div>
+            <p id="shopkeeperDialog" class="text-xs sm:text-sm text-stone-700 mt-1 leading-relaxed">
+              挑一款喜歡的懷舊零食吧！每包裡面都附贈一張「昭和閃卡貼紙」與今日幸運籤占卜喔！
+            </p>
+          </div>
+        </div>
+
+        <!-- 今日運勢推薦盲包 -->
+        <button onclick="buyOmakase()" class="w-full sm:w-auto shrink-0 bg-gradient-to-r from-rose-600 via-red-600 to-amber-600 hover:brightness-110 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl border-2 border-amber-200 shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+          <span class="text-lg">🔮</span>
+          <div class="text-left">
+            <div class="text-xs sm:text-sm font-black leading-tight">今日運勢推薦盲包</div>
+            <div class="text-[11px] text-amber-100 font-medium">30 円 ✦ 提升大吉閃卡機率！</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- 木質駄菓子展示架（零食商品列表） -->
+      <div class="wood-texture rounded-3xl p-3 sm:p-5 border-4 border-amber-900/80 shadow-2xl">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="font-serif-jp font-black text-amber-100 text-base sm:text-lg flex items-center gap-2">
+            <span>🍬</span>
+            <span>昭和懷舊駄菓子陳列架（12款經典零食・點擊購買抽貼紙）</span>
+          </h2>
+          <span class="text-amber-300/90 text-xs hidden sm:inline">每包 20～30 円｜雙故事隨機掉落</span>
+        </div>
+
+        <!-- 零食卡片網格 -->
+        <div id="snackGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+          <!-- 由 JS 動態生成 12 款懷舊零食 -->
+        </div>
+
+        <!-- 木紋櫃檯底部裝飾 -->
+        <div class="wood-counter mt-5 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-amber-100 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-950/60 px-2.5 py-1 rounded-lg border border-amber-400/30">💡 小秘訣</span>
+            <span>抽出「大吉・再來一根（当たり）」時，老闆娘會直接退還零食銅板喔！</span>
+          </div>
+          <div class="font-bold text-amber-300">
+            已抽次數：<span id="totalDrawCount">0</span> 次
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖 2：專屬昭和貼紙收集冊（シール帳） ==================== -->
+    <section id="viewAlbum" class="hidden space-y-4">
+      <div class="washi-paper rounded-3xl p-4 sm:p-6 border-4 border-amber-900 shadow-2xl relative">
+        <!-- 貼紙簿裝訂線裝飾 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-dashed border-amber-800/30 pb-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="bg-red-700 text-amber-50 text-xs font-bold px-2.5 py-0.5 rounded-full">收藏手冊</span>
+              <h2 class="font-serif-jp font-black text-xl sm:text-2xl text-amber-950">我的昭和駄菓子きらきら貼紙簿</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-amber-900/80 mt-1">
+              12 款貼紙各收錄 2 則昭和寫實幽默小故事（共 24 話），點擊已貼上的貼紙可切換閱讀並下載 JPG 明信片！
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- 篩選按鈕 -->
+            <select id="albumFilter" onchange="renderAlbum()" class="bg-amber-100 border border-amber-800/40 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-amber-950 cursor-pointer">
+              <option value="all">全部貼紙 (12)</option>
+              <option value="collected">已獲得</option>
+              <option value="unpasted">待貼上</option>
+              <option value="SSR">★ 大吉・雷射閃卡</option>
+              <option value="SR">✦ 中吉・金箔貼紙</option>
+              <option value="R">❀ 小吉・和紙暖心貼</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 收集進度條 -->
+        <div class="mb-5 bg-amber-900/10 rounded-2xl p-3 border border-amber-800/20">
+          <div class="flex justify-between text-xs font-bold text-amber-950 mb-1.5">
+            <span>貼紙圖鑑完成度</span>
+            <span id="progressText">0 / 12 張 (0%)</span>
+          </div>
+          <div class="w-full h-3 bg-amber-950/15 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 via-red-500 to-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 貼紙收藏格網格 -->
+        <div id="stickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+          <!-- 由 JS 動態生成 12 款昭和懷舊貼紙格位 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 互動彈窗 1：拆零食包裝 & 幸運籤開獎動畫 ==================== -->
+  <div id="packModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="washi-paper border-4 border-amber-800 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative text-center overflow-hidden">
+      
+      <!-- 階段 A：待撕開的復古零食包裝 -->
+      <div id="packUnopenedView" class="space-y-4">
+        <div class="text-xs font-bold text-red-700 tracking-widest">★ 昭和駄菓子屋・抽籤時刻 ★</div>
+        <h3 id="packSnackTitle" class="font-serif-jp font-black text-xl sm:text-2xl text-amber-950">黃豆粉棒（きなこ棒）</h3>
+        
+        <!-- 復古包裝袋視覺（可點擊撕開） -->
+        <div id="snackPackageBox" onclick="tearOpenPackage()" class="mx-auto w-48 sm:w-56 cursor-pointer group select-none">
+          <!-- 包裝頂部撕口 -->
+          <div id="packTopFlap" class="bg-red-600 text-amber-100 py-2 px-3 rounded-t-xl border-2 border-b-0 border-amber-950 font-bold text-xs flex items-center justify-between shadow">
+            <span>✂️ 點擊這裡撕開！</span>
+            <span>切り口</span>
+          </div>
+          <!-- 包裝主體 -->
+          <div id="packBodyVisual" class="bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-amber-950 rounded-b-2xl p-4 shadow-xl group-hover:scale-105 transition-transform">
+            <div id="packSvgContainer" class="w-28 h-28 mx-auto flex items-center justify-center"></div>
+            <div class="mt-2 bg-white/90 rounded-lg py-1 px-2 border border-amber-900/30">
+              <div class="text-[11px] font-bold text-amber-900">內附：きらきら昭和貼紙 1 枚</div>
+              <div class="text-[10px] text-red-600 font-black">＋ 幸運籤占卜</div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="tearOpenPackage()" class="w-full bg-gradient-to-r from-red-600 to-amber-600 hover:brightness-110 active:scale-95 text-white font-black py-3 rounded-2xl shadow-lg border-2 border-amber-200 cursor-pointer text-base">
+          ✨ 嘶啦——撕開包裝看結果！
+        </button>
+      </div>
+
+      <!-- 階段 B：開獎結果（幸運籤＋閃卡貼紙） -->
+      <div id="packResultView" class="hidden space-y-3">
+        <!-- 幸運籤結果橫幅 -->
+        <div id="omikujiBanner" class="rounded-2xl py-2 px-3 border-2 font-serif-jp">
+          <div id="omikujiRankText" class="text-lg sm:text-xl font-black">🎉 大吉・キラキラ閃卡！</div>
+          <div id="omikujiStickText" class="text-xs font-bold mt-0.5">竹籤前端是紅色的！再來一根（当たり）＋20円！</div>
+        </div>
+
+        <!-- 抽出的貼紙卡片展示 -->
+        <div id="drawnStickerCard" class="mx-auto w-44 sm:w-48 rounded-2xl p-3 transition-transform hover:scale-105">
+          <div class="flex justify-between items-center text-[10px] font-black mb-1">
+            <span id="drawnRarityTag" class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">大吉・閃卡</span>
+            <span id="drawnNewTag" class="px-2 py-0.5 rounded-full bg-red-600 text-white">NEW!</span>
+          </div>
+          <div id="drawnStickerSvg" class="w-28 h-28 mx-auto my-1 flex items-center justify-center"></div>
+          <div id="drawnStickerName" class="font-serif-jp font-black text-base text-amber-950">招財三花與金平糖</div>
+          <div id="drawnStickerSub" class="text-[11px] text-amber-800/80">No.01｜昭和三十九年・夏</div>
+        </div>
+
+        <!-- 昭和小故事預覽 -->
+        <div class="bg-amber-900/10 rounded-xl p-2.5 text-left border border-amber-800/20">
+          <div class="text-[11px] font-bold text-red-800 mb-0.5">📖 附贈昭和小故事：</div>
+          <p id="drawnStoryPreview" class="text-xs text-stone-800 leading-relaxed line-clamp-3"></p>
+        </div>
+
+        <!-- 底部按鈕 -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="openStoryModalFromDraw()" class="bg-amber-500 hover:bg-amber-400 text-amber-950 font-black py-2.5 px-3 rounded-xl border border-amber-800 shadow cursor-pointer text-xs sm:text-sm flex items-center justify-center gap-1">
+            <span>🖼️</span>
+            <span>看故事＆下載JPG</span>
+          </button>
+          <button onclick="pasteAndGoAlbum()" class="bg-red-600 hover:bg-red-500 text-white font-black py-2.5 px-3 rounded-xl border border-red-900 shadow cursor-pointer text-xs sm:text-sm flex items-center justify-center gap-1">
+            <span>📒</span>
+            <span>收進貼紙簿</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 互動彈窗 2：昭和小故事明信片檢視 & 一鍵下載 JPG ==================== -->
+  <div id="storyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="washi-paper border-4 border-amber-900 rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl relative my-auto">
+      
+      <!-- 關閉按鈕 -->
+      <button onclick="closeStoryModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-amber-900/15 hover:bg-amber-900/25 text-amber-950 font-black flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+
+      <div class="text-center mb-3">
+        <span class="bg-red-700 text-amber-50 text-[11px] font-bold px-2.5 py-0.5 rounded-full">昭和駄菓子屋・思い出絵葉書</span>
+        <h3 class="font-serif-jp font-black text-lg sm:text-xl text-amber-950 mt-1">昭和夏祭小故事收藏卡</h3>
+      </div>
+
+      <!-- 預覽卡片本體 -->
+      <div id="storyCardPreviewBox" class="rounded-2xl p-4 sm:p-5 border-2 border-amber-800/40 bg-[#fdf8ee] shadow-inner relative overflow-hidden">
+        <!-- 右上角昭和郵戳印章 -->
+        <div class="absolute top-3 right-3 w-14 h-14 rounded-full border-2 border-red-700/70 text-red-700/80 flex flex-col items-center justify-center text-[9px] font-black rotate-12 pointer-events-none">
+          <span>昭和夏祭</span>
+          <span class="border-y border-red-700/70 px-1 my-0.5">花火大会</span>
+          <span>駄菓子屋</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <!-- 貼紙圖案 -->
+          <div id="modalStickerFrame" class="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl p-2.5 shrink-0 flex items-center justify-center">
+            <div id="modalStickerSvg" class="w-full h-full"></div>
+          </div>
+
+          <!-- 標題與占卜 -->
+          <div class="text-center sm:text-left flex-1">
+            <div class="flex items-center justify-center sm:justify-start gap-1.5 mb-1">
+              <span id="modalRarityBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-300 text-amber-950">大吉・閃卡</span>
+              <span id="modalStickerNo" class="text-xs font-bold text-amber-800">No.01</span>
+            </div>
+            <h4 id="modalStickerTitle" class="font-serif-jp font-black text-xl text-amber-950">招財三花與金平糖</h4>
+            <p id="modalStickerEra" class="text-xs text-amber-800/80 font-bold mt-0.5">昭和三十九年・夏夜神社參道</p>
+            
+            <div class="mt-2.5 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5">
+              <div class="text-[10px] font-black text-red-700">⛩️ 今日幸運籤詩</div>
+              <div id="modalFortuneText" class="text-xs font-bold text-red-950 mt-0.5">願望將如夜空煙火般燦爛實現。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 昭和溫馨小故事內文 -->
+        <div class="mt-4 pt-3 border-t border-dashed border-amber-800/30">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="text-xs font-black text-amber-900 flex items-center gap-1">
+              <span>🏮</span>
+              <span id="modalStoryEpisodeTitle">第1話・昭和下町日常</span>
+            </div>
+            <!-- 第1話 / 第2話 切換按鈕 -->
+            <div class="flex items-center gap-1.5">
+              <button id="btnEp1" onclick="selectModalEpisode(0)" class="px-2.5 py-1 rounded-lg text-[11px] font-black border cursor-pointer transition bg-red-600 text-white border-red-800">
+                第1話
+              </button>
+              <button id="btnEp2" onclick="selectModalEpisode(1)" class="px-2.5 py-1 rounded-lg text-[11px] font-black border cursor-pointer transition bg-amber-100 text-amber-900 border-amber-800/30">
+                第2話
+              </button>
+            </div>
+          </div>
+          <p id="modalStoryFullText" class="font-serif-jp text-xs sm:text-sm text-stone-800 leading-relaxed tracking-wide">
+            故事內容載入中...
+          </p>
+        </div>
+      </div>
+
+      <!-- 下載 JPG 與操作按鈕區 -->
+      <div class="mt-4 flex flex-col sm:flex-row gap-2">
+        <button id="btnDownloadJpg" onclick="downloadStoryAsJpg()" class="flex-1 bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:brightness-110 active:scale-95 text-white font-black py-3 px-4 rounded-2xl shadow-lg border-2 border-amber-200 cursor-pointer flex items-center justify-center gap-2 text-sm">
+          <span>📥</span>
+          <span>下載昭和小故事卡片 (.JPG)</span>
+        </button>
+        <button onclick="closeStoryModal()" class="sm:w-28 bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold py-3 px-4 rounded-2xl border border-amber-800/30 cursor-pointer text-sm">
+          返回
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示氣泡 (Toast) -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toastMessage" class="bg-amber-950/95 text-amber-100 border-2 border-amber-400 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
+      <span>✨</span>
+      <span>提示訊息</span>
+    </div>
+  </div>
+
+  <!-- 用於離線高畫質渲染 JPG 小故事明信片的隱藏 Canvas -->
+  <canvas id="exportJpgCanvas" width="900" height="1260" class="hidden"></canvas>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 昭和懷舊音效合成器（零外部音效檔依賴）
+     * ============================================================================
+     */
+    class ShowaSoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, delay = 0, vol = 0.15) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playCoin() {
+        this.playTone(987.77, 'sine', 0.12, 0, 0.14);
+        this.playTone(1318.51, 'sine', 0.28, 0.08, 0.16);
+      }
+
+      playTearWrapper() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const bufferSize = this.ctx.sampleRate * 0.28;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0.22;
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start();
+      }
+
+      playSparkle(isRare = false) {
+        const notes = isRare ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.35, idx * 0.07, 0.15);
+        });
+      }
+
+      playStamp() {
+        this.playTone(150, 'sine', 0.14, 0, 0.28);
+        this.playTone(95, 'triangle', 0.18, 0.03, 0.22);
+      }
+
+      playShutter() {
+        this.playTone(1200, 'square', 0.05, 0, 0.08);
+        this.playTone(800, 'square', 0.07, 0.06, 0.08);
+      }
+    }
+
+    const sfx = new ShowaSoundFX();
+
+    function toggleMute() {
+      sfx.muted = !sfx.muted;
+      document.getElementById('muteIcon').textContent = sfx.muted ? '🔇' : '🔊';
+      showToast(sfx.muted ? '已切換為靜音模式' : '已開啟昭和屋台音效');
+    }
+
+    /**
+     * ============================================================================
+     * 2. 夜空夏祭花火 Canvas 動態背景
+     * ============================================================================
+     */
+    const fwCanvas = document.getElementById('fireworksCanvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let fwParticles = [];
+    let fwStars = [];
+
+    function resizeFireworksCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+      fwStars = Array.from({ length: 65 }, () => ({
+        x: Math.random() * fwCanvas.width,
+        y: Math.random() * fwCanvas.height * 0.72,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random() * 0.8 + 0.2,
+        speed: Math.random() * 0.02 + 0.005
+      }));
+    }
+
+    window.addEventListener('resize', resizeFireworksCanvas);
+    resizeFireworksCanvas();
+
+    function launchFirework(customX, customY) {
+      const x = typeof customX === 'number' ? customX : (0.15 + Math.random() * 0.7) * fwCanvas.width;
+      const y = typeof customY === 'number' ? customY : (0.12 + Math.random() * 0.36) * fwCanvas.height;
+      const palettes = [
+        ['#fde047', '#f59e0b', '#fb7185'],
+        ['#38bdf8', '#818cf8', '#f472b6'],
+        ['#4ade80', '#facc15', '#fb923c'],
+        ['#f43f5e', '#fef08a', '#ffffff']
+      ];
+      const colors = palettes[Math.floor(Math.random() * palettes.length)];
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = 1.6 + Math.random() * 3.2;
+        fwParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: colors[i % colors.length],
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012
+        });
+      }
+    }
+
+    let lastAutoFw = 0;
+    function animateFireworks(timestamp = 0) {
+      fwCtx.fillStyle = 'rgba(13, 22, 44, 0.24)';
+      fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      // 繪製夜空微光星點
+      fwStars.forEach(s => {
+        s.alpha += s.speed;
+        const glow = 0.3 + Math.abs(Math.sin(s.alpha)) * 0.7;
+        fwCtx.fillStyle = `rgba(254, 243, 199, ${glow})`;
+        fwCtx.beginPath();
+        fwCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        fwCtx.fill();
+      });
+
+      // 定時自動施放夏祭煙火
+      if (timestamp - lastAutoFw > 2800) {
+        launchFirework();
+        lastAutoFw = timestamp;
+      }
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.035; // 重力下墜弧線
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.fillStyle = p.color;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+        fwCtx.fill();
+      }
+      fwCtx.globalAlpha = 1;
+      requestAnimationFrame(animateFireworks);
+    }
+
+    /**
+     * ============================================================================
+     * 3. 12 款昭和懷舊駄菓子資料與手繪風 SVG 插畫庫
+     * ============================================================================
+     */
+    const SNACKS = [
+      {
+        id: 'kinako',
+        stickerId: 'st01',
+        name: '黃豆粉棒',
+        jp: 'きなこ棒',
+        price: 20,
+        tag: '竹籤抽獎',
+        desc: '竹籤前端塗紅就是「再來一根」！',
+        color: 'from-amber-200 to-amber-400',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="24" y="20" width="52" height="60" rx="8" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+          <line x1="38" y1="68" x2="64" y2="28" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="64" cy="28" r="3.5" fill="#dc2626"/>
+          <rect x="34" y="42" width="24" height="16" rx="6" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+          <circle cx="40" cy="48" r="1.5" fill="#fef08a"/>
+          <circle cx="50" cy="52" r="1.5" fill="#fef08a"/>
+          <text x="50" y="74" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">きなこ棒</text>
+        </svg>`
+      },
+      {
+        id: 'ume',
+        stickerId: 'st02',
+        name: '酸梅仙貝片',
+        jp: '梅ジャムせんべい',
+        price: 20,
+        tag: '酸甜開胃',
+        desc: '塗滿紅通通梅子醬的薄脆仙貝。',
+        color: 'from-rose-200 to-rose-400',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <circle cx="50" cy="48" r="30" fill="#fde68a" stroke="#92400e" stroke-width="3"/>
+          <path d="M32 45 Q50 30 68 45 Q62 64 50 62 Q35 64 32 45 Z" fill="#e11d48" opacity="0.88"/>
+          <circle cx="44" cy="46" r="2.5" fill="#ffe4e6"/>
+          <circle cx="56" cy="49" r="2" fill="#ffe4e6"/>
+          <text x="50" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#881337">梅せんべい</text>
+        </svg>`
+      },
+      {
+        id: 'caramel',
+        stickerId: 'st03',
+        name: '昭和牛奶糖',
+        jp: 'ミルクキャラメル',
+        price: 25,
+        tag: '盒底幸運星',
+        desc: '黃色經典紙盒，香濃奶香化在嘴裡。',
+        color: 'from-yellow-200 to-amber-300',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="26" y="16" width="48" height="68" rx="6" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+          <rect x="32" y="23" width="36" height="54" rx="4" fill="none" stroke="#b45309" stroke-width="1.5"/>
+          <circle cx="50" cy="44" r="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+          <text x="50" y="48" text-anchor="middle" font-size="11" font-weight="900" fill="#b45309">牛乳</text>
+          <text x="50" y="69" text-anchor="middle" font-size="9" font-weight="900" fill="#78350f">キャラメル</text>
+        </svg>`
+      },
+      {
+        id: 'ramune',
+        stickerId: 'st04',
+        name: '彈珠汽水糖',
+        jp: 'ラムネ菓子',
+        price: 20,
+        tag: '清涼夏祭',
+        desc: '迷你玻璃瓶造型，入口即化的氣泡感！',
+        color: 'from-sky-200 to-cyan-400',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M41 16 H59 V28 L66 38 V78 A6 6 0 0 1 60 84 H40 A6 6 0 0 1 34 78 V38 L41 28 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="3"/>
+          <circle cx="50" cy="27" r="4.5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+          <rect x="37" y="46" width="26" height="24" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="50" y="61" text-anchor="middle" font-size="10" font-weight="900" fill="#0369a1">ラムネ</text>
+        </svg>`
+      },
+      {
+        id: 'mochi',
+        stickerId: 'st05',
+        name: '草莓麻糬軟糖',
+        jp: 'さくらんぼ餅',
+        price: 20,
+        tag: '附小牙籤',
+        desc: '一顆顆粉紅小麻糬，用小牙籤叉著吃！',
+        color: 'from-pink-200 to-rose-300',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="22" y="24" width="56" height="52" rx="8" fill="#ffe4e6" stroke="#9f1239" stroke-width="3"/>
+          <circle cx="38" cy="42" r="7" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/>
+          <circle cx="62" cy="42" r="7" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/>
+          <circle cx="38" cy="60" r="7" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/>
+          <circle cx="62" cy="60" r="7" fill="#fb7185" stroke="#be123c" stroke-width="1.5"/>
+          <line x1="50" y1="20" x2="50" y2="80" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'konpeito',
+        stickerId: 'st06',
+        name: '星星金平糖',
+        jp: 'こんぺいとう',
+        price: 25,
+        tag: '花火色彩',
+        desc: '像夏夜煙火般閃耀的五彩小星星糖果。',
+        color: 'from-purple-200 to-indigo-300',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M35 24 H65 L74 42 V76 A8 8 0 0 1 66 84 H34 A8 8 0 0 1 26 76 V42 Z" fill="#f5f3ff" stroke="#5b21b6" stroke-width="3"/>
+          <rect x="38" y="16" width="24" height="8" rx="3" fill="#dc2626" stroke="#5b21b6" stroke-width="2"/>
+          <polygon points="44,50 47,56 54,56 48,60 50,67 44,63 38,67 40,60 34,56 41,56" fill="#f472b6"/>
+          <polygon points="60,60 62,65 68,65 63,68 65,74 60,70 55,74 57,68 52,65 58,65" fill="#38bdf8"/>
+          <polygon points="52,38 54,43 60,43 55,46 57,52 52,48 47,52 49,46 44,43 50,43" fill="#facc15"/>
+        </svg>`
+      },
+      {
+        id: 'cola',
+        stickerId: 'st07',
+        name: '可樂瓶橡皮糖',
+        jp: 'コーラグミ',
+        price: 20,
+        tag: '雙重美味',
+        desc: '裹著酸甜糖粉的迷你可樂瓶軟糖。',
+        color: 'from-orange-200 to-amber-500',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="24" y="20" width="52" height="62" rx="8" fill="#7c2d12" stroke="#431407" stroke-width="3"/>
+          <path d="M44 30 H56 V38 L61 46 V70 H39 V46 L44 38 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+          <rect x="39" y="50" width="22" height="9" fill="#dc2626"/>
+          <text x="50" y="57" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">COLA</text>
+        </svg>`
+      },
+      {
+        id: 'taiyaki',
+        stickerId: 'st08',
+        name: '迷你鯛魚燒餅',
+        jp: 'ぷくぷくたい',
+        price: 25,
+        tag: '福氣滿滿',
+        desc: '酥脆威化餅包著蓬鬆巧克力空氣慕斯！',
+        color: 'from-amber-300 to-orange-400',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M22 50 Q42 24 68 38 L82 28 L78 50 L82 72 L68 62 Q42 76 22 50 Z" fill="#d97706" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="35" cy="46" r="3" fill="#451a03"/>
+          <path d="M48 42 Q53 50 48 58 M56 42 Q61 50 56 58" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'konbu',
+        stickerId: 'st09',
+        name: '醋昆布',
+        jp: '都こんぶ',
+        price: 20,
+        tag: '紅色小紙盒',
+        desc: '白色酸粉配海帶片，越嚼越有大人味！',
+        color: 'from-red-200 to-rose-400',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="24" y="18" width="52" height="64" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+          <rect x="30" y="25" width="40" height="50" rx="3" fill="#fef2f2"/>
+          <rect x="40" y="30" width="20" height="36" rx="2" fill="#3f6212" stroke="#1a2e05" stroke-width="1.5"/>
+          <circle cx="46" cy="40" r="1.5" fill="#fff"/>
+          <circle cx="54" cy="52" r="1.5" fill="#fff"/>
+          <text x="50" y="73" text-anchor="middle" font-size="9" font-weight="900" fill="#991b1b">都こんぶ</text>
+        </svg>`
+      },
+      {
+        id: 'coffeegum',
+        stickerId: 'st10',
+        name: '咖啡口香糖',
+        jp: 'コーヒーガム',
+        price: 20,
+        tag: '成熟大人味',
+        desc: '銀箔紙包著微苦咖啡香，裝大人必備！',
+        color: 'from-amber-700 to-stone-500',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="20" y="34" width="60" height="32" rx="5" fill="#78350f" stroke="#292524" stroke-width="3"/>
+          <rect x="26" y="39" width="48" height="22" rx="3" fill="#fef3c7"/>
+          <circle cx="38" cy="50" r="6" fill="#451a03"/>
+          <text x="58" y="53" text-anchor="middle" font-size="8" font-weight="900" fill="#451a03">COFFEE</text>
+          <text x="50" y="80" text-anchor="middle" font-size="9" font-weight="900" fill="#fef3c7">ガム</text>
+        </svg>`
+      },
+      {
+        id: 'umaibo',
+        stickerId: 'st11',
+        name: '巧克力捲心酥',
+        jp: 'うまい棒チョコ',
+        price: 20,
+        tag: '十円王者',
+        desc: '一咬就掉滿地碎屑的國民級玉米棒！',
+        color: 'from-amber-400 to-red-400',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="22" y="28" width="56" height="44" rx="10" fill="#ea580c" stroke="#7c2d12" stroke-width="3"/>
+          <rect x="30" y="38" width="40" height="24" rx="12" fill="#451a03" stroke="#fef3c7" stroke-width="2"/>
+          <circle cx="66" cy="50" r="7" fill="#facc15"/>
+          <text x="50" y="85" text-anchor="middle" font-size="9" font-weight="900" fill="#7c2d12">うまい棒</text>
+        </svg>`
+      },
+      {
+        id: 'yogurt',
+        stickerId: 'st12',
+        name: '迷你優格杯',
+        jp: 'モロッコヨーグル',
+        price: 20,
+        tag: '附小木匙',
+        desc: '刮到杯底一滴不剩才算真正的內行人！',
+        color: 'from-emerald-200 to-teal-300',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <polygon points="32,34 68,34 62,76 38,76" fill="#ffffff" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="28" y="26" width="44" height="8" rx="3" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+          <line x1="56" y1="16" x2="48" y2="54" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+          <text x="50" y="60" text-anchor="middle" font-size="8" font-weight="900" fill="#0f766e">ヨーグル</text>
+        </svg>`
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 4. 12 款昭和懷舊貼紙資料（每款皆收錄 2 則昭和寫實＋老派幽默小故事，共 24 則）
+     * ============================================================================
+     */
+    const STICKERS = [
+      {
+        id: 'st01',
+        no: 'No.01',
+        name: '黃豆粉棒的紅竹籤',
+        era: '昭和三十七年・放學後的夕陽巷口',
+        rarity: 'SSR',
+        fortune: '大吉｜好運連連「再來一根」！今天連走在路上都像撿到十円。',
+        stories: [
+          {
+            title: '第1話・滿手黃豆粉的硬漢哲學',
+            text: '黃豆粉灑得滿手都是，卻死也不肯拍掉——因為真正懂規矩的小孩，最後都會把五根手指頭一根根舔乾淨。抽中紅頭竹籤「当たり」那一刻，嘴上冷靜地說「喔，又中了」，其實腳底板早就樂得快離地三公分，馬上跟老闆娘再換一根！'
+          },
+          {
+            title: '第2話・竹籤尖端的紅色秘密',
+            text: '以前總有傳言說「先抽靠近罐子邊緣的那根比較容易中獎」，結果大家每次都在糖果罐前瞇著眼睛研究半天，搞得老闆娘在旁邊直翻白眼：「再摸下去黃豆粉都要被你們吹光啦！」最後隨手抓了一根，還真給矇中了！'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+          <line x1="30" y1="90" x2="92" y2="28" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+          <line x1="82" y1="38" x2="92" y2="28" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>
+          <rect x="34" y="54" width="38" height="22" rx="10" transform="rotate(-45 53 65)" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
+          <rect x="64" y="18" width="38" height="20" rx="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+          <text x="83" y="32" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a">当たり!</text>
+        </svg>`
+      },
+      {
+        id: 'st02',
+        no: 'No.02',
+        name: '酸梅仙貝的五官大戰',
+        era: '昭和三十九年・電線桿下的蟬鳴午後',
+        rarity: 'SR',
+        fortune: '中吉｜酸甜刺激的小插曲，反而讓平凡的一天變得更有精神！',
+        stories: [
+          {
+            title: '第1話・嘴硬說「一點都不酸」的代價',
+            text: '薄仙貝抹上厚厚一層紅通通梅子醬，剛咬下去酸得眉毛鼻子全擠在一起，眼睛瞇成兩條縫。旁邊看熱鬧的死黨笑到差點跌進水溝，自己還得一邊吸口水一邊硬撐：「才不酸呢，只是今天梅子比較新鮮罷了！」'
+          },
+          {
+            title: '第2話・紅指頭的鐵證',
+            text: '吃完酸梅仙貝最怕回家被媽媽發現偷買零食，偏偏指頭上沾了一圈洗不掉的鮮紅色梅子醬。只好把雙手背在身後假裝在練立正，結果晚餐端飯碗時一伸出來，當場人贓俱獲，少吃了一塊炸竹輪。'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#fff7ed" stroke="#c2410c" stroke-width="3"/>
+          <circle cx="60" cy="62" r="34" fill="#fde68a" stroke="#92400e" stroke-width="3"/>
+          <path d="M38 58 Q60 40 82 58 Q74 82 60 78 Q44 82 38 58 Z" fill="#e11d48"/>
+          <circle cx="52" cy="60" r="3" fill="#ffe4e6"/>
+          <circle cx="68" cy="64" r="2.5" fill="#ffe4e6"/>
+        </svg>`
+      },
+      {
+        id: 'st03',
+        no: 'No.03',
+        name: '黃色紙盒的牛奶糖算計',
+        era: '昭和三十八年・下町公車站牌旁',
+        rarity: 'SSR',
+        fortune: '大吉｜甜蜜的好運緊緊黏著你，想躲都躲不掉！',
+        stories: [
+          {
+            title: '第1話・說好「一天只吃兩顆」的謊言',
+            text: '早上出門前信誓旦旦跟自己約定：「這盒牛奶糖要分五天慢慢吃！」結果才走到巷口電線桿，手就已經不聽使喚拆開蠟紙。等走到神社鳥居時，黃色紙盒折得整整齊齊放進口袋，裡面早就連一顆屑屑都不剩了。'
+          },
+          {
+            title: '第2話・與蛀牙和補牙的終極對決',
+            text: '昭和小孩吃牛奶糖都有一項高難度特技：一邊享受香濃奶味，一邊提防它把剛補好的臼齒銀粉整塊黏下來。每次嚼到一半突然覺得牙齒「喀」一聲，心跳瞬間漏拍，比看鬼屋還刺激！'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#fefce8" stroke="#ca8a04" stroke-width="3"/>
+          <rect x="34" y="22" width="52" height="74" rx="6" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+          <rect x="41" y="29" width="38" height="60" rx="4" fill="none" stroke="#a16207" stroke-width="1.5"/>
+          <circle cx="60" cy="52" r="14" fill="#fffbeb" stroke="#a16207" stroke-width="2"/>
+          <text x="60" y="56" text-anchor="middle" font-size="12" font-weight="900" fill="#854d0e">牛乳</text>
+          <polygon points="86,24 89,30 95,30 90,34 92,40 86,36 80,40 82,34 77,30 83,30" fill="#f97316"/>
+        </svg>`
+      },
+      {
+        id: 'st04',
+        no: 'No.04',
+        name: '叮咚！彈珠汽水的夏天',
+        era: '昭和四十二年・花火大會參道口',
+        rarity: 'SR',
+        fortune: '中吉｜清涼暢快的一天！煩惱像氣泡一樣「啵」地一聲全消散。',
+        stories: [
+          {
+            title: '第1話・還沒看到煙火就先吃完的悲劇',
+            text: '迷你塑膠瓶裝的彈珠汽水糖，一顆接一顆往嘴裡倒，入口「滋滋」冒氣泡的感覺太過癮，結果太陽還沒下山就先嗑光一整瓶。晚上煙火大會開始時，只能拿著空瓶子裝作還在喝，猛吞口水。'
+          },
+          {
+            title: '第2話・只為了那顆玻璃珠的執念',
+            text: '喝完真正的冰鎮彈珠汽水後，每個小孩都會蹲在路邊研究怎麼把瓶口那顆藍色玻璃珠敲出來。有人用木屐跟敲、有人拿樹枝戳，結果玻璃珠沒拿出來，大拇指倒先卡在瓶口拔不出來，差點要找消防隊。'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#ecfeff" stroke="#0891b2" stroke-width="3"/>
+          <path d="M48 20 H72 V34 L80 46 V92 A8 8 0 0 1 72 100 H48 A8 8 0 0 1 40 92 V46 L48 34 Z" fill="#67e8f9" stroke="#155e75" stroke-width="3"/>
+          <circle cx="60" cy="34" r="6" fill="#e0f2fe" stroke="#155e75" stroke-width="2"/>
+          <circle cx="52" cy="76" r="3" fill="#fff" opacity="0.8"/>
+          <circle cx="66" cy="66" r="4" fill="#fff" opacity="0.8"/>
+          <rect x="44" y="54" width="32" height="22" rx="4" fill="#fff" stroke="#0e7490" stroke-width="1.5"/>
+          <text x="60" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0e7490">ラムネ</text>
+        </svg>`
+      },
+      {
+        id: 'st05',
+        no: 'No.05',
+        name: '草莓麻糬與迷你小牙籤',
+        era: '昭和四十一年・午後三點點心時間',
+        rarity: 'R',
+        fortune: '小吉｜把小日子過得有儀式感，連一顆小軟糖都能吃出大滿足！',
+        stories: [
+          {
+            title: '第1話・懷疑老闆娘少給一顆的數學課',
+            text: '小小塑膠盒裡整齊排著四顆粉紅麻糬軟糖，附一根迷你木牙籤。每次打開都要先在心裡默數「一、二、三、四」，深怕哪天買到少一顆的瑕疵品。用牙籤叉起來一口一顆，三秒鐘就結束戰鬥，快到懷疑人生。'
+          },
+          {
+            title: '第2話・小牙籤的二次就業',
+            text: '吃完草莓麻糬後，那根乾淨的迷你木牙籤絕對不能直接丟掉！拿來當作機器人模型的光束劍，或是跟同學比誰能用牙籤把橡皮擦挑起來，在昭和孩子的眼裡，這根牙籤才是本體。'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#ffe4e6" stroke="#be123c" stroke-width="3"/>
+          <rect x="30" y="32" width="60" height="56" rx="10" fill="#fff1f2" stroke="#9f1239" stroke-width="3"/>
+          <circle cx="48" cy="50" r="9" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+          <circle cx="72" cy="50" r="9" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+          <circle cx="48" cy="72" r="9" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+          <circle cx="72" cy="72" r="9" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+          <line x1="60" y1="24" x2="60" y2="94" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'st06',
+        no: 'No.06',
+        name: '夜空花火與星星金平糖',
+        era: '昭和四十三年・隅田川煙火夜',
+        rarity: 'SSR',
+        fortune: '大吉｜心中醞釀已久的計畫，即將如夜空菊花煙火般燦爛綻放！',
+        stories: [
+          {
+            title: '第1話・數到忘記第幾顆乾脆整把倒',
+            text: '五彩金平糖一顆一顆長滿小尖刺，本來想學大人慢慢含、順便數數看一袋到底有幾顆星星。結果數到二十七時被遠處「砰！」的一聲煙火嚇一跳，數字全忘光，乾脆整把倒進嘴裡嚼得「喀啦喀啦」響，爽快多了！'
+          },
+          {
+            title: '第2話・誰的舌頭比較像外星人',
+            text: '夏祭逛完一圈，吃過藍色刨冰又含了幾顆紫色和綠色的金平糖，幾個小孩立刻湊在路燈下比誰的舌頭顏色最怪異。贏得「最恐怖外星舌頭獎」的人，還會得意洋洋地去嚇剛走過來的隔壁班女生。'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#1e1b4b" stroke="#facc15" stroke-width="3"/>
+          <g stroke-linecap="round" stroke-width="3">
+            <line x1="60" y1="60" x2="60" y2="20" stroke="#fde047"/>
+            <line x1="60" y1="60" x2="60" y2="100" stroke="#fde047"/>
+            <line x1="60" y1="60" x2="20" y2="60" stroke="#fb7185"/>
+            <line x1="60" y1="60" x2="100" y2="60" stroke="#fb7185"/>
+            <line x1="60" y1="60" x2="32" y2="32" stroke="#38bdf8"/>
+            <line x1="60" y1="60" x2="88" y2="88" stroke="#38bdf8"/>
+            <line x1="60" y1="60" x2="88" y2="32" stroke="#f472b6"/>
+            <line x1="60" y1="60" x2="32" y2="88" stroke="#f472b6"/>
+          </g>
+          <circle cx="60" cy="60" r="8" fill="#fef08a"/>
+          <circle cx="60" cy="18" r="3" fill="#fff"/>
+          <circle cx="102" cy="60" r="3" fill="#fff"/>
+        </svg>`
+      },
+      {
+        id: 'st07',
+        no: 'No.07',
+        name: '可樂瓶橡皮糖的拔河賽',
+        era: '昭和四十四年・商店街轉角雜貨店',
+        rarity: 'SR',
+        fortune: '中吉｜韌性十足的一天！遇到小難題只要多嚼兩下就能輕鬆化解。',
+        stories: [
+          {
+            title: '第1話・跟橡皮筋拔河的腮幫子',
+            text: '這種迷你可樂瓶軟糖非常有彈性，咬起來簡直像在跟橡皮筋拔河。嚼到兩邊腮幫子都痠了還捨不得吞下去，至於傳說中的「可樂氣泡感」嘛——只要自己一邊嚼一邊發出「嘶嘶」聲，腦補一下就有了！'
+          },
+          {
+            title: '第2話・先舔掉酸糖粉還是整顆吞？',
+            text: '駄菓子屋門口常為了「可樂軟糖的正確吃法」分成兩派：一派堅持先把外層白色酸糖粉舔光再慢慢咬；另一派主張一口塞三顆才夠豪邁。爭論到最後，兩派人馬都會異口同聲說：「再借我十円買一包！」'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#fffbeb" stroke="#92400e" stroke-width="3"/>
+          <path d="M50 22 H70 V34 L77 45 V90 H43 V45 L50 34 Z" fill="#d97706" stroke="#451a03" stroke-width="3"/>
+          <rect x="43" y="54" width="34" height="14" fill="#dc2626"/>
+          <text x="60" y="64" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">COLA</text>
+          <circle cx="54" cy="44" r="2" fill="#fef3c7"/>
+          <circle cx="65" cy="76" r="2.5" fill="#fef3c7"/>
+        </svg>`
+      },
+      {
+        id: 'st08',
+        no: 'No.08',
+        name: '三口完食的迷你鯛魚燒',
+        era: '昭和四十五年・稻荷神社鳥居前',
+        rarity: 'SR',
+        fortune: '中吉｜福氣主動游進口袋裡，記得分享一點好運給身邊的人！',
+        stories: [
+          {
+            title: '第1話・從魚頭咬到魚尾只要三秒鐘',
+            text: '真正現烤的鯛魚燒要價不菲，買不起的時候就買這隻巴掌大的威化鯛魚燒過乾癮。酥脆餅殼裡包著蓬鬆巧克力空氣慕斯，從魚頭咬到魚尾只需三大口，連魚尾巴都沒留下來跟人客氣。'
+          },
+          {
+            title: '第2話・魚頭派與魚尾派的世紀辯論',
+            text: '拿著這隻迷你鯛魚燒，大家還是要認真討論「從頭吃比較吉利，還是從尾巴吃比較內行」。講得頭頭是道，結果話還沒說完，手一滑掉在地上——「三秒定律！吹一吹還能吃！」'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#fff7ed" stroke="#b45309" stroke-width="3"/>
+          <path d="M24 60 Q48 28 80 45 L96 34 L91 60 L96 86 L80 75 Q48 92 24 60 Z" fill="#d97706" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="40" cy="55" r="3.5" fill="#451a03"/>
+          <path d="M56 50 Q62 60 56 70 M66 50 Q72 60 66 70" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'st09',
+        no: 'No.09',
+        name: '紅色小紙盒的醋昆布',
+        era: '昭和三十六年・阿公的收音機旁',
+        rarity: 'R',
+        fortune: '小吉｜看似平淡的日常裡，藏著越嚼越香的意外驚喜！',
+        stories: [
+          {
+            title: '第1話・以為是大人才懂的神秘零食',
+            text: '紅色小紙盒裡的醋昆布上面沾滿白白的粉末，第一次吃覺得又酸又鹹像在啃海帶，忍不住皺眉頭。但奇怪的是手卻停不下來，一片接一片往嘴裡送，最後連盒底的白粉都要倒在手心舔光。'
+          },
+          {
+            title: '第2話・被阿公偷走半盒的午休時間',
+            text: '夏天午後阿公躺在榻榻米上聽相撲廣播，看到桌上放著紅色醋昆布小紙盒，順手抽走兩片配熱茶，還點頭稱讚：「嗯，這孩子挺識貨嘛！」等阿公走開才發現，整盒只剩下最邊邊那一小片了。'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#fef2f2" stroke="#b91c1c" stroke-width="3"/>
+          <rect x="34" y="24" width="52" height="72" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+          <rect x="41" y="31" width="38" height="58" rx="4" fill="#fff"/>
+          <rect x="50" y="36" width="20" height="40" rx="2" fill="#3f6212" stroke="#1a2e05" stroke-width="2"/>
+          <text x="60" y="85" text-anchor="middle" font-size="9" font-weight="900" fill="#991b1b">都こんぶ</text>
+        </svg>`
+      },
+      {
+        id: 'st10',
+        no: 'No.10',
+        name: '裝大人的咖啡口香糖',
+        era: '昭和四十年・純喫茶店門口',
+        rarity: 'R',
+        fortune: '小吉｜偶爾成熟穩重一下也不錯，今天你特別有大人風範！',
+        stories: [
+          {
+            title: '第1話・嚼一片就覺得自己像偵探',
+            text: '銀色錫箔紙包著長條形咖啡口香糖，微苦帶甜的味道在當時的小孩眼裡就是「成熟大人的象徵」。含在嘴裡雙手插口袋走路，總覺得自己像電視劇裡的硬漢偵探——直到甜味五分鐘後消失得無影無蹤。'
+          },
+          {
+            title: '第2話・吹不出大泡泡的無奈',
+            text: '拿咖啡口香糖跟朋友比賽吹泡泡，結果因為糖膠太硬，使出吃奶的力氣吹半天，只擠出一顆比綠豆還小的氣泡，「啵」一聲黏在鼻尖上，笑翻了整條巷子的人。'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#f5f5f4" stroke="#57534e" stroke-width="3"/>
+          <rect x="24" y="42" width="72" height="36" rx="6" fill="#78350f" stroke="#292524" stroke-width="3"/>
+          <rect x="30" y="47" width="60" height="26" rx="4" fill="#fef3c7"/>
+          <circle cx="44" cy="60" r="7" fill="#451a03"/>
+          <text x="68" y="63" text-anchor="middle" font-size="9" font-weight="900" fill="#451a03">COFFEE</text>
+        </svg>`
+      },
+      {
+        id: 'st11',
+        no: 'No.11',
+        name: '掉滿地碎屑的巧克力棒',
+        era: '昭和四十六年・公園溜滑梯旁',
+        rarity: 'R',
+        fortune: '小吉｜大方分享快樂，碎屑掉滿地也沒關係，開心最重要！',
+        stories: [
+          {
+            title: '第1話・還沒拆袋先捏碎的內行吃法',
+            text: '直接咬巧克力捲心酥一定會掉得滿身碎屑，招來野鴿子圍觀。聰明的昭和小孩都懂得「先隔著包裝袋捏成四段再倒進嘴裡」，結果力道沒控制好，捏成了巧克力玉米粉，只好仰頭一口乾杯！'
+          },
+          {
+            title: '第2話・口袋只剩十円時的救星',
+            text: '放學摸摸口袋發現只剩一枚孤零零的十円銅板，別的零食都買不起時，只有這根粗壯的玉米棒永遠張開雙臂歡迎你。價格便宜又大支，堪稱下町駄菓子界的平民英雄！'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#fff7ed" stroke="#c2410c" stroke-width="3"/>
+          <rect x="26" y="38" width="68" height="44" rx="12" fill="#ea580c" stroke="#7c2d12" stroke-width="3"/>
+          <rect x="34" y="48" width="52" height="24" rx="12" fill="#451a03" stroke="#fef3c7" stroke-width="2"/>
+          <circle cx="76" cy="60" r="8" fill="#facc15"/>
+        </svg>`
+      },
+      {
+        id: 'st12',
+        no: 'No.12',
+        name: '刮到杯底的迷你優格杯',
+        era: '昭和四十五年・夏祭散場路燈下',
+        rarity: 'SSR',
+        fortune: '大吉｜堅持到底就能刮出隱藏驚喜！好運正等著你收割。',
+        stories: [
+          {
+            title: '第1話・連杯壁都要刮到反光的執著',
+            text: '小小的塑膠杯裝著酸酸甜甜的白色優格霜，附一根薄薄的小木匙。真正的高手絕不會浪費一丁點，拿著木匙沿著杯壁來回刮得「沙沙」作響，直到塑膠杯透出光亮才心滿意足地蓋上蓋子。'
+          },
+          {
+            title: '第2話・掀開紙蓋那一刻的「当たり」奇蹟',
+            text: '迷你優格杯最刺激的就是掀開圓形紙蓋的瞬間——如果紙蓋背面印著「当たり」紅字，就能立刻再換一杯！每次掀蓋子都像在開保險箱，手指微微發抖，中了之後整晚走路都有風！'
+          }
+        ],
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+          <circle cx="60" cy="60" r="52" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+          <polygon points="38,40 82,40 74,90 46,90" fill="#ffffff" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="34" y="30" width="52" height="10" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="2.5"/>
+          <line x1="68" y1="18" x2="58" y2="62" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="60" y="70" text-anchor="middle" font-size="10" font-weight="900" fill="#0f766e">ヨーグル</text>
+        </svg>`
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 5. 遊戲狀態管理與 LocalStorage 存檔（支援雙故事解鎖紀錄）
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'showa_dagashi_sticker_save_v2';
+
+    let gameState = {
+      coins: 150,
+      totalDraws: 0,
+      // collected: { st01: { count: 1, pasted: true, unlockedStories: [0] } }
+      collected: {}
+    };
+
+    let currentSessionDraw = null;     // 當前正在抽獎的零食、貼紙與抽中的故事索引
+    let currentModalSticker = null;    // 當前正在檢視小故事的貼紙
+    let currentModalEpisodeIdx = 0;    // 當前檢視的是第1話(0)還是第2話(1)
+
+    function loadGameState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          gameState.coins = typeof parsed.coins === 'number' ? parsed.coins : 150;
+          gameState.totalDraws = typeof parsed.totalDraws === 'number' ? parsed.totalDraws : 0;
+          gameState.collected = parsed.collected || {};
+        }
+      } catch (e) {
+        console.warn('讀取存檔失敗，使用初始狀態', e);
+      }
+    }
+
+    function saveGameState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+      } catch (e) {
+        console.warn('儲存存檔失敗', e);
+      }
+      updateStatusUI();
+    }
+
+    /**
+     * ============================================================================
+     * 6. 介面渲染與互動邏輯
+     * ============================================================================
+     */
+    function updateStatusUI() {
+      document.getElementById('coinCount').textContent = gameState.coins;
+      document.getElementById('totalDrawCount').textContent = gameState.totalDraws;
+
+      const collectedIds = Object.keys(gameState.collected);
+      const pastedCount = collectedIds.filter(id => gameState.collected[id].pasted).length;
+      const unpastedCount = collectedIds.filter(id => !gameState.collected[id].pasted).length;
+
+      document.getElementById('albumBadge').textContent = `${collectedIds.length}/${STICKERS.length}`;
+
+      const dot = document.getElementById('unpastedDot');
+      if (unpastedCount > 0) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+
+      // 更新貼紙簿進度條
+      const pct = Math.round((collectedIds.length / STICKERS.length) * 100);
+      let totalStoriesUnlocked = 0;
+      collectedIds.forEach(id => {
+        totalStoriesUnlocked += (gameState.collected[id].unlockedStories || [0]).length;
+      });
+      document.getElementById('progressText').textContent = `${collectedIds.length} / ${STICKERS.length} 張（已貼上 ${pastedCount} 張・故事解鎖 ${totalStoriesUnlocked}/${STICKERS.length * 2} 話）`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    // 渲染駄菓子屋台陳列架上的 12 款懷舊零食
+    function renderShop() {
+      const grid = document.getElementById('snackGrid');
+      if (!grid) return;
+
+      grid.innerHTML = SNACKS.map(snack => {
+        const record = gameState.collected[snack.stickerId];
+        const unlockedCount = record && Array.isArray(record.unlockedStories) ? record.unlockedStories.length : 0;
+        const badgeText = unlockedCount === 2 ? '故事全解鎖 ★' : (unlockedCount === 1 ? '已解鎖 1/2 話' : snack.tag);
+        const badgeClass = unlockedCount === 2
+          ? 'bg-emerald-600 text-white'
+          : (unlockedCount === 1 ? 'bg-amber-600 text-white' : 'bg-red-700 text-amber-50');
+
+        return `
+          <div onclick="buySnack('${snack.id}')" class="washi-paper rounded-2xl p-3 border-2 border-amber-900/50 hover:border-amber-400 hover:-translate-y-1 active:scale-95 transition-all cursor-pointer shadow-lg flex flex-col justify-between group">
+            <div class="flex items-center justify-between gap-1">
+              <span class="${badgeClass} text-[10px] font-black px-2 py-0.5 rounded-full">${badgeText}</span>
+              <span class="bg-amber-950 text-amber-200 text-xs font-black px-2 py-0.5 rounded-lg">${snack.price} 円</span>
+            </div>
+
+            <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto my-2 rounded-2xl bg-gradient-to-b ${snack.color} p-2 border border-amber-900/20 shadow-inner group-hover:scale-105 transition-transform">
+              ${snack.svg}
+            </div>
+
+            <div class="text-center">
+              <div class="text-[10px] font-bold text-amber-800/80">${snack.jp}</div>
+              <h3 class="font-serif-jp font-black text-sm sm:text-base text-amber-950 leading-tight">${snack.name}</h3>
+              <p class="text-[11px] text-stone-600 mt-1 line-clamp-2 leading-snug">${snack.desc}</p>
+              <div class="mt-2 bg-gradient-to-r from-amber-500 to-amber-600 group-hover:from-red-600 group-hover:to-rose-600 text-white text-xs font-black py-1.5 rounded-xl shadow transition">
+                🪙 投幣買一包
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 切換視圖分頁
+    function switchTab(tab) {
+      const viewShop = document.getElementById('viewShop');
+      const viewAlbum = document.getElementById('viewAlbum');
+      const tabShop = document.getElementById('tabShop');
+      const tabAlbum = document.getElementById('tabAlbum');
+
+      if (tab === 'shop') {
+        viewShop.classList.remove('hidden');
+        viewAlbum.classList.add('hidden');
+        tabShop.className = 'px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow cursor-pointer bg-red-600 text-white border-2 border-red-800';
+        tabAlbum.className = 'px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow cursor-pointer bg-amber-100 text-amber-950 border-2 border-amber-800/40 hover:bg-amber-200 relative';
+        renderShop();
+      } else {
+        viewShop.classList.add('hidden');
+        viewAlbum.classList.remove('hidden');
+        tabAlbum.className = 'px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow cursor-pointer bg-red-600 text-white border-2 border-red-800 relative';
+        tabShop.className = 'px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow cursor-pointer bg-amber-100 text-amber-950 border-2 border-amber-800/40 hover:bg-amber-200';
+        renderAlbum();
+      }
+      updateStatusUI();
+    }
+
+    // 神社搖鈴賺零錢（確保隨時可補充銅板暢玩）
+    const SHRINE_BLESSINGS = [
+      '鈴聲清脆迴盪！神社巫女送你 60 円祭典零用錢！',
+      '幫老闆娘擦亮了玻璃糖果罐，獲得 60 円謝禮！',
+      '在夜空花火下撿到閃亮銅板，零錢增加了 60 円！',
+      '三花貓小玉對你喵了一聲，招來了 60 円好財運！'
+    ];
+
+    function earnCoinsMiniEvent() {
+      sfx.playCoin();
+      gameState.coins += 60;
+      saveGameState();
+      launchFirework();
+      const msg = SHRINE_BLESSINGS[Math.floor(Math.random() * SHRINE_BLESSINGS.length)];
+      document.getElementById('shopkeeperDialog').textContent = msg;
+      showToast(`⛩️ ${msg}`);
+    }
+
+    // 購買指定零食
+    function buySnack(snackId) {
+      const snack = SNACKS.find(s => s.id === snackId);
+      if (!snack) return;
+
+      if (gameState.coins < snack.price) {
+        showToast('零錢不夠囉！快點左上方「神社搖鈴賺零錢」補充吧 ⛩️');
+        return;
+      }
+
+      sfx.playCoin();
+      gameState.coins -= snack.price;
+      gameState.totalDraws += 1;
+      saveGameState();
+
+      prepareDrawSession(snack, false);
+    }
+
+    // 今日運勢推薦盲包（提高 SSR 閃卡與未解鎖故事機率）
+    function buyOmakase() {
+      const price = 30;
+      if (gameState.coins < price) {
+        showToast('零錢不夠囉！快點左上方「神社搖鈴賺零錢」補充吧 ⛩️');
+        return;
+      }
+
+      sfx.playCoin();
+      gameState.coins -= price;
+      gameState.totalDraws += 1;
+      saveGameState();
+
+      const randomSnack = SNACKS[Math.floor(Math.random() * SNACKS.length)];
+      prepareDrawSession(randomSnack, true);
+    }
+
+    // 計算抽取貼紙與幸運籤結果（對應所買的零食，並隨機抽取第1話或第2話）
+    function prepareDrawSession(snack, isOmakase) {
+      let chosenSticker = null;
+
+      if (isOmakase) {
+        // 今日運勢推薦盲包：高機率抽出 SSR 或尚未集齊故事的貼紙
+        const ssrPool = STICKERS.filter(st => st.rarity === 'SSR');
+        const unownedPool = STICKERS.filter(st => !gameState.collected[st.id]);
+        if (Math.random() < 0.55) {
+          chosenSticker = ssrPool[Math.floor(Math.random() * ssrPool.length)];
+        } else if (unownedPool.length > 0) {
+          chosenSticker = unownedPool[Math.floor(Math.random() * unownedPool.length)];
+        } else {
+          chosenSticker = STICKERS[Math.floor(Math.random() * STICKERS.length)];
+        }
+      } else {
+        // 購買指定零食時，獲得該零食專屬的昭和貼紙！
+        chosenSticker = STICKERS.find(st => st.id === snack.stickerId) || STICKERS[0];
+      }
+
+      // 隨機決定本次抽到第1話(0)或第2話(1)，若已擁有其中一話則優先給尚未解鎖的那一話
+      const existingRecord = gameState.collected[chosenSticker.id];
+      let episodeIdx = Math.random() < 0.5 ? 0 : 1;
+      if (existingRecord && Array.isArray(existingRecord.unlockedStories)) {
+        if (existingRecord.unlockedStories.includes(0) && !existingRecord.unlockedStories.includes(1)) {
+          episodeIdx = 1;
+        } else if (existingRecord.unlockedStories.includes(1) && !existingRecord.unlockedStories.includes(0)) {
+          episodeIdx = 0;
+        }
+      }
+
+      // 傳統駄菓子「再來一根（当たり）」額外退幣判定
+      const bonusHit = chosenSticker.rarity === 'SSR' || Math.random() < 0.28;
+
+      currentSessionDraw = {
+        snack,
+        sticker: chosenSticker,
+        episodeIdx,
+        bonusHit,
+        isNew: !existingRecord
+      };
+
+      // 開啟包裝互動視窗
+      const modal = document.getElementById('packModal');
+      document.getElementById('packUnopenedView').classList.remove('hidden');
+      document.getElementById('packResultView').classList.add('hidden');
+      document.getElementById('packTopFlap').classList.remove('tearing-off');
+
+      document.getElementById('packSnackTitle').textContent = `${snack.name}（${snack.jp}）`;
+      document.getElementById('packSvgContainer').innerHTML = snack.svg;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // 撕開零食包裝並揭曉幸運籤與貼紙
+    function tearOpenPackage() {
+      if (!currentSessionDraw) return;
+      const topFlap = document.getElementById('packTopFlap');
+      if (topFlap.classList.contains('tearing-off')) return;
+
+      sfx.playTearWrapper();
+      topFlap.classList.add('tearing-off');
+
+      setTimeout(() => {
+        const { snack, sticker, episodeIdx, bonusHit, isNew } = currentSessionDraw;
+
+        // 寫入收藏狀態與已解鎖故事
+        if (!gameState.collected[sticker.id]) {
+          gameState.collected[sticker.id] = {
+            count: 1,
+            pasted: false,
+            unlockedStories: [episodeIdx]
+          };
+        } else {
+          gameState.collected[sticker.id].count += 1;
+          const unlocked = gameState.collected[sticker.id].unlockedStories || [0];
+          if (!unlocked.includes(episodeIdx)) {
+            unlocked.push(episodeIdx);
+            unlocked.sort();
+          }
+          gameState.collected[sticker.id].unlockedStories = unlocked;
+        }
+
+        // 若抽中「再來一根（当たり）」，退還零食錢！
+        if (bonusHit) {
+          gameState.coins += snack.price;
+        }
+        saveGameState();
+        renderShop();
+
+        // 播放中獎音效與施放夜空煙火
+        sfx.playSparkle(sticker.rarity === 'SSR');
+        if (sticker.rarity === 'SSR') {
+          launchFirework();
+          setTimeout(() => launchFirework(), 250);
+        }
+
+        // 設定幸運籤橫幅樣式
+        const banner = document.getElementById('omikujiBanner');
+        const rankText = document.getElementById('omikujiRankText');
+        const stickText = document.getElementById('omikujiStickText');
+
+        if (sticker.rarity === 'SSR') {
+          banner.className = 'rounded-2xl py-2 px-3 border-2 border-amber-500 bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-100 text-amber-950 font-serif-jp';
+          rankText.textContent = '🌟 大吉・キラキラ雷射閃卡！';
+        } else if (sticker.rarity === 'SR') {
+          banner.className = 'rounded-2xl py-2 px-3 border-2 border-amber-600/50 bg-amber-50 text-amber-900 font-serif-jp';
+          rankText.textContent = '✨ 中吉・金箔復古貼紙！';
+        } else {
+          banner.className = 'rounded-2xl py-2 px-3 border-2 border-stone-400 bg-stone-100 text-stone-800 font-serif-jp';
+          rankText.textContent = '🌸 小吉・和紙暖心貼紙！';
+        }
+
+        stickText.textContent = bonusHit
+          ? `🎊 幸運籤「当たり（再來一根）」！老闆娘退還 ${snack.price} 円！`
+          : `⛩️ ${sticker.fortune}`;
+
+        // 設定卡片外觀質感
+        const cardEl = document.getElementById('drawnStickerCard');
+        const rarityTag = document.getElementById('drawnRarityTag');
+        if (sticker.rarity === 'SSR') {
+          cardEl.className = 'mx-auto w-44 sm:w-48 rounded-2xl p-3 holo-card bg-gradient-to-br from-amber-100 via-yellow-50 to-rose-100';
+          rarityTag.className = 'px-2 py-0.5 rounded-full bg-amber-400 text-amber-950';
+          rarityTag.textContent = '大吉・閃卡';
+        } else if (sticker.rarity === 'SR') {
+          cardEl.className = 'mx-auto w-44 sm:w-48 rounded-2xl p-3 gold-card';
+          rarityTag.className = 'px-2 py-0.5 rounded-full bg-amber-600 text-white';
+          rarityTag.textContent = '中吉・金箔';
+        } else {
+          cardEl.className = 'mx-auto w-44 sm:w-48 rounded-2xl p-3 washi-card';
+          rarityTag.className = 'px-2 py-0.5 rounded-full bg-stone-600 text-white';
+          rarityTag.textContent = '小吉・和紙';
+        }
+
+        const newTag = document.getElementById('drawnNewTag');
+        if (isNew) {
+          newTag.classList.remove('hidden');
+          newTag.textContent = 'NEW!';
+        } else {
+          newTag.classList.remove('hidden');
+          newTag.textContent = `已有 ×${gameState.collected[sticker.id].count}`;
+        }
+
+        const epObj = sticker.stories[episodeIdx] || sticker.stories[0];
+        document.getElementById('drawnStickerSvg').innerHTML = sticker.svg;
+        document.getElementById('drawnStickerName').textContent = sticker.name;
+        document.getElementById('drawnStickerSub').textContent = `${sticker.no}｜${epObj.title}`;
+        document.getElementById('drawnStoryPreview').textContent = epObj.text;
+
+        document.getElementById('packUnopenedView').classList.add('hidden');
+        document.getElementById('packResultView').classList.remove('hidden');
+      }, 420);
+    }
+
+    // 收進貼紙簿並自動貼上
+    function pasteAndGoAlbum() {
+      if (currentSessionDraw) {
+        const stId = currentSessionDraw.sticker.id;
+        if (gameState.collected[stId]) {
+          gameState.collected[stId].pasted = true;
+          saveGameState();
+          sfx.playStamp();
+        }
+      }
+      document.getElementById('packModal').classList.add('hidden');
+      document.getElementById('packModal').classList.remove('flex');
+      switchTab('album');
+      showToast('📒 已將貼紙貼進昭和貼紙簿並蓋上收藏章！');
+    }
+
+    // 從抽獎結果直接開啟小故事與 JPG 下載彈窗
+    function openStoryModalFromDraw() {
+      if (!currentSessionDraw) return;
+      const stId = currentSessionDraw.sticker.id;
+      const epIdx = currentSessionDraw.episodeIdx || 0;
+      if (gameState.collected[stId]) {
+        gameState.collected[stId].pasted = true;
+        saveGameState();
+      }
+      document.getElementById('packModal').classList.add('hidden');
+      document.getElementById('packModal').classList.remove('flex');
+      openStoryModal(stId, epIdx);
+    }
+
+    /**
+     * ============================================================================
+     * 7. 渲染專屬昭和貼紙收集冊（シール帳）
+     * ============================================================================
+     */
+    function renderAlbum() {
+      const filter = document.getElementById('albumFilter').value;
+      const grid = document.getElementById('stickerGrid');
+
+      const filteredStickers = STICKERS.filter(st => {
+        const record = gameState.collected[st.id];
+        if (filter === 'collected') return !!record;
+        if (filter === 'unpasted') return record && !record.pasted;
+        if (filter === 'SSR' || filter === 'SR' || filter === 'R') return st.rarity === filter;
+        return true;
+      });
+
+      if (filteredStickers.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-amber-900/70 font-bold">目前這個分類還沒有貼紙喔，快去「駄菓子屋台」買零食抽抽看吧！🏮</div>`;
+        return;
+      }
+
+      grid.innerHTML = filteredStickers.map(st => {
+        const record = gameState.collected[st.id];
+        const isOwned = !!record;
+        const isPasted = isOwned && record.pasted;
+
+        // 稀有度標籤文字
+        const rarityLabel = st.rarity === 'SSR' ? '大吉・閃卡' : (st.rarity === 'SR' ? '中吉・金箔' : '小吉・和紙');
+
+        // 尚未獲得的空白格位
+        if (!isOwned) {
+          return `
+            <div class="rounded-2xl p-3 border-2 border-dashed border-amber-800/35 bg-amber-900/5 flex flex-col items-center justify-center text-center min-h-[210px]">
+              <div class="text-[11px] font-bold text-amber-800/60 mb-1">${st.no}・${rarityLabel}</div>
+              <div class="w-16 h-16 rounded-full bg-amber-900/10 flex items-center justify-center text-2xl text-amber-900/30 my-2">？</div>
+              <div class="font-serif-jp font-bold text-xs text-amber-900/60">${st.name}</div>
+              <div class="text-[10px] text-amber-800/50 mt-1">購買駄菓子即可獲得</div>
+            </div>
+          `;
+        }
+
+        // 已獲得但尚未親手貼上
+        if (!isPasted) {
+          return `
+            <div onclick="pasteStickerInAlbum('${st.id}')" class="rounded-2xl p-3 border-2 border-dashed border-red-500 bg-red-50/80 hover:bg-red-100/80 cursor-pointer transition flex flex-col items-center justify-between text-center min-h-[210px] relative shadow-md group">
+              <span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full animate-pulse">點擊親手貼上！</span>
+              <div class="w-24 h-24 my-1 opacity-85 group-hover:scale-110 transition-transform">
+                ${st.svg}
+              </div>
+              <div>
+                <div class="font-serif-jp font-black text-xs sm:text-sm text-amber-950">${st.name}</div>
+                <div class="text-[10px] text-red-700 font-bold mt-0.5">✨ 貼上並蓋收藏章</div>
+              </div>
+            </div>
+          `;
+        }
+
+        // 已貼上貼紙簿的完整閃亮卡片
+        const cardStyle = st.rarity === 'SSR' ? 'holo-card bg-gradient-to-br from-amber-100 via-yellow-50 to-rose-100'
+                        : st.rarity === 'SR' ? 'gold-card'
+                        : 'washi-card';
+
+        const badgeStyle = st.rarity === 'SSR' ? 'bg-amber-400 text-amber-950'
+                         : st.rarity === 'SR' ? 'bg-amber-600 text-white'
+                         : 'bg-stone-600 text-white';
+
+        const unlockedCount = (record.unlockedStories || [0]).length;
+
+        return `
+          <div onclick="openStoryModal('${st.id}')" class="${cardStyle} rounded-2xl p-3 cursor-pointer hover:-translate-y-1 transition-all flex flex-col justify-between min-h-[210px] relative group">
+            <!-- 紅色櫻花「済」收藏章 -->
+            <div class="stamp-animate absolute top-2 right-2 z-10 w-8 h-8 rounded-full border-2 border-red-600/80 text-red-600 flex items-center justify-center font-serif-jp font-black text-xs bg-white/70 pointer-events-none">
+              済
+            </div>
+
+            <div class="flex items-center gap-1 relative z-10">
+              <span class="${badgeStyle} text-[10px] font-black px-2 py-0.5 rounded-full">${rarityLabel}</span>
+              <span class="text-[10px] font-bold text-amber-900 bg-white/60 px-1.5 py-0.5 rounded-md">故事 ${unlockedCount}/2</span>
+            </div>
+
+            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto my-1 relative z-10 group-hover:scale-105 transition-transform">
+              ${st.svg}
+            </div>
+
+            <div class="text-center relative z-10">
+              <div class="text-[10px] font-bold text-amber-800/80">${st.no}</div>
+              <h3 class="font-serif-jp font-black text-xs sm:text-sm text-amber-950 leading-tight">${st.name}</h3>
+              <div class="mt-1.5 bg-amber-950/10 group-hover:bg-red-600 group-hover:text-white text-amber-950 text-[10px] font-bold py-1 rounded-lg transition">
+                📖 讀小故事・下載JPG
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pasteStickerInAlbum(stickerId) {
+      if (!gameState.collected[stickerId]) return;
+      gameState.collected[stickerId].pasted = true;
+      saveGameState();
+      sfx.playStamp();
+      renderAlbum();
+      showToast('💮 啪嗒！貼紙已貼上並蓋好「済」收藏章！');
+    }
+
+    /**
+     * ============================================================================
+     * 8. 昭和小故事明信片彈窗 & 純前端 Canvas 高畫質 JPG 匯出下載
+     * ============================================================================
+     */
+    function openStoryModal(stickerId, preferredEpIdx = null) {
+      const st = STICKERS.find(s => s.id === stickerId);
+      if (!st) return;
+      currentModalSticker = st;
+
+      const record = gameState.collected[stickerId];
+      const unlocked = (record && Array.isArray(record.unlockedStories) && record.unlockedStories.length > 0)
+        ? record.unlockedStories
+        : [0];
+
+      if (preferredEpIdx !== null && unlocked.includes(preferredEpIdx)) {
+        currentModalEpisodeIdx = preferredEpIdx;
+      } else {
+        currentModalEpisodeIdx = unlocked[unlocked.length - 1];
+      }
+
+      const rarityLabel = st.rarity === 'SSR' ? '大吉・キラキラ閃卡' : (st.rarity === 'SR' ? '中吉・金箔貼紙' : '小吉・和紙暖心貼');
+      const frame = document.getElementById('modalStickerFrame');
+      if (st.rarity === 'SSR') {
+        frame.className = 'w-32 h-32 sm:w-36 sm:h-36 rounded-2xl p-2.5 shrink-0 flex items-center justify-center holo-card bg-amber-50';
+      } else if (st.rarity === 'SR') {
+        frame.className = 'w-32 h-32 sm:w-36 sm:h-36 rounded-2xl p-2.5 shrink-0 flex items-center justify-center gold-card';
+      } else {
+        frame.className = 'w-32 h-32 sm:w-36 sm:h-36 rounded-2xl p-2.5 shrink-0 flex items-center justify-center washi-card';
+      }
+
+      document.getElementById('modalStickerSvg').innerHTML = st.svg;
+      document.getElementById('modalRarityBadge').textContent = rarityLabel;
+      document.getElementById('modalStickerNo').textContent = st.no;
+      document.getElementById('modalStickerTitle').textContent = st.name;
+      document.getElementById('modalStickerEra').textContent = st.era;
+      document.getElementById('modalFortuneText').textContent = st.fortune;
+
+      renderModalEpisodeContent();
+
+      const modal = document.getElementById('storyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderModalEpisodeContent() {
+      if (!currentModalSticker) return;
+      const st = currentModalSticker;
+      const record = gameState.collected[st.id];
+      const unlocked = (record && Array.isArray(record.unlockedStories)) ? record.unlockedStories : [0];
+
+      const btn1 = document.getElementById('btnEp1');
+      const btn2 = document.getElementById('btnEp2');
+
+      [btn1, btn2].forEach((btn, idx) => {
+        const isUnlocked = unlocked.includes(idx);
+        const isActive = currentModalEpisodeIdx === idx;
+        if (!isUnlocked) {
+          btn.textContent = `🔒 第${idx + 1}話`;
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition bg-stone-200 text-stone-500 border-stone-300';
+        } else if (isActive) {
+          btn.textContent = `第${idx + 1}話`;
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black border cursor-pointer transition bg-red-600 text-white border-red-800 shadow-sm';
+        } else {
+          btn.textContent = `第${idx + 1}話`;
+          btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black border cursor-pointer transition bg-amber-100 text-amber-950 border-amber-800/30 hover:bg-amber-200';
+        }
+      });
+
+      const epObj = st.stories[currentModalEpisodeIdx] || st.stories[0];
+      document.getElementById('modalStoryEpisodeTitle').textContent = epObj.title;
+      document.getElementById('modalStoryFullText').textContent = epObj.text;
+    }
+
+    function selectModalEpisode(idx) {
+      if (!currentModalSticker) return;
+      const record = gameState.collected[currentModalSticker.id];
+      const unlocked = (record && Array.isArray(record.unlockedStories)) ? record.unlockedStories : [0];
+      if (!unlocked.includes(idx)) {
+        showToast(`🔒 再買一次「${currentModalSticker.name}」就能解鎖第${idx + 1}話小故事喔！`);
+        return;
+      }
+      currentModalEpisodeIdx = idx;
+      renderModalEpisodeContent();
+    }
+
+    function closeStoryModal() {
+      const modal = document.getElementById('storyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 工具函式：Canvas 圓角矩形
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // 工具函式：Canvas 中文自動換行排版
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = Array.from(text);
+      let line = '';
+      let currentY = y;
+
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && i > 0) {
+          ctx.fillText(line, x, currentY);
+          line = chars[i];
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, currentY);
+      }
+    }
+
+    // 將 SVG 字串轉為 Image 物件供 Canvas 繪製（自動補齊 xmlns 與明確尺寸避免瀏覽器解析失敗）
+    function svgToImage(svgString) {
+      return new Promise((resolve, reject) => {
+        let normalizedSvg = svgString.trim();
+        if (!normalizedSvg.includes('xmlns=')) {
+          normalizedSvg = normalizedSvg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        if (!/\bwidth=/.test(normalizedSvg)) {
+          normalizedSvg = normalizedSvg.replace('<svg', '<svg width="300" height="300"');
+        }
+
+        const svgBlob = new Blob([normalizedSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(new Error('SVG 圖像載入失敗'));
+        };
+        img.src = url;
+      });
+    }
+
+    // 核心功能：高解析度 Canvas 繪製昭和明信片並匯出 .JPG 下載
+    async function downloadStoryAsJpg() {
+      if (!currentModalSticker) return;
+      const st = currentModalSticker;
+      const btn = document.getElementById('btnDownloadJpg');
+      const originalHtml = btn.innerHTML;
+      btn.innerHTML = '<span>⏳ 正在沖洗昭和明信片...</span>';
+      btn.disabled = true;
+
+      try {
+        const canvas = document.getElementById('exportJpgCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;   // 900
+        const H = canvas.height;  // 1260
+
+        // 1. 和紙暖奶油底色（JPEG 不透明底色）
+        ctx.fillStyle = '#fcf6e8';
+        ctx.fillRect(0, 0, W, H);
+
+        // 細膩和紙纖維紋理點點
+        for (let i = 0; i < 1600; i++) {
+          const px = Math.random() * W;
+          const py = Math.random() * H;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(180, 130, 70, 0.08)' : 'rgba(217, 67, 54, 0.05)';
+          ctx.fillRect(px, py, 3, 2);
+        }
+
+        // 2. 外框昭和復古雙重邊線
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 10;
+        drawRoundRect(ctx, 32, 32, W - 64, H - 64, 32);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 3;
+        drawRoundRect(ctx, 48, 48, W - 96, H - 96, 24);
+        ctx.stroke();
+
+        // 3. 頂部紅底金字昭和明信片橫幅
+        ctx.fillStyle = '#b91c1c';
+        drawRoundRect(ctx, 76, 76, W - 152, 86, 18);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 24px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('★ 昭和駄菓子屋・きらきらシール帳 ★', W / 2, 114);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 20px "Noto Serif TC", serif';
+        ctx.fillText('日本花火節夜市 ✦ 思い出絵葉書', W / 2, 146);
+
+        // 4. 貼紙收藏相框底座
+        const frameSize = 370;
+        const frameX = (W - frameSize) / 2;
+        const frameY = 195;
+
+        const grad = ctx.createLinearGradient(frameX, frameY, frameX + frameSize, frameY + frameSize);
+        if (st.rarity === 'SSR') {
+          grad.addColorStop(0, '#fef3c7');
+          grad.addColorStop(0.5, '#fffbeb');
+          grad.addColorStop(1, '#ffe4e6');
+        } else if (st.rarity === 'SR') {
+          grad.addColorStop(0, '#fef3c7');
+          grad.addColorStop(1, '#fde68a');
+        } else {
+          grad.addColorStop(0, '#faf5eb');
+          grad.addColorStop(1, '#f3e5cc');
+        }
+
+        ctx.fillStyle = grad;
+        drawRoundRect(ctx, frameX, frameY, frameSize, frameSize, 32);
+        ctx.fill();
+
+        ctx.strokeStyle = st.rarity === 'SSR' ? '#eab308' : (st.rarity === 'SR' ? '#d97706' : '#a88967');
+        ctx.lineWidth = 8;
+        drawRoundRect(ctx, frameX, frameY, frameSize, frameSize, 32);
+        ctx.stroke();
+
+        // 5. 繪製貼紙 SVG 圖案
+        const stickerImg = await svgToImage(st.svg);
+        ctx.drawImage(stickerImg, frameX + 35, frameY + 35, frameSize - 70, frameSize - 70);
+
+        // 6. 右上角昭和夏祭紅色郵戳
+        ctx.save();
+        ctx.translate(W - 145, 255);
+        ctx.rotate((14 * Math.PI) / 180);
+        ctx.strokeStyle = 'rgba(185, 28, 28, 0.85)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 56, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.9)';
+        ctx.font = 'bold 17px "Noto Serif TC", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('昭和夏祭', 0, -20);
+        ctx.fillRect(-42, -10, 84, 2);
+        ctx.fillText('花火大会', 0, 10);
+        ctx.fillRect(-42, 18, 84, 2);
+        ctx.fillText('駄菓子屋', 0, 38);
+        ctx.restore();
+
+        // 7. 貼紙編號、稀有度與標題
+        const rarityTitle = st.rarity === 'SSR' ? '★ 大吉・キラキラ閃卡' : (st.rarity === 'SR' ? '✦ 中吉・金箔貼紙' : '❀ 小吉・和紙暖心貼');
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 24px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${st.no} ｜ ${rarityTitle}`, W / 2, 615);
+
+        ctx.fillStyle = '#451a03';
+        ctx.font = '900 44px "Noto Serif TC", serif';
+        ctx.fillText(st.name, W / 2, 672);
+
+        ctx.fillStyle = '#78350f';
+        ctx.font = 'bold 22px "Zen Maru Gothic", sans-serif';
+        ctx.fillText(`— ${st.era} —`, W / 2, 712);
+
+        // 8. 昭和小故事閱讀區底框
+        const epObj = st.stories[currentModalEpisodeIdx] || st.stories[0];
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        drawRoundRect(ctx, 76, 745, W - 152, 295, 22);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(120, 53, 15, 0.25)';
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, 76, 745, W - 152, 295, 22);
+        ctx.stroke();
+
+        ctx.fillStyle = '#991b1b';
+        ctx.font = 'bold 24px "Noto Serif TC", serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`🏮 ${epObj.title}`, 108, 792);
+
+        ctx.fillStyle = '#292524';
+        ctx.font = '500 25px "Noto Serif TC", serif';
+        drawWrappedText(ctx, epObj.text, 108, 840, W - 216, 40);
+
+        // 9. 底部今日幸運籤詩框
+        ctx.fillStyle = '#fef2f2';
+        drawRoundRect(ctx, 76, 1062, W - 152, 92, 18);
+        ctx.fill();
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, 76, 1062, W - 152, 92, 18);
+        ctx.stroke();
+
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = 'bold 20px "Zen Maru Gothic", sans-serif';
+        ctx.fillText('⛩️ 今日幸運籤占卜：', 104, 1098);
+
+        ctx.fillStyle = '#7f1d1d';
+        ctx.font = 'bold 22px "Noto Serif TC", serif';
+        ctx.fillText(st.fortune, 104, 1134);
+
+        // 10. 頁尾日期浮水印
+        const todayStr = new Date().toLocaleDateString('zh-TW');
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 18px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`昭和駄菓子屋・きらきらシール帳 收藏紀念 ｜ ${todayStr}`, W / 2, 1192);
+
+        // 11. 匯出為高品質 JPEG 並觸發瀏覽器下載
+        const jpgDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        const link = document.createElement('a');
+        link.download = `昭和駄菓子小故事_${st.no}_${st.name}_第${currentModalEpisodeIdx + 1}話.jpg`;
+        link.href = jpgDataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        sfx.playShutter();
+        showToast(`📸 已成功下載《${st.name}》昭和小故事 JPG 明信片！`);
+      } catch (err) {
+        console.error('匯出 JPG 失敗:', err);
+        showToast('匯出圖片時發生一點小狀況，請再試一次！');
+      } finally {
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+      }
+    }
+
+    // 輕量提示氣泡控制
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMessage');
+      text.innerHTML = `<span>✨</span><span>${msg}</span>`;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    // 點擊夜空背景也可以施放一朵小煙火
+    document.body.addEventListener('click', (e) => {
+      if (e.target === document.body || e.target.tagName === 'HEADER' || e.target.tagName === 'MAIN') {
+        launchFirework(e.clientX, e.clientY);
+      }
+    });
+
+    // 初始化遊戲
+    window.onload = function () {
+      loadGameState();
+      renderShop();
+      updateStatusUI();
+      animateFireworks();
+      setTimeout(() => launchFirework(), 500);
+    };
+  </script>
+</body>
+</html>

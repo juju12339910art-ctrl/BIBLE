@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>章魚燒大師・日本夏季煙火祭特設屋台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 16%, #1f2b5c 0%, #0b1126 55%, #050814 100%);
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      color: #fff8eb;
+      overflow-x: hidden;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 紅白祭典提燈搖曳 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .lantern {
+      transform-origin: top center;
+      animation: lanternSway 3.2s ease-in-out infinite;
+    }
+    .lantern:nth-child(even) {
+      animation-delay: -1.6s;
+    }
+    .lantern-red {
+      background: radial-gradient(circle at 35% 35%, #ff8585, #dc2626 62%, #7f1d1d);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.78);
+    }
+    .lantern-gold {
+      background: radial-gradient(circle at 35% 35%, #ffffff, #fde047 65%, #ca8a04);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.72);
+    }
+
+    /* 日式屋台木紋與暖簾質感 */
+    .wood-texture {
+      background-color: #4a2009;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 2px,
+        transparent 2px,
+        transparent 14px
+      ), linear-gradient(to bottom, #6b3010, #381605);
+    }
+
+    .wood-counter {
+      background: linear-gradient(180deg, #deb887 0%, #c8965a 45%, #8c5228 100%);
+      border-top: 5px solid #f0ba73;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .noren-flap {
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 立體祭典按鈕 */
+    .matsuri-btn {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 2px solid #fde047;
+      box-shadow: 0 4px 0 #7f1d1d, 0 8px 16px rgba(0, 0, 0, 0.4);
+      transition: all 0.12s ease;
+    }
+    .matsuri-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .matsuri-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7f1d1d;
+    }
+    .matsuri-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .gold-btn {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 2px solid #fef9c3;
+      color: #451a03;
+      box-shadow: 0 4px 0 #92400e, 0 8px 16px rgba(0, 0, 0, 0.4);
+      transition: all 0.12s ease;
+    }
+    .gold-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .gold-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #92400e;
+    }
+    .gold-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .pop-bounce {
+      animation: popBounce 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+  <!-- 全局夜空與互動煙火畫布（點擊夜空任意處可隨時施放煙火） -->
+  <canvas id="fireworksCanvas" class="fixed inset-0 w-full h-full z-0 cursor-pointer"></canvas>
+
+  <!-- 遠景富士山與鳥居剪影 -->
+  <div class="fixed bottom-0 inset-x-0 pointer-events-none z-0 opacity-45 overflow-hidden">
+    <svg viewBox="0 0 1440 220" class="w-full h-32 md:h-48" preserveAspectRatio="none">
+      <path d="M0,220 L0,165 Q240,120 480,160 L720,45 L960,160 Q1200,125 1440,155 L1440,220 Z" fill="#0d152c"/>
+      <path d="M720,45 L665,92 L688,88 L705,100 L720,86 L738,98 L754,87 L775,92 Z" fill="#334155"/>
+      <rect x="0" y="185" width="1440" height="35" fill="#050814"/>
+      <g transform="translate(110, 92)" fill="#1a162e">
+        <rect x="22" y="18" width="10" height="80"/>
+        <rect x="78" y="18" width="10" height="80"/>
+        <path d="M5,12 Q55,22 105,12 L110,20 Q55,30 0,20 Z"/>
+        <rect x="12" y="34" width="86" height="7"/>
+        <rect x="51" y="20" width="8" height="16"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 頂部祭典導覽列 -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b-2 border-amber-500/60 shadow-xl">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- 屋台招牌 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-amber-700 border-2 border-amber-300 flex items-center justify-center shadow-md text-xl">
+          🐙
+        </div>
+        <div>
+          <h1 class="font-serif-jp font-black text-base sm:text-xl tracking-wider text-amber-300 leading-tight">
+            章魚燒大師・たこ焼き屋台
+          </h1>
+          <p class="text-[11px] sm:text-xs text-amber-100/80">日本夏季煙火祭・職人鑄鐵烤盤實戰</p>
+        </div>
+      </div>
+
+      <!-- 狀態與操作工具列 -->
+      <div class="flex items-center gap-2">
+        <!-- 最高紀錄 -->
+        <div class="bg-amber-950/95 border border-amber-400/70 rounded-xl px-3 py-1 flex items-center gap-1.5 shadow-inner">
+          <span class="text-sm sm:text-base">🏆</span>
+          <div class="leading-none">
+            <span class="text-[10px] text-amber-300/80 block">職人最高紀錄</span>
+            <span id="bestScoreDisplay" class="font-black text-xs sm:text-sm text-yellow-300">0 分</span>
+          </div>
+        </div>
+
+        <!-- 職人稱號 -->
+        <div class="hidden sm:flex bg-red-950/90 border border-red-400/60 rounded-xl px-3 py-1 items-center gap-1.5 shadow-inner">
+          <span class="text-base">👘</span>
+          <div class="leading-none">
+            <span class="text-[10px] text-red-200/80 block">目前稱號</span>
+            <span id="rankTitleDisplay" class="font-black text-xs text-amber-200">見習學徒</span>
+          </div>
+        </div>
+
+        <!-- 施放煙火按鈕 -->
+        <button onclick="fireworks.launchCelebration()" class="matsuri-btn px-2.5 sm:px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm text-amber-100 flex items-center gap-1 cursor-pointer" title="施放慶祝煙火">
+          <span>🎆</span>
+          <span class="hidden sm:inline">放煙火</span>
+        </button>
+
+        <!-- 音效開關 -->
+        <button id="soundToggleBtn" onclick="soundManager.toggleMute()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 flex items-center justify-center text-base transition cursor-pointer" title="切換祭典音效">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- 搖曳紅白提燈串 -->
+    <div class="w-full overflow-hidden pointer-events-none h-7 flex justify-around items-start px-2 border-t border-red-900/40 bg-gradient-to-b from-red-950/45 to-transparent">
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-amber-100">祭</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-red-800">た</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-amber-100">こ</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-red-800">焼</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-amber-100">き</div></div>
+      <div class="lantern hidden sm:flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-red-800">大</div></div>
+      <div class="lantern hidden sm:flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-amber-100">師</div></div>
+    </div>
+  </header>
+
+  <!-- 主遊戲舞台區 -->
+  <main class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col justify-center">
+
+    <!-- 日式屋台木造建築外框 -->
+    <div class="wood-texture border-2 border-amber-500/80 rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.75)] flex flex-col relative">
+
+      <!-- 屋頂瓦片裝飾條與四片和風暖簾 (Noren) -->
+      <div class="h-2.5 bg-gradient-to-r from-stone-900 via-stone-700 to-stone-900 border-b border-amber-500/40"></div>
+      <div class="grid grid-cols-4 gap-1.5 px-3 pt-1.5 pb-2 bg-amber-950/75 border-b border-amber-500/30">
+        <div class="noren-flap bg-red-700 border-x border-b border-amber-300/45 py-1 text-center">
+          <span class="font-serif-jp font-black text-base sm:text-lg text-amber-100">た</span>
+        </div>
+        <div class="noren-flap bg-amber-800 border-x border-b border-amber-300/45 py-1 text-center">
+          <span class="font-serif-jp font-black text-base sm:text-lg text-amber-100">こ</span>
+        </div>
+        <div class="noren-flap bg-red-700 border-x border-b border-amber-300/45 py-1 text-center">
+          <span class="font-serif-jp font-black text-base sm:text-lg text-amber-100">焼</span>
+        </div>
+        <div class="noren-flap bg-amber-800 border-x border-b border-amber-300/45 py-1 text-center">
+          <span class="font-serif-jp font-black text-base sm:text-lg text-amber-100">き</span>
+        </div>
+      </div>
+
+      <!-- 頂部狀態儀表板 (分數 / 剩餘時間 / 連擊 / 已出餐數) -->
+      <div class="bg-stone-950/90 px-3 sm:px-5 py-2.5 border-b border-amber-500/35 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3 sm:gap-5">
+          <div>
+            <span class="text-[10px] text-amber-300/80 block">營業積分</span>
+            <span id="hudScore" class="font-black text-base sm:text-xl text-yellow-300">0</span>
+          </div>
+          <div class="h-6 w-[1px] bg-amber-500/25"></div>
+          <div id="hudTimeWrapper">
+            <span class="text-[10px] text-rose-300/80 block">剩餘時間</span>
+            <span id="hudTime" class="font-black text-base sm:text-xl text-rose-400">60s</span>
+          </div>
+          <div class="h-6 w-[1px] bg-amber-500/25"></div>
+          <div>
+            <span class="text-[10px] text-emerald-300/80 block">已起鍋</span>
+            <span id="hudBoxed" class="font-black text-base sm:text-xl text-emerald-300">0 顆</span>
+          </div>
+        </div>
+
+        <!-- 連擊徽章與客人船型木舟進度 -->
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+          <div id="comboBadge" class="hidden px-2.5 py-1 rounded-xl bg-gradient-to-r from-orange-600 to-red-600 border border-yellow-300 text-xs sm:text-sm font-black text-white shadow">
+            🔥 <span id="hudCombo">0</span> 連擊 (×<span id="hudMult">1.0</span>)
+          </div>
+
+          <!-- 木舟餐盒進度 (每滿 6 顆完成一舟豪華章魚燒！) -->
+          <div class="bg-amber-950/90 border border-amber-400/50 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+            <span class="text-xs font-bold text-amber-200">🛶 木舟：</span>
+            <div id="boatSlots" class="flex items-center gap-1">
+              <span class="w-3.5 h-3.5 rounded-full bg-stone-800 border border-amber-500/40 inline-block"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-stone-800 border border-amber-500/40 inline-block"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-stone-800 border border-amber-500/40 inline-block"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-stone-800 border border-amber-500/40 inline-block"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-stone-800 border border-amber-500/40 inline-block"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-stone-800 border border-amber-500/40 inline-block"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 鑄鐵烤盤互動畫布區域 -->
+      <div class="relative w-full h-[350px] sm:h-[400px] bg-stone-950">
+        <canvas id="grillCanvas" class="w-full h-full block touch-none cursor-pointer"></canvas>
+
+        <!-- 開始選單覆蓋層 -->
+        <div id="startOverlay" class="absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-20">
+          <div class="text-5xl mb-2">🐙🔥</div>
+          <h2 class="font-serif-jp font-black text-2xl sm:text-3xl text-amber-300 mb-2">章魚燒大師・たこ焼き屋台</h2>
+          <p class="text-xs sm:text-sm text-slate-200 max-w-md mb-4 leading-relaxed">
+            體驗道地日本夏祭屋台鐵板手藝！依序點擊烤穴：
+            <br/><span class="text-amber-300 font-bold">① 倒麵糊 ➔ ② 放章魚 ➔ ③ 綠環時翻面 ➔ ④ 綠環時金黃起鍋</span>
+            <br/>每集滿 <strong class="text-yellow-300">6 顆</strong> 裝滿一艘木舟，自動淋上秘製醬汁與舞動柴魚片獲得額外大獎！
+          </p>
+
+          <!-- 模式選擇按鈕 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md mb-2">
+            <button onclick="game.start('arcade')" class="matsuri-btn py-3 px-4 rounded-2xl font-black text-sm sm:text-base text-white cursor-pointer flex flex-col items-center">
+              <span>🔥 祭典狂歡模式 (60秒)</span>
+              <span class="text-[11px] font-normal text-amber-100 mt-0.5">限時高分挑戰・節奏漸快</span>
+            </button>
+            <button onclick="game.start('zen')" class="gold-btn py-3 px-4 rounded-2xl font-black text-sm sm:text-base cursor-pointer flex flex-col items-center">
+              <span>🏮 悠閒職人模式 (無限時)</span>
+              <span class="text-[11px] font-normal text-amber-950 mt-0.5">無時間壓力・享受翻面療癒感</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 結算覆蓋層 -->
+        <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center z-20">
+          <div class="text-5xl mb-2">🎆</div>
+          <h2 class="font-serif-jp font-black text-2xl sm:text-3xl text-amber-300 mb-1">今日屋台營業結算！</h2>
+          <p id="endRankComment" class="text-xs sm:text-sm text-amber-100/90 mb-4">獲得稱號：祭典人氣攤主</p>
+
+          <div class="bg-amber-950/85 border-2 border-amber-400/60 rounded-2xl px-6 py-4 mb-5 w-full max-w-sm space-y-1.5 text-sm">
+            <div class="flex justify-between">
+              <span class="text-amber-200">最終營業積分：</span>
+              <span id="endFinalScore" class="font-black text-xl text-yellow-300">0 分</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-amber-200">完美起鍋總數：</span>
+              <span id="endFinalBoxed" class="font-bold text-emerald-300">0 顆</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-amber-200">完成豪華木舟：</span>
+              <span id="endFinalBoats" class="font-bold text-sky-300">0 舟</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-amber-200">最高連擊紀錄：</span>
+              <span id="endFinalCombo" class="font-bold text-rose-300">0 連擊</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="game.start(game.state.mode)" class="matsuri-btn px-6 py-2.5 rounded-2xl font-black text-sm text-white cursor-pointer">🔄 再開一爐</button>
+            <button onclick="game.returnToMenu()" class="gold-btn px-6 py-2.5 rounded-2xl font-black text-sm cursor-pointer">🏮 切換模式</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部木製料理檯與快捷工具列 -->
+      <div class="wood-counter px-3 sm:px-5 py-3 text-amber-950">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- 左側快捷工具按鈕 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="batchPourBtn" onclick="game.batchPour()" class="matsuri-btn px-3.5 py-2 rounded-xl font-black text-xs sm:text-sm text-white flex items-center gap-1.5 cursor-pointer" title="將所有空烤穴一次倒滿麵糊">
+              <span>🫖</span>
+              <span>一鍵滿盤倒麵糊</span>
+            </button>
+            <button id="batchOctopusBtn" onclick="game.batchOctopus()" class="gold-btn px-3.5 py-2 rounded-xl font-black text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer" title="為所有已倒麵糊的烤穴放入章魚">
+              <span>🐙</span>
+              <span>一鍵放章魚塊</span>
+            </button>
+          </div>
+
+          <!-- 右側狀態提示與結束按鈕 -->
+          <div class="flex items-center gap-2 ml-auto">
+            <span id="helperTip" class="hidden md:inline text-xs font-extrabold bg-amber-100/90 text-amber-950 px-3 py-1.5 rounded-xl border border-amber-700/40">
+              💡 進度環變「亮綠色」時點擊翻面或起鍋可獲得最高連擊分！
+            </span>
+            <button id="finishShiftBtn" onclick="game.endGame()" class="hidden px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold border border-amber-500/40 cursor-pointer">
+              🔔 打烊結算
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部操作說明與夜空提示 -->
+    <div class="mt-3 text-center text-xs text-amber-100/75 flex flex-wrap items-center justify-center gap-2">
+      <span>✨ 點擊背景夜空任意處可施放夏夜煙火！</span>
+      <span class="hidden sm:inline">•</span>
+      <span>支援滑鼠點擊與平板 / 手機多點觸控快速操作</span>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 祭典與鐵板料理音效合成引擎 (無外部音檔依賴)
+     * ============================================================================
+     */
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        const btn = document.getElementById('soundToggleBtn');
+        if (btn) btn.textContent = this.isMuted ? '🔇' : '🔊';
+        if (!this.isMuted) {
+          this.init();
+          this.playPop(580);
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.16, vol = 0.15, delay = 0) {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      // 鐵板滋滋聲
+      playSizzle(freq = 520) {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        this.playTone(freq, 'triangle', 0.12, 0.18, 0);
+
+        // 加入短促白噪音模擬熱油滋滋聲
+        const now = this.ctx.currentTime;
+        const dur = 0.14;
+        const bufSize = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.05));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 3200;
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.14, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playPop(freq = 660) {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.32, now + 0.1);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      playChimeChord(notes = [523.25, 659.25, 783.99, 1046.50]) {
+        notes.forEach((f, idx) => this.playTone(f, 'triangle', 0.45, 0.16, idx * 0.06));
+      }
+
+      playBurnWarning() {
+        this.playTone(190, 'sawtooth', 0.22, 0.18, 0);
+        this.playTone(145, 'sawtooth', 0.25, 0.18, 0.12);
+      }
+
+      playFireworkBoom(isGrand = false) {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isGrand ? 130 : 105, now);
+        osc.frequency.exponentialRampToValueAtTime(28, now + 0.5);
+        gain.gain.setValueAtTime(isGrand ? 0.32 : 0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      }
+    }
+
+    const soundManager = new SoundManager();
+
+    /**
+     * ============================================================================
+     * 2. 夏夜煙火背景動畫引擎
+     * ============================================================================
+     */
+    class FireworksSystem {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.rockets = [];
+        this.particles = [];
+        this.stars = [];
+        this.resize();
+        this.initStars();
+        window.addEventListener('resize', () => this.resize());
+
+        this.canvas.addEventListener('click', (e) => {
+          soundManager.init();
+          const shapes = ['chrysanthemum', 'heart', 'sakura'];
+          this.launch(e.clientX, e.clientY, true, shapes[Math.floor(Math.random() * shapes.length)]);
+        });
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      initStars() {
+        this.stars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight * 0.65,
+          r: Math.random() * 1.6 + 0.4,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      launch(targetX = null, targetY = null, isGrand = false, shape = 'chrysanthemum') {
+        const sx = targetX !== null ? targetX + (Math.random() * 40 - 20) : window.innerWidth * (0.15 + Math.random() * 0.7);
+        const tx = targetX !== null ? targetX : sx + (Math.random() * 70 - 35);
+        const ty = targetY !== null ? targetY : window.innerHeight * (0.12 + Math.random() * 0.28);
+
+        const palettes = [
+          ['#ff4d4d', '#ffd700', '#ffffff'],
+          ['#38bdf8', '#818cf8', '#f472b6'],
+          ['#34d399', '#fde047', '#fb923c'],
+          ['#ff8fa3', '#ffb3c6', '#fff0f3']
+        ];
+        const colors = palettes[Math.floor(Math.random() * palettes.length)];
+        this.rockets.push({
+          x: sx, y: this.canvas.height, tx, ty,
+          vx: (tx - sx) / 34, vy: (ty - this.canvas.height) / 34,
+          colors, isGrand, shape, trail: []
+        });
+      }
+
+      explode(r) {
+        if (r.isGrand) soundManager.playFireworkBoom(true);
+        const count = r.isGrand ? 90 : 48;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.08);
+          let vx, vy;
+          const color = r.colors[i % r.colors.length];
+
+          if (r.shape === 'heart') {
+            const hx = 16 * Math.pow(Math.sin(angle), 3);
+            const hy = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+            const sc = r.isGrand ? 0.28 : 0.2;
+            vx = hx * sc; vy = hy * sc;
+          } else if (r.shape === 'sakura') {
+            const petal = 1 + 0.35 * Math.cos(5 * angle);
+            const spd = (r.isGrand ? 4.4 : 3.0) * petal;
+            vx = Math.cos(angle) * spd; vy = Math.sin(angle) * spd;
+          } else {
+            const spd = (r.isGrand ? 4.2 : 2.9) * (0.45 + Math.random() * 0.7);
+            vx = Math.cos(angle) * spd; vy = Math.sin(angle) * spd;
+          }
+
+          this.particles.push({
+            x: r.x, y: r.y, vx, vy, color,
+            alpha: 1,
+            decay: 0.014 + Math.random() * 0.01,
+            gravity: 0.04,
+            size: r.isGrand ? 2.6 : 2.0
+          });
+        }
+      }
+
+      launchCelebration() {
+        this.launch(this.canvas.width * 0.25, this.canvas.height * 0.22, true, 'chrysanthemum');
+        setTimeout(() => this.launch(this.canvas.width * 0.75, this.canvas.height * 0.20, true, 'sakura'), 220);
+      }
+
+      updateAndDraw() {
+        const ctx = this.ctx;
+        ctx.fillStyle = 'rgba(6, 9, 24, 0.24)';
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        const now = Date.now() * 0.002;
+        this.stars.forEach(s => {
+          const a = 0.25 + 0.65 * Math.abs(Math.sin(now + s.phase));
+          ctx.fillStyle = `rgba(254, 249, 195, ${a})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (Math.random() < 0.01) this.launch();
+
+        for (let i = this.rockets.length - 1; i >= 0; i--) {
+          const r = this.rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 6) r.trail.shift();
+          r.x += r.vx; r.y += r.vy;
+
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          r.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+
+          if (r.y <= r.ty) {
+            this.explode(r);
+            this.rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx; p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985; p.vy *= 0.985;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) { this.particles.splice(i, 1); continue; }
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 7;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(() => this.updateAndDraw());
+      }
+    }
+
+    const fireworks = new FireworksSystem('fireworksCanvas');
+    fireworks.updateAndDraw();
+
+    /**
+     * ============================================================================
+     * 3. 章魚燒大師 (Takoyaki Master) 核心遊戲邏輯
+     * ============================================================================
+     */
+    class TakoyakiMasterGame {
+      constructor() {
+        this.canvas = document.getElementById('grillCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.storageKey = 'takoyaki_master_best_v1';
+
+        this.state = {
+          running: false,
+          mode: 'arcade', // 'arcade' (60s) | 'zen' (無限時)
+          score: 0,
+          bestScore: this.loadBestScore(),
+          time: 60,
+          boxed: 0,
+          boatCount: 0, // 0~6 顆裝滿一艘木舟
+          totalBoats: 0,
+          combo: 0,
+          maxCombo: 0,
+          holes: [],
+          floats: [],
+          steams: [],
+          sauceSplashes: [],
+          animId: null,
+          lastT: 0
+        };
+
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.bindEvents();
+        this.updateBestUI();
+        this.loop(performance.now());
+      }
+
+      loadBestScore() {
+        try {
+          return parseInt(localStorage.getItem(this.storageKey) || '0', 10);
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      saveBestScore(val) {
+        try {
+          localStorage.setItem(this.storageKey, String(val));
+        } catch (e) {}
+      }
+
+      getRankTitle(score) {
+        if (score >= 4500) return '神級道頓堀傳說';
+        if (score >= 3000) return '浪花章魚燒宗師';
+        if (score >= 1800) return '祭典人氣攤主';
+        if (score >= 800) return '熟練鐵板職人';
+        return '見習學徒';
+      }
+
+      updateBestUI() {
+        document.getElementById('bestScoreDisplay').textContent = `${this.state.bestScore.toLocaleString()} 分`;
+        document.getElementById('rankTitleDisplay').textContent = this.getRankTitle(this.state.bestScore);
+      }
+
+      resize() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = rect.width;
+        this.canvas.height = rect.height;
+        if (this.state.holes.length > 0) {
+          this.layoutGrill();
+        }
+      }
+
+      layoutGrill() {
+        const cols = 4, rows = 2;
+        const w = this.canvas.width, h = this.canvas.height;
+        const spX = Math.min(155, w / 4.4);
+        const spY = Math.min(138, h / 2.45);
+        const sx = (w - spX * (cols - 1)) / 2;
+        const sy = (h - spY * (rows - 1)) / 2 + 14;
+        const r = Math.min(44, spX * 0.34);
+
+        let idx = 0;
+        for (let row = 0; row < rows; row++) {
+          for (let col = 0; col < cols; col++) {
+            if (this.state.holes[idx]) {
+              this.state.holes[idx].x = sx + col * spX;
+              this.state.holes[idx].y = sy + row * spY;
+              this.state.holes[idx].r = r;
+            }
+            idx++;
+          }
+        }
+      }
+
+      bindEvents() {
+        this.canvas.addEventListener('pointerdown', (e) => {
+          if (!this.state.running) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const cx = e.touches ? e.touches[0].clientX : e.clientX;
+          const cy = e.touches ? e.touches[0].clientY : e.clientY;
+          const mx = cx - rect.left;
+          const my = cy - rect.top;
+
+          for (const hole of this.state.holes) {
+            if (Math.hypot(mx - hole.x, my - hole.y) <= hole.r + 12) {
+              this.interactHole(hole);
+              break;
+            }
+          }
+        });
+      }
+
+      interactHole(hole) {
+        // 狀態 0: 空穴 -> 倒麵糊
+        if (hole.state === 0) {
+          hole.state = 1;
+          hole.prog = 0;
+          hole.flipAnim = 1;
+          soundManager.playSizzle(420);
+          this.addFloat(hole.x, hole.y, '倒麵糊！', '#fef3c7');
+          this.spawnSteam(hole.x, hole.y, 4);
+        }
+        // 狀態 1: 已倒麵糊 -> 放章魚塊與紅薑蔥花
+        else if (hole.state === 1) {
+          hole.state = 2;
+          hole.flipAnim = 1;
+          soundManager.playSizzle(530);
+          this.addFloat(hole.x, hole.y, '放章魚🐙', '#fda4af');
+          this.spawnSteam(hole.x, hole.y, 5);
+        }
+        // 狀態 2: 第一面加熱中 -> 進度達 40%~88% 時竹籤翻面
+        else if (hole.state === 2) {
+          if (hole.prog < 40) {
+            this.addFloat(hole.x, hole.y, '太早翻啦！再等一下', '#94a3b8');
+            soundManager.playPop(240);
+          } else if (hole.prog <= 88) {
+            const isSweetSpot = hole.prog >= 55 && hole.prog <= 80;
+            hole.state = 3;
+            hole.prog = 0;
+            hole.flipAnim = 1;
+            soundManager.playSizzle(700);
+            this.spawnSteam(hole.x, hole.y, 6);
+            this.addFloat(
+              hole.x,
+              hole.y,
+              isSweetSpot ? '神乎其技翻面！✨' : '漂亮翻面！',
+              isSweetSpot ? '#fde047' : '#fef08a'
+            );
+          }
+        }
+        // 狀態 3: 第二面烘烤成型 -> 進度達 45%~92% 時金黃起鍋
+        else if (hole.state === 3) {
+          if (hole.prog < 45) {
+            this.addFloat(hole.x, hole.y, '還沒熟透喔！', '#fbbf24');
+            soundManager.playPop(280);
+          } else if (hole.prog <= 92) {
+            const isPerfect = hole.prog >= 60 && hole.prog <= 85;
+            this.state.combo++;
+            if (this.state.combo > this.state.maxCombo) {
+              this.state.maxCombo = this.state.combo;
+            }
+            const mult = Math.min(2.5, 1 + Math.floor(this.state.combo / 3) * 0.25);
+            const basePts = isPerfect ? 260 : 200;
+            const earned = Math.round(basePts * mult);
+
+            this.state.score += earned;
+            this.state.boxed++;
+            this.state.boatCount++;
+
+            hole.state = 0;
+            hole.prog = 0;
+            soundManager.playPop(isPerfect ? 940 : 820);
+            this.spawnSteam(hole.x, hole.y, 8);
+            this.addFloat(
+              hole.x,
+              hole.y,
+              isPerfect ? `外酥內嫩！+${earned}` : `金黃起鍋！+${earned}`,
+              isPerfect ? '#4ade80' : '#a7f3d0'
+            );
+
+            // 每 5 連擊自動施放小煙火慶祝
+            if (this.state.combo > 0 && this.state.combo % 5 === 0) {
+              fireworks.launch(hole.x + 120, 140, false, 'sakura');
+            }
+
+            // 每滿 6 顆裝滿一艘木舟，觸發秘製醬汁＋柴魚片大獎！
+            if (this.state.boatCount >= 6) {
+              this.completeTakoyakiBoat(hole.x, hole.y);
+            }
+
+            this.updateHud();
+          }
+        }
+        // 狀態 4: 燒焦 -> 點擊清理烤盤
+        else if (hole.state === 4) {
+          hole.state = 0;
+          hole.prog = 0;
+          soundManager.playPop(210);
+          this.addFloat(hole.x, hole.y, '清理焦炭 🧹', '#cbd5e1');
+        }
+      }
+
+      completeTakoyakiBoat(fx, fy) {
+        this.state.boatCount = 0;
+        this.state.totalBoats++;
+        const bonus = 500;
+        this.state.score += bonus;
+        soundManager.playChimeChord([587.33, 739.99, 880, 1174.66]);
+        fireworks.launchCelebration();
+        this.addFloat(
+          this.canvas.width / 2,
+          this.canvas.height * 0.26,
+          `🛶 豪華六顆木舟完成！淋醬＋舞動柴魚片 +${bonus} 分！`,
+          '#fde047'
+        );
+      }
+
+      // 一鍵滿盤倒麵糊
+      batchPour() {
+        if (!this.state.running) return;
+        let count = 0;
+        this.state.holes.forEach(h => {
+          if (h.state === 0) {
+            h.state = 1;
+            h.prog = 0;
+            h.flipAnim = 1;
+            count++;
+          }
+        });
+        if (count > 0) {
+          soundManager.playSizzle(440);
+          this.addFloat(this.canvas.width / 2, this.canvas.height * 0.5, `🫖 滿盤倒麵糊！(×${count}穴)`, '#fef3c7');
+        }
+      }
+
+      // 一鍵放章魚塊
+      batchOctopus() {
+        if (!this.state.running) return;
+        let count = 0;
+        this.state.holes.forEach(h => {
+          if (h.state === 1) {
+            h.state = 2;
+            h.flipAnim = 1;
+            count++;
+          }
+        });
+        if (count > 0) {
+          soundManager.playSizzle(550);
+          this.addFloat(this.canvas.width / 2, this.canvas.height * 0.5, `🐙 全盤放入章魚塊！(×${count}穴)`, '#fda4af');
+        }
+      }
+
+      start(mode = 'arcade') {
+        soundManager.init();
+        soundManager.playPop(620);
+        this.state.running = true;
+        this.state.mode = mode;
+        this.state.score = 0;
+        this.state.time = 60;
+        this.state.boxed = 0;
+        this.state.boatCount = 0;
+        this.state.totalBoats = 0;
+        this.state.combo = 0;
+        this.state.maxCombo = 0;
+        this.state.floats = [];
+        this.state.steams = [];
+
+        this.state.holes = Array.from({ length: 8 }, () => ({
+          x: 0, y: 0, r: 40, state: 0, prog: 0, flipAnim: 0
+        }));
+        this.layoutGrill();
+
+        document.getElementById('startOverlay').classList.add('hidden');
+        document.getElementById('endOverlay').classList.add('hidden');
+        document.getElementById('finishShiftBtn').classList.remove('hidden');
+
+        const timeWrap = document.getElementById('hudTimeWrapper');
+        if (mode === 'zen') {
+          document.getElementById('hudTime').textContent = '∞ 悠閒';
+          document.getElementById('hudTime').className = 'font-black text-base sm:text-xl text-sky-300';
+        } else {
+          document.getElementById('hudTime').textContent = '60s';
+          document.getElementById('hudTime').className = 'font-black text-base sm:text-xl text-rose-400';
+        }
+
+        this.updateHud();
+      }
+
+      returnToMenu() {
+        this.state.running = false;
+        document.getElementById('endOverlay').classList.add('hidden');
+        document.getElementById('startOverlay').classList.remove('hidden');
+        document.getElementById('finishShiftBtn').classList.add('hidden');
+      }
+
+      endGame() {
+        if (!this.state.running) return;
+        this.state.running = false;
+        document.getElementById('finishShiftBtn').classList.add('hidden');
+
+        if (this.state.score > this.state.bestScore) {
+          this.state.bestScore = this.state.score;
+          this.saveBestScore(this.state.bestScore);
+          this.updateBestUI();
+        }
+
+        const rank = this.getRankTitle(this.state.score);
+        document.getElementById('endRankComment').textContent = `獲得稱號：【${rank}】`;
+        document.getElementById('endFinalScore').textContent = `${this.state.score.toLocaleString()} 分`;
+        document.getElementById('endFinalBoxed').textContent = `${this.state.boxed} 顆`;
+        document.getElementById('endFinalBoats').textContent = `${this.state.totalBoats} 舟`;
+        document.getElementById('endFinalCombo').textContent = `${this.state.maxCombo} 連擊`;
+
+        document.getElementById('endOverlay').classList.remove('hidden');
+        soundManager.playChimeChord();
+        fireworks.launchCelebration();
+      }
+
+      updateHud() {
+        document.getElementById('hudScore').textContent = this.state.score.toLocaleString();
+        document.getElementById('hudBoxed').textContent = `${this.state.boxed} 顆`;
+        if (this.state.mode === 'arcade') {
+          document.getElementById('hudTime').textContent = `${Math.ceil(this.state.time)}s`;
+        }
+
+        const comboBadge = document.getElementById('comboBadge');
+        if (this.state.combo >= 2) {
+          const mult = Math.min(2.5, 1 + Math.floor(this.state.combo / 3) * 0.25);
+          comboBadge.classList.remove('hidden');
+          document.getElementById('hudCombo').textContent = this.state.combo;
+          document.getElementById('hudMult').textContent = mult.toFixed(2);
+        } else {
+          comboBadge.classList.add('hidden');
+        }
+
+        // 更新木舟 6 顆圓點狀態
+        const slots = document.getElementById('boatSlots').children;
+        for (let i = 0; i < 6; i++) {
+          if (i < this.state.boatCount) {
+            slots[i].className = 'w-3.5 h-3.5 rounded-full bg-amber-400 border border-yellow-100 shadow-[0_0_6px_#fbbf24] inline-block pop-bounce';
+          } else {
+            slots[i].className = 'w-3.5 h-3.5 rounded-full bg-stone-800 border border-amber-500/40 inline-block';
+          }
+        }
+      }
+
+      addFloat(x, y, text, color) {
+        this.state.floats.push({ x, y, text, color, alpha: 1 });
+      }
+
+      spawnSteam(x, y, count = 4) {
+        for (let i = 0; i < count; i++) {
+          this.state.steams.push({
+            x: x + (Math.random() - 0.5) * 24,
+            y: y + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: -0.7 - Math.random() * 0.7,
+            r: 5 + Math.random() * 6,
+            alpha: 0.45
+          });
+        }
+      }
+
+      drawRing(ctx, hole, color, isReady) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isReady ? 5.5 : 4;
+        if (isReady) {
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = color;
+        }
+        ctx.beginPath();
+        ctx.arc(
+          hole.x,
+          hole.y,
+          hole.r + 3,
+          -Math.PI / 2,
+          -Math.PI / 2 + (Math.PI * 2 * (hole.prog / 100))
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      loop(ts) {
+        if (!this.state.lastT) this.state.lastT = ts;
+        const dt = Math.min(0.05, (ts - this.state.lastT) / 1000);
+        this.state.lastT = ts;
+
+        const w = this.canvas.width, h = this.canvas.height;
+        const ctx = this.ctx;
+
+        if (this.state.running) {
+          if (this.state.mode === 'arcade') {
+            this.state.time -= dt;
+            if (this.state.time <= 0) {
+              this.state.time = 0;
+              this.endGame();
+            }
+          }
+
+          // 烘烤進度推進（街機模式隨時間略微加快，悠閒模式穩定舒適）
+          const speedMult = this.state.mode === 'arcade'
+            ? 17.5 + (60 - this.state.time) * 0.08
+            : 15.5;
+
+          this.state.holes.forEach(hole => {
+            if (hole.flipAnim > 0) {
+              hole.flipAnim = Math.max(0, hole.flipAnim - dt * 5);
+            }
+            if (hole.state === 2 || hole.state === 3) {
+              hole.prog += dt * speedMult;
+              if (Math.random() < 0.06) this.spawnSteam(hole.x, hole.y, 1);
+
+              if (hole.prog >= 100) {
+                hole.state = 4;
+                this.state.combo = 0;
+                soundManager.playBurnWarning();
+                this.addFloat(hole.x, hole.y, '🔥 燒焦了！點擊清理', '#ef4444');
+                this.updateHud();
+              }
+            }
+          });
+
+          this.updateHud();
+        }
+
+        // 繪製鑄鐵烤盤底板質感
+        const panGrad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.7);
+        panGrad.addColorStop(0, '#292524');
+        panGrad.addColorStop(0.7, '#1c1917');
+        panGrad.addColorStop(1, '#0c0a09');
+        ctx.fillStyle = panGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 鑄鐵烤盤外框與導油槽線條
+        const marginX = Math.max(16, w * 0.06);
+        const marginY = 38;
+        ctx.strokeStyle = '#57534e';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(marginX, marginY, w - marginX * 2, h - marginY - 14, 22);
+        ctx.stroke();
+
+        // 頂部步驟指引橫幅
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+        ctx.fillRect(0, 0, w, 30);
+        ctx.font = 'bold 12px "Noto Sans TC"';
+        ctx.fillStyle = '#fde68a';
+        ctx.textAlign = 'center';
+        ctx.fillText('步驟：①倒麵糊 ➔ ②放章魚🐙 ➔ ③外環變亮綠時翻面 ➔ ④外環變亮綠時金黃起鍋！', w / 2, 19);
+
+        // 繪製 8 個鑄鐵半圓烤穴與章魚燒
+        this.state.holes.forEach(hole => {
+          // 鑄鐵烤穴凹槽陰影
+          ctx.fillStyle = '#090707';
+          ctx.beginPath();
+          ctx.arc(hole.x, hole.y, hole.r + 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#44403c';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hole.x, hole.y, hole.r + 2, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const scaleAnim = 1 + Math.sin(hole.flipAnim * Math.PI) * 0.14;
+          ctx.save();
+          ctx.translate(hole.x, hole.y);
+          ctx.scale(scaleAnim, scaleAnim);
+
+          if (hole.state === 0) {
+            ctx.font = 'bold 12px "Noto Sans TC"';
+            ctx.fillStyle = '#78716c';
+            ctx.textAlign = 'center';
+            ctx.fillText('點擊倒糊', 0, 4);
+          } else if (hole.state === 1) {
+            // 乳白色麵糊
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.arc(0, 0, hole.r * 0.93, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = 'bold 12px "Noto Sans TC"';
+            ctx.fillStyle = '#b45309';
+            ctx.textAlign = 'center';
+            ctx.fillText('點放章魚', 0, 4);
+          } else if (hole.state === 2) {
+            // 麵糊＋章魚＋蔥花紅薑
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(0, 0, hole.r * 0.95, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 蔥花與紅薑點綴
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(-14, -12, 5, 5);
+            ctx.fillRect(10, 8, 5, 5);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillRect(12, -10, 4, 4);
+            ctx.fillRect(-12, 10, 4, 4);
+
+            ctx.font = '25px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🐙', 0, 9);
+          } else if (hole.state === 3) {
+            // 翻面後金黃圓潤章魚燒球體
+            const grad = ctx.createRadialGradient(-10, -10, 4, 0, 0, hole.r);
+            grad.addColorStop(0, '#fde68a');
+            grad.addColorStop(0.65, '#d97706');
+            grad.addColorStop(1, '#78350f');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, hole.r * 0.96, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 熟透後呈現微焦香脆烤紋與海苔粉點綴
+            if (hole.prog >= 45) {
+              ctx.fillStyle = '#451a03';
+              ctx.beginPath();
+              ctx.arc(0, -4, hole.r * 0.56, 0, Math.PI, true);
+              ctx.fill();
+
+              ctx.fillStyle = '#15803d';
+              ctx.beginPath();
+              ctx.arc(-8, -10, 2.2, 0, Math.PI * 2);
+              ctx.arc(6, -12, 2.2, 0, Math.PI * 2);
+              ctx.arc(0, -15, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (hole.state === 4) {
+            // 燒焦炭黑狀態
+            ctx.fillStyle = '#292524';
+            ctx.beginPath();
+            ctx.arc(0, 0, hole.r * 0.92, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = 'bold 12px "Noto Sans TC"';
+            ctx.fillStyle = '#f87171';
+            ctx.textAlign = 'center';
+            ctx.fillText('燒焦!點擊清', 0, 4);
+          }
+
+          ctx.restore();
+
+          // 繪製外圍進度判定環
+          if (hole.state === 2) {
+            const ready = hole.prog >= 40 && hole.prog <= 88;
+            this.drawRing(ctx, hole, ready ? '#4ade80' : '#fbbf24', ready);
+          } else if (hole.state === 3) {
+            const ready = hole.prog >= 45 && hole.prog <= 92;
+            this.drawRing(ctx, hole, ready ? '#4ade80' : '#38bdf8', ready);
+          }
+        });
+
+        // 繪製熱氣白煙粒子
+        for (let i = this.state.steams.length - 1; i >= 0; i--) {
+          const st = this.state.steams[i];
+          st.x += st.vx;
+          st.y += st.vy;
+          st.r += 0.15;
+          st.alpha -= 0.008;
+          if (st.alpha <= 0) {
+            this.state.steams.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = st.alpha;
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 繪製飄浮得分與動作提示文字
+        for (let i = this.state.floats.length - 1; i >= 0; i--) {
+          const ft = this.state.floats[i];
+          ft.y -= 0.85;
+          ft.alpha -= 0.022;
+          if (ft.alpha <= 0) {
+            this.state.floats.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = ft.alpha;
+          ctx.font = 'bold 15px "Noto Sans TC"';
+          ctx.fillStyle = ft.color;
+          ctx.textAlign = 'center';
+          ctx.shadowColor = 'rgba(0,0,0,0.85)';
+          ctx.shadowBlur = 4;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        this.state.animId = requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    let game;
+    window.addEventListener('DOMContentLoaded', () => {
+      game = new TakoyakiMasterGame();
+    });
+  </script>
+</body>
+</html>

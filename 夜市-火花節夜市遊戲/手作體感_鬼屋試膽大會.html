@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本花火節夜市：お化け屋敷（祭典鬼屋）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night-deep: #0b1026;
+      --night-mid: #162144;
+      --lantern-red: #e63946;
+      --lantern-gold: #ffb703;
+      --spirit-glow: #80ffdb;
+      --spirit-purple: #b5179e;
+      --wood-dark: #2c1810;
+      --wood-mid: #4a2c1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background-color: var(--night-deep);
+      color: #fff8eb;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* 飄浮動畫與燈籠搖晃 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    @keyframes swayLantern {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    @keyframes yokaiPeek {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    @keyframes yokaiStartled {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.18) rotate(-8deg); }
+      50% { transform: scale(1.12) rotate(8deg); }
+      75% { transform: scale(1.16) rotate(-5deg); }
+      100% { transform: scale(1.1) rotate(0deg); }
+    }
+
+    @keyframes stampSeal {
+      0% { transform: scale(2.4) rotate(-25deg); opacity: 0; }
+      60% { transform: scale(0.9) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+    }
+
+    @keyframes floatUpScore {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+      100% { transform: translate(-50%, -65px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes spiderDrop {
+      0% { transform: translateY(-120px); }
+      40% { transform: translateY(15px); }
+      60% { transform: translateY(-5px); }
+      80% { transform: translateY(5px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 183, 3, 0.55), inset 0 0 12px rgba(255, 255, 255, 0.35); }
+      50% { box-shadow: 0 0 32px rgba(255, 183, 3, 0.95), inset 0 0 18px rgba(255, 255, 255, 0.6); }
+    }
+
+    .lantern-sway {
+      transform-origin: top center;
+      animation: swayLantern 3.2s ease-in-out infinite;
+    }
+
+    .yokai-float {
+      animation: yokaiPeek 2.6s ease-in-out infinite;
+    }
+
+    .yokai-startled {
+      animation: yokaiStartled 0.45s ease-in-out infinite !important;
+    }
+
+    .ofuda-stamp {
+      animation: stampSeal 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .floating-popup {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      animation: floatUpScore 1.05s ease-out forwards;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    /* 祭典木紋與布簾質感 */
+    .noren-cloth {
+      background: linear-gradient(180deg, #1d2d50 0%, #13203c 88%, #0e172c 100%);
+      border-bottom: 4px solid #ffb703;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .wood-frame {
+      background: repeating-linear-gradient(
+        90deg,
+        #3a2013 0px,
+        #3a2013 18px,
+        #2e180e 19px,
+        #442617 36px
+      );
+      border: 3px solid #6b3e26;
+    }
+
+    .shoji-grid {
+      background-color: #f4ebd9;
+      background-image:
+        linear-gradient(to right, #5c3a21 3px, transparent 3px),
+        linear-gradient(to bottom, #5c3a21 3px, transparent 3px);
+      background-size: 36px 44px;
+      border: 5px solid #4a2c18;
+      box-shadow: inset 0 0 24px rgba(139, 90, 43, 0.35);
+    }
+
+    /* 互動物件被提燈照亮時的金色提示光暈與搖晃動畫 */
+    .prop-lit {
+      filter: drop-shadow(0 0 14px rgba(255, 214, 102, 0.92)) brightness(1.16);
+      transform: translate(-50%, -50%) scale(1.04) !important;
+    }
+
+    .prop-lit .prop-hint-badge {
+      opacity: 1 !important;
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 0 12px rgba(255, 183, 3, 0.85);
+    }
+
+    @keyframes propWobble {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
+      25% { transform: translate(-50%, -50%) rotate(-5deg) scale(1.08); }
+      50% { transform: translate(-50%, -50%) rotate(5deg) scale(1.08); }
+      75% { transform: translate(-50%, -50%) rotate(-3deg) scale(1.05); }
+    }
+
+    .prop-wobble {
+      animation: propWobble 0.38s ease-in-out;
+    }
+
+    /* 手電筒/提燈黑暗遮罩層 */
+    #darkness-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none !important;
+      z-index: 25;
+      background: radial-gradient(
+        circle 155px at var(--light-x, 50%) var(--light-y, 50%),
+        rgba(255, 225, 140, 0.04) 0%,
+        rgba(255, 195, 90, 0.14) 45%,
+        rgba(12, 16, 36, 0.82) 70%,
+        rgba(6, 9, 22, 0.95) 100%
+      );
+      transition: opacity 0.3s ease;
+    }
+
+    /* 提燈光圈外環裝飾 */
+    #lantern-cursor-ring {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 9999px;
+      border: 2px dashed rgba(255, 214, 102, 0.45);
+      box-shadow: 0 0 45px rgba(255, 183, 3, 0.25);
+      transform: translate(-50%, -50%);
+      pointer-events: none !important;
+      z-index: 26;
+      left: var(--light-x, 50%);
+      top: var(--light-y, 50%);
+    }
+
+    .festive-btn {
+      background: linear-gradient(180deg, #ff595e 0%, #d62828 100%);
+      border: 3px solid #ffd166;
+      box-shadow: 0 6px 0 #7f1d1d, 0 12px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .festive-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #7f1d1d, 0 15px 28px rgba(255, 183, 3, 0.35);
+    }
+
+    .festive-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #7f1d1d, 0 6px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 螢幕震動效果（踩到假機關時） */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-8px, 5px); }
+      40% { transform: translate(8px, -5px); }
+      60% { transform: translate(-6px, -4px); }
+      80% { transform: translate(6px, 4px); }
+    }
+    .shake-effect {
+      animation: screenShake 0.4s ease-in-out;
+    }
+
+    /* 自訂捲軸（圖鑑與結算卡片小螢幕時） */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ffb703;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden select-none">
+
+  <!-- 背景飄浮鬼火 Canvas（全畫面通用） -->
+  <canvas id="spirit-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+  <!-- 右上角音效控制與狀態列 -->
+  <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+    <button id="mute-btn" type="button" aria-label="切換音效"
+      class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900/85 border-2 border-amber-400/70 text-amber-200 text-xs sm:text-sm font-bold shadow-lg hover:bg-slate-800 active:scale-95 transition">
+      <span id="mute-icon" class="text-base">🔊</span>
+      <span id="mute-text" class="hidden sm:inline">祭典音效：開</span>
+    </button>
+  </div>
+
+  <!-- ==================== 1. 遊戲開始畫面（祭典鬼屋攤位門口） ==================== -->
+  <section id="start-screen" class="relative z-20 w-full h-full flex flex-col items-center justify-between py-4 px-3 sm:px-6 overflow-y-auto">
+    <!-- 頂部祭典紅白燈籠串 -->
+    <div class="w-full max-w-4xl flex justify-around items-start pt-1">
+      <div class="lantern-sway flex flex-col items-center" style="animation-delay: 0s;">
+        <div class="w-1 h-4 bg-amber-300"></div>
+        <div class="w-10 h-12 sm:w-12 sm:h-14 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-red-800 border-2 border-amber-300 flex items-center justify-center shadow-[0_0_20px_rgba(239,68,68,0.8)]">
+          <span class="text-amber-200 font-black text-sm sm:text-base">祭</span>
+        </div>
+      </div>
+      <div class="lantern-sway flex flex-col items-center" style="animation-delay: 0.4s;">
+        <div class="w-1 h-6 bg-amber-300"></div>
+        <div class="w-10 h-12 sm:w-12 sm:h-14 rounded-2xl bg-gradient-to-b from-amber-100 via-amber-200 to-amber-300 border-2 border-red-500 flex items-center justify-center shadow-[0_0_20px_rgba(255,214,102,0.8)]">
+          <span class="text-red-700 font-black text-sm sm:text-base">怪</span>
+        </div>
+      </div>
+      <div class="lantern-sway hidden sm:flex flex-col items-center" style="animation-delay: 0.8s;">
+        <div class="w-1 h-4 bg-amber-300"></div>
+        <div class="w-12 h-14 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-red-800 border-2 border-amber-300 flex items-center justify-center shadow-[0_0_20px_rgba(239,68,68,0.8)]">
+          <span class="text-amber-200 font-black text-base">夏</span>
+        </div>
+      </div>
+      <div class="lantern-sway flex flex-col items-center" style="animation-delay: 1.2s;">
+        <div class="w-1 h-6 bg-amber-300"></div>
+        <div class="w-10 h-12 sm:w-12 sm:h-14 rounded-2xl bg-gradient-to-b from-amber-100 via-amber-200 to-amber-300 border-2 border-red-500 flex items-center justify-center shadow-[0_0_20px_rgba(255,214,102,0.8)]">
+          <span class="text-red-700 font-black text-sm sm:text-base">夜</span>
+        </div>
+      </div>
+      <div class="lantern-sway flex flex-col items-center" style="animation-delay: 1.6s;">
+        <div class="w-1 h-4 bg-amber-300"></div>
+        <div class="w-10 h-12 sm:w-12 sm:h-14 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-red-800 border-2 border-amber-300 flex items-center justify-center shadow-[0_0_20px_rgba(239,68,68,0.8)]">
+          <span class="text-amber-200 font-black text-sm sm:text-base">涼</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中央鬼屋攤位主視覺卡片 -->
+    <div class="w-full max-w-2xl my-auto flex flex-col items-center">
+      <!-- 鳥居與木匾額 -->
+      <div class="relative w-full flex flex-col items-center">
+        <!-- 鳥居橫樑 -->
+        <div class="w-[92%] h-4 sm:h-5 bg-gradient-to-r from-red-800 via-red-600 to-red-800 rounded-full border-2 border-amber-400 shadow-lg"></div>
+        <div class="w-[82%] h-2.5 bg-red-900 border-x-2 border-amber-400/60"></div>
+
+        <!-- 招牌木匾 -->
+        <div class="mt-1 px-6 py-2.5 sm:px-10 sm:py-3 rounded-2xl wood-frame shadow-2xl text-center relative">
+          <div class="text-xs sm:text-sm tracking-[0.25em] text-amber-300 font-bold">★ 夏日花火夜市特別攤位 ★</div>
+          <h1 class="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-orange-400 drop-shadow-[0_3px_4px_rgba(0,0,0,0.9)] mt-0.5">
+            お化け屋敷
+          </h1>
+          <p class="text-sm sm:text-lg font-bold text-rose-200 tracking-wider mt-0.5">〜 萌萌祭典鬼屋試膽大會 〜</p>
+        </div>
+
+        <!-- 暖簾（鬼屋布簾）與四隻探頭小妖怪 -->
+        <div class="w-[94%] sm:w-[88%] mt-3 grid grid-cols-4 gap-1.5 sm:gap-2.5">
+          <!-- 布簾 1：提燈小鬼 -->
+          <div class="noren-cloth rounded-b-2xl pt-2 pb-3 px-1 flex flex-col items-center relative">
+            <span class="text-amber-300/80 font-black text-xs sm:text-sm mb-1">お</span>
+            <div class="w-14 h-14 sm:w-20 sm:h-20 yokai-float" style="animation-delay: 0s;" id="preview-yokai-0"></div>
+            <span class="mt-1 text-[11px] sm:text-xs font-bold text-cyan-200 bg-slate-900/70 px-2 py-0.5 rounded-full">提燈小鬼</span>
+          </div>
+          <!-- 布簾 2：唐傘小僧 -->
+          <div class="noren-cloth rounded-b-2xl pt-2 pb-3 px-1 flex flex-col items-center relative">
+            <span class="text-amber-300/80 font-black text-xs sm:text-sm mb-1">ば</span>
+            <div class="w-14 h-14 sm:w-20 sm:h-20 yokai-float" style="animation-delay: 0.4s;" id="preview-yokai-1"></div>
+            <span class="mt-1 text-[11px] sm:text-xs font-bold text-rose-200 bg-slate-900/70 px-2 py-0.5 rounded-full">唐傘小僧</span>
+          </div>
+          <!-- 布簾 3：獨眼小僧 -->
+          <div class="noren-cloth rounded-b-2xl pt-2 pb-3 px-1 flex flex-col items-center relative">
+            <span class="text-amber-300/80 font-black text-xs sm:text-sm mb-1">け</span>
+            <div class="w-14 h-14 sm:w-20 sm:h-20 yokai-float" style="animation-delay: 0.8s;" id="preview-yokai-2"></div>
+            <span class="mt-1 text-[11px] sm:text-xs font-bold text-purple-200 bg-slate-900/70 px-2 py-0.5 rounded-full">獨眼小僧</span>
+          </div>
+          <!-- 布簾 4：狐火小妖 -->
+          <div class="noren-cloth rounded-b-2xl pt-2 pb-3 px-1 flex flex-col items-center relative">
+            <span class="text-amber-300/80 font-black text-xs sm:text-sm mb-1">屋</span>
+            <div class="w-14 h-14 sm:w-20 sm:h-20 yokai-float" style="animation-delay: 1.2s;" id="preview-yokai-3"></div>
+            <span class="mt-1 text-[11px] sm:text-xs font-bold text-amber-200 bg-slate-900/70 px-2 py-0.5 rounded-full">狐火小妖</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 玩法說明小卡 -->
+      <div class="w-[94%] sm:w-[88%] mt-3 bg-slate-900/85 border-2 border-amber-400/50 rounded-2xl p-3 sm:p-4 backdrop-blur-sm shadow-xl">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm text-amber-100">
+          <div class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-xl">
+            <span class="text-xl">🏮</span>
+            <div><strong class="text-amber-300">移動提燈照亮</strong><br/>滑鼠或手指滑動探索黑暗</div>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-xl">
+            <span class="text-xl">📜</span>
+            <div><strong class="text-cyan-300">點擊貼上御札</strong><br/>照到小妖怪時快點擊封印！</div>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-800/80 p-2 rounded-xl">
+            <span class="text-xl">🍬</span>
+            <div><strong class="text-rose-300">調查物品尋寶</strong><br/>收集金平糖，小心假蜘蛛！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 進入鬼屋按鈕 -->
+      <button id="start-btn" type="button"
+        class="festive-btn mt-4 px-8 py-3.5 sm:px-12 sm:py-4 rounded-full text-white font-black text-lg sm:text-2xl tracking-wider flex items-center gap-3 cursor-pointer">
+        <span>🏮 進入鬼屋試膽（スタート）</span>
+      </button>
+    </div>
+
+    <div class="text-[11px] sm:text-xs text-amber-200/70 pb-1">
+      限時 45 秒・收服小妖怪後即可前往欣賞夏日花火大會！
+    </div>
+  </section>
+
+  <!-- ==================== 2. 遊戲探索與收集畫面 ==================== -->
+  <section id="game-screen" class="hidden relative z-20 w-full h-full flex flex-col overflow-hidden">
+    <!-- 頂部 HUD 狀態列 -->
+    <header class="relative z-40 w-full bg-slate-950/90 border-b-2 border-amber-500/60 px-3 py-2 sm:px-6 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 pr-28 sm:pr-44">
+      <!-- 剩餘時間 -->
+      <div class="flex items-center gap-2 bg-slate-900 border border-amber-400/50 px-3 py-1 rounded-xl">
+        <span class="text-base sm:text-lg">⏳</span>
+        <div>
+          <div class="text-[10px] text-amber-300/80 leading-none">剩餘時間</div>
+          <div id="timer-display" class="text-base sm:text-xl font-black text-amber-300 tabular-nums">45.0s</div>
+        </div>
+      </div>
+
+      <!-- 勇氣積分 -->
+      <div class="flex items-center gap-2 bg-slate-900 border border-cyan-400/50 px-3 py-1 rounded-xl">
+        <span class="text-base sm:text-lg">✨</span>
+        <div>
+          <div class="text-[10px] text-cyan-300/80 leading-none">勇氣點數</div>
+          <div id="score-display" class="text-base sm:text-xl font-black text-cyan-300 tabular-nums">0</div>
+        </div>
+      </div>
+
+      <!-- 小妖怪封印進度 -->
+      <div class="flex items-center gap-2 bg-slate-900 border border-rose-400/50 px-3 py-1 rounded-xl">
+        <span class="text-base sm:text-lg">📜</span>
+        <div>
+          <div class="text-[10px] text-rose-300/80 leading-none">御札封印</div>
+          <div id="sealed-display" class="text-base sm:text-xl font-black text-rose-300 tabular-nums">0 / 6</div>
+        </div>
+      </div>
+
+      <!-- 提示訊息條 -->
+      <div id="hint-banner" class="hidden lg:flex items-center gap-1.5 text-xs font-bold text-amber-200 bg-amber-950/70 border border-amber-400/40 px-3 py-1.5 rounded-full">
+        <span>💡</span>
+        <span id="hint-text">移動提燈照亮和室，點擊紙門或木箱尋找躲起來的小妖怪！</span>
+      </div>
+    </header>
+
+    <!-- 鬼屋日式和室與神社走廊主場景 -->
+    <main id="haunted-arena" class="relative flex-1 w-full overflow-hidden cursor-crosshair touch-none">
+      <!-- 背景和室建築層 -->
+      <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#15182e] via-[#1f1c2c] to-[#261710]">
+        <!-- 屋頂木樑 -->
+        <div class="w-full h-6 sm:h-9 wood-frame shadow-lg"></div>
+
+        <!-- 遠景月夜窗戶與竹影 -->
+        <div class="absolute top-12 left-[8%] w-24 h-28 sm:w-36 sm:h-40 rounded-t-full bg-gradient-to-b from-indigo-950 to-slate-900 border-4 border-[#4a2c18] overflow-hidden opacity-80">
+          <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-amber-100/90 shadow-[0_0_25px_#fef3c7] absolute top-3 right-3"></div>
+          <div class="absolute bottom-0 left-3 w-1.5 h-24 bg-emerald-950"></div>
+          <div class="absolute bottom-0 left-7 w-1 h-20 bg-emerald-950"></div>
+        </div>
+
+        <!-- 神社鳥居走廊柱子 -->
+        <div class="absolute top-6 bottom-16 left-[3%] w-4 sm:w-6 bg-gradient-to-r from-red-900 to-red-700 border-x border-amber-500/30"></div>
+        <div class="absolute top-6 bottom-16 right-[3%] w-4 sm:w-6 bg-gradient-to-l from-red-900 to-red-700 border-x border-amber-500/30"></div>
+
+        <!-- 榻榻米與木地板 -->
+        <div class="absolute bottom-0 inset-x-0 h-[24%] bg-gradient-to-b from-[#3d4d2c] to-[#26301b] border-t-4 border-[#5c3a21]">
+          <div class="w-full h-full opacity-35" style="background-image: repeating-linear-gradient(90deg, transparent 0, transparent 78px, #1a2212 79px, #1a2212 82px);"></div>
+        </div>
+      </div>
+
+      <!-- 互動場景物件層（紙門、掛軸、木箱、供桌、燈籠） -->
+      <div id="props-layer" class="absolute inset-0 z-10 pointer-events-none"></div>
+
+      <!-- 掉落道具層（金平糖、狐狸面具、假機關蜘蛛） -->
+      <div id="items-layer" class="absolute inset-0 z-15 pointer-events-none"></div>
+
+      <!-- 妖怪出現層 -->
+      <div id="yokai-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
+
+      <!-- 提燈黑暗遮罩與光圈 -->
+      <div id="darkness-overlay" class="pointer-events-none"></div>
+      <div id="lantern-cursor-ring" class="pointer-events-none"></div>
+
+      <!-- 底部行動提示（手機/平板友善） -->
+      <div class="absolute bottom-2 inset-x-0 z-40 flex justify-center pointer-events-none px-3">
+        <div id="mobile-toast" class="bg-slate-950/85 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow-lg">
+          🏮 滑動提燈照亮妖怪 → 點擊貼上御札！
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== 3. 結局與夏日花火大會結算畫面 ==================== -->
+  <section id="result-screen" class="hidden relative z-30 w-full h-full flex flex-col items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <!-- 花火粒子特效 Canvas -->
+    <canvas id="fireworks-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- 試膽認定證主卡片 -->
+    <div class="relative z-10 w-full max-w-2xl bg-slate-950/85 border-4 border-amber-400 rounded-3xl p-4 sm:p-7 shadow-[0_0_50px_rgba(255,183,3,0.45)] backdrop-blur-md my-auto">
+      <!-- 頂部神社鳥居徽章 -->
+      <div class="flex flex-col items-center text-center">
+        <div class="px-4 py-1 rounded-full bg-red-600/90 border border-amber-300 text-amber-100 text-xs sm:text-sm font-black tracking-widest">
+          ⛩️ 穿過出口鳥居・夏日花火大會開幕 🎆
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black text-amber-300 mt-2 drop-shadow">
+          祭典試膽認定證
+        </h2>
+        <div id="rank-badge" class="mt-2 px-5 py-1.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-lg sm:text-2xl shadow-lg">
+          超膽大祭典達人
+        </div>
+        <p id="rank-desc" class="text-xs sm:text-sm text-amber-100/90 mt-2 max-w-md">
+          連可愛的小妖怪都佩服你的勇氣！一起在夜空下欣賞璀璨的花火吧！
+        </p>
+      </div>
+
+      <!-- 數據統計欄 -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-4 text-center">
+        <div class="bg-slate-900/90 border border-cyan-400/50 rounded-2xl p-2.5 sm:p-3">
+          <div class="text-[11px] sm:text-xs text-cyan-300 font-bold">總勇氣點數</div>
+          <div id="final-score" class="text-xl sm:text-3xl font-black text-white mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/90 border border-rose-400/50 rounded-2xl p-2.5 sm:p-3">
+          <div class="text-[11px] sm:text-xs text-rose-300 font-bold">封印小妖怪</div>
+          <div id="final-sealed" class="text-xl sm:text-3xl font-black text-white mt-0.5">0 / 6</div>
+        </div>
+        <div class="bg-slate-900/90 border border-amber-400/50 rounded-2xl p-2.5 sm:p-3">
+          <div class="text-[11px] sm:text-xs text-amber-300 font-bold">收集祭典寶物</div>
+          <div id="final-treasures" class="text-xl sm:text-3xl font-black text-white mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- 收服的妖怪圖鑑收集進度 -->
+      <div class="mt-4 bg-slate-900/85 border-2 border-amber-500/40 rounded-2xl p-3 sm:p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs sm:text-sm font-black text-amber-300">📖 祭典萌鬼圖鑑收集進度</span>
+          <span id="dex-progress-text" class="text-xs font-bold text-cyan-300">已收服 0 / 4 種</span>
+        </div>
+        <div id="yokai-dex-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- 由 JS 動態填入 4 種妖怪圖鑑卡片 -->
+        </div>
+      </div>
+
+      <!-- 底部按鈕列 -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <button id="replay-btn" type="button"
+          class="festive-btn px-7 py-3 rounded-full text-white font-black text-base sm:text-lg tracking-wider flex items-center gap-2 cursor-pointer">
+          <span>🏮 再玩一次（もう一度）</span>
+        </button>
+        <button id="extra-firework-btn" type="button"
+          class="px-5 py-3 rounded-full bg-indigo-700 hover:bg-indigo-600 border-2 border-cyan-300 text-cyan-100 font-bold text-sm sm:text-base shadow-lg active:scale-95 transition cursor-pointer">
+          <span>🎆 施放大型花火</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 祭典音效合成引擎（無外部音檔依賴）
+     * ============================================================================
+     */
+    class FestivalAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+        this.bgmTimer = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        if (this.isMuted) {
+          this.stopFestivalTaiko();
+        }
+        return this.isMuted;
+      }
+
+      // 祭典太鼓節奏（咚・咚・咔）
+      playTaikoHit(isRim = false) {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        if (isRim) {
+          // 鼓邊木擊聲（咔）
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        } else {
+          // 大太鼓低沉聲（咚）
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(135, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        }
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+
+      startFestivalTaiko() {
+        this.stopFestivalTaiko();
+        if (this.isMuted) return;
+        const pattern = [false, false, true, false, true, true];
+        let step = 0;
+        this.bgmTimer = setInterval(() => {
+          if (!this.isMuted) {
+            this.playTaikoHit(pattern[step % pattern.length]);
+            step++;
+          }
+        }, 460);
+      }
+
+      stopFestivalTaiko() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+
+      // 妖怪被照到時的可愛驚呼聲（咿呀～！）
+      playYokaiStartled() {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.24);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+
+      // 貼上御札封印成功的清脆鈴鐺與蓋章聲
+      playSealSuccess() {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        // 蓋章低音
+        this.playTaikoHit(true);
+
+        // 神樂鈴和弦
+        const freqs = [784, 1046.5, 1318.5];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.05);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.05);
+          osc.stop(now + idx * 0.05 + 0.38);
+        });
+      }
+
+      // 撿到金平糖/面具的甜美音效
+      playTreasurePickup() {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [987.77, 1318.51].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          gain.gain.setValueAtTime(0.15, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.24);
+        });
+      }
+
+      // 紙門滑開與木箱打開的木頭摩擦/開箱音效
+      playWoodInteract(isSlide = false) {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        if (isSlide) {
+          // 紙門木軌滑動聲
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(290, now + 0.22);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        } else {
+          // 木箱/供桌敲擊聲
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        }
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      // 踩到假機關（蜘蛛玩具）的滑稽驚嚇聲
+      playPrankScare() {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.linearRampToValueAtTime(140, now + 0.32);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }
+
+      // 煙火綻放音效（白噪音爆裂 + 低頻迴響）
+      playFireworkBurst() {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.65;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.16));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(650, now);
+        filter.Q.setValueAtTime(0.8, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+    }
+
+    const audio = new FestivalAudioEngine();
+
+    /**
+     * ============================================================================
+     * 2. 可愛 Q 版妖怪 SVG 插畫庫（4 種萌系祭典妖怪）
+     * ============================================================================
+     */
+    const YOKAI_TYPES = [
+      {
+        id: 'chochin',
+        name: '提燈小鬼',
+        jpName: '提灯お化け',
+        points: 200,
+        desc: '喜歡在夜市中晃來晃去照路的圓滾滾燈籠小鬼，其實很怕黑。',
+        renderSVG: (startled = false) => `
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_6px_12px_rgba(255,107,107,0.5)]">
+            <defs>
+              <radialGradient id="chochinGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff9f1c" />
+                <stop offset="100%" stop-color="#e63946" />
+              </radialGradient>
+            </defs>
+            <!-- 提把 -->
+            <path d="M45 14 Q60 4 75 14" stroke="#ffd166" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <rect x="42" y="14" width="36" height="8" rx="4" fill="#2b2d42"/>
+            <!-- 燈籠身體 -->
+            <ellipse cx="60" cy="62" rx="38" ry="42" fill="url(#chochinGlow)" stroke="#ffb703" stroke-width="3"/>
+            <path d="M25 46 Q60 54 95 46" stroke="#b5171e" stroke-width="2.5" fill="none"/>
+            <path d="M23 76 Q60 84 97 76" stroke="#b5171e" stroke-width="2.5" fill="none"/>
+            <rect x="44" y="101" width="32" height="7" rx="3.5" fill="#2b2d42"/>
+            <!-- 可愛大眼睛 -->
+            <circle cx="46" cy="52" r="${startled ? 9 : 7}" fill="#fff"/>
+            <circle cx="74" cy="52" r="${startled ? 9 : 7}" fill="#fff"/>
+            <circle cx="46" cy="52" r="${startled ? 3.5 : 4.5}" fill="#1d1e2c"/>
+            <circle cx="74" cy="52" r="${startled ? 3.5 : 4.5}" fill="#1d1e2c"/>
+            <circle cx="44" cy="50" r="1.8" fill="#fff"/>
+            <circle cx="72" cy="50" r="1.8" fill="#fff"/>
+            <!-- 腮紅 -->
+            <ellipse cx="35" cy="62" rx="6" ry="3.5" fill="#ffccd5" opacity="0.8"/>
+            <ellipse cx="85" cy="62" rx="6" ry="3.5" fill="#ffccd5" opacity="0.8"/>
+            <!-- 吐舌頭嘴巴 -->
+            <path d="M42 68 Q60 76 78 68" stroke="#2b2d42" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M53 71 Q60 88 67 71 Z" fill="#ff758f" stroke="#2b2d42" stroke-width="2"/>
+            ${startled ? `<path d="M96 34 Q102 44 96 48 Q90 44 96 34 Z" fill="#80ffdb"/>` : ''}
+          </svg>
+        `
+      },
+      {
+        id: 'karakasa',
+        name: '唐傘小僧',
+        jpName: '唐傘小僧',
+        points: 250,
+        desc: '單腳跳來跳去的油紙傘小精靈，最喜歡用大舌頭跟路人打招呼。',
+        renderSVG: (startled = false) => `
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_6px_12px_rgba(181,23,158,0.5)]">
+            <!-- 傘頂 -->
+            <rect x="56" y="10" width="8" height="10" rx="3" fill="#ffd166"/>
+            <!-- 傘面 -->
+            <path d="M16 54 Q60 12 104 54 Q88 50 75 54 Q60 50 45 54 Q32 50 16 54 Z" fill="#9b5de5" stroke="#f15bb5" stroke-width="3"/>
+            <path d="M60 18 L45 54 M60 18 L75 54" stroke="#fee440" stroke-width="2" opacity="0.7"/>
+            <!-- 單隻大眼 -->
+            <circle cx="60" cy="40" r="${startled ? 12 : 10}" fill="#fff" stroke="#2b2d42" stroke-width="2.5"/>
+            <circle cx="60" cy="40" r="${startled ? 4 : 5.5}" fill="#1d1e2c"/>
+            <circle cx="57" cy="37" r="2.2" fill="#fff"/>
+            <!-- 大舌頭 -->
+            <path d="M50 53 Q60 76 70 53 Z" fill="#ff4d6d" stroke="#2b2d42" stroke-width="2"/>
+            <!-- 木屐單腳 -->
+            <rect x="56" y="54" width="8" height="44" rx="4" fill="#d4a373" stroke="#5c3a21" stroke-width="2"/>
+            <rect x="44" y="96" width="32" height="8" rx="3" fill="#e63946" stroke="#2b2d42" stroke-width="2"/>
+            <rect x="49" y="104" width="6" height="8" fill="#5c3a21"/>
+            <rect x="65" y="104" width="6" height="8" fill="#5c3a21"/>
+            ${startled ? `<path d="M98 30 Q104 40 98 44 Q92 40 98 30 Z" fill="#80ffdb"/>` : ''}
+          </svg>
+        `
+      },
+      {
+        id: 'hitotsume',
+        name: '獨眼小僧',
+        jpName: '一つ目小僧',
+        points: 220,
+        desc: '穿著祭典小浴衣的害羞小和尚，被燈照到會慌張地冒冷汗。',
+        renderSVG: (startled = false) => `
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_6px_12px_rgba(128,255,219,0.45)]">
+            <!-- 身體浴衣 -->
+            <path d="M34 106 L42 66 L78 66 L86 106 Z" fill="#3a86ff" stroke="#1d3557" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M48 66 L60 84 L72 66" fill="none" stroke="#ffd166" stroke-width="3"/>
+            <rect x="40" y="84" width="40" height="8" rx="3" fill="#ffb703"/>
+            <!-- 光頭大腦袋 -->
+            <circle cx="60" cy="44" r="28" fill="#ffe5d9" stroke="#d4a373" stroke-width="2.5"/>
+            <!-- 閃亮亮大獨眼 -->
+            <circle cx="60" cy="41" r="${startled ? 14 : 12}" fill="#fff" stroke="#2b2d42" stroke-width="2.5"/>
+            <circle cx="60" cy="41" r="${startled ? 5 : 7}" fill="#3a0ca3"/>
+            <circle cx="57" cy="38" r="2.5" fill="#fff"/>
+            <!-- 腮紅與小嘴巴 -->
+            <ellipse cx="42" cy="52" rx="5" ry="3" fill="#ffccd5" opacity="0.85"/>
+            <ellipse cx="78" cy="52" rx="5" ry="3" fill="#ffccd5" opacity="0.85"/>
+            <circle cx="60" cy="58" r="${startled ? 4.5 : 3}" fill="#ff758f" stroke="#2b2d42" stroke-width="2"/>
+            ${startled ? `<path d="M92 26 Q98 36 92 40 Q86 36 92 26 Z" fill="#80ffdb"/>` : ''}
+          </svg>
+        `
+      },
+      {
+        id: 'kitsune',
+        name: '狐火小妖',
+        jpName: '狐火の妖狐',
+        points: 300,
+        desc: '提著藍色鬼火的可愛小狐仙，封印成功可以獲得超高勇氣點數！',
+        renderSVG: (startled = false) => `
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_6px_14px_rgba(255,183,3,0.55)]">
+            <!-- 狐狸大耳朵 -->
+            <path d="M26 48 L34 14 L54 36 Z" fill="#ff9f1c" stroke="#2b2d42" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M94 48 L86 14 L66 36 Z" fill="#ff9f1c" stroke="#2b2d42" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M32 42 L36 22 L48 36 Z" fill="#fff3b0"/>
+            <path d="M88 42 L84 22 L72 36 Z" fill="#fff3b0"/>
+            <!-- 狐狸臉龐 -->
+            <ellipse cx="60" cy="60" rx="34" ry="28" fill="#ff9f1c" stroke="#2b2d42" stroke-width="2.5"/>
+            <path d="M27 62 Q44 64 60 88 Q76 64 93 62 Q86 88 60 89 Q34 88 27 62 Z" fill="#fff8eb"/>
+            <!-- 額頭神紋 -->
+            <path d="M55 42 Q60 36 65 42" stroke="#e63946" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- 眼睛 -->
+            ${startled
+              ? `<circle cx="46" cy="56" r="7" fill="#fff" stroke="#2b2d42" stroke-width="2"/>
+                 <circle cx="74" cy="56" r="7" fill="#fff" stroke="#2b2d42" stroke-width="2"/>
+                 <circle cx="46" cy="56" r="3" fill="#1d1e2c"/>
+                 <circle cx="74" cy="56" r="3" fill="#1d1e2c"/>`
+              : `<path d="M38 56 Q46 50 54 56" stroke="#2b2d42" stroke-width="3" fill="none" stroke-linecap="round"/>
+                 <path d="M66 56 Q74 50 82 56" stroke="#2b2d42" stroke-width="3" fill="none" stroke-linecap="round"/>`
+            }
+            <!-- 小鼻子與微笑 -->
+            <circle cx="60" cy="65" r="3.5" fill="#2b2d42"/>
+            <path d="M52 72 Q60 78 68 72" stroke="#2b2d42" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- 旁邊飄浮小狐火 -->
+            <path d="M100 72 Q108 82 100 92 Q92 82 100 72 Z" fill="#80ffdb" stroke="#48bfe3" stroke-width="1.5"/>
+          </svg>
+        `
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. 背景飄浮鬼火（人魂）粒子動畫
+     * ============================================================================
+     */
+    const spiritCanvas = document.getElementById('spirit-canvas');
+    const spiritCtx = spiritCanvas.getContext('2d');
+    let spirits = [];
+
+    function resizeSpiritCanvas() {
+      spiritCanvas.width = window.innerWidth;
+      spiritCanvas.height = window.innerHeight;
+    }
+
+    function initSpirits() {
+      resizeSpiritCanvas();
+      spirits = [];
+      const colors = ['#80ffdb', '#64dfdf', '#c77dff', '#ffd166'];
+      for (let i = 0; i < 22; i++) {
+        spirits.push({
+          x: Math.random() * spiritCanvas.width,
+          y: Math.random() * spiritCanvas.height,
+          r: 2.5 + Math.random() * 4,
+          vy: -0.35 - Math.random() * 0.55,
+          swaySpeed: 0.015 + Math.random() * 0.02,
+          swayOffset: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          alpha: 0.35 + Math.random() * 0.5
+        });
+      }
+    }
+
+    function animateSpirits() {
+      spiritCtx.clearRect(0, 0, spiritCanvas.width, spiritCanvas.height);
+      spirits.forEach(s => {
+        s.y += s.vy;
+        s.swayOffset += s.swaySpeed;
+        const drawX = s.x + Math.sin(s.swayOffset) * 18;
+
+        if (s.y < -20) {
+          s.y = spiritCanvas.height + 20;
+          s.x = Math.random() * spiritCanvas.width;
+        }
+
+        spiritCtx.save();
+        spiritCtx.globalAlpha = s.alpha;
+        spiritCtx.beginPath();
+        spiritCtx.fillStyle = s.color;
+        spiritCtx.shadowBlur = 14;
+        spiritCtx.shadowColor = s.color;
+        spiritCtx.arc(drawX, s.y, s.r, 0, Math.PI * 2);
+        spiritCtx.fill();
+        spiritCtx.restore();
+      });
+      requestAnimationFrame(animateSpirits);
+    }
+
+    /**
+     * ============================================================================
+     * 4. 遊戲核心狀態與互動邏輯
+     * ============================================================================
+     */
+    const GAME_DURATION = 45.0;
+    const TOTAL_YOKAI_GOAL = 6;
+
+    const state = {
+      isPlaying: false,
+      timeLeft: GAME_DURATION,
+      score: 0,
+      sealedCount: 0,
+      treasuresCollected: 0,
+      collectedDex: new Set(),
+      lightX: window.innerWidth / 2,
+      lightY: window.innerHeight / 2,
+      activeYokai: [],
+      props: [],
+      lastFrameTime: 0,
+      spawnCooldown: 0
+    };
+
+    // DOM 元素快取
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const hauntedArena = document.getElementById('haunted-arena');
+    const propsLayer = document.getElementById('props-layer');
+    const itemsLayer = document.getElementById('items-layer');
+    const yokaiLayer = document.getElementById('yokai-layer');
+    const timerDisplay = document.getElementById('timer-display');
+    const scoreDisplay = document.getElementById('score-display');
+    const sealedDisplay = document.getElementById('sealed-display');
+    const hintText = document.getElementById('hint-text');
+    const mobileToast = document.getElementById('mobile-toast');
+
+    // 初始化開始畫面的四隻可愛妖怪預覽
+    function renderStartPreviews() {
+      YOKAI_TYPES.forEach((y, idx) => {
+        const slot = document.getElementById(`preview-yokai-${idx}`);
+        if (slot) slot.innerHTML = y.renderSVG(false);
+      });
+    }
+
+    // 顯示上方/下方提示文字
+    function updateToast(msg) {
+      if (hintText) hintText.textContent = msg;
+      if (mobileToast) mobileToast.textContent = msg;
+    }
+
+    // 飄浮加分/扣分文字
+    function showFloatingText(x, y, text, colorClass = 'text-amber-300') {
+      const el = document.createElement('div');
+      el.className = `floating-popup text-base sm:text-xl ${colorClass}`;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.textContent = text;
+      hauntedArena.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    // 更新提燈光圈座標並偵測是否照到小妖怪
+    function updateLanternPosition(clientX, clientY) {
+      const rect = hauntedArena.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      state.lightX = x;
+      state.lightY = y;
+
+      hauntedArena.style.setProperty('--light-x', `${x}px`);
+      hauntedArena.style.setProperty('--light-y', `${y}px`);
+
+      checkLanternIllumination();
+    }
+
+    // 檢查提燈是否照到小妖怪與可互動物件（照到時提供明確發光與提示文字）
+    function checkLanternIllumination() {
+      if (!state.isPlaying) return;
+      const arenaRect = hauntedArena.getBoundingClientRect();
+
+      // 1. 檢查場上小妖怪是否被照亮
+      state.activeYokai.forEach(yObj => {
+        if (yObj.sealed) return;
+        const elRect = yObj.el.getBoundingClientRect();
+        const yCenterX = elRect.left - arenaRect.left + elRect.width / 2;
+        const yCenterY = elRect.top - arenaRect.top + elRect.height / 2;
+
+        const dist = Math.hypot(state.lightX - yCenterX, state.lightY - yCenterY);
+        const lit = dist < 145;
+
+        if (lit && !yObj.isStartled) {
+          yObj.isStartled = true;
+          yObj.el.classList.add('yokai-startled');
+          yObj.svgWrap.innerHTML = yObj.type.renderSVG(true);
+          yObj.badge.classList.remove('hidden');
+          audio.playYokaiStartled();
+          updateToast(`⚡ 照到「${yObj.type.name}」了！快點擊貼上御札！`);
+        } else if (!lit && yObj.isStartled) {
+          yObj.isStartled = false;
+          yObj.el.classList.remove('yokai-startled');
+          yObj.svgWrap.innerHTML = yObj.type.renderSVG(false);
+          yObj.badge.classList.add('hidden');
+        }
+      });
+
+      // 2. 檢查場景互動物件（紙門、木箱、掛軸、供桌）是否被提燈照亮
+      state.props.forEach(prop => {
+        if (!prop.el) return;
+        const elRect = prop.el.getBoundingClientRect();
+        const pCenterX = elRect.left - arenaRect.left + elRect.width / 2;
+        const pCenterY = elRect.top - arenaRect.top + elRect.height / 2;
+        const dist = Math.hypot(state.lightX - pCenterX, state.lightY - pCenterY);
+
+        if (dist < 145) {
+          prop.el.classList.add('prop-lit');
+        } else {
+          prop.el.classList.remove('prop-lit');
+        }
+      });
+    }
+
+    // 建立鬼屋和室可調查物件（紙門支援點擊與水平滑動拉開，掛軸、木箱、供桌支援點擊互動）
+    function buildHauntedRoomProps() {
+      propsLayer.innerHTML = '';
+      state.props = [];
+
+      const propConfigs = [
+        {
+          id: 'shoji-left',
+          type: 'shoji',
+          slideDir: -1, // 向左拉開
+          name: '和室紙門',
+          xPct: 17,
+          yPct: 44,
+          wClass: 'w-28 h-40 sm:w-36 sm:h-52',
+          html: `
+            <div class="w-full h-full rounded-t-lg border-4 border-[#3b2110] bg-[#140c08] relative overflow-hidden shadow-2xl">
+              <!-- 門後暗影與微光 -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-indigo-950/90 to-slate-950">
+                <span class="text-2xl opacity-75">👀</span>
+                <span class="text-[10px] text-amber-200/80 font-bold mt-1">門後有動靜...</span>
+              </div>
+              <!-- 可滑動的障子紙門門扇 -->
+              <div class="shoji-door-panel absolute inset-0 shoji-grid flex flex-col items-center justify-center transition-transform duration-300 ease-out">
+                <div class="w-2.5 h-9 bg-amber-950 border border-amber-500/40 rounded-full absolute right-2 shadow"></div>
+                <span class="prop-hint-badge opacity-85 bg-slate-900/85 border border-amber-300/70 text-amber-200 text-[11px] font-black px-2.5 py-1 rounded-full transition-all pointer-events-none">
+                  👈 點擊或滑動拉開
+                </span>
+              </div>
+            </div>
+          `
+        },
+        {
+          id: 'scroll-center',
+          type: 'object',
+          name: '古老妖怪掛軸',
+          xPct: 48,
+          yPct: 30,
+          wClass: 'w-24 h-36 sm:w-28 sm:h-44',
+          html: `
+            <div class="w-full h-full bg-[#e9d8a6] border-x-8 border-[#7f4f24] rounded shadow-xl flex flex-col items-center justify-between py-2 px-1 relative">
+              <div class="w-[115%] h-2.5 bg-[#3d2314] rounded-full -mt-3"></div>
+              <div class="text-red-800 font-black text-base sm:text-lg leading-tight tracking-widest">百鬼<br/>夜行</div>
+              <span class="prop-hint-badge opacity-85 bg-red-900/90 border border-amber-300/70 text-amber-100 text-[10px] font-black px-2 py-0.5 rounded-full transition-all pointer-events-none">
+                ✨ 點擊調查掛軸
+              </span>
+              <div class="w-[115%] h-3 bg-[#3d2314] rounded-full -mb-3"></div>
+            </div>
+          `
+        },
+        {
+          id: 'shoji-right',
+          type: 'shoji',
+          slideDir: 1, // 向右拉開
+          name: '深處紙門',
+          xPct: 81,
+          yPct: 44,
+          wClass: 'w-28 h-40 sm:w-36 sm:h-52',
+          html: `
+            <div class="w-full h-full rounded-t-lg border-4 border-[#3b2110] bg-[#140c08] relative overflow-hidden shadow-2xl">
+              <!-- 門後暗影與微光 -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-purple-950/90 to-slate-950">
+                <span class="text-2xl opacity-75">👻</span>
+                <span class="text-[10px] text-amber-200/80 font-bold mt-1">有東西躲在裡面</span>
+              </div>
+              <!-- 可滑動的障子紙門門扇 -->
+              <div class="shoji-door-panel absolute inset-0 shoji-grid flex flex-col items-center justify-center transition-transform duration-300 ease-out">
+                <div class="w-2.5 h-9 bg-amber-950 border border-amber-500/40 rounded-full absolute left-2 shadow"></div>
+                <span class="prop-hint-badge opacity-85 bg-slate-900/85 border border-amber-300/70 text-amber-200 text-[11px] font-black px-2.5 py-1 rounded-full transition-all pointer-events-none">
+                  👉 點擊或滑動拉開
+                </span>
+              </div>
+            </div>
+          `
+        },
+        {
+          id: 'wood-box',
+          type: 'object',
+          name: '祭典道具木箱',
+          xPct: 26,
+          yPct: 76,
+          wClass: 'w-26 h-22 sm:w-32 sm:h-24',
+          html: `
+            <div class="w-full h-full wood-frame rounded-xl shadow-2xl flex flex-col items-center justify-center relative px-2">
+              <div class="w-full h-1.5 bg-amber-500/50 absolute top-1/3 pointer-events-none"></div>
+              <span class="text-2xl pointer-events-none">📦</span>
+              <span class="prop-hint-badge opacity-85 mt-1 bg-slate-950/85 border border-amber-300/70 text-[10px] sm:text-xs font-black text-amber-200 px-2 py-0.5 rounded-full transition-all pointer-events-none">
+                ✨ 點擊打開木箱
+              </span>
+            </div>
+          `
+        },
+        {
+          id: 'altar-table',
+          type: 'object',
+          name: '神社供桌',
+          xPct: 68,
+          yPct: 76,
+          wClass: 'w-28 h-22 sm:w-36 sm:h-24',
+          html: `
+            <div class="w-full h-full bg-gradient-to-b from-red-800 to-red-950 border-t-4 border-amber-400 rounded-t-xl shadow-2xl flex flex-col items-center justify-center relative px-2">
+              <div class="flex gap-2 text-base sm:text-lg pointer-events-none">🕯️🍡🕯️</div>
+              <span class="prop-hint-badge opacity-85 mt-1 bg-slate-950/85 border border-amber-300/70 text-[10px] sm:text-xs font-black text-amber-200 px-2 py-0.5 rounded-full transition-all pointer-events-none">
+                ✨ 點擊調查供桌
+              </span>
+            </div>
+          `
+        }
+      ];
+
+      propConfigs.forEach(cfg => {
+        const el = document.createElement('div');
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', cfg.name);
+        el.className = `pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 ${cfg.wClass} cursor-pointer select-none transition-all duration-200`;
+        el.style.left = `${cfg.xPct}%`;
+        el.style.top = `${cfg.yPct}%`;
+        el.innerHTML = cfg.html;
+
+        const propState = {
+          ...cfg,
+          el,
+          isOpen: false,
+          isBusy: false
+        };
+
+        if (cfg.type === 'shoji') {
+          setupShojiDoorInteraction(propState);
+        } else {
+          setupClickablePropInteraction(propState);
+        }
+
+        propsLayer.appendChild(el);
+        state.props.push(propState);
+      });
+    }
+
+    // 設定障子紙門（支援點擊直接滑開，也支援手指/滑鼠水平拖曳拉開）
+    function setupShojiDoorInteraction(prop) {
+      const panel = prop.el.querySelector('.shoji-door-panel');
+      let dragStartX = 0;
+      let isDragging = false;
+      let currentOffset = 0;
+
+      const triggerOpenShoji = () => {
+        if (!state.isPlaying || prop.isOpen || prop.isBusy) return;
+        prop.isOpen = true;
+        prop.isBusy = true;
+
+        audio.playWoodInteract(true);
+        const maxSlide = prop.el.offsetWidth * 0.82;
+        panel.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+        panel.style.transform = `translateX(${prop.slideDir * maxSlide}px)`;
+
+        // 門拉開後觸發驚喜事件（門後探出小妖怪或發現金平糖）
+        triggerPropSurprise(prop);
+
+        // 3.2 秒後紙門自動緩緩關上，方便玩家再次拉開探索
+        setTimeout(() => {
+          if (panel) {
+            panel.style.transform = 'translateX(0px)';
+          }
+          setTimeout(() => {
+            prop.isOpen = false;
+            prop.isBusy = false;
+          }, 360);
+        }, 3200);
+      };
+
+      prop.el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (!state.isPlaying) return;
+        updateLanternPosition(e.clientX, e.clientY);
+
+        if (prop.isOpen || prop.isBusy) return;
+        isDragging = true;
+        dragStartX = e.clientX;
+        currentOffset = 0;
+        panel.style.transition = 'none';
+        try {
+          prop.el.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      });
+
+      prop.el.addEventListener('pointermove', (e) => {
+        if (!isDragging || !state.isPlaying) return;
+        e.stopPropagation();
+        updateLanternPosition(e.clientX, e.clientY);
+
+        const dx = e.clientX - dragStartX;
+        const maxSlide = prop.el.offsetWidth * 0.82;
+        // 允許朝指定方向或任意方向拖曳拉開
+        currentOffset = Math.max(-maxSlide, Math.min(maxSlide, dx));
+        panel.style.transform = `translateX(${currentOffset}px)`;
+
+        if (Math.abs(currentOffset) > maxSlide * 0.38) {
+          isDragging = false;
+          triggerOpenShoji();
+        }
+      });
+
+      const endDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        try {
+          prop.el.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+
+        // 若只是輕點（移動距離小於 12px），直接自動幫玩家把紙門拉開！
+        if (Math.abs(currentOffset) < 12) {
+          triggerOpenShoji();
+        } else {
+          // 拖曳距離不夠遠則彈回原位
+          panel.style.transition = 'transform 0.25s ease-out';
+          panel.style.transform = 'translateX(0px)';
+        }
+      };
+
+      prop.el.addEventListener('pointerup', endDrag);
+      prop.el.addEventListener('pointercancel', endDrag);
+    }
+
+    // 設定木箱、掛軸、供桌點擊互動
+    function setupClickablePropInteraction(prop) {
+      prop.el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (!state.isPlaying) return;
+        updateLanternPosition(e.clientX, e.clientY);
+
+        if (prop.isBusy) return;
+        prop.isBusy = true;
+
+        audio.playWoodInteract(false);
+        prop.el.classList.remove('prop-wobble');
+        void prop.el.offsetWidth; // 強制重繪以重新觸發搖晃動畫
+        prop.el.classList.add('prop-wobble');
+
+        triggerPropSurprise(prop);
+
+        setTimeout(() => {
+          prop.el.classList.remove('prop-wobble');
+          prop.isBusy = false;
+        }, 650);
+      });
+    }
+
+    // 場景物件被拉開/打開時的驚喜事件（喚出躲藏的小妖怪、掉落金平糖、或玩具蜘蛛機關）
+    function triggerPropSurprise(prop) {
+      const rect = prop.el.getBoundingClientRect();
+      const arenaRect = hauntedArena.getBoundingClientRect();
+      const cx = rect.left - arenaRect.left + rect.width / 2;
+      const cy = rect.top - arenaRect.top + rect.height / 2;
+
+      const activeUnsealedCount = state.activeYokai.filter(y => !y.sealed).length;
+      const roll = Math.random();
+
+      if (roll < 0.58 && activeUnsealedCount < 3) {
+        // 躲在裡面的小妖怪探頭出來！
+        spawnYokai(cx, cy - 18);
+        updateToast(`👻 哇！一隻小妖怪從「${prop.name}」後面探頭出來了！快點擊貼御札！`);
+      } else if (roll < 0.86) {
+        // 掉出祭典金平糖或狐狸面具
+        spawnTreasureItem(cx, cy);
+        updateToast(`🍬 在「${prop.name}」發現了祭典小寶物！快點擊收集！`);
+      } else {
+        // 趣味假機關：彈簧玩具蜘蛛掉下來（扣 2 秒並震動螢幕）
+        triggerFakeSpiderPrank(cx, cy);
+      }
+    }
+
+    // 生成一隻 Q 版小妖怪
+    function spawnYokai(x, y) {
+      if (state.sealedCount + state.activeYokai.filter(item => !item.sealed).length >= TOTAL_YOKAI_GOAL) {
+        // 允許場上最多同時存在 3 隻未封印妖怪，直到玩家收服滿 6 隻
+        if (state.activeYokai.filter(item => !item.sealed).length >= 3) return;
+      }
+
+      // 優先挑選尚未收服進圖鑑的妖怪種類
+      const uncollected = YOKAI_TYPES.filter(t => !state.collectedDex.has(t.id));
+      const pool = uncollected.length > 0 ? uncollected : YOKAI_TYPES;
+      const type = pool[Math.floor(Math.random() * pool.length)];
+
+      const arenaRect = hauntedArena.getBoundingClientRect();
+      const safeX = Math.max(70, Math.min(arenaRect.width - 70, x ?? (80 + Math.random() * (arenaRect.width - 160))));
+      const safeY = Math.max(85, Math.min(arenaRect.height - 95, y ?? (95 + Math.random() * (arenaRect.height - 190))));
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-28 sm:h-28 cursor-pointer yokai-float flex flex-col items-center justify-center';
+      wrapper.style.left = `${safeX}px`;
+      wrapper.style.top = `${safeY}px`;
+
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'w-20 h-20 sm:w-24 sm:h-24 pointer-events-none';
+      svgWrap.innerHTML = type.renderSVG(false);
+
+      const badge = document.createElement('div');
+      badge.className = 'hidden -mt-2 px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 font-black text-[11px] sm:text-xs shadow-md border border-red-600 pointer-events-none whitespace-nowrap';
+      badge.textContent = '📜 點擊貼御札！';
+
+      wrapper.appendChild(svgWrap);
+      wrapper.appendChild(badge);
+
+      const yObj = {
+        id: Date.now() + Math.random(),
+        type,
+        el: wrapper,
+        svgWrap,
+        badge,
+        isStartled: false,
+        sealed: false,
+        lifeTimer: null
+      };
+
+      wrapper.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (!state.isPlaying || yObj.sealed) return;
+        sealYokai(yObj, safeX, safeY);
+      });
+
+      yokaiLayer.appendChild(wrapper);
+      state.activeYokai.push(yObj);
+      checkLanternIllumination();
+
+      // 若 8.5 秒未被收服，小妖怪會害羞地溜走
+      yObj.lifeTimer = setTimeout(() => {
+        if (!yObj.sealed && yObj.el.parentNode) {
+          yObj.el.style.opacity = '0';
+          yObj.el.style.transition = 'opacity 0.4s';
+          setTimeout(() => {
+            yObj.el.remove();
+            state.activeYokai = state.activeYokai.filter(item => item.id !== yObj.id);
+          }, 400);
+        }
+      }, 8500);
+    }
+
+    // 貼上御札封印小妖怪
+    function sealYokai(yObj, x, y) {
+      yObj.sealed = true;
+      clearTimeout(yObj.lifeTimer);
+      audio.playSealSuccess();
+
+      // 貼上御札視覺效果
+      const ofuda = document.createElement('div');
+      ofuda.className = 'ofuda-stamp absolute inset-0 flex items-center justify-center pointer-events-none';
+      ofuda.innerHTML = `
+        <div class="w-10 h-20 bg-[#fff8eb] border-2 border-red-600 rounded shadow-xl flex flex-col items-center justify-between py-1">
+          <span class="text-red-600 font-black text-xs leading-none">封</span>
+          <span class="text-red-700 font-black text-sm leading-none">御</span>
+          <span class="text-red-600 font-black text-xs leading-none">札</span>
+        </div>
+      `;
+      yObj.el.appendChild(ofuda);
+
+      const bonus = yObj.isStartled ? yObj.type.points + 100 : yObj.type.points;
+      state.score += bonus;
+      state.sealedCount += 1;
+      state.collectedDex.add(yObj.type.id);
+
+      scoreDisplay.textContent = state.score;
+      sealedDisplay.textContent = `${state.sealedCount} / ${TOTAL_YOKAI_GOAL}`;
+
+      showFloatingText(x, y - 35, `御札封印！+${bonus} ✨`, 'text-cyan-300');
+      updateToast(`🎉 成功收服「${yObj.type.name}」！(${state.sealedCount}/${TOTAL_YOKAI_GOAL})`);
+
+      setTimeout(() => {
+        yObj.el.remove();
+        state.activeYokai = state.activeYokai.filter(item => item.id !== yObj.id);
+
+        if (state.sealedCount >= TOTAL_YOKAI_GOAL) {
+          // 達成目標，獲得剩餘時間獎勵並前往花火大會！
+          const timeBonus = Math.ceil(state.timeLeft) * 15;
+          state.score += timeBonus;
+          endGame(true);
+        } else if (state.activeYokai.length === 0) {
+          spawnYokai();
+        }
+      }, 520);
+    }
+
+    // 生成祭典加分道具（金平糖 / 狐狸面具）
+    function spawnTreasureItem(x, y) {
+      const isMask = Math.random() > 0.55;
+      const itemEl = document.createElement('button');
+      itemEl.type = 'button';
+      itemEl.className = 'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-amber-400/30 border-2 border-amber-300 flex flex-col items-center justify-center shadow-[0_0_20px_rgba(255,183,3,0.85)] animate-bounce cursor-pointer';
+      itemEl.style.left = `${x}px`;
+      itemEl.style.top = `${y}px`;
+      itemEl.innerHTML = isMask
+        ? `<span class="text-2xl">🦊</span><span class="text-[10px] font-black text-amber-200">+180</span>`
+        : `<span class="text-2xl">🍬</span><span class="text-[10px] font-black text-pink-200">+120</span>`;
+
+      itemEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (!state.isPlaying) return;
+        audio.playTreasurePickup();
+        const pts = isMask ? 180 : 120;
+        state.score += pts;
+        state.treasuresCollected += 1;
+        scoreDisplay.textContent = state.score;
+        showFloatingText(x, y - 20, `${isMask ? '狐狸面具' : '祭典金平糖'} +${pts}`, 'text-amber-300');
+        itemEl.remove();
+      });
+
+      itemsLayer.appendChild(itemEl);
+      setTimeout(() => {
+        if (itemEl.parentNode) itemEl.remove();
+      }, 6000);
+    }
+
+    // 趣味假機關：突然掉下來的玩具蜘蛛（扣 2.0 秒）
+    function triggerFakeSpiderPrank(x, y) {
+      audio.playPrankScare();
+      hauntedArena.classList.add('shake-effect');
+      setTimeout(() => hauntedArena.classList.remove('shake-effect'), 420);
+
+      state.timeLeft = Math.max(0.5, state.timeLeft - 2.0);
+      timerDisplay.textContent = `${state.timeLeft.toFixed(1)}s`;
+
+      const spider = document.createElement('div');
+      spider.className = 'absolute -translate-x-1/2 pointer-events-none flex flex-col items-center z-30';
+      spider.style.left = `${x}px`;
+      spider.style.top = `${Math.max(20, y - 90)}px`;
+      spider.style.animation = 'spiderDrop 0.6s ease-out forwards';
+      spider.innerHTML = `
+        <div class="w-0.5 h-16 bg-slate-300/80"></div>
+        <div class="text-4xl">🕷️</div>
+        <span class="bg-rose-600 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow">嚇一跳！假蜘蛛 -2秒</span>
+      `;
+      itemsLayer.appendChild(spider);
+      showFloatingText(x, y, '哇啊！玩具蜘蛛機關 -2.0s', 'text-rose-400');
+      updateToast('🕷️ 嚇一跳！原來是工作人員放的玩具蜘蛛機關（-2秒）！');
+
+      setTimeout(() => spider.remove(), 1400);
+    }
+
+    // 遊戲主迴圈（計時與自動生成妖怪）
+    function gameLoop(timestamp) {
+      if (!state.isPlaying) return;
+
+      if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+      const dt = (timestamp - state.lastFrameTime) / 1000;
+      state.lastFrameTime = timestamp;
+
+      state.timeLeft -= dt;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        timerDisplay.textContent = '0.0s';
+        endGame(false);
+        return;
+      }
+
+      timerDisplay.textContent = `${state.timeLeft.toFixed(1)}s`;
+      if (state.timeLeft <= 10) {
+        timerDisplay.classList.replace('text-amber-300', 'text-rose-400');
+      }
+
+      state.spawnCooldown -= dt;
+      if (state.spawnCooldown <= 0) {
+        if (state.activeYokai.filter(y => !y.sealed).length < 2) {
+          spawnYokai();
+        }
+        state.spawnCooldown = 3.2;
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // 開始遊戲
+    function startGame() {
+      audio.init();
+      audio.playTaikoHit(false);
+      audio.startFestivalTaiko();
+
+      state.isPlaying = true;
+      state.timeLeft = GAME_DURATION;
+      state.score = 0;
+      state.sealedCount = 0;
+      state.treasuresCollected = 0;
+      state.collectedDex.clear();
+      state.activeYokai = [];
+      state.lastFrameTime = 0;
+      state.spawnCooldown = 1.5;
+
+      timerDisplay.textContent = `${GAME_DURATION.toFixed(1)}s`;
+      timerDisplay.classList.remove('text-rose-400');
+      timerDisplay.classList.add('text-amber-300');
+      scoreDisplay.textContent = '0';
+      sealedDisplay.textContent = `0 / ${TOTAL_YOKAI_GOAL}`;
+
+      yokaiLayer.innerHTML = '';
+      itemsLayer.innerHTML = '';
+      buildHauntedRoomProps();
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      // 初始放置提燈光圈於畫面中央並生成第一批小妖怪
+      const rect = hauntedArena.getBoundingClientRect();
+      updateLanternPosition(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      spawnYokai(rect.width * 0.32, rect.height * 0.45);
+      spawnYokai(rect.width * 0.72, rect.height * 0.52);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * ============================================================================
+     * 5. 夏日花火大會粒子特效與試膽認定證結算
+     * ============================================================================
+     */
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let fwParticles = [];
+    let fwRockets = [];
+    let fwAnimationId = null;
+
+    function resizeFireworksCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+
+    function launchFirework(customX = null, customY = null) {
+      const startX = customX ?? (fwCanvas.width * (0.18 + Math.random() * 0.64));
+      const targetY = customY ?? (fwCanvas.height * (0.14 + Math.random() * 0.34));
+      const palettes = [
+        ['#ff595e', '#ffca3a', '#ffffff'],
+        ['#80ffdb', '#48bfe3', '#ffd166'],
+        ['#ff758f', '#c77dff', '#fff3b0'],
+        ['#ffb703', '#fb8500', '#fefae0']
+      ];
+      const colors = palettes[Math.floor(Math.random() * palettes.length)];
+
+      fwRockets.push({
+        x: startX,
+        y: fwCanvas.height,
+        targetY,
+        vy: -9 - Math.random() * 4,
+        colors
+      });
+    }
+
+    function explodeFirework(x, y, colors) {
+      audio.playFireworkBurst();
+      const count = 68;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = 1.8 + Math.random() * 4.8;
+        fwParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.012,
+          color: colors[i % colors.length],
+          size: 2 + Math.random() * 2.4
+        });
+      }
+    }
+
+    function animateFireworks() {
+      fwCtx.fillStyle = 'rgba(11, 16, 38, 0.22)';
+      fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      if (Math.random() < 0.055) {
+        launchFirework();
+      }
+
+      // 更新上升煙火彈
+      for (let i = fwRockets.length - 1; i >= 0; i--) {
+        const r = fwRockets[i];
+        r.y += r.vy;
+        r.vy *= 0.985;
+
+        fwCtx.beginPath();
+        fwCtx.fillStyle = '#ffd166';
+        fwCtx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+        fwCtx.fill();
+
+        if (r.y <= r.targetY || r.vy >= -1.5) {
+          explodeFirework(r.x, r.y, r.colors);
+          fwRockets.splice(i, 1);
+        }
+      }
+
+      // 更新綻放火花粒子
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045; // 重力下墜感
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.beginPath();
+        fwCtx.fillStyle = p.color;
+        fwCtx.shadowBlur = 10;
+        fwCtx.shadowColor = p.color;
+        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      fwAnimationId = requestAnimationFrame(animateFireworks);
+    }
+
+    // 結束遊戲並頒發試膽認定證
+    function endGame(clearedAll) {
+      state.isPlaying = false;
+      audio.stopFestivalTaiko();
+
+      gameScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      resizeFireworksCanvas();
+      fwParticles = [];
+      fwRockets = [];
+      if (fwAnimationId) cancelAnimationFrame(fwAnimationId);
+      launchFirework(fwCanvas.width * 0.3, fwCanvas.height * 0.25);
+      launchFirework(fwCanvas.width * 0.7, fwCanvas.height * 0.22);
+      animateFireworks();
+
+      // 判定稱號
+      let rankTitle = '差點嚇哭的可愛鬼見習生';
+      let rankDesc = '雖然被假蜘蛛嚇了一跳，但你成功走出了鬼屋鳥居！快吃顆金平糖壓壓驚吧！';
+      if (state.sealedCount >= TOTAL_YOKAI_GOAL && state.score >= 1650) {
+        rankTitle = '👑 超膽大祭典陰陽師達人';
+        rankDesc = '神速貼出御札收服所有小妖怪！連狐火小妖都為你點亮了最華麗的夏日花火！';
+      } else if (state.sealedCount >= 4 || state.score >= 1000) {
+        rankTitle = '🏮 勇敢的夏夜提燈探險家';
+        rankDesc = '在昏暗的和室中沉著冷靜，與好多萌萌小妖怪成為了好朋友！';
+      }
+
+      document.getElementById('rank-badge').textContent = rankTitle;
+      document.getElementById('rank-desc').textContent = rankDesc;
+      document.getElementById('final-score').textContent = state.score;
+      document.getElementById('final-sealed').textContent = `${state.sealedCount} / ${TOTAL_YOKAI_GOAL}`;
+      document.getElementById('final-treasures').textContent = `${state.treasuresCollected} 個`;
+
+      // 渲染妖怪圖鑑收集進度
+      const dexGrid = document.getElementById('yokai-dex-grid');
+      dexGrid.innerHTML = '';
+      document.getElementById('dex-progress-text').textContent = `已收服 ${state.collectedDex.size} / ${YOKAI_TYPES.length} 種`;
+
+      YOKAI_TYPES.forEach(y => {
+        const unlocked = state.collectedDex.has(y.id);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-2 border flex flex-col items-center text-center transition ${
+          unlocked
+            ? 'bg-slate-800/90 border-amber-400/70 shadow-md'
+            : 'bg-slate-950/70 border-slate-700 opacity-55 grayscale'
+        }`;
+        card.innerHTML = `
+          <div class="w-14 h-14 sm:w-16 sm:h-16">${y.renderSVG(false)}</div>
+          <div class="text-xs font-black ${unlocked ? 'text-amber-200' : 'text-slate-400'} mt-1">
+            ${unlocked ? y.name : '？？？'}
+          </div>
+          <div class="text-[10px] text-cyan-300 mt-0.5">
+            ${unlocked ? '✨ 已封印登錄' : '尚未遇見'}
+          </div>
+        `;
+        dexGrid.appendChild(card);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 6. 事件監聽綁定（滑鼠 + 觸控支援）
+     * ============================================================================
+     */
+    document.getElementById('start-btn').addEventListener('click', startGame);
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      if (fwAnimationId) cancelAnimationFrame(fwAnimationId);
+      startGame();
+    });
+
+    document.getElementById('extra-firework-btn').addEventListener('click', () => {
+      launchFirework(fwCanvas.width * 0.25, fwCanvas.height * 0.25);
+      setTimeout(() => launchFirework(fwCanvas.width * 0.5, fwCanvas.height * 0.18), 180);
+      setTimeout(() => launchFirework(fwCanvas.width * 0.75, fwCanvas.height * 0.26), 360);
+    });
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      const muted = audio.toggleMute();
+      document.getElementById('mute-icon').textContent = muted ? '🔇' : '🔊';
+      document.getElementById('mute-text').textContent = muted ? '祭典音效：關' : '祭典音效：開';
+      if (!muted && state.isPlaying) {
+        audio.startFestivalTaiko();
+      }
+    });
+
+    // 提燈探險滑鼠與觸控拖曳事件
+    hauntedArena.addEventListener('pointermove', (e) => {
+      if (!state.isPlaying) return;
+      updateLanternPosition(e.clientX, e.clientY);
+    });
+
+    hauntedArena.addEventListener('pointerdown', (e) => {
+      if (!state.isPlaying) return;
+      updateLanternPosition(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('resize', () => {
+      resizeSpiritCanvas();
+      resizeFireworksCanvas();
+    });
+
+    // 啟動初始化
+    window.onload = function () {
+      renderStartPreviews();
+      initSpirits();
+      animateSpirits();
+    };
+  </script>
+</body>
+</html>

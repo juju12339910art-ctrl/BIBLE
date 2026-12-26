@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>夏日煙花祭：可愛チョコバナナ屋台</title>
+    <!-- 引入 Google Fonts 日系可愛圓體字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --night-top: #0b1026;
+            --night-bottom: #262254;
+            --wood-light: #e5a967;
+            --wood-dark: #8c4a20;
+            --lantern-red: #ff3b30;
+            --lantern-cream: #fff5e4;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(180deg, var(--night-top) 0%, var(--night-bottom) 65%, #3a233c 100%);
+            color: #4a2e1b;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 煙花夜空背景畫布 */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 屋台頂棚紅白條紋 */
+        .yatai-awning {
+            background: repeating-linear-gradient(
+                90deg,
+                #e63946 0px,
+                #e63946 28px,
+                #fff8f0 28px,
+                #fff8f0 56px
+            );
+            box-shadow: 0 6px 15px rgba(0,0,0,0.45);
+            position: relative;
+            z-index: 20;
+        }
+        .yatai-awning::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            right: 0;
+            height: 12px;
+            background-image: radial-gradient(circle at 14px 0, #e63946 14px, transparent 15px),
+                              radial-gradient(circle at 42px 0, #fff8f0 14px, transparent 15px);
+            background-size: 56px 14px;
+        }
+
+        /* 提燈搖晃動畫 */
+        @keyframes lanternSway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .lantern {
+            transform-origin: top center;
+            animation: lanternSway 3.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 12px rgba(255, 190, 80, 0.7));
+        }
+        .lantern-delay {
+            animation-delay: -1.7s;
+        }
+
+        /* 木質屋台檯面 */
+        .wood-counter {
+            background: linear-gradient(180deg, #deb887 0%, #c8965a 100%);
+            border-top: 6px solid #8c5228;
+            box-shadow: 0 -8px 25px rgba(0,0,0,0.4);
+            position: relative;
+        }
+        .wood-grain {
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(139, 69, 19, 0.06) 0px,
+                rgba(139, 69, 19, 0.06) 2px,
+                transparent 2px,
+                transparent 12px
+            );
+        }
+
+        /* 遊戲按鈕日系立體風格 */
+        .festival-btn {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 #7a3b14, 0 6px 12px rgba(0,0,0,0.25);
+        }
+        .festival-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7a3b14, 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        /* 口味碗按鈕 */
+        .sauce-bowl {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+        }
+        .sauce-bowl:hover {
+            transform: translateY(-3px) scale(1.04);
+        }
+        .sauce-bowl.active {
+            transform: translateY(-4px) scale(1.08);
+            box-shadow: 0 0 0 4px #ffd166, 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        /* 配料托盤卡片 */
+        .topping-card {
+            transition: transform 0.15s ease, background-color 0.15s;
+        }
+        .topping-card:active {
+            transform: scale(0.92);
+        }
+        .topping-card.selected {
+            background-color: #fff3cd;
+            border-color: #ff9f1c;
+            box-shadow: 0 0 0 3px rgba(255, 159, 28, 0.4);
+        }
+
+        /* 舉高高展示模式動畫 */
+        @keyframes floatShowcase {
+            0%, 100% { transform: translateY(0px) rotate(-2deg) scale(1.08); }
+            50% { transform: translateY(-14px) rotate(2deg) scale(1.12); }
+        }
+        .showcase-animate {
+            animation: floatShowcase 2.6s ease-in-out infinite;
+        }
+
+        /* 閃爍星星點綴 */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 1.8s infinite;
+        }
+
+        /* 自訂捲軸隱藏 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 煙花動態背景畫布 -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- 頂部屋台遮雨棚與燈籠 -->
+    <header class="yatai-awning w-full pt-2 pb-3 px-3 sm:px-6 flex items-center justify-between relative">
+        <!-- 左側燈籠 -->
+        <div class="lantern hidden sm:flex flex-col items-center">
+            <div class="w-1.5 h-3 bg-gray-800"></div>
+            <div class="w-11 h-14 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-red-700 border-2 border-amber-300 flex items-center justify-center shadow-lg">
+                <span class="text-amber-100 font-black text-xs leading-tight text-center">祭<br>典</span>
+            </div>
+        </div>
+
+        <!-- 標題與模式切換 -->
+        <div class="flex flex-col sm:flex-row items-center gap-2 mx-auto z-10">
+            <div class="bg-[#fff8eb] border-4 border-[#8c4a20] rounded-2xl px-4 py-1.5 shadow-md flex items-center gap-2">
+                <span class="text-xl sm:text-2xl">🍌</span>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black text-[#6b2d0c] tracking-wide leading-none">
+                        チョコバナナ屋台
+                    </h1>
+                    <p class="text-[11px] sm:text-xs font-bold text-[#b85d19] mt-0.5">夏日煙花祭・巧克力香蕉小舖</p>
+                </div>
+            </div>
+
+            <!-- 模式切換膠囊 -->
+            <div class="flex items-center bg-[#5c2c0e]/90 p-1 rounded-full border-2 border-amber-300/80 shadow">
+                <button id="btn-mode-free" onclick="setGameMode('free')"
+                    class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold transition bg-amber-400 text-[#5c2c0e]">
+                    🎨 自由創作
+                </button>
+                <button id="btn-mode-order" onclick="setGameMode('order')"
+                    class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold transition text-amber-100 hover:text-white">
+                    🏮 客人點餐
+                </button>
+            </div>
+        </div>
+
+        <!-- 右側工具列（音效開關 + 燈籠） -->
+        <div class="flex items-center gap-2 z-10">
+            <button id="btn-sound" onclick="toggleSound()" title="切換音效"
+                class="w-10 h-10 rounded-full bg-[#fff8eb] border-3 border-[#8c4a20] flex items-center justify-center text-lg shadow-md active:scale-90 transition">
+                🔊
+            </button>
+            <div class="lantern lantern-delay hidden sm:flex flex-col items-center">
+                <div class="w-1.5 h-3 bg-gray-800"></div>
+                <div class="w-11 h-14 rounded-2xl bg-gradient-to-b from-amber-100 via-amber-200 to-amber-300 border-2 border-red-500 flex items-center justify-center shadow-lg">
+                    <span class="text-red-700 font-black text-xs leading-tight text-center">煙<br>花</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 客人點餐任務橫幅（僅在點餐模式顯示） -->
+    <div id="order-banner" class="hidden z-20 mx-auto mt-3 px-4 w-full max-w-xl">
+        <div class="bg-[#fffdf7]/95 backdrop-blur border-3 border-rose-400 rounded-2xl px-4 py-2.5 shadow-xl flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div id="customer-avatar" class="text-3xl bg-rose-100 w-12 h-12 rounded-full flex items-center justify-center border-2 border-rose-300 shrink-0">
+                    👘
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold bg-rose-500 text-white px-2 py-0.5 rounded-full">祭典客人點餐</span>
+                        <span id="order-score-badge" class="text-xs font-bold text-amber-700">已完成: 0 支</span>
+                    </div>
+                    <p id="order-text" class="text-sm sm:text-base font-extrabold text-[#5c2c0e] mt-0.5">
+                        「想要粉紅草莓巧克力，加上貓咪造型！」
+                    </p>
+                </div>
+            </div>
+            <button onclick="generateNewOrder()" title="換一位客人"
+                class="shrink-0 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                換題 🔄
+            </button>
+        </div>
+    </div>
+
+    <!-- 中央主要互動舞台（香蕉畫布區） -->
+    <main class="flex-1 relative flex flex-col items-center justify-center z-10 px-2 overflow-hidden">
+        
+        <!-- 步驟進度指示條（非展示模式顯示） -->
+        <div id="step-indicator" class="mt-2 sm:mt-3 bg-black/45 backdrop-blur-sm border border-white/25 rounded-full px-4 py-1.5 flex items-center gap-2 sm:gap-4 text-white text-xs sm:text-sm font-bold shadow-lg">
+            <button onclick="goToStep(1)" id="tab-step-1" class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-[#5c2c0e] transition">
+                <span>①</span> <span>淋巧克力醬</span>
+            </button>
+            <span class="text-white/50">➔</span>
+            <button onclick="goToStep(2)" id="tab-step-2" class="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-white/80 hover:text-white transition">
+                <span>②</span> <span>裝飾吉祥物</span>
+            </button>
+            <span class="text-white/50">➔</span>
+            <button onclick="finishBanana()" id="tab-step-3" class="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-white/80 hover:text-white transition">
+                <span>③</span> <span>舉高賞煙花</span>
+            </button>
+        </div>
+
+        <!-- 動態提示氣泡 -->
+        <div id="guide-bubble" class="mt-2 bg-[#fff8eb]/95 text-[#6b2d0c] border-2 border-[#d98a3c] px-4 py-1 rounded-full text-xs sm:text-sm font-extrabold shadow-md transition-all">
+            ✨ 點擊或滑動香蕉，均勻裹上香濃巧克力醬！
+        </div>
+
+        <!-- 香蕉繪製與裝飾容器 -->
+        <div id="stage-container" class="relative flex-1 w-full max-w-lg flex items-center justify-center my-1">
+            <canvas id="banana-canvas" class="w-full h-full touch-none cursor-pointer"></canvas>
+            
+            <!-- 淋醬進度條浮標（步驟1顯示） -->
+            <div id="coat-progress-wrap" class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/90 border-2 border-amber-600 rounded-full px-3 py-1 flex items-center gap-2 shadow-md">
+                <span class="text-xs font-extrabold text-amber-900">裹醬度</span>
+                <div class="w-24 sm:w-32 h-3 bg-amber-100 rounded-full overflow-hidden border border-amber-300">
+                    <div id="coat-progress-bar" class="h-full bg-gradient-to-r from-pink-400 to-rose-500 transition-all duration-150" style="width: 0%"></div>
+                </div>
+                <span id="coat-percent" class="text-xs font-black text-rose-600 w-9 text-right">0%</span>
+            </div>
+        </div>
+
+        <!-- 第三步：煙花展示評語卡片（完成後浮現） -->
+        <div id="showcase-panel" class="hidden w-full max-w-md mx-auto mb-3 px-3 z-30">
+            <div class="bg-[#fffdf7]/95 backdrop-blur-md border-4 border-amber-400 rounded-3xl p-4 shadow-2xl text-center">
+                <div class="inline-block bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-black px-3 py-1 rounded-full mb-1 shadow">
+                    🎆 夏日祭典大賞 🎆
+                </div>
+                <h2 id="result-title" class="text-xl sm:text-2xl font-black text-[#6b2d0c]">
+                    超萌草莓貓咪チョコバナナ！
+                </h2>
+                <p id="result-comment" class="text-xs sm:text-sm font-bold text-[#8c5228] mt-1 leading-relaxed">
+                    粉嫩亮澤的草莓巧克力搭配無辜大眼，在煙花夜空下閃閃發光，路過的祭典少女們都忍不住尖叫啦！
+                </p>
+                <div id="order-result-badge" class="hidden mt-2 py-1 px-3 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-800 text-xs font-extrabold">
+                    🎉 完美符合客人點餐需求！獲得祭典好評！
+                </div>
+                <div class="mt-3 flex items-center justify-center gap-3">
+                    <button onclick="editAgain()"
+                        class="festival-btn bg-amber-100 hover:bg-amber-200 text-[#6b2d0c] border-2 border-[#8c4a20] font-extrabold px-4 py-2 rounded-2xl text-sm">
+                        ✏️ 繼續微調
+                    </button>
+                    <button onclick="resetGame(true)"
+                        class="festival-btn bg-gradient-to-b from-rose-500 to-red-600 text-white border-2 border-red-900 font-extrabold px-5 py-2 rounded-2xl text-sm">
+                        🍌 再做一支！
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部木質屋台工作檯面（步驟1 & 步驟2 工具區） -->
+    <footer id="workbench" class="wood-counter wood-grain w-full z-20 px-3 pt-2.5 pb-3 sm:pb-4">
+        <div class="max-w-2xl mx-auto">
+            
+            <!-- 步驟 1 面板：選擇口味與一鍵淋醬 -->
+            <div id="panel-step-1" class="flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-black text-[#4a2208] bg-[#fff5e4]/80 px-2.5 py-0.5 rounded-lg">
+                        🍓 選擇巧克力口味（點擊或塗抹香蕉）：
+                    </span>
+                    <button id="btn-to-step-2" onclick="goToStep(2)"
+                        class="festival-btn bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-xl border-2 border-emerald-800">
+                        下一步：裝飾 ➔
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 sm:gap-3">
+                    <!-- 粉紅草莓 -->
+                    <button onclick="selectSauce('strawberry')" id="sauce-strawberry"
+                        class="sauce-bowl active bg-[#fff8eb] border-3 border-[#8c4a20] rounded-2xl p-2 flex flex-col items-center">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#ff85a2] to-[#ff4d79] border-2 border-white shadow-inner flex items-center justify-center text-base">
+                            🍓
+                        </div>
+                        <span class="text-xs sm:text-sm font-extrabold text-[#5c2c0e] mt-1">草莓粉紅</span>
+                    </button>
+
+                    <!-- 濃郁黑巧 -->
+                    <button onclick="selectSauce('dark')" id="sauce-dark"
+                        class="sauce-bowl bg-[#fff8eb] border-3 border-[#8c4a20] rounded-2xl p-2 flex flex-col items-center">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#5c3317] to-[#2e1505] border-2 border-amber-200/40 shadow-inner flex items-center justify-center text-base">
+                            🍫
+                        </div>
+                        <span class="text-xs sm:text-sm font-extrabold text-[#5c2c0e] mt-1">濃郁黑巧</span>
+                    </button>
+
+                    <!-- 香醇白巧 -->
+                    <button onclick="selectSauce('white')" id="sauce-white"
+                        class="sauce-bowl bg-[#fff8eb] border-3 border-[#8c4a20] rounded-2xl p-2 flex flex-col items-center">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#ffffff] to-[#f3e5c8] border-2 border-amber-300 shadow-inner flex items-center justify-center text-base">
+                            🥛
+                        </div>
+                        <span class="text-xs sm:text-sm font-extrabold text-[#5c2c0e] mt-1">香醇白巧</span>
+                    </button>
+
+                    <!-- 宇治抹茶 -->
+                    <button onclick="selectSauce('matcha')" id="sauce-matcha"
+                        class="sauce-bowl bg-[#fff8eb] border-3 border-[#8c4a20] rounded-2xl p-2 flex flex-col items-center">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#8ab842] to-[#4e7a1e] border-2 border-lime-200 shadow-inner flex items-center justify-center text-base">
+                            🍵
+                        </div>
+                        <span class="text-xs sm:text-sm font-extrabold text-[#5c2c0e] mt-1">宇治抹茶</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 步驟 2 面板：可愛配料與吉祥物裝飾 -->
+            <div id="panel-step-2" class="hidden flex-col gap-2">
+                <!-- 分類頁籤與操作按鈕 -->
+                <div class="flex items-center justify-between gap-1 flex-wrap">
+                    <div class="flex items-center gap-1 bg-[#7a3b14]/20 p-1 rounded-xl">
+                        <button onclick="switchToppingCategory('eyes')" id="cat-eyes"
+                            class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#fff8eb] text-[#5c2c0e] shadow-sm">
+                            👀 表情眼睛
+                        </button>
+                        <button onclick="switchToppingCategory('parts')" id="cat-parts"
+                            class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#4a2208] hover:bg-white/40">
+                            🎀 耳朵裝飾
+                        </button>
+                        <button onclick="switchToppingCategory('sprinkles')" id="cat-sprinkles"
+                            class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#4a2208] hover:bg-white/40">
+                            ✨ 彩糖星星
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="undoLastTopping()" title="復原上一個配料"
+                            class="bg-[#fff8eb] hover:bg-amber-100 text-[#5c2c0e] border-2 border-[#8c4a20] rounded-xl px-2.5 py-1 text-xs font-extrabold active:scale-95">
+                            ↩️ 復原
+                        </button>
+                        <button onclick="clearToppings()" title="清空配料"
+                            class="bg-[#fff8eb] hover:bg-rose-100 text-rose-700 border-2 border-[#8c4a20] rounded-xl px-2.5 py-1 text-xs font-extrabold active:scale-95">
+                            🗑️ 清空
+                        </button>
+                        <button onclick="finishBanana()"
+                            class="festival-btn pulse-glow bg-gradient-to-b from-rose-500 to-red-600 text-white font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl border-2 border-red-950">
+                            🎆 完成！舉高高賞煙花
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 配料項目列 -->
+                <div id="topping-items-grid" class="grid grid-cols-5 gap-2 pt-0.5">
+                    <!-- 由 JS 動態生成可愛配料按鈕 -->
+                </div>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * ==========================================
+         * 1. Web Audio API 日系祭典音效合成器
+         * ==========================================
+         */
+        class FestivalAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // 淋巧克力醬的滑順泡泡音效
+            playCoat() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                const baseFreq = 320 + Math.random() * 180;
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.09);
+
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            }
+
+            // 放上配料的可愛「啵！」音效
+            playPop(pitchShift = 0) {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                const startFreq = 480 + pitchShift * 40;
+                osc.frequency.setValueAtTime(startFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(startFreq * 1.6, now + 0.08);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            }
+
+            // 灑彩糖的清脆風鈴音效
+            playSprinkle() {
+                if (this.muted) return;
+                this.init();
+                const notes = [880, 1174.66, 1318.51, 1567.98];
+                notes.forEach((freq, idx) => {
+                    const now = this.ctx.currentTime + idx * 0.035;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                });
+            }
+
+            // 煙花綻放與祭典歡呼和弦
+            playFireworkFanfare() {
+                if (this.muted) return;
+                this.init();
+                // 煙花低頻轟鳴（白噪音濾波）
+                const bufferSize = this.ctx.sampleRate * 0.6;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.18));
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(420, this.ctx.currentTime);
+                const nGain = this.ctx.createGain();
+                nGain.gain.setValueAtTime(0.28, this.ctx.currentTime);
+                nGain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.6);
+                noise.connect(filter);
+                filter.connect(nGain);
+                nGain.connect(this.ctx.destination);
+                noise.start();
+
+                // 日本祭典五聲音階（Yo scale）歡快旋律
+                const melody = [523.25, 587.33, 698.46, 783.99, 1046.50];
+                melody.forEach((freq, i) => {
+                    const t = this.ctx.currentTime + 0.1 + i * 0.08;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.16, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.35);
+                });
+            }
+        }
+
+        const audio = new FestivalAudio();
+
+        function toggleSound() {
+            audio.muted = !audio.muted;
+            const btn = document.getElementById('btn-sound');
+            btn.textContent = audio.muted ? '🔇' : '🔊';
+            if (!audio.muted) audio.playPop(2);
+        }
+
+        /**
+         * ==========================================
+         * 2. 背景煙花夜空動畫系統
+         * ==========================================
+         */
+        const fwCanvas = document.getElementById('fireworks-canvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        let fireworks = [];
+        let fwParticles = [];
+        let stars = [];
+        let fireworkBoost = false; // 展示模式煙花加倍絢爛
+
+        function resizeFireworksCanvas() {
+            fwCanvas.width = window.innerWidth;
+            fwCanvas.height = window.innerHeight;
+            stars = [];
+            const starCount = Math.floor((fwCanvas.width * fwCanvas.height) / 14000);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * fwCanvas.width,
+                    y: Math.random() * fwCanvas.height * 0.65,
+                    r: Math.random() * 1.6 + 0.4,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function launchFirework(targetX, targetY) {
+            const x = targetX ?? (fwCanvas.width * (0.15 + Math.random() * 0.7));
+            const y = targetY ?? (fwCanvas.height * (0.12 + Math.random() * 0.35));
+            const palettes = [
+                ['#ff598f', '#ffb3c6', '#fff0f3'], // 櫻花粉煙花
+                ['#ffd166', '#ff9f1c', '#fff3b0'], // 金菊煙花
+                ['#4cc9f0', '#4895ef', '#caf0f8'], // 琉璃藍煙花
+                ['#80ed99', '#57cc99', '#d8f3dc'], // 翡翠綠煙花
+                ['#c77dff', '#e0aaff', '#ff70a6']  // 紫藤煙花
+            ];
+            const colors = palettes[Math.floor(Math.random() * palettes.length)];
+            const count = fireworkBoost ? 68 : 42;
+            const isHeart = fireworkBoost && Math.random() < 0.35;
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count;
+                let vx, vy;
+                if (isHeart) {
+                    // 愛心形狀煙花方程式
+                    const hx = 16 * Math.pow(Math.sin(angle), 3);
+                    const hy = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+                    const scale = (fireworkBoost ? 0.26 : 0.2) * (0.85 + Math.random() * 0.25);
+                    vx = hx * scale;
+                    vy = hy * scale;
+                } else {
+                    const speed = (fireworkBoost ? 3.8 : 2.6) * (0.5 + Math.random() * 0.75);
+                    vx = Math.cos(angle) * speed;
+                    vy = Math.sin(angle) * speed;
+                }
+
+                fwParticles.push({
+                    x,
+                    y,
+                    vx,
+                    vy,
+                    color: colors[i % colors.length],
+                    alpha: 1,
+                    decay: 0.013 + Math.random() * 0.01,
+                    size: fireworkBoost ? 2.8 : 2.2
+                });
+            }
+        }
+
+        function updateAndDrawFireworks() {
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+            // 繪製微閃夜空星辰
+            const now = Date.now() * 0.002;
+            stars.forEach(s => {
+                const alpha = 0.35 + 0.55 * Math.sin(now + s.phase);
+                fwCtx.fillStyle = `rgba(255, 250, 225, ${alpha})`;
+                fwCtx.beginPath();
+                fwCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                fwCtx.fill();
+            });
+
+            // 隨機施放煙花
+            const spawnChance = fireworkBoost ? 0.065 : 0.022;
+            if (Math.random() < spawnChance) {
+                launchFirework();
+            }
+
+            // 更新與繪製煙花粒子
+            for (let i = fwParticles.length - 1; i >= 0; i--) {
+                const p = fwParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.035; // 重力微下墜
+                p.vx *= 0.985;
+                p.vy *= 0.985;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    fwParticles.splice(i, 1);
+                    continue;
+                }
+
+                fwCtx.save();
+                fwCtx.globalAlpha = p.alpha;
+                fwCtx.fillStyle = p.color;
+                fwCtx.shadowBlur = 8;
+                fwCtx.shadowColor = p.color;
+                fwCtx.beginPath();
+                fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fwCtx.fill();
+                fwCtx.restore();
+            }
+
+            requestAnimationFrame(updateAndDrawFireworks);
+        }
+
+        /**
+         * ==========================================
+         * 3. 巧克力香蕉核心遊戲狀態與資料定義
+         * ==========================================
+         */
+        const SAUCES = {
+            strawberry: {
+                id: 'strawberry',
+                name: '草莓粉紅',
+                main: '#ff7597',
+                light: '#ffb3c6',
+                dark: '#d9486b',
+                drip: '#ff5c8a'
+            },
+            dark: {
+                id: 'dark',
+                name: '濃郁黑巧',
+                main: '#4a2511',
+                light: '#754124',
+                dark: '#291206',
+                drip: '#3b1c0b'
+            },
+            white: {
+                id: 'white',
+                name: '香醇白巧',
+                main: '#fff9eb',
+                light: '#ffffff',
+                dark: '#e6d5b8',
+                drip: '#f7ebd2'
+            },
+            matcha: {
+                id: 'matcha',
+                name: '宇治抹茶',
+                main: '#74a832',
+                light: '#a3d165',
+                dark: '#4b7319',
+                drip: '#639426'
+            }
+        };
+
+        const TOPPING_CATALOG = {
+            eyes: [
+                { id: 'eye_sparkle', label: '閃亮大眼', icon: '🥺', type: 'eye_sparkle', tag: 'cute' },
+                { id: 'eye_happy', label: '笑眯眯眼', icon: '😊', type: 'eye_happy', tag: 'cute' },
+                { id: 'eye_wink', label: '眨眼俏皮', icon: '😉', type: 'eye_wink', tag: 'cute' },
+                { id: 'mouth_cat', label: '貓咪嘴巴', icon: '🐱', type: 'mouth_cat', tag: 'cat' },
+                { id: 'blush', label: '害羞紅暈', icon: '☺️', type: 'blush', tag: 'cute' }
+            ],
+            parts: [
+                { id: 'ear_cat', label: '貓咪耳朵', icon: '🐱', type: 'ear_cat', tag: 'cat' },
+                { id: 'ear_bear', label: '小熊耳朵', icon: '🐻', type: 'ear_bear', tag: 'bear' },
+                { id: 'ear_bunny', label: '兔兔長耳', icon: '🐰', type: 'ear_bunny', tag: 'bunny' },
+                { id: 'bow_ribbon', label: '祭典蝴蝶結', icon: '🎀', type: 'bow_ribbon', tag: 'ribbon' },
+                { id: 'fox_mask', label: '狐狸面具', icon: '🦊', type: 'fox_mask', tag: 'festival' }
+            ],
+            sprinkles: [
+                { id: 'sprinkle_rainbow', label: '一鍵灑彩糖', icon: '🌈', type: 'sprinkle_burst', tag: 'sprinkles' },
+                { id: 'star_candy', label: '金平糖星星', icon: '⭐', type: 'star_candy', tag: 'star' },
+                { id: 'heart_candy', label: '愛心糖果', icon: '💖', type: 'heart_candy', tag: 'heart' },
+                { id: 'choco_drizzle', label: '白巧淋絲', icon: '〰️', type: 'choco_drizzle', tag: 'drizzle' },
+                { id: 'flower_candy', label: '櫻花糖片', icon: '🌸', type: 'flower_candy', tag: 'flower' }
+            ]
+        };
+
+        // 客人點餐題庫
+        const CUSTOMER_ORDERS = [
+            {
+                avatar: '👧',
+                text: '「想要粉紅草莓巧克力，加上貓咪耳朵變成小貓咪！」',
+                sauce: 'strawberry',
+                requiredTags: ['cat'],
+                desc: '草莓貓咪造型'
+            },
+            {
+                avatar: '👦',
+                text: '「我要濃郁黑巧克力，配上小熊耳朵跟星星糖！」',
+                sauce: 'dark',
+                requiredTags: ['bear'],
+                desc: '黑巧小熊造型'
+            },
+            {
+                avatar: '👘',
+                text: '「請給我香醇白巧克力，加上兔兔長耳和愛心糖果！」',
+                sauce: 'white',
+                requiredTags: ['bunny'],
+                desc: '白巧兔兔造型'
+            },
+            {
+                avatar: '🦊',
+                text: '「宇治抹茶口味！想要戴上祭典狐狸面具或蝴蝶結！」',
+                sauce: 'matcha',
+                requiredTags: ['festival', 'ribbon'],
+                desc: '抹茶祭典風造型'
+            }
+        ];
+
+        // 遊戲狀態
+        const state = {
+            mode: 'free',           // 'free' | 'order'
+            step: 1,                // 1: 淋醬, 2: 裝飾, 3: 煙花展示
+            sauceKey: 'strawberry',
+            coatProgress: 0,        // 0 ~ 100
+            coatSegments: new Array(20).fill(false), // 20段均勻包裹感
+            activeCategory: 'eyes',
+            selectedTopping: TOPPING_CATALOG.eyes[0],
+            placedItems: [],        // { id, type, x, y, scale, rotation }
+            hasSprinkles: false,
+            sprinkleDots: [],       // 自動灑落的彩糖粒子
+            hasDrizzle: false,
+            draggingIndex: -1,
+            dragOffset: { x: 0, y: 0 },
+            currentOrder: null,
+            completedOrders: 0
+        };
+
+        const bCanvas = document.getElementById('banana-canvas');
+        const bCtx = bCanvas.getContext('2d');
+
+        // 香蕉幾何座標參數（相對於畫布中心）
+        let bananaGeo = {
+            cx: 0,
+            cy: 0,
+            width: 110,
+            height: 260
+        };
+
+        function resizeBananaCanvas() {
+            const rect = bCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            bCanvas.width = rect.width * dpr;
+            bCanvas.height = rect.height * dpr;
+            bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            bananaGeo.cx = rect.width / 2;
+            bananaGeo.cy = rect.height / 2 - 12;
+            const scaleFactor = Math.min(rect.width / 360, rect.height / 370, 1.15);
+            bananaGeo.width = 104 * scaleFactor;
+            bananaGeo.height = 245 * scaleFactor;
+
+            renderBananaScene();
+        }
+
+        /**
+         * ==========================================
+         * 4. 手繪日系插畫風香蕉與配料渲染
+         * ==========================================
+         */
+        function drawBananaPath(ctx, cx, cy, w, h) {
+            // 繪製微彎可愛圓潤的香蕉輪廓（直立插在木籤上）
+            ctx.beginPath();
+            const topY = cy - h * 0.46;
+            const botY = cy + h * 0.46;
+            const curveShift = w * 0.24;
+
+            // 頂部蒂頭圓弧
+            ctx.moveTo(cx - w * 0.22 + curveShift * 0.4, topY);
+            ctx.quadraticCurveTo(cx + curveShift * 0.5, topY - h * 0.06, cx + w * 0.24 + curveShift * 0.4, topY);
+
+            // 右側外弧（飽滿圓潤）
+            ctx.bezierCurveTo(
+                cx + w * 0.62 + curveShift, cy - h * 0.18,
+                cx + w * 0.58 + curveShift * 0.5, cy + h * 0.22,
+                cx + w * 0.34, botY
+            );
+
+            // 底部圓弧
+            ctx.quadraticCurveTo(cx, botY + h * 0.06, cx - w * 0.34, botY);
+
+            // 左側內弧
+            ctx.bezierCurveTo(
+                cx - w * 0.48 + curveShift * 0.3, cy + h * 0.22,
+                cx - w * 0.46 + curveShift * 0.6, cy - h * 0.18,
+                cx - w * 0.22 + curveShift * 0.4, topY
+            );
+            ctx.closePath();
+        }
+
+        function renderBananaScene() {
+            const rect = bCanvas.getBoundingClientRect();
+            bCtx.clearRect(0, 0, rect.width, rect.height);
+
+            const { cx, cy, width: w, height: h } = bananaGeo;
+
+            bCtx.save();
+
+            // 展示模式微浮動效果
+            if (state.step === 3) {
+                const t = Date.now() * 0.003;
+                bCtx.translate(cx, cy);
+                bCtx.rotate(Math.sin(t) * 0.05);
+                bCtx.scale(1.06, 1.06);
+                bCtx.translate(-cx, -cy);
+            }
+
+            // 1. 繪製木竹籤（從香蕉底部向下延伸）
+            const stickTop = cy + h * 0.42;
+            const stickLen = h * 0.42;
+            const stickW = Math.max(11, w * 0.12);
+
+            bCtx.save();
+            bCtx.fillStyle = '#e6b87d';
+            bCtx.strokeStyle = '#7a4419';
+            bCtx.lineWidth = 3;
+            bCtx.beginPath();
+            bCtx.roundRect(cx - stickW / 2, stickTop, stickW, stickLen, 6);
+            bCtx.fill();
+            bCtx.stroke();
+            // 竹籤木紋高光
+            bCtx.fillStyle = 'rgba(255,255,255,0.35)';
+            bCtx.fillRect(cx - stickW * 0.22, stickTop + 6, stickW * 0.18, stickLen - 14);
+            bCtx.restore();
+
+            // 2. 繪製去皮香蕉本體（奶油黃果肉）
+            bCtx.save();
+            drawBananaPath(bCtx, cx, cy, w, h);
+            const bananaGrad = bCtx.createLinearGradient(cx - w * 0.5, cy, cx + w * 0.6, cy);
+            bananaGrad.addColorStop(0, '#fff3b0');
+            bananaGrad.addColorStop(0.55, '#ffe169');
+            bananaGrad.addColorStop(1, '#f5c236');
+            bCtx.fillStyle = bananaGrad;
+            bCtx.fill();
+            bCtx.lineWidth = 3.5;
+            bCtx.strokeStyle = '#8c5811';
+            bCtx.stroke();
+
+            // 香蕉果肉細微紋理線
+            bCtx.strokeStyle = 'rgba(214, 158, 46, 0.35)';
+            bCtx.lineWidth = 2;
+            bCtx.beginPath();
+            bCtx.moveTo(cx + w * 0.08, cy - h * 0.34);
+            bCtx.quadraticCurveTo(cx + w * 0.22, cy, cx + w * 0.05, cy + h * 0.34);
+            bCtx.stroke();
+            bCtx.restore();
+
+            // 3. 繪製巧克力淋醬層（根據 coatProgress 覆蓋面積）
+            if (state.coatProgress > 0) {
+                const sauce = SAUCES[state.sauceKey];
+                const ratio = Math.min(1, state.coatProgress / 100);
+                // 巧克力覆蓋高度從頂部往下覆蓋至 86% 處（保留底部一點香蕉露出更逼真可愛）
+                const maxCoverY = cy + h * 0.35;
+                const startCoverY = cy - h * 0.52;
+                const currentCoverY = startCoverY + (maxCoverY - startCoverY) * ratio;
+
+                bCtx.save();
+                drawBananaPath(bCtx, cx, cy, w, h);
+                bCtx.clip();
+
+                // 巧克力波浪下擺路徑
+                bCtx.beginPath();
+                bCtx.moveTo(cx - w, startCoverY);
+                bCtx.lineTo(cx + w, startCoverY);
+                bCtx.lineTo(cx + w, currentCoverY);
+
+                // 繪製融化巧克力滴落波浪邊緣
+                const waveCount = 5;
+                const stepW = (w * 2) / waveCount;
+                for (let i = 0; i < waveCount; i++) {
+                    const wx = cx + w - i * stepW;
+                    const dripDepth = (i % 2 === 0 ? 14 : 7) * (ratio > 0.15 ? 1 : 0.3);
+                    bCtx.quadraticCurveTo(
+                        wx - stepW * 0.5,
+                        currentCoverY + dripDepth,
+                        wx - stepW,
+                        currentCoverY
+                    );
+                }
+                bCtx.closePath();
+
+                const chocoGrad = bCtx.createLinearGradient(cx - w * 0.4, cy - h * 0.4, cx + w * 0.6, cy + h * 0.3);
+                chocoGrad.addColorStop(0, sauce.light);
+                chocoGrad.addColorStop(0.45, sauce.main);
+                chocoGrad.addColorStop(1, sauce.dark);
+                bCtx.fillStyle = chocoGrad;
+                bCtx.fill();
+
+                // 巧克力邊緣描邊
+                bCtx.lineWidth = 2.5;
+                bCtx.strokeStyle = sauce.dark;
+                bCtx.stroke();
+
+                // 滑順亮澤反光高光（日系插畫靈魂！）
+                if (ratio > 0.25) {
+                    bCtx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+                    bCtx.beginPath();
+                    bCtx.ellipse(
+                        cx - w * 0.14,
+                        cy - h * 0.18,
+                        w * 0.065,
+                        h * 0.16 * ratio,
+                        -0.12,
+                        0,
+                        Math.PI * 2
+                    );
+                    bCtx.fill();
+
+                    bCtx.beginPath();
+                    bCtx.arc(cx - w * 0.18, cy + h * 0.04 * ratio, w * 0.035, 0, Math.PI * 2);
+                    bCtx.fill();
+                }
+
+                // 如果有「白巧淋絲」效果
+                if (state.hasDrizzle) {
+                    bCtx.strokeStyle = state.sauceKey === 'white' ? '#ff7597' : '#fffdf5';
+                    bCtx.lineWidth = 4.5;
+                    bCtx.lineCap = 'round';
+                    bCtx.beginPath();
+                    const zigTop = cy - h * 0.34;
+                    const zigBot = cy + h * 0.24;
+                    const zSteps = 7;
+                    for (let z = 0; z <= zSteps; z++) {
+                        const zy = zigTop + ((zigBot - zigTop) / zSteps) * z;
+                        const zx = cx + (z % 2 === 0 ? -w * 0.36 : w * 0.44);
+                        if (z === 0) bCtx.moveTo(zx, zy);
+                        else bCtx.lineTo(zx, zy);
+                    }
+                    bCtx.stroke();
+                }
+
+                // 如果有「一鍵灑彩糖」
+                if (state.hasSprinkles) {
+                    state.sprinkleDots.forEach(dot => {
+                        bCtx.save();
+                        bCtx.translate(cx + dot.dx * w, cy + dot.dy * h);
+                        bCtx.rotate(dot.rot);
+                        bCtx.fillStyle = dot.color;
+                        bCtx.beginPath();
+                        bCtx.roundRect(-4.5, -2, 9, 4, 2);
+                        bCtx.fill();
+                        bCtx.restore();
+                    });
+                }
+
+                bCtx.restore();
+
+                // 重繪香蕉外框線確保邊界清晰俐落
+                bCtx.save();
+                drawBananaPath(bCtx, cx, cy, w, h);
+                bCtx.lineWidth = 3.5;
+                bCtx.strokeStyle = '#5c2c0e';
+                bCtx.stroke();
+                bCtx.restore();
+            }
+
+            // 4. 繪製玩家自由擺放的吉祥物配料（眼睛、耳朵、蝴蝶結、星星等）
+            state.placedItems.forEach((item, idx) => {
+                drawToppingItem(bCtx, item, idx === state.draggingIndex);
+            });
+
+            bCtx.restore();
+        }
+
+        /**
+         * 繪製各種可愛手繪配料 SVG 級向量圖形
+         */
+        function drawToppingItem(ctx, item, isDragging) {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            const scale = (item.scale || 1) * (isDragging ? 1.15 : 1);
+            ctx.scale(scale, scale);
+
+            if (isDragging) {
+                ctx.shadowColor = 'rgba(255, 215, 0, 0.9)';
+                ctx.shadowBlur = 14;
+            }
+
+            switch (item.type) {
+                case 'eye_sparkle': {
+                    // 閃亮水汪汪糖果大眼
+                    ctx.fillStyle = '#2b1b17';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 大高光
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-4, -4, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // 小高光
+                    ctx.beginPath();
+                    ctx.arc(4, 3, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                }
+                case 'eye_happy': {
+                    // 彎彎笑眼糖霜
+                    ctx.strokeStyle = '#2b1b17';
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.arc(0, 3, 10, Math.PI * 1.15, Math.PI * 1.85);
+                    ctx.stroke();
+                    break;
+                }
+                case 'eye_wink': {
+                    // 俏皮眨眼 > <
+                    ctx.strokeStyle = '#2b1b17';
+                    ctx.lineWidth = 3.8;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-8, -5);
+                    ctx.lineTo(5, 0);
+                    ctx.lineTo(-8, 5);
+                    ctx.stroke();
+                    break;
+                }
+                case 'mouth_cat': {
+                    // 可愛 ω 貓咪小嘴與粉紅鼻頭
+                    ctx.fillStyle = '#ff6b8b';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -4, 4.5, 3, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#2b1b17';
+                    ctx.lineWidth = 3;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.arc(-5, 2, 5, 0, Math.PI * 0.9);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(5, 2, 5, Math.PI * 0.1, Math.PI);
+                    ctx.stroke();
+                    break;
+                }
+                case 'blush': {
+                    // 粉嫩害羞腮紅糖霜
+                    ctx.fillStyle = 'rgba(255, 92, 138, 0.65)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 12, 7, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                }
+                case 'ear_cat': {
+                    // 一對可愛餅乾貓耳朵
+                    [-24, 24].forEach((offsetX, idx) => {
+                        ctx.save();
+                        ctx.translate(offsetX, 0);
+                        ctx.rotate(idx === 0 ? -0.25 : 0.25);
+                        ctx.fillStyle = '#ffccd5';
+                        ctx.strokeStyle = '#5c2c0e';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(-14, 10);
+                        ctx.quadraticCurveTo(0, -24, 14, 10);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#ff758f';
+                        ctx.beginPath();
+                        ctx.moveTo(-7, 6);
+                        ctx.quadraticCurveTo(0, -12, 7, 6);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                    break;
+                }
+                case 'ear_bear': {
+                    // 一對圓圓小熊餅乾耳
+                    [-25, 25].forEach(offsetX => {
+                        ctx.save();
+                        ctx.translate(offsetX, 0);
+                        ctx.fillStyle = '#b06c3b';
+                        ctx.strokeStyle = '#4a2511';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#f3c697';
+                        ctx.beginPath();
+                        ctx.arc(0, 1, 7.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                    break;
+                }
+                case 'ear_bunny': {
+                    // 一對長長白兔糖霜耳
+                    [-18, 18].forEach((offsetX, idx) => {
+                        ctx.save();
+                        ctx.translate(offsetX, -6);
+                        ctx.rotate(idx === 0 ? -0.15 : 0.15);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.strokeStyle = '#8c5228';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, 10, 24, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#ff9ebb';
+                        ctx.beginPath();
+                        ctx.ellipse(0, 2, 5, 16, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                    break;
+                }
+                case 'bow_ribbon': {
+                    // 祭典紅白點點蝴蝶結糖霜
+                    ctx.fillStyle = '#ff3b5c';
+                    ctx.strokeStyle = '#6b1224';
+                    ctx.lineWidth = 2.8;
+                    // 左翼
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-22, -16, -24, 16, 0, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 右翼
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(22, -16, 24, 16, 0, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 中心結
+                    ctx.fillStyle = '#ffd166';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    break;
+                }
+                case 'fox_mask': {
+                    // 迷你祭典狐狸面具糖霜
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#5c2c0e';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-16, -12);
+                    ctx.lineTo(-10, -24);
+                    ctx.lineTo(-3, -14);
+                    ctx.lineTo(3, -14);
+                    ctx.lineTo(10, -24);
+                    ctx.lineTo(16, -12);
+                    ctx.quadraticCurveTo(20, 4, 0, 18);
+                    ctx.quadraticCurveTo(-20, 4, -16, -12);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // 狐狸紅色花紋
+                    ctx.strokeStyle = '#e63946';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(-11, -4);
+                    ctx.lineTo(-5, -2);
+                    ctx.moveTo(11, -4);
+                    ctx.lineTo(5, -2);
+                    ctx.stroke();
+                    break;
+                }
+                case 'star_candy': {
+                    // 金平糖立體星星糖
+                    drawStarShape(ctx, 0, 0, 5, 13, 6, '#ffd166', '#d97706');
+                    break;
+                }
+                case 'heart_candy': {
+                    // 粉紅愛心糖果
+                    ctx.fillStyle = '#ff4d79';
+                    ctx.strokeStyle = '#9d174d';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 10);
+                    ctx.bezierCurveTo(-16, -2, -12, -14, 0, -5);
+                    ctx.bezierCurveTo(12, -14, 16, -2, 0, 10);
+                    ctx.fill();
+                    ctx.stroke();
+                    break;
+                }
+                case 'flower_candy': {
+                    // 櫻花糖片
+                    ctx.fillStyle = '#ffb3c6';
+                    ctx.strokeStyle = '#c9184a';
+                    ctx.lineWidth = 2;
+                    for (let p = 0; p < 5; p++) {
+                        ctx.save();
+                        ctx.rotate((Math.PI * 2 * p) / 5);
+                        ctx.beginPath();
+                        ctx.ellipse(0, -8, 4.5, 7, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    ctx.fillStyle = '#ffd166';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawStarShape(ctx, cx, cy, spikes, outerRadius, innerRadius, fill, stroke) {
+            let rot = (Math.PI / 2) * 3;
+            let x = cx;
+            let y = cy;
+            const step = Math.PI / spikes;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = stroke;
+            ctx.stroke();
+        }
+
+        /**
+         * ==========================================
+         * 5. 滑鼠與觸控互動邏輯（淋醬 + 擺放/拖曳配料）
+         * ==========================================
+         */
+        let isPointerDown = false;
+        let lastCoatSoundTime = 0;
+
+        function getCanvasPos(e) {
+            const rect = bCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function isPointNearBanana(x, y) {
+            const dx = Math.abs(x - bananaGeo.cx);
+            const dy = Math.abs(y - bananaGeo.cy);
+            return dx < bananaGeo.width * 0.85 && dy < bananaGeo.height * 0.56;
+        }
+
+        function applySauceStroke(x, y) {
+            if (!isPointNearBanana(x, y)) return;
+            if (state.coatProgress >= 100) return;
+
+            state.coatProgress = Math.min(100, state.coatProgress + 6.5);
+            updateCoatProgressUI();
+
+            const now = Date.now();
+            if (now - lastCoatSoundTime > 95) {
+                audio.playCoat();
+                lastCoatSoundTime = now;
+            }
+
+            if (state.coatProgress >= 100) {
+                document.getElementById('guide-bubble').textContent = '🎉 裹滿亮晶晶巧克力囉！準備進入第二步裝飾吧～';
+                audio.playSprinkle();
+            }
+            renderBananaScene();
+        }
+
+        function updateCoatProgressUI() {
+            const pct = Math.round(state.coatProgress);
+            const bar = document.getElementById('coat-progress-bar');
+            const label = document.getElementById('coat-percent');
+            bar.style.width = `${pct}%`;
+            label.textContent = `${pct}%`;
+
+            // 進度條顏色跟隨口味
+            const colorMap = {
+                strawberry: 'from-pink-400 to-rose-500',
+                dark: 'from-amber-700 to-stone-900',
+                white: 'from-amber-200 to-amber-400',
+                matcha: 'from-lime-500 to-emerald-700'
+            };
+            bar.className = `h-full bg-gradient-to-r ${colorMap[state.sauceKey]} transition-all duration-150`;
+        }
+
+        bCanvas.addEventListener('pointerdown', (e) => {
+            if (state.step === 3) {
+                // 在展示模式下點擊夜空可額外施放煙花！
+                const pos = getCanvasPos(e);
+                launchFirework(pos.x, pos.y);
+                audio.playPop(3);
+                return;
+            }
+
+            isPointerDown = true;
+            const pos = getCanvasPos(e);
+
+            if (state.step === 1) {
+                // 點擊或滑動均勻裹上巧克力醬（每次點擊至少增加 25% 讓操作超直覺）
+                if (isPointNearBanana(pos.x, pos.y)) {
+                    state.coatProgress = Math.min(100, state.coatProgress + 22);
+                    updateCoatProgressUI();
+                    audio.playCoat();
+                    if (state.coatProgress >= 100) {
+                        document.getElementById('guide-bubble').textContent = '🎉 裹滿亮晶晶巧克力囉！點擊「下一步」裝飾吉祥物！';
+                    }
+                    renderBananaScene();
+                }
+            } else if (state.step === 2) {
+                // 先檢查是否點擊到已擺放的配料（支援拖曳微調位置！）
+                for (let i = state.placedItems.length - 1; i >= 0; i--) {
+                    const item = state.placedItems[i];
+                    const dist = Math.hypot(pos.x - item.x, pos.y - item.y);
+                    if (dist < 28) {
+                        state.draggingIndex = i;
+                        state.dragOffset = { x: pos.x - item.x, y: pos.y - item.y };
+                        renderBananaScene();
+                        return;
+                    }
+                }
+
+                // 否則在點擊位置放上目前選中的可愛配料
+                if (isPointNearBanana(pos.x, pos.y) && state.selectedTopping) {
+                    placeNewTopping(state.selectedTopping, pos.x, pos.y);
+                }
+            }
+        });
+
+        bCanvas.addEventListener('pointermove', (e) => {
+            if (!isPointerDown) return;
+            const pos = getCanvasPos(e);
+
+            if (state.step === 1) {
+                applySauceStroke(pos.x, pos.y);
+            } else if (state.step === 2 && state.draggingIndex !== -1) {
+                state.placedItems[state.draggingIndex].x = pos.x - state.dragOffset.x;
+                state.placedItems[state.draggingIndex].y = pos.y - state.dragOffset.y;
+                renderBananaScene();
+            }
+        });
+
+        window.addEventListener('pointerup', () => {
+            isPointerDown = false;
+            if (state.draggingIndex !== -1) {
+                state.draggingIndex = -1;
+                renderBananaScene();
+            }
+        });
+
+        /**
+         * ==========================================
+         * 6. 步驟流程控制與工具列互動
+         * ==========================================
+         */
+        function selectSauce(key) {
+            state.sauceKey = key;
+            document.querySelectorAll('.sauce-bowl').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`sauce-${key}`).classList.add('active');
+
+            // 切換口味時若尚未裹滿，自動補上至少 45% 讓玩家立刻看到色彩變化
+            if (state.coatProgress < 45) {
+                state.coatProgress = 45;
+            }
+            updateCoatProgressUI();
+            audio.playCoat();
+            renderBananaScene();
+        }
+
+        function goToStep(targetStep) {
+            if (targetStep === 2 && state.coatProgress < 30) {
+                // 若還沒淋醬就按下一步，貼心自動幫他淋滿 100%
+                state.coatProgress = 100;
+                updateCoatProgressUI();
+            }
+
+            state.step = targetStep;
+            fireworkBoost = false;
+
+            const p1 = document.getElementById('panel-step-1');
+            const p2 = document.getElementById('panel-step-2');
+            const coatWrap = document.getElementById('coat-progress-wrap');
+            const showcase = document.getElementById('showcase-panel');
+            const workbench = document.getElementById('workbench');
+            const stepIndicator = document.getElementById('step-indicator');
+            const guide = document.getElementById('guide-bubble');
+
+            showcase.classList.add('hidden');
+            workbench.classList.remove('hidden');
+            stepIndicator.classList.remove('hidden');
+
+            // 更新頂部步驟膠囊樣式
+            [1, 2, 3].forEach(s => {
+                const tab = document.getElementById(`tab-step-${s}`);
+                if (s === targetStep) {
+                    tab.className = 'flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-[#5c2c0e] transition';
+                } else {
+                    tab.className = 'flex items-center gap-1 px-2.5 py-0.5 rounded-full text-white/80 hover:text-white transition';
+                }
+            });
+
+            if (targetStep === 1) {
+                p1.classList.remove('hidden');
+                p1.classList.add('flex');
+                p2.classList.add('hidden');
+                p2.classList.remove('flex');
+                coatWrap.classList.remove('hidden');
+                guide.classList.remove('hidden');
+                guide.textContent = '✨ 點擊或滑動香蕉，均勻裹上香濃巧克力醬！';
+            } else if (targetStep === 2) {
+                p1.classList.add('hidden');
+                p1.classList.remove('flex');
+                p2.classList.remove('hidden');
+                p2.classList.add('flex');
+                coatWrap.classList.add('hidden');
+                guide.classList.remove('hidden');
+                guide.textContent = '🎨 點擊配料按鈕或直接點香蕉擺放，拖曳可調整位置！';
+                renderToppingGrid();
+            }
+
+            audio.playPop(targetStep);
+            renderBananaScene();
+        }
+
+        function switchToppingCategory(cat) {
+            state.activeCategory = cat;
+            ['eyes', 'parts', 'sprinkles'].forEach(c => {
+                const btn = document.getElementById(`cat-${c}`);
+                if (c === cat) {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#fff8eb] text-[#5c2c0e] shadow-sm';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#4a2208] hover:bg-white/40';
+                }
+            });
+            state.selectedTopping = TOPPING_CATALOG[cat][0];
+            renderToppingGrid();
+            audio.playPop(1);
+        }
+
+        function renderToppingGrid() {
+            const grid = document.getElementById('topping-items-grid');
+            grid.innerHTML = '';
+            const items = TOPPING_CATALOG[state.activeCategory];
+
+            items.forEach(item => {
+                const isSelected = state.selectedTopping && state.selectedTopping.id === item.id;
+                const btn = document.createElement('button');
+                btn.className = `topping-card bg-[#fff8eb] border-2 border-[#8c4a20] rounded-2xl py-1.5 px-1 flex flex-col items-center justify-center ${isSelected ? 'selected' : ''}`;
+                btn.innerHTML = `
+                    <span class="text-xl sm:text-2xl leading-none">${item.icon}</span>
+                    <span class="text-[11px] sm:text-xs font-extrabold text-[#5c2c0e] mt-1 truncate w-full text-center">${item.label}</span>
+                `;
+                btn.onclick = () => handleToppingButtonClick(item);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleToppingButtonClick(item) {
+            state.selectedTopping = item;
+            renderToppingGrid();
+
+            // 特殊「一鍵灑彩糖」與「白巧淋絲」直接套用特效
+            if (item.type === 'sprinkle_burst') {
+                triggerSprinkles();
+                return;
+            }
+            if (item.type === 'choco_drizzle') {
+                state.hasDrizzle = !state.hasDrizzle;
+                audio.playCoat();
+                renderBananaScene();
+                return;
+            }
+
+            // 貼心自動擺放：若玩家直接點擊配料按鈕，也會自動幫他放在香蕉合適的位置（雙眼成對擺放！）
+            const { cx, cy, width: w, height: h } = bananaGeo;
+            if (item.type.startsWith('eye_')) {
+                // 自動放一對可愛眼睛
+                placeNewTopping(item, cx - w * 0.16, cy - h * 0.08, false);
+                placeNewTopping(item, cx + w * 0.22, cy - h * 0.08, true);
+            } else if (item.type === 'blush') {
+                placeNewTopping(item, cx - w * 0.24, cy + h * 0.02, false);
+                placeNewTopping(item, cx + w * 0.28, cy + h * 0.02, true);
+            } else if (item.type === 'mouth_cat') {
+                placeNewTopping(item, cx + w * 0.03, cy + h * 0.04, true);
+            } else if (item.type.startsWith('ear_')) {
+                placeNewTopping(item, cx + w * 0.08, cy - h * 0.44, true);
+            } else if (item.type === 'bow_ribbon') {
+                placeNewTopping(item, cx + w * 0.04, cy + h * 0.26, true);
+            } else if (item.type === 'fox_mask') {
+                placeNewTopping(item, cx + w * 0.16, cy - h * 0.30, true);
+            } else {
+                // 星星、愛心、櫻花隨機落在香蕉身上
+                const rx = cx + (Math.random() - 0.45) * w * 0.55;
+                const ry = cy + (Math.random() - 0.5) * h * 0.55;
+                placeNewTopping(item, rx, ry, true);
+            }
+        }
+
+        function placeNewTopping(item, x, y, playSound = true) {
+            state.placedItems.push({
+                id: item.id,
+                type: item.type,
+                tag: item.tag,
+                x,
+                y,
+                scale: 1
+            });
+            if (playSound) audio.playPop(state.placedItems.length % 5);
+            renderBananaScene();
+        }
+
+        function triggerSprinkles() {
+            state.hasSprinkles = true;
+            const colors = ['#ff4d79', '#ffd166', '#4cc9f0', '#80ed99', '#ffffff', '#c77dff'];
+            state.sprinkleDots = [];
+            for (let i = 0; i < 42; i++) {
+                state.sprinkleDots.push({
+                    dx: (Math.random() - 0.42) * 0.78,
+                    dy: (Math.random() - 0.52) * 0.72,
+                    rot: Math.random() * Math.PI,
+                    color: colors[i % colors.length]
+                });
+            }
+            audio.playSprinkle();
+            renderBananaScene();
+        }
+
+        function undoLastTopping() {
+            if (state.placedItems.length > 0) {
+                state.placedItems.pop();
+                audio.playPop(0);
+                renderBananaScene();
+            } else if (state.hasSprinkles) {
+                state.hasSprinkles = false;
+                renderBananaScene();
+            }
+        }
+
+        function clearToppings() {
+            state.placedItems = [];
+            state.hasSprinkles = false;
+            state.hasDrizzle = false;
+            audio.playPop(0);
+            renderBananaScene();
+        }
+
+        /**
+         * ==========================================
+         * 7. 第三步：煙花夜空展示與評語生成
+         * ==========================================
+         */
+        let showcaseAnimId = null;
+
+        function finishBanana() {
+            if (state.coatProgress < 30) {
+                state.coatProgress = 100;
+                updateCoatProgressUI();
+            }
+
+            state.step = 3;
+            fireworkBoost = true;
+
+            document.getElementById('workbench').classList.add('hidden');
+            document.getElementById('step-indicator').classList.add('hidden');
+            document.getElementById('coat-progress-wrap').classList.add('hidden');
+            document.getElementById('guide-bubble').classList.add('hidden');
+            document.getElementById('showcase-panel').classList.remove('hidden');
+
+            // 施放盛大煙花與音效
+            audio.playFireworkFanfare();
+            launchFirework(fwCanvas.width * 0.25, fwCanvas.height * 0.22);
+            setTimeout(() => launchFirework(fwCanvas.width * 0.75, fwCanvas.height * 0.2), 220);
+            setTimeout(() => launchFirework(fwCanvas.width * 0.5, fwCanvas.height * 0.16), 450);
+
+            generateFestivalReview();
+            startShowcaseLoop();
+        }
+
+        function startShowcaseLoop() {
+            if (showcaseAnimId) cancelAnimationFrame(showcaseAnimId);
+            function loop() {
+                if (state.step !== 3) return;
+                renderBananaScene();
+                showcaseAnimId = requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        function generateFestivalReview() {
+            const sauceName = SAUCES[state.sauceKey].name;
+            const tags = new Set(state.placedItems.map(i => i.tag));
+
+            let mascotTitle = '祭典人氣王';
+            if (tags.has('cat')) mascotTitle = '萌萌小貓咪';
+            else if (tags.has('bear')) mascotTitle = '呆萌小熊寶';
+            else if (tags.has('bunny')) mascotTitle = '雪白小兔兔';
+            else if (tags.has('festival')) mascotTitle = '神明狐狸使者';
+            else if (tags.has('ribbon')) mascotTitle = '祭典蝴蝶結少女';
+
+            document.getElementById('result-title').textContent = `✨ ${sauceName}${mascotTitle}チョコバナナ ✨`;
+
+            const comments = [
+                `香濃滑順的${sauceName}巧克力在夜空煙花下閃閃發光，可愛度爆表，整條祭典街的人都圍過來拍照啦！`,
+                `完美的裹醬光澤搭配超療癒的表情，咬下一口幸福感滿滿，這就是日本夏日煙花祭最棒的回憶！`,
+                `屋台老闆都驚呼連連的藝術級作品！舉高高與絢爛煙花合照一張吧～`
+            ];
+            document.getElementById('result-comment').textContent = comments[Math.floor(Math.random() * comments.length)];
+
+            // 檢查點餐模式是否達成
+            const orderBadge = document.getElementById('order-result-badge');
+            if (state.mode === 'order' && state.currentOrder) {
+                const sauceMatch = state.sauceKey === state.currentOrder.sauce;
+                const tagMatch = state.currentOrder.requiredTags.some(t => tags.has(t));
+                orderBadge.classList.remove('hidden');
+                if (sauceMatch && tagMatch) {
+                    state.completedOrders++;
+                    document.getElementById('order-score-badge').textContent = `已完成: ${state.completedOrders} 支`;
+                    orderBadge.className = 'mt-2 py-1.5 px-3 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-800 text-xs font-extrabold';
+                    orderBadge.textContent = '🎉 完美符合客人點餐需求！獲得祭典滿分好評！';
+                } else {
+                    orderBadge.className = 'mt-2 py-1.5 px-3 rounded-xl bg-amber-100 border border-amber-400 text-amber-900 text-xs font-extrabold';
+                    orderBadge.textContent = `💡 客人點的是「${state.currentOrder.desc}」喔！自由發揮也很可愛呢～`;
+                }
+            } else {
+                orderBadge.classList.add('hidden');
+            }
+        }
+
+        function editAgain() {
+            goToStep(2);
+        }
+
+        function resetGame(nextOrder = false) {
+            state.coatProgress = 0;
+            state.placedItems = [];
+            state.hasSprinkles = false;
+            state.hasDrizzle = false;
+            updateCoatProgressUI();
+            if (state.mode === 'order' && nextOrder) {
+                generateNewOrder();
+            }
+            goToStep(1);
+        }
+
+        /**
+         * ==========================================
+         * 8. 自由創作 / 客人點餐模式切換
+         * ==========================================
+         */
+        function setGameMode(mode) {
+            state.mode = mode;
+            const btnFree = document.getElementById('btn-mode-free');
+            const btnOrder = document.getElementById('btn-mode-order');
+            const banner = document.getElementById('order-banner');
+
+            if (mode === 'free') {
+                btnFree.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold transition bg-amber-400 text-[#5c2c0e]';
+                btnOrder.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold transition text-amber-100 hover:text-white';
+                banner.classList.add('hidden');
+            } else {
+                btnOrder.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold transition bg-rose-500 text-white';
+                btnFree.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold transition text-amber-100 hover:text-white';
+                banner.classList.remove('hidden');
+                generateNewOrder();
+            }
+            audio.playPop(2);
+            resizeBananaCanvas();
+        }
+
+        function generateNewOrder() {
+            const candidates = CUSTOMER_ORDERS.filter(o => o !== state.currentOrder);
+            state.currentOrder = candidates[Math.floor(Math.random() * candidates.length)];
+            document.getElementById('customer-avatar').textContent = state.currentOrder.avatar;
+            document.getElementById('order-text').textContent = state.currentOrder.text;
+            audio.playPop(3);
+        }
+
+        /**
+         * ==========================================
+         * 9. 初始化啟動
+         * ==========================================
+         */
+        window.addEventListener('resize', () => {
+            resizeFireworksCanvas();
+            resizeBananaCanvas();
+        });
+
+        window.onload = function () {
+            resizeFireworksCanvas();
+            resizeBananaCanvas();
+            updateAndDrawFireworks();
+            // 開場施放兩朵歡迎煙花
+            setTimeout(() => launchFirework(fwCanvas.width * 0.25, fwCanvas.height * 0.25), 300);
+            setTimeout(() => launchFirework(fwCanvas.width * 0.75, fwCanvas.height * 0.22), 700);
+        };
+    </script>
+</body>
+</html>

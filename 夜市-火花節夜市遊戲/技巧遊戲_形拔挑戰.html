@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>夏日煙花祭・型拔（型抜き）挑戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-night: #090d24;
+      --lantern-red: #e63946;
+      --lantern-gold: #ffb703;
+      --wood-dark: #3b2314;
+      --wood-light: #5c3a21;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-night);
+      font-family: 'Noto Sans TC', sans-serif;
+      color: #fff8eb;
+      touch-action: none;
+    }
+
+    .font-festival {
+      font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    }
+
+    /* 煙火背景畫布與遊戲主畫布疊層 */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      cursor: none;
+    }
+
+    /* 攤位木紋質感邊框與面板 */
+    .stall-panel {
+      background: linear-gradient(180deg, rgba(46, 26, 15, 0.92) 0%, rgba(28, 15, 9, 0.96) 100%);
+      border: 2px solid #d4a359;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 180, 0.25);
+      backdrop-filter: blur(8px);
+    }
+
+    /* 祭典提燈搖曳動畫 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    .lantern {
+      transform-origin: top center;
+      animation: lanternSway 3.6s ease-in-out infinite;
+    }
+    .lantern-delay {
+      animation-delay: -1.8s;
+    }
+
+    /* 壓力過高時的畫面微震 */
+    @keyframes dangerShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      75% { transform: translate(-1px, -2px); }
+    }
+
+    .shake-danger {
+      animation: dangerShake 0.12s infinite;
+    }
+
+    /* 祭典按鈕特效 */
+    .btn-festival {
+      background: linear-gradient(135deg, #e63946 0%, #b5172c 100%);
+      border: 2px solid #ffd166;
+      box-shadow: 0 4px 15px rgba(230, 57, 70, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-festival:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 183, 3, 0.55);
+      filter: brightness(1.08);
+    }
+    .btn-festival:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #6f4528 0%, #4a2c18 100%);
+      border: 1.5px solid #c99649;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+      transition: all 0.15s ease;
+    }
+    .btn-wood:hover {
+      border-color: #ffd166;
+      background: linear-gradient(180deg, #825231 0%, #58351d 100%);
+    }
+
+    /* 選擇卡片高亮 */
+    .shape-card {
+      background: rgba(255, 248, 235, 0.06);
+      border: 2px solid rgba(212, 163, 89, 0.4);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .shape-card:hover {
+      transform: translateY(-3px);
+      border-color: #ffd166;
+      background: rgba(255, 209, 102, 0.14);
+    }
+    .shape-card.selected {
+      border-color: #ffb703;
+      background: linear-gradient(180deg, rgba(255, 183, 3, 0.22) 0%, rgba(230, 57, 70, 0.18) 100%);
+      box-shadow: 0 0 20px rgba(255, 183, 3, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景夜空與煙火特效層 -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- 遊戲主互動畫布（糖餅、小針、碎屑、裂痕） -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 頂部祭典屋台裝飾與狀態欄 -->
+  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none">
+    <!-- 屋台紅白布幔裝飾 -->
+    <div class="w-full h-3 sm:h-4 flex overflow-hidden shadow-md">
+      <div class="flex-1 bg-red-600"></div><div class="flex-1 bg-amber-50"></div>
+      <div class="flex-1 bg-red-600"></div><div class="flex-1 bg-amber-50"></div>
+      <div class="flex-1 bg-red-600"></div><div class="flex-1 bg-amber-50"></div>
+      <div class="flex-1 bg-red-600"></div><div class="flex-1 bg-amber-50"></div>
+      <div class="flex-1 bg-red-600"></div><div class="flex-1 bg-amber-50"></div>
+      <div class="flex-1 bg-red-600"></div><div class="flex-1 bg-amber-50"></div>
+      <div class="flex-1 bg-red-600"></div><div class="flex-1 bg-amber-50"></div>
+      <div class="flex-1 bg-red-600"></div><div class="flex-1 bg-amber-50"></div>
+    </div>
+
+    <!-- 左右提燈（桌面與平板顯示） -->
+    <div class="hidden sm:flex justify-between px-6 -mt-1">
+      <div class="lantern flex flex-col items-center">
+        <div class="w-1 h-4 bg-amber-900"></div>
+        <div class="w-12 h-16 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-amber-600 border-2 border-amber-300 shadow-[0_0_25px_rgba(255,140,0,0.75)] flex items-center justify-center">
+          <span class="font-festival font-extrabold text-amber-100 text-lg leading-tight text-center">祭<br>典</span>
+        </div>
+      </div>
+      <div class="lantern lantern-delay flex flex-col items-center">
+        <div class="w-1 h-4 bg-amber-900"></div>
+        <div class="w-12 h-16 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-amber-600 border-2 border-amber-300 shadow-[0_0_25px_rgba(255,140,0,0.75)] flex items-center justify-center">
+          <span class="font-festival font-extrabold text-amber-100 text-lg leading-tight text-center">型<br>拔</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 遊戲中 HUD 頂部資訊列 -->
+    <div id="hudBar" class="hidden pointer-events-auto max-w-4xl mx-auto px-3 sm:px-6 pt-2 sm:-mt-12">
+      <div class="stall-panel rounded-2xl px-3 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+        <!-- 左側：關卡資訊與返回 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="btnBackMenu" class="btn-wood px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-amber-100 flex items-center gap-1 cursor-pointer">
+            <span>◀</span><span class="hidden xs:inline">選單</span>
+          </button>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="hudShapeBadge" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold">星星</span>
+              <span id="hudTimer" class="text-sm sm:text-base font-mono font-bold text-amber-300">00.0s</span>
+            </div>
+            <div class="text-[11px] sm:text-xs text-amber-100/75 mt-0.5">
+              進度 <span id="hudProgressText" class="font-bold text-emerald-300">0%</span> ・ 精細度 <span id="hudPrecisionText" class="font-bold text-sky-300">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：力道壓力計 (Stress Meter) 與音效切換 -->
+        <div class="flex items-center gap-2.5 sm:gap-4 flex-1 sm:flex-initial justify-end min-w-[170px]">
+          <div class="flex-1 sm:w-44 max-w-[200px]">
+            <div class="flex justify-between items-center text-[11px] sm:text-xs font-bold mb-1">
+              <span class="text-amber-200 flex items-center gap-1">
+                <span>📍 力道壓力</span>
+              </span>
+              <span id="hudStressText" class="text-emerald-300 font-mono">0%</span>
+            </div>
+            <div class="w-full h-3 bg-stone-950/90 rounded-full p-0.5 border border-amber-500/40 overflow-hidden">
+              <div id="hudStressBar" class="h-full rounded-full transition-all duration-75 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-600" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <button id="btnMuteHud" class="btn-wood w-9 h-9 rounded-xl flex items-center justify-center text-base cursor-pointer" title="切換音效">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部操作提示膠囊 -->
+      <div class="text-center mt-2 pointer-events-none">
+        <span id="liveHint" class="inline-block px-3.5 py-1 rounded-full bg-stone-950/75 border border-amber-400/30 text-amber-100/90 text-xs sm:text-sm shadow">
+          按住滑鼠或手指沿著虛線慢慢戳刻，力道過高時請放開冷卻！
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 開始與圖案選擇主畫面 Overlay -->
+  <main id="menuOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="stall-panel w-full max-w-xl rounded-3xl p-5 sm:p-8 text-center relative my-auto">
+      <!-- 頂部招牌徽章 -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-600/30 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-bold mb-2">
+        <span>🎆 夏日煙花祭屋台</span>
+        <span>・</span>
+        <span>職人手藝挑戰</span>
+      </div>
+
+      <h1 class="font-festival text-3xl sm:text-5xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-orange-400 drop-shadow">
+        型拔（型抜き）
+      </h1>
+      <p class="text-amber-100/85 text-xs sm:text-sm mt-2 leading-relaxed max-w-md mx-auto">
+        用小針沿著糖餅上的輪廓慢慢戳出完整形狀。<br class="hidden sm:inline" />
+        <span class="text-amber-300 font-bold">力道太重或偏離輪廓會產生裂痕</span>，一旦裂開就功虧一簣！
+      </p>
+
+      <!-- 選擇圖案卡片區 -->
+      <div class="mt-5 sm:mt-6">
+        <div class="text-xs font-bold text-amber-300/90 uppercase tracking-widest mb-2.5">請選擇要挑戰的糖餅圖案</div>
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4" id="shapeSelectorGrid">
+          <!-- 星星 -->
+          <button type="button" data-shape="star" class="shape-card selected rounded-2xl p-3 sm:p-4 flex flex-col items-center cursor-pointer">
+            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-amber-200/15 flex items-center justify-center mb-2">
+              <svg viewBox="0 0 100 100" class="w-10 h-10 sm:w-12 sm:h-12 stroke-amber-300 fill-amber-300/20" stroke-width="5">
+                <polygon points="50,8 63,36 94,40 71,61 77,92 50,77 23,92 29,61 6,40 37,36" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="font-bold text-sm sm:text-base text-amber-50">星星</span>
+            <span class="text-[11px] text-emerald-300 font-bold mt-0.5">★☆☆ 簡單</span>
+            <span id="best-star" class="text-[10px] sm:text-xs text-amber-200/70 mt-1">最高: --</span>
+          </button>
+
+          <!-- 櫻花 -->
+          <button type="button" data-shape="sakura" class="shape-card rounded-2xl p-3 sm:p-4 flex flex-col items-center cursor-pointer">
+            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-pink-300/15 flex items-center justify-center mb-2">
+              <svg viewBox="0 0 100 100" class="w-10 h-10 sm:w-12 sm:h-12 stroke-pink-300 fill-pink-300/20" stroke-width="4.5">
+                <path d="M50,48 C42,25 32,12 45,10 L50,18 L55,10 C68,12 58,25 50,48 Z" transform="rotate(0 50 50)"/>
+                <path d="M50,48 C42,25 32,12 45,10 L50,18 L55,10 C68,12 58,25 50,48 Z" transform="rotate(72 50 50)"/>
+                <path d="M50,48 C42,25 32,12 45,10 L50,18 L55,10 C68,12 58,25 50,48 Z" transform="rotate(144 50 50)"/>
+                <path d="M50,48 C42,25 32,12 45,10 L50,18 L55,10 C68,12 58,25 50,48 Z" transform="rotate(216 50 50)"/>
+                <path d="M50,48 C42,25 32,12 45,10 L50,18 L55,10 C68,12 58,25 50,48 Z" transform="rotate(288 50 50)"/>
+              </svg>
+            </div>
+            <span class="font-bold text-sm sm:text-base text-amber-50">櫻花</span>
+            <span class="text-[11px] text-amber-300 font-bold mt-0.5">★★☆ 普通</span>
+            <span id="best-sakura" class="text-[10px] sm:text-xs text-amber-200/70 mt-1">最高: --</span>
+          </button>
+
+          <!-- 小貓 -->
+          <button type="button" data-shape="cat" class="shape-card rounded-2xl p-3 sm:p-4 flex flex-col items-center cursor-pointer">
+            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-teal-300/15 flex items-center justify-center mb-2">
+              <svg viewBox="0 0 100 100" class="w-10 h-10 sm:w-12 sm:h-12 stroke-teal-200 fill-teal-200/20" stroke-width="5">
+                <path d="M22,42 L18,14 L40,28 Q50,25 60,28 L82,14 L78,42 C88,52 88,75 68,84 Q50,90 32,84 C12,75 12,52 22,42 Z" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="font-bold text-sm sm:text-base text-amber-50">小貓</span>
+            <span class="text-[11px] text-rose-400 font-bold mt-0.5">★★★ 困難</span>
+            <span id="best-cat" class="text-[10px] sm:text-xs text-amber-200/70 mt-1">最高: --</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 玩法技巧說明卡 -->
+      <div class="mt-4 sm:mt-5 bg-stone-950/65 rounded-2xl p-3 sm:p-4 border border-amber-500/25 text-left grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-amber-100/85">
+        <div class="flex items-start gap-2">
+          <span class="text-base">🪡</span>
+          <span><strong class="text-amber-300">點戳或慢滑：</strong>按住滑鼠/觸控沿虛線移動，或有節奏地連續輕點戳刻。</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="text-base">⚡</span>
+          <span><strong class="text-rose-300">小心裂痕：</strong>按太久不放、移動過快或戳偏都會累積力道，隨時鬆手降壓！</span>
+        </div>
+      </div>
+
+      <!-- 底部開始按鈕與音效 -->
+      <div class="mt-5 sm:mt-6 flex items-center justify-center gap-3">
+        <button id="btnStartGame" class="btn-festival flex-1 max-w-xs py-3.5 px-6 rounded-2xl font-extrabold text-base sm:text-lg text-white tracking-wider cursor-pointer">
+          開始戳糖餅 🪡
+        </button>
+        <button id="btnMuteMenu" class="btn-wood py-3.5 px-4 rounded-2xl text-lg cursor-pointer" title="音效開關">
+          🔊
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 結算畫面 Overlay (成功 / 裂開失敗) -->
+  <div id="resultOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+    <div class="stall-panel w-full max-w-md rounded-3xl p-6 sm:p-7 text-center relative">
+      <div id="resultIcon" class="text-5xl sm:text-6xl mb-2">🎆</div>
+      <h2 id="resultTitle" class="font-festival text-2xl sm:text-3xl font-extrabold text-amber-300">
+        型拔大成功！
+      </h2>
+      <p id="resultSubtitle" class="text-xs sm:text-sm text-amber-100/80 mt-1">
+        完美的祭典職人手藝，糖餅形狀完整無缺！
+      </p>
+
+      <!-- 成績單明細 -->
+      <div id="scoreCard" class="mt-5 bg-stone-950/75 rounded-2xl p-4 border border-amber-500/30 space-y-2.5 text-sm">
+        <div class="flex justify-between items-center border-b border-amber-500/15 pb-2">
+          <span class="text-amber-200/80">評價等級 / 祭典獎品</span>
+          <span id="resRankPrize" class="font-extrabold text-amber-300">S 級・特大狐狸面具</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-amber-200/80">線條精細度</span>
+          <span id="resPrecision" class="font-mono font-bold text-sky-300">98%</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-amber-200/80">糖餅完整度</span>
+          <span id="resIntegrity" class="font-mono font-bold text-emerald-300">95%</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-amber-200/80">完成耗時</span>
+          <span id="resTime" class="font-mono font-bold text-amber-100">18.4s</span>
+        </div>
+        <div class="flex justify-between items-center pt-2 border-t border-amber-500/25 text-base sm:text-lg">
+          <span class="font-bold text-amber-200">挑戰總分</span>
+          <span id="resTotalScore" class="font-mono font-black text-2xl text-amber-400">9,650</span>
+        </div>
+      </div>
+
+      <!-- 失敗時的鼓勵提示 -->
+      <div id="failTipBox" class="hidden mt-4 bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3.5 text-xs sm:text-sm text-rose-200 leading-relaxed">
+        💡 <strong>小秘訣：</strong>不要一直死按著滑鼠不放！沿著虛線「點一下、移一點」，看到右上角力道計變黃時就先鬆開手指讓糖餅喘口氣。
+      </div>
+
+      <!-- 操作按鈕 -->
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+        <button id="btnRetry" class="btn-festival flex-1 py-3 px-4 rounded-2xl font-bold text-white text-sm sm:text-base cursor-pointer">
+          再挑戰一次 🔄
+        </button>
+        <button id="btnNextOrMenu" class="btn-wood flex-1 py-3 px-4 rounded-2xl font-bold text-amber-100 text-sm sm:text-base cursor-pointer">
+          更換圖案 🎨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 夏日煙花祭・型拔（型抜き）遊戲核心系統
+     * 包含：
+     * 1. Web Audio API 祭典音效合成器（戳糖聲、緊繃裂響、碎裂聲、煙火慶祝音）
+     * 2. 夜空背景與動態煙火粒子系統 (bgCanvas)
+     * 3. 幾何路徑生成器（星星、櫻花、小貓 高密度等距取樣點）
+     * 4. 型拔物理與裂痕擴散引擎、糖粉碎屑、小針互動繪製 (gameCanvas)
+     * ============================================================================
+     */
+
+    // --- 1. 音效合成器 (Web Audio API) ---
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.lastPokeTime = 0;
+        this.lastCreakTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      // 清脆的細針戳糖粉聲
+      playPoke(onGroove = true) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        if (now - this.lastPokeTime < 0.045) return;
+        this.lastPokeTime = now;
+
+        // 短促高頻噪音模擬砂糖顆粒被戳開
+        const bufferSize = this.ctx.sampleRate * 0.035;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = onGroove ? 2600 + Math.random() * 600 : 1400 + Math.random() * 300;
+        filter.Q.value = onGroove ? 2.5 : 4.0;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(onGroove ? 0.22 : 0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // 壓力過高時的細微裂紋警告音
+      playCreak() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        if (now - this.lastCreakTime < 0.16) return;
+        this.lastCreakTime = now;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190 + Math.random() * 80, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.09);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      }
+
+      // 糖餅碎裂失敗音效
+      playShatter() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        // 破裂噪音
+        const duration = 0.45;
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1800, now);
+        filter.frequency.exponentialRampToValueAtTime(220, now + duration);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+
+        // 下墜失望音
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.4);
+        oscGain.gain.setValueAtTime(0.25, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.connect(oscGain);
+        oscGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.42);
+      }
+
+      // 型拔成功：祭典和風五聲音階鐘琴 + 煙火綻放
+      playSuccess() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        // 日本祭典亮麗音階 (C5, D5, E5, G5, A5, C6)
+        const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        notes.forEach((freq, idx) => {
+          const t = now + idx * 0.085;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.6);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // --- 2. 夜空與煙火特效畫布 (bgCanvas) ---
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgW = 0, bgH = 0;
+    const stars = [];
+    const fireworks = [];
+    const fwParticles = [];
+
+    function resizeBgCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgW = window.innerWidth;
+      bgH = window.innerHeight;
+      bgCanvas.width = bgW * dpr;
+      bgCanvas.height = bgH * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (stars.length === 0) {
+        for (let i = 0; i < 75; i++) {
+          stars.push({
+            x: Math.random(),
+            y: Math.random() * 0.7,
+            r: Math.random() * 1.6 + 0.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.02 + Math.random() * 0.03
+          });
+        }
+      }
+    }
+
+    function launchFirework(customX = null, customY = null, burstSize = 55) {
+      const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#ff85a1', '#ffd166', '#a0c4ff'];
+      const x = customX !== null ? customX : (0.15 + Math.random() * 0.7) * bgW;
+      const targetY = customY !== null ? customY : (0.12 + Math.random() * 0.35) * bgH;
+      fireworks.push({
+        x,
+        y: bgH * 0.85,
+        targetY,
+        vy: -(7 + Math.random() * 3.5),
+        color: colors[Math.floor(Math.random() * colors.length)],
+        burstSize
+      });
+    }
+
+    function explodeFirework(fw) {
+      const secondaryColor = Math.random() > 0.4 ? '#fff3b0' : fw.color;
+      for (let i = 0; i < fw.burstSize; i++) {
+        const angle = (Math.PI * 2 * i) / fw.burstSize + (Math.random() - 0.5) * 0.15;
+        const speed = 1.5 + Math.random() * 3.8;
+        fwParticles.push({
+          x: fw.x,
+          y: fw.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.012,
+          color: i % 3 === 0 ? secondaryColor : fw.color,
+          size: 1.8 + Math.random() * 1.6
+        });
+      }
+    }
+
+    function updateAndDrawBackground() {
+      // 深靛藍夏日夜空漸層
+      const skyGrad = bgCtx.createLinearGradient(0, 0, 0, bgH);
+      skyGrad.addColorStop(0, '#060919');
+      skyGrad.addColorStop(0.55, '#0f183d');
+      skyGrad.addColorStop(1, '#1d1427');
+      bgCtx.fillStyle = skyGrad;
+      bgCtx.fillRect(0, 0, bgW, bgH);
+
+      // 閃爍星辰
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.35 + 0.55 * Math.sin(s.phase);
+        bgCtx.fillStyle = `rgba(255, 248, 220, ${alpha})`;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x * bgW, s.y * bgH, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      // 隨機升空煙火
+      if (Math.random() < 0.022 && fireworks.length < 4) {
+        launchFirework();
+      }
+
+      // 更新煙火彈
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.y += fw.vy;
+        fw.vy *= 0.985;
+
+        bgCtx.fillStyle = fw.color;
+        bgCtx.beginPath();
+        bgCtx.arc(fw.x, fw.y, 2.5, 0, Math.PI * 2);
+        bgCtx.fill();
+
+        if (fw.y <= fw.targetY || fw.vy >= -1.2) {
+          explodeFirework(fw);
+          fireworks.splice(i, 1);
+        }
+      }
+
+      // 更新煙火火花粒子
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045; // 微弱重力
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        bgCtx.globalAlpha = p.alpha;
+        bgCtx.fillStyle = p.color;
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      bgCtx.globalAlpha = 1;
+
+      // 底部屋台木桌質感
+      const tableH = Math.max(70, bgH * 0.14);
+      const tableY = bgH - tableH;
+      const woodGrad = bgCtx.createLinearGradient(0, tableY, 0, bgH);
+      woodGrad.addColorStop(0, '#4a2b16');
+      woodGrad.addColorStop(0.15, '#3b2110');
+      woodGrad.addColorStop(1, '#221208');
+      bgCtx.fillStyle = woodGrad;
+      bgCtx.fillRect(0, tableY, bgW, tableH);
+
+      // 木桌邊緣高光線
+      bgCtx.fillStyle = 'rgba(255, 200, 120, 0.22)';
+      bgCtx.fillRect(0, tableY, bgW, 2);
+    }
+
+    // --- 3. 圖案幾何路徑定義與等距取樣 ---
+    const SHAPE_CONFIGS = {
+      star: {
+        name: '星星',
+        difficulty: '簡單',
+        candyBg: '#fde4cf',      // 傳統淡奶黃色糖餅
+        candyShadow: '#e6be9a',
+        grooveStroke: '#c99b72',
+        cutStroke: '#5e3a1e',
+        stressRate: 0.34,         // 較寬容的壓力累積速度
+        grooveTolerance: 22,      // 判定容許半徑 (px)
+        nodeCount: 95
+      },
+      sakura: {
+        name: '櫻花',
+        difficulty: '普通',
+        candyBg: '#ffccd5',      // 粉櫻花色糖餅
+        candyShadow: '#eb9aa8',
+        grooveStroke: '#c76d7e',
+        cutStroke: '#591c27',
+        stressRate: 0.44,
+        grooveTolerance: 19,
+        nodeCount: 125
+      },
+      cat: {
+        name: '小貓',
+        difficulty: '困難',
+        candyBg: '#d8f3dc',      // 薄荷蘇打色糖餅
+        candyShadow: '#a7d7b0',
+        grooveStroke: '#6da378',
+        cutStroke: '#1e4226',
+        stressRate: 0.54,
+        grooveTolerance: 17,
+        nodeCount: 145
+      }
+    };
+
+    // 生成標準化座標 (-1 ~ 1) 的圖案高密度頂點陣列
+    function generateShapePoints(shapeKey, targetCount) {
+      const raw = [];
+
+      if (shapeKey === 'star') {
+        const spikes = 5;
+        const outerR = 0.84;
+        const innerR = 0.38;
+        const vertices = [];
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = -Math.PI / 2 + (Math.PI * i) / spikes;
+          vertices.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+        }
+        return resampleClosedPolygon(vertices, targetCount);
+      }
+
+      if (shapeKey === 'sakura') {
+        // 5 瓣帶經典花瓣缺口的櫻花
+        const petals = 5;
+        const stepsPerPetal = 60;
+        for (let p = 0; p < petals; p++) {
+          const baseAngle = -Math.PI / 2 + (p * Math.PI * 2) / petals;
+          for (let s = 0; s < stepsPerPetal; s++) {
+            const t = s / stepsPerPetal; // 0 -> 1 單片花瓣
+            const spread = (t - 0.5) * (Math.PI * 2 / petals) * 0.94;
+            const angle = baseAngle + spread;
+            // 花瓣外輪廓曲線 + 中央V型小缺口
+            const lobe = Math.sin(t * Math.PI);
+            const notch = Math.exp(-Math.pow((t - 0.5) * 11, 2)) * 0.16;
+            const r = 0.22 + (0.64 * Math.pow(lobe, 0.65)) - notch;
+            raw.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+          }
+        }
+        return resampleClosedPolygon(raw, targetCount);
+      }
+
+      if (shapeKey === 'cat') {
+        // 可愛小貓頭輪廓（尖耳朵 + 圓潤臉頰）
+        const vertices = [];
+        // 左耳尖 -> 頭頂 -> 右耳尖
+        vertices.push({ x: -0.58, y: -0.22 }); // 左耳外根
+        vertices.push({ x: -0.66, y: -0.78 }); // 左耳尖
+        vertices.push({ x: -0.24, y: -0.46 }); // 左耳內根
+        // 頭頂圓弧
+        for (let i = 1; i <= 8; i++) {
+          const t = i / 9;
+          const x = -0.24 + t * 0.48;
+          const y = -0.46 - Math.sin(t * Math.PI) * 0.08;
+          vertices.push({ x, y });
+        }
+        vertices.push({ x: 0.24, y: -0.46 });  // 右耳內根
+        vertices.push({ x: 0.66, y: -0.78 });  // 右耳尖
+        vertices.push({ x: 0.58, y: -0.22 });  // 右耳外根
+
+        // 右臉頰 -> 下巴 -> 左臉頰（平滑橢圓弧）
+        const cheekSteps = 32;
+        for (let i = 1; i < cheekSteps; i++) {
+          const t = i / cheekSteps;
+          const angle = -0.18 + t * (Math.PI + 0.36);
+          const rx = 0.76;
+          const ry = 0.64;
+          vertices.push({
+            x: Math.cos(angle) * rx,
+            y: 0.14 + Math.sin(angle) * ry
+          });
+        }
+        return resampleClosedPolygon(vertices, targetCount);
+      }
+
+      return raw;
+    }
+
+    // 將封閉多邊形重新等距取樣為固定數量節點
+    function resampleClosedPolygon(pts, count) {
+      const segLengths = [];
+      let totalLen = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        const d = Math.hypot(b.x - a.x, b.y - a.y);
+        segLengths.push(d);
+        totalLen += d;
+      }
+
+      const step = totalLen / count;
+      const result = [];
+      let segIdx = 0;
+      let segDist = 0;
+
+      for (let i = 0; i < count; i++) {
+        const targetDist = i * step;
+        while (segIdx < segLengths.length - 1 && segDist + segLengths[segIdx] < targetDist) {
+          segDist += segLengths[segIdx];
+          segIdx++;
+        }
+        const a = pts[segIdx];
+        const b = pts[(segIdx + 1) % pts.length];
+        const segLen = segLengths[segIdx] || 1;
+        const localT = Math.max(0, Math.min(1, (targetDist - segDist) / segLen));
+        result.push({
+          x: a.x + (b.x - a.x) * localT,
+          y: a.y + (b.y - a.y) * localT
+        });
+      }
+      return result;
+    }
+
+    // --- 4. 遊戲主畫布與型拔物理引擎 ---
+    const gameCanvas = document.getElementById('gameCanvas');
+    const ctx = gameCanvas.getContext('2d');
+    let gW = 0, gH = 0;
+
+    // 遊戲狀態管理
+    const state = {
+      phase: 'menu', // 'menu' | 'playing' | 'won' | 'broken'
+      selectedShape: 'star',
+      candyRect: { x: 0, y: 0, w: 300, h: 360, centerX: 0, centerY: 0, shapeScale: 100 },
+      nodes: [],       // { normX, normY, x, y, carved: boolean }
+      cracks: [],      // 裂痕路徑陣列
+      dustParticles: [],
+      shatterPieces: [],
+      outerBreakPieces: [],
+      pointer: {
+        x: 0,
+        y: 0,
+        prevX: 0,
+        prevY: 0,
+        isDown: false,
+        active: false,
+        holdDuration: 0
+      },
+      stress: 0,       // 0 ~ 100
+      maxStress: 0,
+      damageAccum: 0,  // 累積受損度（影響完整度評分）
+      onTrackPokes: 0,
+      offTrackPokes: 0,
+      startTime: 0,
+      elapsedTime: 0,
+      winAnimProgress: 0
+    };
+
+    function resizeGameCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      gW = window.innerWidth;
+      gH = window.innerHeight;
+      gameCanvas.width = gW * dpr;
+      gameCanvas.height = gH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layoutCandyRect();
+    }
+
+    function layoutCandyRect() {
+      // 自適應計算糖餅大小，避開頂部 HUD
+      const topSafe = gW < 640 ? 125 : 135;
+      const bottomSafe = 32;
+      const availH = Math.max(240, gH - topSafe - bottomSafe);
+      const availW = Math.max(220, gW - 32);
+
+      const h = Math.min(availH * 0.88, 440);
+      const w = Math.min(availW * 0.9, h * 0.84);
+      const centerX = gW / 2;
+      const centerY = topSafe + availH * 0.5;
+      const shapeScale = Math.min(w, h) * 0.42;
+
+      state.candyRect = {
+        x: centerX - w / 2,
+        y: centerY - h / 2,
+        w,
+        h,
+        centerX,
+        centerY,
+        shapeScale
+      };
+
+      // 更新現有節點螢幕座標
+      for (const n of state.nodes) {
+        n.x = centerX + n.normX * shapeScale;
+        n.y = centerY + n.normY * shapeScale;
+      }
+    }
+
+    function startNewRound(shapeKey) {
+      state.selectedShape = shapeKey;
+      state.phase = 'playing';
+      state.stress = 0;
+      state.maxStress = 0;
+      state.damageAccum = 0;
+      state.onTrackPokes = 0;
+      state.offTrackPokes = 0;
+      state.cracks = [];
+      state.dustParticles = [];
+      state.shatterPieces = [];
+      state.outerBreakPieces = [];
+      state.winAnimProgress = 0;
+      state.pointer.isDown = false;
+      state.pointer.holdDuration = 0;
+      state.startTime = performance.now();
+      state.elapsedTime = 0;
+
+      layoutCandyRect();
+
+      const cfg = SHAPE_CONFIGS[shapeKey];
+      const normPts = generateShapePoints(shapeKey, cfg.nodeCount);
+      state.nodes = normPts.map(pt => ({
+        normX: pt.x,
+        normY: pt.y,
+        x: state.candyRect.centerX + pt.x * state.candyRect.shapeScale,
+        y: state.candyRect.centerY + pt.y * state.candyRect.shapeScale,
+        carved: false
+      }));
+
+      // 切換 UI 顯示
+      document.getElementById('menuOverlay').classList.add('hidden');
+      document.getElementById('resultOverlay').classList.add('hidden');
+      document.getElementById('hudBar').classList.remove('hidden');
+      document.getElementById('hudShapeBadge').textContent = `${cfg.name} (${cfg.difficulty})`;
+      updateHUD();
+    }
+
+    // --- 5. 戳刻與力道物理邏輯 ---
+    function spawnSugarDust(x, y, count = 5, isDanger = false) {
+      const cfg = SHAPE_CONFIGS[state.selectedShape];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.8 + Math.random() * 2.8;
+        state.dustParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          size: 1.5 + Math.random() * 2.5,
+          alpha: 1,
+          color: isDanger ? '#ffccd5' : '#ffffff',
+          tint: cfg.candyBg
+        });
+      }
+    }
+
+    // 當壓力過高時生成一條新裂痕
+    function spawnCrack(originX, originY) {
+      const { x: rx, y: ry, w: rw, h: rh, centerX, centerY } = state.candyRect;
+      // 限制裂痕起點在糖餅範圍內
+      const sx = Math.max(rx + 12, Math.min(rx + rw - 12, originX));
+      const sy = Math.max(ry + 12, Math.min(ry + rh - 12, originY));
+
+      // 隨機朝外緣或斜向延伸一段鋸齒折線
+      let angle = Math.atan2(sy - centerY, sx - centerX) + (Math.random() - 0.5) * 1.4;
+      const pts = [{ x: sx, y: sy }];
+      let cx = sx, cy = sy;
+      const segments = 4 + Math.floor(Math.random() * 4);
+
+      for (let i = 0; i < segments; i++) {
+        const len = 14 + Math.random() * 20;
+        angle += (Math.random() - 0.5) * 0.75;
+        cx += Math.cos(angle) * len;
+        cy += Math.sin(angle) * len;
+        if (cx < rx || cx > rx + rw || cy < ry || cy > ry + rh) break;
+        pts.push({ x: cx, y: cy });
+      }
+
+      if (pts.length > 1) {
+        state.cracks.push(pts);
+        sfx.playCreak();
+      }
+    }
+
+    function processPokeAt(px, py, moveSpeed = 0, isInitialTap = false) {
+      if (state.phase !== 'playing') return;
+
+      const { x: rx, y: ry, w: rw, h: rh } = state.candyRect;
+      // 檢查是否在糖餅範圍內
+      if (px < rx || px > rx + rw || py < ry || py > ry + rh) {
+        return;
+      }
+
+      const cfg = SHAPE_CONFIGS[state.selectedShape];
+      let minDist = Infinity;
+      let newlyCarved = 0;
+
+      for (const node of state.nodes) {
+        const d = Math.hypot(px - node.x, py - node.y);
+        if (d < minDist) minDist = d;
+        if (!node.carved && d <= cfg.grooveTolerance) {
+          node.carved = true;
+          newlyCarved++;
+        }
+      }
+
+      const onGroove = minDist <= cfg.grooveTolerance * 1.18;
+
+      if (onGroove) {
+        state.onTrackPokes++;
+        if (newlyCarved > 0) {
+          sfx.playPoke(true);
+          spawnSugarDust(px, py, 6, false);
+        } else if (isInitialTap) {
+          sfx.playPoke(true);
+          spawnSugarDust(px, py, 3, false);
+        }
+
+        // 在線上移動過快或連續按住太久會增加壓力
+        const speedPenalty = moveSpeed > 9 ? (moveSpeed - 9) * 0.28 : 0;
+        const holdPenalty = state.pointer.holdDuration * 0.45;
+        const baseAdd = isInitialTap ? 2.2 : (cfg.stressRate + speedPenalty + holdPenalty);
+        state.stress = Math.min(100, state.stress + baseAdd);
+      } else {
+        // 戳偏到輪廓外（危險！容易把糖餅戳裂）
+        state.offTrackPokes++;
+        sfx.playPoke(false);
+        spawnSugarDust(px, py, 5, true);
+        const offAdd = isInitialTap ? 8.5 : (cfg.stressRate * 2.5 + moveSpeed * 0.25);
+        state.stress = Math.min(100, state.stress + offAdd);
+        state.damageAccum += isInitialTap ? 1.8 : 0.45;
+      }
+
+      state.maxStress = Math.max(state.maxStress, state.stress);
+
+      // 壓力超過門檻時產生視覺裂痕
+      const expectedCracks = Math.floor(Math.max(0, state.stress - 42) / 14);
+      if (state.cracks.length < expectedCracks) {
+        spawnCrack(px, py);
+        state.damageAccum += 4;
+      }
+
+      // 檢查是否失敗（壓力達 100%）
+      if (state.stress >= 100) {
+        triggerCandyBreak();
+        return;
+      }
+
+      // 檢查是否達成通關（>= 96% 輪廓點已戳開）
+      const carvedCount = state.nodes.filter(n => n.carved).length;
+      if (carvedCount / state.nodes.length >= 0.96) {
+        // 自動補齊剩餘極少數點位讓外框完整分離
+        state.nodes.forEach(n => n.carved = true);
+        triggerStageWin();
+      }
+    }
+
+    // 糖餅裂開失敗演出
+    function triggerCandyBreak() {
+      state.phase = 'broken';
+      state.pointer.isDown = false;
+      sfx.playShatter();
+      document.body.classList.remove('shake-danger');
+
+      // 生成糖餅碎塊飛散物理粒子
+      const { x: rx, y: ry, w: rw, h: rh, centerX, centerY } = state.candyRect;
+      const cols = 4, rows = 5;
+      const cellW = rw / cols, cellH = rh / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cx = rx + (c + 0.5) * cellW;
+          const cy = ry + (r + 0.5) * cellH;
+          const angle = Math.atan2(cy - centerY, cx - centerX) + (Math.random() - 0.5) * 0.5;
+          const speed = 2.5 + Math.random() * 4.5;
+          state.shatterPieces.push({
+            x: cx,
+            y: cy,
+            w: cellW * 0.92,
+            h: cellH * 0.92,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.5,
+            rot: 0,
+            vRot: (Math.random() - 0.5) * 0.16,
+            alpha: 1
+          });
+        }
+      }
+
+      setTimeout(() => showResultModal(false), 750);
+    }
+
+    // 型拔成功演出
+    function triggerStageWin() {
+      state.phase = 'won';
+      state.pointer.isDown = false;
+      sfx.playSuccess();
+      document.body.classList.remove('shake-danger');
+
+      // 施放慶祝煙火
+      launchFirework(gW * 0.25, gH * 0.22, 70);
+      setTimeout(() => launchFirework(gW * 0.75, gH * 0.20, 70), 220);
+      setTimeout(() => launchFirework(gW * 0.5, gH * 0.16, 85), 450);
+
+      // 外圍多餘糖餅塊向外剝落
+      const { x: rx, y: ry, w: rw, h: rh, centerX, centerY } = state.candyRect;
+      const corners = [
+        { x: rx + rw * 0.2, y: ry + rh * 0.18, vx: -3.2, vy: -2.2 },
+        { x: rx + rw * 0.8, y: ry + rh * 0.18, vx: 3.2, vy: -2.2 },
+        { x: rx + rw * 0.2, y: ry + rh * 0.82, vx: -3.5, vy: 2.0 },
+        { x: rx + rw * 0.8, y: ry + rh * 0.82, vx: 3.5, vy: 2.0 }
+      ];
+      for (const c of corners) {
+        state.outerBreakPieces.push({
+          x: c.x,
+          y: c.y,
+          w: rw * 0.36,
+          h: rh * 0.28,
+          vx: c.vx,
+          vy: c.vy,
+          rot: 0,
+          vRot: c.vx * 0.03,
+          alpha: 1
+        });
+      }
+
+      setTimeout(() => showResultModal(true), 950);
+    }
+
+    function calculateStats() {
+      const totalPokes = Math.max(1, state.onTrackPokes + state.offTrackPokes);
+      const precision = Math.round(Math.max(40, Math.min(100, (state.onTrackPokes / totalPokes) * 100)));
+      const integrity = Math.round(Math.max(15, Math.min(100, 100 - state.damageAccum * 1.4 - state.cracks.length * 6)));
+      const timeSec = Math.max(1, state.elapsedTime);
+
+      // 基礎分 + 精細度加權 + 完整度加權 + 速度獎勵
+      const timeBonus = Math.max(0, Math.round((45 - timeSec) * 45));
+      const totalScore = Math.round(precision * 45 + integrity * 45 + timeBonus);
+
+      let rankPrize = 'C 級・祭典彈珠汽水';
+      if (totalScore >= 9200 && integrity >= 90) {
+        rankPrize = 'S 級・特大金魚與狐狸面具';
+      } else if (totalScore >= 8200) {
+        rankPrize = 'A 級・豪華蘋果糖禮盒';
+      } else if (totalScore >= 7000) {
+        rankPrize = 'B 級・祭典烤魷魚兌換券';
+      }
+
+      return { precision, integrity, timeSec, totalScore, rankPrize };
+    }
+
+    function showResultModal(isWin) {
+      const overlay = document.getElementById('resultOverlay');
+      const icon = document.getElementById('resultIcon');
+      const title = document.getElementById('resultTitle');
+      const sub = document.getElementById('resultSubtitle');
+      const scoreCard = document.getElementById('scoreCard');
+      const failTip = document.getElementById('failTipBox');
+
+      overlay.classList.remove('hidden');
+
+      if (isWin) {
+        const stats = calculateStats();
+        icon.textContent = '🎆';
+        title.textContent = '型拔大成功！';
+        title.className = 'font-festival text-2xl sm:text-3xl font-extrabold text-amber-300';
+        sub.textContent = `成功將「${SHAPE_CONFIGS[state.selectedShape].name}」糖餅完整剝離！`;
+
+        scoreCard.classList.remove('hidden');
+        failTip.classList.add('hidden');
+
+        document.getElementById('resRankPrize').textContent = stats.rankPrize;
+        document.getElementById('resPrecision').textContent = `${stats.precision}%`;
+        document.getElementById('resIntegrity').textContent = `${stats.integrity}%`;
+        document.getElementById('resTime').textContent = `${stats.timeSec.toFixed(1)}s`;
+        document.getElementById('resTotalScore').textContent = stats.totalScore.toLocaleString();
+
+        // 儲存最高分
+        const storageKey = `katanuki_best_${state.selectedShape}`;
+        const prevBest = parseInt(localStorage.getItem(storageKey) || '0', 10);
+        if (stats.totalScore > prevBest) {
+          localStorage.setItem(storageKey, String(stats.totalScore));
+          refreshHighScores();
+        }
+      } else {
+        icon.textContent = '💔';
+        title.textContent = '糖餅裂開了！';
+        title.className = 'font-festival text-2xl sm:text-3xl font-extrabold text-rose-400';
+        sub.textContent = '力道過重或偏離輪廓，砂糖餅應聲碎裂⋯⋯';
+        scoreCard.classList.add('hidden');
+        failTip.classList.remove('hidden');
+      }
+    }
+
+    function refreshHighScores() {
+      ['star', 'sakura', 'cat'].forEach(key => {
+        const val = localStorage.getItem(`katanuki_best_${key}`);
+        const el = document.getElementById(`best-${key}`);
+        if (el) {
+          el.textContent = val ? `最高: ${parseInt(val, 10).toLocaleString()}分` : '最高: --';
+        }
+      });
+    }
+
+    // --- 6. 遊戲畫面繪製 ---
+    function drawSugarCandy() {
+      const cfg = SHAPE_CONFIGS[state.selectedShape];
+      const { x, y, w, h } = state.candyRect;
+
+      // 若已碎裂，繪製飛散的糖餅碎片
+      if (state.phase === 'broken') {
+        for (const p of state.shatterPieces) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = cfg.candyBg;
+          ctx.strokeStyle = cfg.candyShadow;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        return;
+      }
+
+      // 若已成功過關，繪製剝落的外框碎片 + 發光完整的中心圖案
+      if (state.phase === 'won') {
+        for (const p of state.outerBreakPieces) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = cfg.candyBg;
+          ctx.beginPath();
+          ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 8);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 繪製完整無缺的成品糖餅圖案（帶勝利微浮與光暈）
+        const floatY = Math.sin(state.winAnimProgress * 4) * 5;
+        ctx.save();
+        ctx.translate(0, floatY);
+        ctx.shadowColor = 'rgba(255, 215, 102, 0.85)';
+        ctx.shadowBlur = 28;
+
+        ctx.beginPath();
+        state.nodes.forEach((n, idx) => {
+          if (idx === 0) ctx.moveTo(n.x, n.y);
+          else ctx.lineTo(n.x, n.y);
+        });
+        ctx.closePath();
+
+        ctx.fillStyle = cfg.candyBg;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = cfg.cutStroke;
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      // --- 正常進行中：繪製整塊長方形型拔糖餅 ---
+      ctx.save();
+
+      // 糖餅厚度陰影 (3D 立體層)
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(x + 6, y + 12, w, h, 14);
+      ctx.fill();
+
+      ctx.fillStyle = cfg.candyShadow;
+      ctx.beginPath();
+      ctx.roundRect(x, y + 7, w, h, 14);
+      ctx.fill();
+
+      // 糖餅主表面
+      ctx.fillStyle = cfg.candyBg;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 14);
+      ctx.fill();
+
+      // 糖餅表面細膩砂糖顆粒質感（靜態偽隨機點陣）
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      for (let i = 0; i < 65; i++) {
+        const gx = x + ((i * 73) % (w - 16)) + 8;
+        const gy = y + ((i * 137) % (h - 16)) + 8;
+        ctx.fillRect(gx, gy, 2, 2);
+      }
+
+      // 1. 繪製未戳刻的凹陷虛線輪廓溝槽
+      ctx.save();
+      ctx.beginPath();
+      state.nodes.forEach((n, idx) => {
+        if (idx === 0) ctx.moveTo(n.x, n.y);
+        else ctx.lineTo(n.x, n.y);
+      });
+      ctx.closePath();
+
+      // 淺凹槽底色
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.stroke();
+
+      // 目標壓印虛線
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = cfg.grooveStroke;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 繪製已經被小針戳開的深色刻痕線段
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = 0; i < state.nodes.length; i++) {
+        const curr = state.nodes[i];
+        const next = state.nodes[(i + 1) % state.nodes.length];
+        if (curr.carved) {
+          // 單點戳洞
+          ctx.fillStyle = cfg.cutStroke;
+          ctx.beginPath();
+          ctx.arc(curr.x, curr.y, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 相鄰皆戳開則連成刻痕深溝
+          if (next.carved) {
+            ctx.strokeStyle = cfg.cutStroke;
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.moveTo(curr.x, curr.y);
+            ctx.lineTo(next.x, next.y);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+
+      // 3. 繪製因壓力產生的裂痕 (Cracks)
+      if (state.cracks.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(65, 25, 25, 0.82)';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        for (const crack of state.cracks) {
+          ctx.beginPath();
+          crack.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // 繪製糖粉碎屑粒子
+    function drawSugarDust() {
+      for (const d of state.dustParticles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, d.alpha);
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 繪製祭典小針 (Katanuki Needle)
+    function drawNeedle() {
+      if (state.phase !== 'playing' || !state.pointer.active) return;
+
+      const { x, y, isDown } = state.pointer;
+      // 壓力高時小針微微發抖並泛紅光
+      const shakeAmp = state.stress > 55 ? ((state.stress - 55) / 45) * 3.5 : 0;
+      const sx = x + (Math.random() - 0.5) * shakeAmp;
+      const sy = y + (Math.random() - 0.5) * shakeAmp;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      // 按下時針尖下壓貼近糖餅，未按下時略微懸浮
+      const pressOffset = isDown ? 0 : -10;
+      const tiltAngle = isDown ? 0.52 : 0.65;
+
+      // 針尖接觸點的壓力警示光圈
+      if (isDown) {
+        const ringRadius = 10 + (state.stress / 100) * 14;
+        const ringColor = state.stress > 70
+          ? 'rgba(239, 68, 68, 0.65)'
+          : state.stress > 40
+            ? 'rgba(251, 191, 36, 0.5)'
+            : 'rgba(52, 211, 153, 0.45)';
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.translate(0, pressOffset);
+      ctx.rotate(tiltAngle);
+
+      // 針身陰影
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(4, 4);
+      ctx.lineTo(4, -68);
+      ctx.stroke();
+
+      // 銳利金屬細針
+      const metalGrad = ctx.createLinearGradient(-2, 0, 2, -65);
+      metalGrad.addColorStop(0, '#f8fafc');
+      metalGrad.addColorStop(0.5, '#cbd5e1');
+      metalGrad.addColorStop(1, '#64748b');
+
+      ctx.fillStyle = metalGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);          // 針尖
+      ctx.lineTo(-2.4, -48);
+      ctx.lineTo(2.4, -48);
+      ctx.closePath();
+      ctx.fill();
+
+      // 祭典紅木小針柄
+      ctx.fillStyle = '#d62828';
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -86, 9, 40, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // --- 7. HUD 即時更新與主迴圈 ---
+    function updateHUD() {
+      if (state.phase !== 'playing') return;
+
+      const carvedCount = state.nodes.filter(n => n.carved).length;
+      const pct = Math.min(100, Math.round((carvedCount / state.nodes.length) * 100));
+      const totalPokes = Math.max(1, state.onTrackPokes + state.offTrackPokes);
+      const prec = Math.round((state.onTrackPokes / totalPokes) * 100);
+      const stressPct = Math.round(state.stress);
+
+      document.getElementById('hudProgressText').textContent = `${pct}%`;
+      document.getElementById('hudPrecisionText').textContent = `${prec}%`;
+      document.getElementById('hudTimer').textContent = `${state.elapsedTime.toFixed(1)}s`;
+
+      const stressText = document.getElementById('hudStressText');
+      const stressBar = document.getElementById('hudStressBar');
+      const liveHint = document.getElementById('liveHint');
+
+      stressText.textContent = `${stressPct}%`;
+      stressBar.style.width = `${stressPct}%`;
+
+      if (stressPct >= 75) {
+        stressText.className = 'text-rose-400 font-mono font-black';
+        liveHint.textContent = '⚠️ 危險！力道太重快裂開了，快鬆開手指冷卻！';
+        liveHint.className = 'inline-block px-3.5 py-1 rounded-full bg-rose-950/90 border border-rose-400 text-rose-200 text-xs sm:text-sm font-bold shadow';
+        document.body.classList.add('shake-danger');
+      } else if (stressPct >= 45) {
+        stressText.className = 'text-amber-300 font-mono font-bold';
+        liveHint.textContent = '⚡ 糖餅正在承受壓力，放慢速度或稍微喘口氣！';
+        liveHint.className = 'inline-block px-3.5 py-1 rounded-full bg-amber-950/85 border border-amber-400/60 text-amber-200 text-xs sm:text-sm shadow';
+        document.body.classList.remove('shake-danger');
+      } else {
+        stressText.className = 'text-emerald-300 font-mono';
+        liveHint.textContent = '按住滑鼠或手指沿著虛線慢慢戳刻，力道過高時請放開冷卻！';
+        liveHint.className = 'inline-block px-3.5 py-1 rounded-full bg-stone-950/75 border border-amber-400/30 text-amber-100/90 text-xs sm:text-sm shadow';
+        document.body.classList.remove('shake-danger');
+      }
+    }
+
+    let lastFrameTime = performance.now();
+
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // 1. 更新與繪製背景煙火
+      updateAndDrawBackground();
+
+      // 2. 清除前景畫布
+      ctx.clearRect(0, 0, gW, gH);
+
+      // 3. 更新遊戲物理狀態
+      if (state.phase === 'playing') {
+        state.elapsedTime = (now - state.startTime) / 1000;
+
+        if (state.pointer.isDown) {
+          state.pointer.holdDuration += dt;
+          // 即使停在原地死按著不放，力道壓力也會緩慢上升（模擬重壓）
+          if (state.pointer.holdDuration > 0.35) {
+            state.stress = Math.min(100, state.stress + dt * 18);
+            if (state.stress >= 100) {
+              triggerCandyBreak();
+            }
+          }
+        } else {
+          state.pointer.holdDuration = 0;
+          // 鬆開小針時壓力快速冷卻回復
+          state.stress = Math.max(0, state.stress - dt * 36);
+        }
+
+        updateHUD();
+      } else if (state.phase === 'broken') {
+        for (const p of state.shatterPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rot += p.vRot;
+          p.alpha -= 0.015;
+        }
+      } else if (state.phase === 'won') {
+        state.winAnimProgress += dt;
+        for (const p of state.outerBreakPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.25;
+          p.rot += p.vRot;
+          p.alpha -= 0.018;
+        }
+      }
+
+      // 更新糖粉碎屑
+      for (let i = state.dustParticles.length - 1; i >= 0; i--) {
+        const d = state.dustParticles[i];
+        d.x += d.vx;
+        d.y += d.vy;
+        d.vy += 0.14;
+        d.alpha -= 0.03;
+        if (d.alpha <= 0) {
+          state.dustParticles.splice(i, 1);
+        }
+      }
+
+      // 4. 繪製糖餅、碎屑與小針
+      if (state.phase !== 'menu') {
+        drawSugarCandy();
+        drawSugarDust();
+        drawNeedle();
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // --- 8. 輸入事件綁定（支援滑鼠與多點觸控） ---
+    function getPointerPos(e) {
+      const rect = gameCanvas.getBoundingClientRect();
+      if (e.touches && e.touches.length > 0) {
+        return {
+          x: e.touches[0].clientX - rect.left,
+          y: e.touches[0].clientY - rect.top
+        };
+      }
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function handlePointerDown(e) {
+      if (state.phase !== 'playing') return;
+      if (e.cancelable) e.preventDefault();
+      sfx.init();
+
+      const pos = getPointerPos(e);
+      state.pointer.active = true;
+      state.pointer.isDown = true;
+      state.pointer.x = pos.x;
+      state.pointer.y = pos.y;
+      state.pointer.prevX = pos.x;
+      state.pointer.prevY = pos.y;
+      state.pointer.holdDuration = 0;
+
+      processPokeAt(pos.x, pos.y, 0, true);
+    }
+
+    function handlePointerMove(e) {
+      const pos = getPointerPos(e);
+      state.pointer.active = true;
+
+      if (state.phase === 'playing' && state.pointer.isDown) {
+        if (e.cancelable) e.preventDefault();
+        const dx = pos.x - state.pointer.prevX;
+        const dy = pos.y - state.pointer.prevY;
+        const dist = Math.hypot(dx, dy);
+
+        // 若滑動距離較長，進行線段插值確保不會漏掉中間的虛線節點
+        const steps = Math.max(1, Math.ceil(dist / 6));
+        for (let s = 1; s <= steps; s++) {
+          const ix = state.pointer.prevX + (dx * s) / steps;
+          const iy = state.pointer.prevY + (dy * s) / steps;
+          processPokeAt(ix, iy, dist, false);
+          if (state.phase !== 'playing') break;
+        }
+      }
+
+      state.pointer.prevX = pos.x;
+      state.pointer.prevY = pos.y;
+      state.pointer.x = pos.x;
+      state.pointer.y = pos.y;
+    }
+
+    function handlePointerUp() {
+      state.pointer.isDown = false;
+      state.pointer.holdDuration = 0;
+    }
+
+    gameCanvas.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    gameCanvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+    window.addEventListener('touchmove', handlePointerMove, { passive: false });
+    window.addEventListener('touchend', handlePointerUp);
+    window.addEventListener('touchcancel', handlePointerUp);
+
+    // --- 9. UI 控制項綁定 ---
+    document.querySelectorAll('.shape-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.shape-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state.selectedShape = card.dataset.shape;
+      });
+    });
+
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      sfx.init();
+      startNewRound(state.selectedShape);
+    });
+
+    document.getElementById('btnRetry').addEventListener('click', () => {
+      startNewRound(state.selectedShape);
+    });
+
+    function returnToMenu() {
+      state.phase = 'menu';
+      document.body.classList.remove('shake-danger');
+      document.getElementById('hudBar').classList.add('hidden');
+      document.getElementById('resultOverlay').classList.add('hidden');
+      document.getElementById('menuOverlay').classList.remove('hidden');
+      refreshHighScores();
+    }
+
+    document.getElementById('btnBackMenu').addEventListener('click', returnToMenu);
+    document.getElementById('btnNextOrMenu').addEventListener('click', returnToMenu);
+
+    function syncMuteButtons() {
+      const muted = sfx.toggleMute();
+      const icon = muted ? '🔇' : '🔊';
+      document.getElementById('btnMuteMenu').textContent = icon;
+      document.getElementById('btnMuteHud').textContent = icon;
+    }
+
+    document.getElementById('btnMuteMenu').addEventListener('click', syncMuteButtons);
+    document.getElementById('btnMuteHud').addEventListener('click', syncMuteButtons);
+
+    // 初始化視窗尺寸與動畫迴圈
+    window.addEventListener('resize', () => {
+      resizeBgCanvas();
+      resizeGameCanvas();
+    });
+
+    window.onload = () => {
+      resizeBgCanvas();
+      resizeGameCanvas();
+      refreshHighScores();
+      launchFirework(bgW * 0.3, bgH * 0.25, 50);
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>

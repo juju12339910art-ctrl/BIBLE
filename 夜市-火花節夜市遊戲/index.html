@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夏祭り・縁日遊園地 | 祭典小遊戲入口網</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 圓體/書法風格字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        festival: {
+                            night: '#0f172a',
+                            indigo: '#1e1b4b',
+                            red: '#e11d48',
+                            lantern: '#f59e0b',
+                            gold: '#fbbf24',
+                            cream: '#fef3c7',
+                            wood: '#78350f',
+                        }
+                    },
+                    animation: {
+                        'sway': 'sway 3s ease-in-out infinite alternate',
+                        'sway-delayed': 'sway 3.5s ease-in-out 1s infinite alternate',
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                    },
+                    keyframes: {
+                        sway: {
+                            '0%': { transform: 'rotate(-6deg)' },
+                            '100%': { transform: 'rotate(6deg)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+                            '50%': { opacity: 0.85, transform: 'scale(1.03)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂背景與卷軸樣式 */
+        body {
+            background-color: #0b1120;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(225, 29, 72, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(56, 189, 248, 0.1) 0%, transparent 50%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* 隱藏水平捲軸但保留滾動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 提燈光暈效果 */
+        .lantern-glow {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.6), inset 0 0 12px rgba(254, 243, 199, 0.8);
+        }
+
+        /* 遊戲卡片懸停特效 */
+        .game-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(8px);
+        }
+        .game-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(251, 191, 36, 0.3);
+        }
+
+        /* 祭典屋台頂棚條紋 */
+        .yatai-roof {
+            background: repeating-linear-gradient(
+                90deg,
+                #e11d48,
+                #e11d48 24px,
+                #fff1f2 24px,
+                #fff1f2 48px
+            );
+        }
+
+        /* 集章印章特效 */
+        .stamp-mark {
+            transform: rotate(-12deg);
+            border: 2px solid #f43f5e;
+            color: #f43f5e;
+            box-shadow: inset 0 0 6px rgba(244, 63, 94, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-rose-500 selection:text-white">
+
+    <!-- 背景煙火 Canvas -->
+    <canvas id="fireworksCanvas" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
+
+    <!-- 頂部祭典屋台裝飾條 -->
+    <div class="w-full h-4 yatai-roof shadow-lg z-20 relative"></div>
+
+    <!-- 煙火祭玩家狀態儀表板 (金幣 / 集章進度 / 戰利品櫃按鈕) -->
+    <div class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-amber-500/30 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- 玩家稱號與集章進度 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-rose-600 flex items-center justify-center text-xl shadow-md border border-amber-200/40">
+                    👘
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="playerRankBadge" class="text-xs font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                            見習遊客
+                        </span>
+                        <span class="text-xs text-slate-400">攤位集章：<strong id="stampProgressText" class="text-white">0 / 37</strong></span>
+                    </div>
+                    <!-- 集章進度條 -->
+                    <div class="w-36 sm:w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                        <div id="stampProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 積分金幣與戰利品櫃入口 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 祭典金幣顯示 -->
+                <div class="flex items-center gap-2 bg-slate-900 border border-amber-400/50 px-3.5 py-1.5 rounded-2xl shadow-inner" title="遊玩各攤位遊戲即可獲得祭典金幣與分數！">
+                    <span class="text-lg">🪙</span>
+                    <div class="leading-tight">
+                        <div class="text-[10px] text-amber-300/80 font-bold">祭典金幣 / 總積分</div>
+                        <div id="totalCoinsDisplay" class="text-sm sm:text-base font-black text-amber-400 tracking-wide">0</div>
+                    </div>
+                </div>
+
+                <!-- 戰利品展示櫃 & 兌換所按鈕 -->
+                <button onclick="openTrophyModal()" class="relative flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 active:scale-95 transition cursor-pointer">
+                    <i class="fa-solid fa-trophy text-base"></i>
+                    <span>戰利品櫃 & 兌換所</span>
+                    <span id="trophyCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-950 text-amber-300 font-bold">
+                        0/12
+                    </span>
+                </button>
+
+                <!-- 新增自訂攤位按鈕 -->
+                <button onclick="openAddGameModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-xs sm:text-sm shadow active:scale-95 transition cursor-pointer" title="免改程式碼直接新增遊戲攤位">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">新增攤位</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全螢幕遊戲遊玩視窗 (內嵌 iframe + 懸浮返回入口按鈕) -->
+    <div id="gamePlayerOverlay" class="fixed inset-0 z-50 hidden flex-col bg-slate-950">
+        <!-- 頂部懸浮返回列 -->
+        <div class="bg-slate-900/95 border-b border-amber-500/30 px-4 py-2.5 flex items-center justify-between shadow-lg z-10 gap-2">
+            <button onclick="closeGamePlayer()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-orange-400 text-white font-bold text-sm shadow-md active:scale-95 transition cursor-pointer shrink-0">
+                <i class="fa-solid fa-house"></i>
+                <span>🏮 結算並返回夜市</span>
+            </button>
+            
+            <div class="flex items-center gap-2 text-amber-300 font-bold text-sm sm:text-base truncate px-2">
+                <span id="playerGameEmoji">🏮</span>
+                <span id="playerGameTitle" class="truncate">遊戲名稱</span>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- 手動登錄分數/戰利品按鈕（相容未內建通訊的舊遊戲） -->
+                <button onclick="openScoreRecordPrompt()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer" title="手動登錄本局獲得的分數">
+                    <i class="fa-solid fa-medal"></i>
+                    <span class="hidden md:inline">登錄分數</span>
+                </button>
+
+                <a id="playerNewTabLink" href="#" target="_blank" title="在新分頁開啟" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                    <span class="hidden sm:inline">新分頁</span>
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 遊戲畫面區 -->
+        <iframe id="gameIframe" src="" class="w-full flex-1 border-0 bg-white"></iframe>
+    </div>
+
+    <!-- 登錄本局分數小視窗 (不使用 browser prompt/alert) -->
+    <div id="scoreInputModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="text-4xl mb-2">🏆</div>
+            <h4 class="text-xl font-black text-white mb-1">登錄本局攤位分數</h4>
+            <p class="text-xs text-slate-400 mb-4">輸入你在遊戲中獲得的分數，將自動更新最高分並換算為祭典金幣！</p>
+            <input type="number" id="manualScoreInput" min="0" placeholder="例如：1200" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 text-white text-center text-lg font-bold outline-none mb-4">
+            <div class="flex gap-2">
+                <button onclick="closeScoreRecordPrompt()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm cursor-pointer">取消</button>
+                <button onclick="submitManualScore()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">確認領獎</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增自訂遊戲攤位彈窗 (Modal) -->
+    <div id="addGameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border-2 border-amber-400/80 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeAddGameModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-2.5 mb-4">
+                <span class="text-3xl">🎪</span>
+                <div>
+                    <h3 class="text-xl font-black text-amber-300">新增夜市遊戲攤位</h3>
+                    <p class="text-xs text-slate-400">將新遊戲 .html 放入同一資料夾後在此登記即可遊玩</p>
+                </div>
+            </div>
+
+            <form id="addGameForm" onsubmit="handleAddCustomGame(event)" class="space-y-3.5 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">遊戲檔案名稱 <span class="text-rose-400">*</span></label>
+                    <input type="text" id="newGameFile" required placeholder="例如：祭典美食_蘋果糖.html" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 text-white text-sm outline-none">
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-300 mb-1">攤位顯示名稱 <span class="text-rose-400">*</span></label>
+                        <input type="text" id="newGameTitle" required placeholder="例如：晶亮蘋果糖" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 text-white text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">代表圖示</label>
+                        <input type="text" id="newGameEmoji" value="🏮" maxlength="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 text-white text-center text-base outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">所屬分類</label>
+                    <select id="newGameCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 text-white text-sm outline-none">
+                        <option value="手作體感">🎐 手作體感</option>
+                        <option value="技巧遊戲">🎯 技巧遊戲</option>
+                        <option value="祭典美食">🍡 祭典美食</option>
+                        <option value="祈福占卜">⛩️ 祈福占卜</option>
+                        <option value="音樂節奏">🥁 音樂節奏</option>
+                        <option value="商店街">🏪 商店街</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">攤位簡介</label>
+                    <textarea id="newGameDesc" rows="2" placeholder="輸入簡短有趣的遊戲玩法介紹..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 text-white text-sm outline-none resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeAddGameModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm cursor-pointer">取消</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer">確認開張！</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 獎勵通知浮動氣泡 (Toast) -->
+    <div id="rewardToast" class="fixed bottom-6 right-6 z-[70] translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center gap-3 bg-slate-900/95 border-2 border-amber-400 px-5 py-3.5 rounded-2xl shadow-2xl backdrop-blur-md">
+            <span id="toastIcon" class="text-3xl">🪙</span>
+            <div>
+                <div id="toastTitle" class="font-black text-amber-300 text-sm">獲得祭典金幣！</div>
+                <div id="toastDesc" class="text-xs text-slate-300 mt-0.5">+50 金幣</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 戰利品展示櫃 & 夜市景品兌換所彈窗 (Modal) -->
+    <div id="trophyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border-2 border-amber-400/80 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- 頂部標題與金幣餘額 -->
+            <div class="p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-b border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl">🏆</span>
+                    <div>
+                        <h3 class="text-xl font-black text-amber-300">煙火祭戰利品櫃 & 景品兌換所</h3>
+                        <p class="text-xs text-slate-300">遊玩攤位賺取祭典金幣，兌換限定紀念品並點亮全攤位集章！</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-950/80 border border-amber-400/50 px-4 py-1.5 rounded-xl flex items-center gap-2">
+                        <span>🪙</span>
+                        <span class="text-xs text-slate-400">可用金幣：</span>
+                        <span id="modalCoinsDisplay" class="font-black text-amber-400 text-base">0</span>
+                    </div>
+                    <button onclick="closeTrophyModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 分頁切換列 -->
+            <div class="px-5 pt-3 bg-slate-950/60 border-b border-slate-800 flex gap-2">
+                <button id="tabPrizesBtn" onclick="switchTrophyTab('prizes')" class="px-4 py-2.5 rounded-t-xl font-bold text-sm bg-amber-500 text-slate-950 transition cursor-pointer">
+                    🎁 戰利品展示櫃 (<span id="unlockedPrizesCount">0</span>/12)
+                </button>
+                <button id="tabRecordsBtn" onclick="switchTrophyTab('records')" class="px-4 py-2.5 rounded-t-xl font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+                    💮 攤位集章冊 & 最高分 (<span id="stampedStallsCount">0</span>)
+                </button>
+            </div>
+
+            <!-- 彈窗內容滾動區 -->
+            <div class="p-5 overflow-y-auto flex-1">
+                <!-- 分頁 1：戰利品兌換與展示 -->
+                <div id="prizesTabContent" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+
+                <!-- 分頁 2：各遊戲最高分與集章明細 -->
+                <div id="recordsTabContent" class="hidden space-y-2.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隨機抽籤推薦彈窗 (Modal) -->
+    <div id="randomModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-2 yatai-roof"></div>
+            <button onclick="closeRandomModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="mt-2 mb-3 inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold tracking-wider">
+                🎋 今日祭典幸運籤
+            </div>
+            <div id="randomGameEmoji" class="text-6xl my-3 animate-float">🏮</div>
+            <h3 id="randomGameTitle" class="text-2xl font-black text-white mb-2">遊戲名稱</h3>
+            <span id="randomGameCategory" class="inline-block px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold mb-3">分類</span>
+            <p id="randomGameDesc" class="text-slate-300 text-sm mb-6 leading-relaxed">遊戲簡介</p>
+            
+            <div class="flex gap-3 justify-center">
+                <button onclick="pickRandomGame()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-sm transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-rotate"></i> 再抽一次
+                </button>
+                <a id="randomGameLink" href="#" onclick="openRandomGameFromModal(event)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+                    <span>立即前往遊玩</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主視覺橫幅 (Hero Header) -->
+    <header class="relative z-10 pt-8 pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center">
+        <!-- 左右懸掛紅燈籠裝飾 -->
+        <div class="hidden md:flex justify-between items-start absolute inset-x-8 top-4 pointer-events-none">
+            <div class="flex flex-col items-center animate-sway origin-top">
+                <div class="w-1 h-8 bg-amber-600"></div>
+                <div class="w-16 h-20 rounded-2xl bg-gradient-to-b from-rose-600 via-red-600 to-amber-600 lantern-glow flex items-center justify-center border-2 border-amber-300">
+                    <span class="text-amber-100 font-black text-2xl writing-vertical">祭</span>
+                </div>
+            </div>
+            <div class="flex flex-col items-center animate-sway-delayed origin-top">
+                <div class="w-1 h-8 bg-amber-600"></div>
+                <div class="w-16 h-20 rounded-2xl bg-gradient-to-b from-rose-600 via-red-600 to-amber-600 lantern-glow flex items-center justify-center border-2 border-amber-300">
+                    <span class="text-amber-100 font-black text-2xl">縁</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-sm font-bold mb-4 animate-float">
+            <span>🎆</span>
+            <span>歡迎來到夏日煙火祭典夜市大本營</span>
+            <span>🏮</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight mb-4 bg-gradient-to-r from-amber-200 via-amber-400 to-rose-400 bg-clip-text text-transparent drop-shadow-sm">
+            夏祭り・煙火祭夜市
+        </h1>
+        
+        <p class="max-w-2xl mx-auto text-slate-300 text-base sm:text-lg mb-8 leading-relaxed">
+            體驗撈金魚、章魚燒屋台、神社抽籤、線香花火與盆踊舞！<br class="hidden sm:inline">
+            探索全部 <span id="totalCount" class="text-amber-400 font-bold">38</span> 座祭典攤位，收集金幣兌換限定戰利品。
+        </p>
+
+        <!-- 搜尋與隨機抽籤控制列 -->
+        <div class="max-w-3xl mx-auto flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-center">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="搜尋祭典遊戲名稱或關鍵字（例如：章魚燒、花火、金魚...）" 
+                    class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-slate-900/80 border border-slate-700/80 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 text-white placeholder-slate-400 outline-none transition shadow-inner"
+                >
+                <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+
+            <button 
+                onclick="pickRandomGame()" 
+                class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-bold shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2 transition transform active:scale-95 whitespace-nowrap cursor-pointer animate-pulse-glow"
+            >
+                <span class="text-xl">🎲</span>
+                <span>幫我選一款！</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 分類標籤導覽列 -->
+    <nav class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mb-6">
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2">
+            <!-- 由 JS 動態生成分類按鈕 -->
+        </div>
+    </nav>
+
+    <!-- 遊戲列表主內容區 -->
+    <main class="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16">
+        <!-- 當前篩選狀態提示列 -->
+        <div class="flex justify-between items-center mb-5 text-sm text-slate-400 border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+                <span id="currentCategoryTitle" class="text-lg font-bold text-white flex items-center gap-2">
+                    <span>🏮</span> 全部攤位
+                </span>
+            </div>
+            <span id="showingCount" class="bg-slate-800/80 px-3 py-1 rounded-full text-amber-300 font-medium">
+                顯示 38 款遊戲
+            </span>
+        </div>
+
+        <!-- 遊戲卡片網格 -->
+        <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- 由 JS 動態生成遊戲卡片 -->
+        </div>
+
+        <!-- 查無結果提示 -->
+        <div id="emptyState" class="hidden text-center py-20 bg-slate-900/50 rounded-3xl border border-slate-800">
+            <div class="text-6xl mb-4">🎐</div>
+            <h3 class="text-xl font-bold text-white mb-2">找不到符合的祭典攤位</h3>
+            <p class="text-slate-400 mb-6">試試看搜尋其他關鍵字，或切換回「全部攤位」逛逛吧！</p>
+            <button onclick="resetFilters()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition cursor-pointer">
+                顯示所有遊戲
+            </button>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="relative z-10 border-t border-slate-800 bg-slate-950/80 py-6 text-center text-slate-400 text-sm">
+        <p>🏮 夏祭り・縁日遊園地 遊戲入口網站 🏮</p>
+        <p class="text-xs text-slate-500 mt-1">請確保所有遊戲 HTML 檔案皆與本網頁放置於同一資料夾中</p>
+    </footer>
+
+    <script>
+        // 完整 37 款預設遊戲資料庫 (檔名完全對應，無路徑前綴)
+        const defaultGamesData = [
+            // 1. 手作體感 (10款)
+            { file: "手作體感_水鳥笛 八角紙氣球.html", title: "水鳥笛 & 八角紙氣球", category: "手作體感", emoji: "🕊️", desc: "吹響清脆水鳥笛，拍打繽紛的傳統八角紙氣球，體驗懷舊童玩樂趣！" },
+            { file: "手作體感_火花達人.html", title: "火花達人", category: "手作體感", emoji: "🎇", desc: "親手點燃並揮舞絢麗火花，掌握節奏成為最耀眼的祭典火花達人。" },
+            { file: "手作體感_可愛大頭貼.html", title: "可愛大頭貼", category: "手作體感", emoji: "📸", desc: "換上祭典面具與可愛貼圖，拍下專屬於你的夏夜紀念大頭貼！" },
+            { file: "手作體感_拉繩抽獎.html", title: "拉繩抽獎", category: "手作體感", emoji: "🧵", desc: "千本引き！從眾多紅線中憑直覺拉出一條，看看你抽中了什麼神祕大獎。" },
+            { file: "手作體感_紙芝居屋.html", title: "紙芝居屋", category: "手作體感", emoji: "🎭", desc: "敲響木柝子，聽老爺爺抽換畫卡，沉浸在充滿人情味的街頭連環畫劇場。" },
+            { file: "手作體感_鬼屋試膽大會.html", title: "鬼屋試膽大會", category: "手作體感", emoji: "👻", desc: "夏夜必備的清涼體驗！鼓起勇氣走進幽暗鬼屋，挑戰你的膽量極限。" },
+            { file: "手作體感_彩繪風鈴.html", title: "彩繪風鈴", category: "手作體感", emoji: "🎐", desc: "在透明玻璃風鈴上自由彩繪圖案，掛上短冊，聆聽夏風吹拂的清脆鈴聲。" },
+            { file: "手作體感_煙花猜謎.html", title: "煙花猜謎", category: "手作體感", emoji: "🎆", desc: "觀察夜空中綻放的煙火軌跡與色彩，猜出隱藏在花火背後的謎題。" },
+            { file: "手作體感_線香花火.html", title: "線香花火", category: "手作體感", emoji: "✨", desc: "屏氣凝神守護指尖微弱卻溫暖的火球，看它綻放出牡丹與松葉般的火花。" },
+            { file: "手作體感_聲音收集瓶.html", title: "聲音收集瓶", category: "手作體感", emoji: "🫙", desc: "把蟬鳴、風鈴、太鼓與煙火聲裝進玻璃瓶中，收藏屬於夏天的聲音記憶。" },
+
+            // 2. 技巧遊戲 (8款)
+            { file: "技巧遊戲_形狀挑戰.html", title: "形狀挑戰", category: "技巧遊戲", emoji: "🔷", desc: "考驗眼力與手速！在時間限制內精準完成各種幾何與祭典圖案挑戰。" },
+            { file: "技巧遊戲_忍者手裡劍.html", title: "忍者手裡劍", category: "技巧遊戲", emoji: "🥷", desc: "化身祭典忍者，看準旋轉靶心投擲手裡劍，展現百發百中的忍術！" },
+            { file: "技巧遊戲_和風彈珠台.html", title: "和風彈珠台", category: "技巧遊戲", emoji: "🔮", desc: "經典柏青哥與和風彈珠台，控制彈射力道讓小鋼珠掉入幸運大獎洞！" },
+            { file: "技巧遊戲_套圈圈.html", title: "套圈圈", category: "技巧遊戲", emoji: "⭕", desc: "瞄準心儀的獎品，抓準拋物線與力道丟出藤圈，把大獎通通套回家！" },
+            { file: "技巧遊戲_神準木球王.html", title: "神準木球王", category: "技巧遊戲", emoji: "⚾", desc: "運用精準的拋投技巧擊倒目標，成為全場矚目的神準木球王。" },
+            { file: "技巧遊戲_站立酒瓶.html", title: "站立酒瓶", category: "技巧遊戲", emoji: "🍾", desc: "用釣竿上的小圓環巧妙套住瓶口，考驗穩定度將傾倒的酒瓶穩穩立起！" },
+            { file: "技巧遊戲_軟木塞射擊.html", title: "軟木塞射擊", category: "技巧遊戲", emoji: "🔫", desc: "經典射的屋台！裝填軟木塞子彈，屏息瞄準架上的獎品一發擊落！" },
+            { file: "技巧遊戲_達摩落.html", title: "達摩落", category: "技巧遊戲", emoji: "🪆", desc: "手持木槌快狠準敲出中間的積木塊，千萬別讓最上方的達摩不倒翁倒下！" },
+
+            // 3. 祈福占卜 (5款)
+            { file: "祈福_水占卜.html", title: "水占卜", category: "祈福占卜", emoji: "💧", desc: "將空白籤紙輕輕放入清澈水面上，靜待水波浮現出給你的神祕運勢指引。" },
+            { file: "祈福_火花占卜.html", title: "火花占卜", category: "祈福占卜", emoji: "🔥", desc: "透過火花燃燒的形態與跳躍節奏，占卜你近期的愛情與幸運指數。" },
+            { file: "祈福_星座占卜機.html", title: "星座占卜機", category: "祈福占卜", emoji: "🔮", desc: "懷舊復古的投幣式星座占卜機，轉動屬於你的星座轉盤抽取幸運籤。" },
+            { file: "祈福_福氣神社籤詩.html", title: "福氣神社籤詩", category: "祈福占卜", emoji: "⛩️", desc: "搖動籤筒抽出一支御神籤，看看今天會抽到大吉還是福氣滿滿的好運！" },
+            { file: "祈福_鯛魚籤.html", title: "鯛魚籤", category: "祈福占卜", emoji: "🎣", desc: "拿起小釣竿親自釣起一隻可愛的紅白鯛魚，打開魚尾隱藏的吉祥籤詩。" },
+
+            // 4. 音樂節奏 (2款)
+            { file: "音樂節奏_火花盆踊舞.html", title: "火花盆踊舞", category: "音樂節奏", emoji: "💃", desc: "跟著太鼓節拍與絢麗火花一起舞動，跳出最熱血的夏日盆踊舞步！" },
+            { file: "音樂節奏_浴衣少女盆踊舞.html", title: "浴衣少女盆踊舞", category: "音樂節奏", emoji: "👘", desc: "與穿著美麗浴衣的少女伴隨傳統祭典音樂節拍，享受優雅歡快的舞蹈。" },
+
+            // 5. 技巧遊戲 (原捕撈遊戲 3款合併歸類至此)
+            { file: "技巧遊戲_釣千紙鶴.html", title: "釣千紙鶴", category: "技巧遊戲", emoji: "🦢", desc: "在微風與水波中小心翼翼釣起色彩繽紛的千紙鶴，收集滿滿的祝福。" },
+            { file: "技巧遊戲_撈金魚.html", title: "撈金魚", category: "技巧遊戲", emoji: "🐠", desc: "祭典最經典攤位！小心保護脆弱的紙網，看準時機撈起活潑游動的小金魚。" },
+            { file: "技巧遊戲_寶石撈撈樂.html", title: "寶石撈撈樂", category: "技巧遊戲", emoji: "💎", desc: "水池裡閃閃發光的彩色寶石與壓克力玩具，用小網子把它們通通撈起來！" },
+
+            // 6. 祭典美食 (10款)
+            { file: "祭典美食_可愛章魚燒.html", title: "可愛章魚燒", category: "祭典美食", emoji: "🐙", desc: "倒入麵糊、放進彈牙章魚塊，用竹籤翻轉出圓滾滾又可愛的黃金章魚燒！" },
+            { file: "祭典美食_快手章魚燒.html", title: "快手章魚燒", category: "祭典美食", emoji: "🔥", desc: "客人大排長龍啦！挑戰極限手速翻烤章魚燒，淋上醬汁與柴魚片滿足顧客。" },
+            { file: "祭典美食_昭和果子屋.html", title: "昭和果子屋", category: "祭典美食", emoji: "🍬", desc: "走進充滿懷舊氣息的駄菓子屋，挑選各式各樣令人懷念的昭和零食點心。" },
+            { file: "祭典美食_流水素麵.html", title: "流水素麵", category: "祭典美食", emoji: "🥢", desc: "盯緊竹筒中順流而下的冰涼素麵，看準時機用筷子精準夾起享用！" },
+            { file: "祭典美食_香蕉屋台.html", title: "香蕉屋台", category: "祭典美食", emoji: "🍌", desc: "為新鮮香蕉裹上香濃巧克力醬，再撒上彩色巧克力米，製作超人氣巧克力香蕉！" },
+            { file: "祭典美食_烤團子.html", title: "烤團子", category: "祭典美食", emoji: "🍡", desc: "在炭火上翻烤白胖胖的三色團子與醬油團子，烤出微焦香氣最美味。" },
+            { file: "祭典美食_迴轉壽司.html", title: "迴轉壽司", category: "祭典美食", emoji: "🍣", desc: "看著軌道上不斷轉動的美味壽司盤，眼明手快夾取你最愛的握壽司！" },
+            { file: "祭典美食_彩虹刨冰屋.html", title: "彩虹刨冰屋", category: "祭典美食", emoji: "🍧", desc: "刨出綿密如雪的碎冰，淋上草莓、哈密瓜與藍色夏威夷糖漿，打造夢幻彩虹刨冰。" },
+            { file: "祭典美食_彈珠汽水.html", title: "彈珠汽水", category: "祭典美食", emoji: "🍾", desc: "用力按下瓶蓋「波」一聲壓下玻璃彈珠，暢飲清涼消暑的日本彈珠汽水！" },
+            { file: "祭典美食_醬汁仙貝.html", title: "醬汁仙貝", category: "祭典美食", emoji: "🍘", desc: "在酥脆的仙貝上刷滿特製甘甜醬汁，還能用海苔與配料畫出可愛圖案。" }
+        ];
+
+        // 載入使用者自訂新增的遊戲，並與預設清單合併
+        let customGames = JSON.parse(localStorage.getItem('festival_custom_games') || '[]');
+        let gamesData = [...defaultGamesData, ...customGames];
+
+        // 分類設定與視覺配色
+        const categoriesConfig = [
+            { id: "全部", label: "全部攤位", icon: "🏮", color: "from-amber-500 to-rose-500", badge: "bg-amber-500/20 text-amber-300 border-amber-500/30" },
+            { id: "手作體感", label: "手作體感", icon: "🎐", color: "from-sky-500 to-indigo-500", badge: "bg-sky-500/20 text-sky-300 border-sky-500/30" },
+            { id: "技巧遊戲", label: "技巧遊戲", icon: "🎯", color: "from-rose-500 to-orange-500", badge: "bg-rose-500/20 text-rose-300 border-rose-500/30" },
+            { id: "祭典美食", label: "祭典美食", icon: "🍡", color: "from-amber-500 to-yellow-500", badge: "bg-amber-500/20 text-amber-300 border-amber-500/30" },
+            { id: "祈福占卜", label: "祈福占卜", icon: "⛩️", color: "from-purple-500 to-pink-500", badge: "bg-purple-500/20 text-purple-300 border-purple-500/30" },
+            { id: "音樂節奏", label: "音樂節奏", icon: "🥁", color: "from-fuchsia-500 to-rose-500", badge: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30" },
+            { id: "我的最愛", label: "我的最愛", icon: "❤️", color: "from-red-500 to-pink-600", badge: "bg-red-500/20 text-red-300 border-red-500/30" },
+            { id: "商店街", label: "商店街", icon: "🏪", color: "from-teal-500 to-emerald-500", badge: "bg-teal-500/20 text-teal-300 border-teal-500/30" }
+        ];
+
+        // 12款煙火祭夜市戰利品（景品屋收藏）
+        const festivalPrizes = [
+            { id: "prize_goldfish", name: "水袋小金魚", emoji: "🐠", cost: 150, desc: "剛從撈金魚攤位帶回來的透明水袋小金魚，在燈籠下閃閃發光。" },
+            { id: "prize_ramune", name: "冰涼彈珠汽水", emoji: "🍾", cost: 200, desc: "壓下玻璃彈珠發出清脆聲響，夏夜解渴必備的經典飲品。" },
+            { id: "prize_takoyaki", name: "特製章魚燒船", emoji: "🐙", cost: 300, desc: "淋滿濃郁醬汁與會跳舞的柴魚片，熱騰騰的祭典人氣美食。" },
+            { id: "prize_mask_fox", name: "祭典狐狸面具", emoji: "🦊", cost: 450, desc: "手繪朱紅紋路的精美狐狸面具，戴上它就能融入神祕的夜祭行列。" },
+            { id: "prize_windchime", name: "江戶玻璃風鈴", emoji: "🎐", cost: 600, desc: "微風吹過便發出清澈療癒的鈴聲，把夏夜的涼爽帶回家。" },
+            { id: "prize_candyapple", name: "晶亮蘋果糖", emoji: "🍎", cost: 750, desc: "裹著寶石般紅亮糖衣的整顆蘋果，咬下去喀滋作響！" },
+            { id: "prize_fan", name: "花火彩繪團扇", emoji: "🪭", cost: 900, desc: "繪有大朵絢麗煙火的竹製團扇，扇出陣陣夏夜微風。" },
+            { id: "prize_daruma", name: "必勝祈願達摩", emoji: "🪆", cost: 1200, desc: "象徵百折不撓與好運降臨的紅色達摩不倒翁。" },
+            { id: "prize_omamori", name: "神社開運御守", emoji: "⛩️", cost: 1500, desc: "祈福神社巫女加持過的金色刺繡御守，保佑事事順心。" },
+            { id: "prize_lantern", name: "職人手提燈籠", emoji: "🏮", cost: 2000, desc: "寫著「祭」字的溫暖紅燈籠，照亮整條夜市街道。" },
+            { id: "prize_firework", name: "限定三尺玉煙火", emoji: "🎆", cost: 3000, desc: "煙火師傅精心製作的豪華煙火模型，象徵夜祭的最高榮耀！" },
+            { id: "prize_crown", name: "煙火祭夜市霸主冠", emoji: "👑", cost: 5000, desc: "制霸全場攤位的傳說級戰利品，你是真正的夏日祭典之王！" }
+        ];
+
+        // 狀態管理與持久化資料 (積分、集章、戰利品、各遊戲最高分)
+        let currentCategory = "全部";
+        let searchQuery = "";
+        let favorites = JSON.parse(localStorage.getItem('festival_favorites') || '[]');
+        // 自動過濾掉已更名或已刪除的無效收藏檔名，確保數量準確
+        favorites = favorites.filter(file => gamesData.some(g => g.file === file));
+        localStorage.setItem('festival_favorites', JSON.stringify(favorites));
+        let playerStats = JSON.parse(localStorage.getItem('festival_player_stats') || JSON.stringify({
+            coins: 100, // 初始贈送 100 見面禮金幣
+            totalScore: 0,
+            unlockedPrizes: [],
+            gameRecords: {} // { "檔名.html": { plays: 0, bestScore: 0, stamped: false } }
+        }));
+
+        let activeGameFile = null;
+        let gameStartTime = 0;
+        let scoreScanInterval = null;
+
+        function savePlayerStats() {
+            localStorage.setItem('festival_player_stats', JSON.stringify(playerStats));
+            updateDashboardUI();
+        }
+
+        // 顯示獎勵浮動提示
+        let toastTimeout = null;
+        function showRewardToast(icon, title, desc) {
+            const toast = document.getElementById('rewardToast');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastDesc').textContent = desc;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // 更新頂部儀表板數據
+        function updateDashboardUI() {
+            const stampedCount = Object.values(playerStats.gameRecords).filter(r => r.stamped).length;
+            const totalGames = gamesData.length;
+            const percent = Math.round((stampedCount / totalGames) * 100);
+
+            document.getElementById('totalCoinsDisplay').textContent = playerStats.coins.toLocaleString();
+            document.getElementById('modalCoinsDisplay').textContent = playerStats.coins.toLocaleString();
+            document.getElementById('stampProgressText').textContent = `${stampedCount} / ${totalGames}`;
+            document.getElementById('stampProgressBar').style.width = `${percent}%`;
+            document.getElementById('trophyCountBadge').textContent = `${playerStats.unlockedPrizes.length}/${festivalPrizes.length}`;
+
+            // 根據集章數更新稱號
+            let rank = "見習遊客";
+            if (stampedCount >= 37) rank = "👑 煙火祭大霸主";
+            else if (stampedCount >= 25) rank = "🎆 祭典達人";
+            else if (stampedCount >= 12) rank = "🏮 夜市常客";
+            else if (stampedCount >= 3) rank = "🍡 逛街好手";
+            document.getElementById('playerRankBadge').textContent = rank;
+        }
+
+        // DOM 元素
+        const categoryTabsEl = document.getElementById('categoryTabs');
+        const gamesGridEl = document.getElementById('gamesGrid');
+        const emptyStateEl = document.getElementById('emptyState');
+        const searchInputEl = document.getElementById('searchInput');
+        const clearSearchBtnEl = document.getElementById('clearSearchBtn');
+        const currentCategoryTitleEl = document.getElementById('currentCategoryTitle');
+        const showingCountEl = document.getElementById('showingCount');
+        const totalCountEl = document.getElementById('totalCount');
+
+        // 初始化
+        function init() {
+            // 確保收藏清單只包含目前有效的遊戲檔案
+            favorites = favorites.filter(file => gamesData.some(g => g.file === file));
+            localStorage.setItem('festival_favorites', JSON.stringify(favorites));
+            totalCountEl.textContent = gamesData.length;
+            updateDashboardUI();
+            renderCategoryTabs();
+            renderGames();
+            initFireworks();
+        }
+
+        // 切換收藏狀態
+        function toggleFavorite(event, fileName) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            const index = favorites.indexOf(fileName);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(fileName);
+            }
+            localStorage.setItem('festival_favorites', JSON.stringify(favorites));
+            renderCategoryTabs();
+            renderGames();
+        }
+
+        // 渲染分類導覽列
+        function renderCategoryTabs() {
+            categoryTabsEl.innerHTML = categoriesConfig.map(cat => {
+                // 計算該分類數量
+                let count = 0;
+                if (cat.id === "全部") count = gamesData.length;
+                else if (cat.id === "我的最愛") count = gamesData.filter(g => favorites.includes(g.file)).length;
+                else count = gamesData.filter(g => g.category === cat.id).length;
+
+                const isActive = currentCategory === cat.id;
+                const activeClasses = isActive 
+                    ? `bg-gradient-to-r ${cat.color} text-white shadow-lg scale-105 font-bold` 
+                    : `bg-slate-800/70 hover:bg-slate-700/80 text-slate-300 font-medium`;
+
+                return `
+                    <button 
+                        onclick="selectCategory('${cat.id}')"
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-200 whitespace-nowrap cursor-pointer ${activeClasses}"
+                    >
+                        <span class="text-base">${cat.icon}</span>
+                        <span>${cat.label}</span>
+                        <span class="text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-black/25 text-white' : 'bg-slate-900/80 text-slate-400'}">
+                            ${count}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 選擇分類
+        function selectCategory(catId) {
+            currentCategory = catId;
+            renderCategoryTabs();
+            renderGames();
+        }
+
+        // 渲染遊戲卡片
+        function renderGames() {
+            // 過濾條件
+            const filtered = gamesData.filter(game => {
+                const matchesCategory = 
+                    currentCategory === "全部" ? true :
+                    currentCategory === "我的最愛" ? favorites.includes(game.file) :
+                    game.category === currentCategory;
+
+                const query = searchQuery.trim().toLowerCase();
+                const matchesSearch = !query || 
+                    game.title.toLowerCase().includes(query) || 
+                    game.desc.toLowerCase().includes(query) ||
+                    game.category.toLowerCase().includes(query);
+
+                return matchesCategory && matchesSearch;
+            });
+
+            // 更新標題與數量
+            const catObj = categoriesConfig.find(c => c.id === currentCategory);
+            currentCategoryTitleEl.innerHTML = `<span>${catObj ? catObj.icon : '🏮'}</span> ${catObj ? catObj.label : currentCategory}`;
+            showingCountEl.textContent = `顯示 ${filtered.length} 款遊戲`;
+
+            // 顯示或隱藏空狀態
+            if (filtered.length === 0) {
+                gamesGridEl.innerHTML = '';
+                emptyStateEl.classList.remove('hidden');
+                return;
+            } else {
+                emptyStateEl.classList.add('hidden');
+            }
+
+            // 生成卡片 HTML
+            gamesGridEl.innerHTML = filtered.map(game => {
+                const catConfig = categoriesConfig.find(c => c.id === game.category) || categoriesConfig[0];
+                const isFav = favorites.includes(game.file);
+                const record = playerStats.gameRecords[game.file] || { plays: 0, bestScore: 0, stamped: false };
+                // 確保 URL 編碼正確處理空白字元
+                const safeHref = encodeURI(game.file);
+
+                return `
+                    <a href="${safeHref}" onclick="openGamePlayer(event, '${game.file}')" class="game-card group relative flex flex-col justify-between bg-slate-800/75 hover:bg-slate-800/95 border ${record.stamped ? 'border-amber-500/50' : 'border-slate-700/80'} hover:border-amber-400 rounded-3xl p-5 overflow-hidden">
+                        <!-- 頂部裝飾光條 -->
+                        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${catConfig.color} opacity-80 group-hover:opacity-100 transition-opacity"></div>
+
+                        <!-- 已遊玩集章印記 -->
+                        ${record.stamped ? `
+                        <div class="stamp-mark absolute right-3 bottom-12 px-2 py-0.5 rounded-lg text-[10px] font-black tracking-widest pointer-events-none opacity-80 select-none">
+                            済・已集章
+                        </div>` : ''}
+
+                        <div>
+                            <!-- 分類標籤與收藏/刪除按鈕 -->
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${catConfig.badge}">
+                                    ${catConfig.icon} ${game.category}
+                                </span>
+                                <div class="flex items-center gap-1.5 z-10">
+                                    ${game.isCustom ? `
+                                    <button 
+                                        onclick="deleteCustomGame(event, '${game.file}')" 
+                                        title="移除此自訂攤位"
+                                        class="w-8 h-8 rounded-full bg-slate-900/70 hover:bg-rose-600/80 text-slate-400 hover:text-white flex items-center justify-center transition"
+                                    >
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>` : ''}
+                                    <button 
+                                        onclick="toggleFavorite(event, '${game.file}')" 
+                                        title="${isFav ? '取消收藏' : '加入最愛'}"
+                                        class="w-8 h-8 rounded-full bg-slate-900/70 hover:bg-slate-700 flex items-center justify-center transition transform active:scale-125"
+                                    >
+                                        <i class="${isFav ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-400 hover:text-rose-400'}"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 遊戲圖示與名稱 -->
+                            <div class="flex items-center gap-3.5 mb-3">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center text-3xl shadow-inner group-hover:scale-110 transition-transform">
+                                    ${game.emoji}
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-extrabold text-white group-hover:text-amber-300 transition-colors leading-snug">
+                                        ${game.title}
+                                    </h3>
+                                    ${record.bestScore > 0 ? `<div class="text-[11px] font-bold text-amber-400 mt-0.5">🏆 最高 ${record.bestScore.toLocaleString()} 分</div>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- 遊戲簡介 -->
+                            <p class="text-slate-400 text-sm line-clamp-2 leading-relaxed mb-5">
+                                ${game.desc}
+                            </p>
+                        </div>
+
+                        <!-- 底部開始遊玩按鈕提示 -->
+                        <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs font-bold">
+                            <span class="text-slate-400 truncate max-w-[60%]">
+                                ${record.plays > 0 ? `<span class="text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i>遊玩 ${record.plays} 次</span>` : `<span class="text-slate-500"><i class="fa-regular fa-star mr-1"></i>尚未探索</span>`}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-amber-400 group-hover:text-amber-300 group-hover:translate-x-1 transition-transform">
+                                <span>進入攤位</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </span>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+        // 開啟全螢幕遊戲播放器（方便隨時一鍵返回入口，並自動追蹤遊玩集章與分數）
+        const gamePlayerOverlay = document.getElementById('gamePlayerOverlay');
+        const gameIframe = document.getElementById('gameIframe');
+        let currentRandomFile = '';
+
+        // 搜尋與篩選事件監聽
+        searchInputEl.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            if (searchQuery.trim().length > 0) {
+                clearSearchBtnEl.classList.remove('hidden');
+            } else {
+                clearSearchBtnEl.classList.add('hidden');
+            }
+            renderGames();
+        });
+
+        clearSearchBtnEl.addEventListener('click', () => {
+            searchQuery = '';
+            searchInputEl.value = '';
+            clearSearchBtnEl.classList.add('hidden');
+            renderGames();
+        });
+
+        function resetFilters() {
+            currentCategory = "全部";
+            searchQuery = "";
+            searchInputEl.value = "";
+            clearSearchBtnEl.classList.add('hidden');
+            renderCategoryTabs();
+            renderGames();
+        }
+
+        // 隨機抽籤推薦遊戲
+        function pickRandomGame() {
+            if (gamesData.length === 0) return;
+            const randomGame = gamesData[Math.floor(Math.random() * gamesData.length)];
+            currentRandomFile = randomGame.file;
+
+            document.getElementById('randomGameEmoji').textContent = randomGame.emoji;
+            document.getElementById('randomGameTitle').textContent = randomGame.title;
+            document.getElementById('randomGameCategory').textContent = randomGame.category;
+            document.getElementById('randomGameDesc').textContent = randomGame.desc;
+            document.getElementById('randomGameLink').href = encodeURI(randomGame.file);
+
+            const modal = document.getElementById('randomModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRandomModal() {
+            const modal = document.getElementById('randomModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openRandomGameFromModal(event) {
+            event.preventDefault();
+            closeRandomModal();
+            if (currentRandomFile) {
+                openGamePlayer(null, currentRandomFile);
+            }
+        }
+
+        function openGamePlayer(event, fileName) {
+            if (event) event.preventDefault();
+            const game = gamesData.find(g => g.file === fileName);
+            const safeUrl = encodeURI(fileName);
+
+            activeGameFile = fileName;
+            gameStartTime = Date.now();
+
+            // 初始化該遊戲紀錄並蓋下攤位集章
+            if (!playerStats.gameRecords[fileName]) {
+                playerStats.gameRecords[fileName] = { plays: 0, bestScore: 0, stamped: false };
+            }
+            const isFirstStamp = !playerStats.gameRecords[fileName].stamped;
+            playerStats.gameRecords[fileName].plays += 1;
+            playerStats.gameRecords[fileName].stamped = true;
+
+            if (isFirstStamp) {
+                playerStats.coins += 50;
+                showRewardToast('💮', `蓋下「${game ? game.title : fileName}」攤位印章！`, '首次探索獎勵 +50 祭典金幣');
+            }
+            savePlayerStats();
+            renderGames();
+
+            document.getElementById('playerGameEmoji').textContent = game ? game.emoji : '🏮';
+            document.getElementById('playerGameTitle').textContent = game ? game.title : fileName;
+            document.getElementById('playerNewTabLink').href = safeUrl;
+            
+            gameIframe.src = safeUrl;
+            gamePlayerOverlay.classList.remove('hidden');
+            gamePlayerOverlay.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            // 啟動自動分數偵測器（嘗試讀取同源 iframe 內的分數數字）
+            startScoreWatcher();
+        }
+
+        function closeGamePlayer() {
+            // 結算本局遊玩時間獎勵
+            if (activeGameFile && gameStartTime > 0) {
+                const secondsPlayed = Math.floor((Date.now() - gameStartTime) / 1000);
+                if (secondsPlayed >= 5) {
+                    const timeBonus = Math.min(200, Math.floor(secondsPlayed / 5) * 10 + 20);
+                    playerStats.coins += timeBonus;
+                    savePlayerStats();
+                    showRewardToast('🪙', '攤位遊玩結算完成！', `獲得 ${timeBonus} 祭典金幣`);
+                }
+            }
+
+            stopScoreWatcher();
+            activeGameFile = null;
+            gamePlayerOverlay.classList.add('hidden');
+            gamePlayerOverlay.classList.remove('flex');
+            gameIframe.src = ''; // 清空以停止遊戲音效
+            document.body.style.overflow = '';
+            renderGames();
+        }
+
+        // 自動監聽子遊戲分數 (支援 postMessage 與同源 DOM 數字抓取)
+        window.addEventListener('message', (e) => {
+            if (e.data && typeof e.data === 'object' && activeGameFile) {
+                const score = Number(e.data.score || e.data.points || e.data.coins);
+                if (!isNaN(score) && score > 0) {
+                    recordGameScore(activeGameFile, score, true);
+                }
+            }
+        });
+
+        function startScoreWatcher() {
+            stopScoreWatcher();
+            scoreScanInterval = setInterval(() => {
+                if (!activeGameFile) return;
+                try {
+                    const doc = gameIframe.contentDocument || gameIframe.contentWindow?.document;
+                    if (!doc) return;
+                    // 尋找常見的分數元素 ID 或 class
+                    const scoreEl = doc.querySelector('#score, .score, #points, [data-score]');
+                    if (scoreEl) {
+                        const num = parseInt(scoreEl.textContent.replace(/[^\d]/g, ''), 10);
+                        if (!isNaN(num) && num > 0) {
+                            recordGameScore(activeGameFile, num, false);
+                        }
+                    }
+                } catch (err) {
+                    // 跨網域或載入中忽略
+                }
+            }, 2500);
+        }
+
+        function stopScoreWatcher() {
+            if (scoreScanInterval) {
+                clearInterval(scoreScanInterval);
+                scoreScanInterval = null;
+            }
+        }
+
+        // 紀錄遊戲分數並換算金幣
+        function recordGameScore(fileName, score, notifyAlways = false) {
+            if (!playerStats.gameRecords[fileName]) {
+                playerStats.gameRecords[fileName] = { plays: 1, bestScore: 0, stamped: true };
+            }
+            const rec = playerStats.gameRecords[fileName];
+            if (score > rec.bestScore) {
+                const diff = score - rec.bestScore;
+                rec.bestScore = score;
+                const earnedCoins = Math.max(10, Math.round(diff / 5));
+                playerStats.coins += earnedCoins;
+                playerStats.totalScore += diff;
+                savePlayerStats();
+                showRewardToast('🏆', `刷新最高分紀錄：${score.toLocaleString()}！`, `獎勵 +${earnedCoins} 祭典金幣`);
+            } else if (notifyAlways) {
+                const earnedCoins = Math.max(10, Math.round(score / 10));
+                playerStats.coins += earnedCoins;
+                savePlayerStats();
+                showRewardToast('🪙', `本局得分：${score.toLocaleString()}`, `獎勵 +${earnedCoins} 祭典金幣`);
+            }
+        }
+
+        // 手動登錄分數視窗控制
+        function openScoreRecordPrompt() {
+            document.getElementById('manualScoreInput').value = '';
+            document.getElementById('scoreInputModal').classList.remove('hidden');
+            document.getElementById('scoreInputModal').classList.add('flex');
+        }
+
+        function closeScoreRecordPrompt() {
+            document.getElementById('scoreInputModal').classList.add('hidden');
+            document.getElementById('scoreInputModal').classList.remove('flex');
+        }
+
+        function submitManualScore() {
+            const val = parseInt(document.getElementById('manualScoreInput').value, 10);
+            if (!isNaN(val) && val > 0 && activeGameFile) {
+                recordGameScore(activeGameFile, val, true);
+            }
+            closeScoreRecordPrompt();
+        }
+
+        // 新增與刪除自訂遊戲攤位功能
+        function openAddGameModal() {
+            document.getElementById('addGameForm').reset();
+            document.getElementById('newGameEmoji').value = '🏮';
+            document.getElementById('addGameModal').classList.remove('hidden');
+            document.getElementById('addGameModal').classList.add('flex');
+        }
+
+        function closeAddGameModal() {
+            document.getElementById('addGameModal').classList.add('hidden');
+            document.getElementById('addGameModal').classList.remove('flex');
+        }
+
+        function handleAddCustomGame(event) {
+            event.preventDefault();
+            let fileName = document.getElementById('newGameFile').value.trim();
+            if (!fileName.toLowerCase().endsWith('.html')) {
+                fileName += '.html';
+            }
+
+            if (gamesData.some(g => g.file === fileName)) {
+                showRewardToast('⚠️', '攤位已存在！', '這個檔案名稱已經在夜市清單中囉');
+                return;
+            }
+
+            const newGame = {
+                file: fileName,
+                title: document.getElementById('newGameTitle').value.trim(),
+                category: document.getElementById('newGameCategory').value,
+                emoji: document.getElementById('newGameEmoji').value.trim() || '🏮',
+                desc: document.getElementById('newGameDesc').value.trim() || '全新開張的祭典特別攤位，快來挑戰看看吧！',
+                isCustom: true
+            };
+
+            customGames.push(newGame);
+            localStorage.setItem('festival_custom_games', JSON.stringify(customGames));
+            gamesData = [...defaultGamesData, ...customGames];
+
+            totalCountEl.textContent = gamesData.length;
+            updateDashboardUI();
+            renderCategoryTabs();
+            renderGames();
+            closeAddGameModal();
+            showRewardToast('🎪', `新攤位「${newGame.title}」開張啦！`, '已自動加入集章冊與分類清單');
+        }
+
+        function deleteCustomGame(event, fileName) {
+            event.preventDefault();
+            event.stopPropagation();
+            customGames = customGames.filter(g => g.file !== fileName);
+            localStorage.setItem('festival_custom_games', JSON.stringify(customGames));
+            gamesData = [...defaultGamesData, ...customGames];
+
+            // 若該自訂攤位也在我的最愛中，同步移除並更新數字
+            favorites = favorites.filter(f => f !== fileName);
+            localStorage.setItem('festival_favorites', JSON.stringify(favorites));
+
+            totalCountEl.textContent = gamesData.length;
+            updateDashboardUI();
+            renderCategoryTabs();
+            renderGames();
+            showRewardToast('🗑️', '已移除自訂攤位', fileName);
+        }
+
+        // 戰利品展示櫃 & 兌換所 Modal 控制
+        function openTrophyModal() {
+            renderTrophyModal();
+            document.getElementById('trophyModal').classList.remove('hidden');
+            document.getElementById('trophyModal').classList.add('flex');
+        }
+
+        function closeTrophyModal() {
+            document.getElementById('trophyModal').classList.add('hidden');
+            document.getElementById('trophyModal').classList.remove('flex');
+        }
+
+        function switchTrophyTab(tab) {
+            const prizesTab = document.getElementById('prizesTabContent');
+            const recordsTab = document.getElementById('recordsTabContent');
+            const btnPrizes = document.getElementById('tabPrizesBtn');
+            const btnRecords = document.getElementById('tabRecordsBtn');
+
+            if (tab === 'prizes') {
+                prizesTab.classList.remove('hidden');
+                recordsTab.classList.add('hidden');
+                btnPrizes.className = "px-4 py-2.5 rounded-t-xl font-bold text-sm bg-amber-500 text-slate-950 transition cursor-pointer";
+                btnRecords.className = "px-4 py-2.5 rounded-t-xl font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer";
+            } else {
+                prizesTab.classList.add('hidden');
+                recordsTab.classList.remove('hidden');
+                btnRecords.className = "px-4 py-2.5 rounded-t-xl font-bold text-sm bg-amber-500 text-slate-950 transition cursor-pointer";
+                btnPrizes.className = "px-4 py-2.5 rounded-t-xl font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer";
+            }
+        }
+
+        function redeemPrize(prizeId) {
+            const prize = festivalPrizes.find(p => p.id === prizeId);
+            if (!prize || playerStats.unlockedPrizes.includes(prizeId)) return;
+
+            if (playerStats.coins >= prize.cost) {
+                playerStats.coins -= prize.cost;
+                playerStats.unlockedPrizes.push(prizeId);
+                savePlayerStats();
+                renderTrophyModal();
+                showRewardToast(prize.emoji, `成功兌換戰利品：${prize.name}！`, '已放入你的煙火祭展示櫃');
+            } else {
+                showRewardToast('⚠️', '祭典金幣不足喔！', `還需要 ${prize.cost - playerStats.coins} 金幣，快去玩攤位遊戲賺金幣吧！`);
+            }
+        }
+
+        function renderTrophyModal() {
+            updateDashboardUI();
+            document.getElementById('unlockedPrizesCount').textContent = playerStats.unlockedPrizes.length;
+            const stampedCount = Object.values(playerStats.gameRecords).filter(r => r.stamped).length;
+            document.getElementById('stampedStallsCount').textContent = stampedCount;
+
+            // 渲染 12 款戰利品卡片
+            const prizesContainer = document.getElementById('prizesTabContent');
+            prizesContainer.innerHTML = festivalPrizes.map(prize => {
+                const isUnlocked = playerStats.unlockedPrizes.includes(prize.id);
+                const canAfford = playerStats.coins >= prize.cost;
+
+                return `
+                    <div class="rounded-2xl p-4 border flex flex-col justify-between text-center transition ${isUnlocked ? 'bg-gradient-to-b from-amber-500/20 to-slate-800/90 border-amber-400 shadow-lg' : 'bg-slate-800/50 border-slate-700/80'}">
+                        <div>
+                            <div class="text-5xl my-2 ${isUnlocked ? 'animate-float' : 'grayscale opacity-40'}">${prize.emoji}</div>
+                            <h4 class="font-black text-sm ${isUnlocked ? 'text-amber-300' : 'text-slate-300'} mb-1">${prize.name}</h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-3">${prize.desc}</p>
+                        </div>
+                        ${isUnlocked ? `
+                            <div class="py-1.5 px-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black">
+                                ✨ 已收藏展示
+                            </div>
+                        ` : `
+                            <button onclick="redeemPrize('${prize.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-black transition cursor-pointer ${canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow' : 'bg-slate-700/70 text-slate-400'}">
+                                🪙 ${prize.cost} 兌換
+                            </button>
+                        `}
+                    </div>
+                `;
+            }).join('');
+
+            // 渲染 37 款攤位集章與最高分列表
+            const recordsContainer = document.getElementById('recordsTabContent');
+            recordsContainer.innerHTML = gamesData.map(game => {
+                const rec = playerStats.gameRecords[game.file] || { plays: 0, bestScore: 0, stamped: false };
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-800/60 border ${rec.stamped ? 'border-amber-500/40' : 'border-slate-700/50'}">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${game.emoji}</span>
+                            <div>
+                                <div class="font-bold text-sm text-white flex items-center gap-2">
+                                    <span>${game.title}</span>
+                                    ${rec.stamped ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">已集章</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-400">未探索</span>'}
+                                </div>
+                                <div class="text-xs text-slate-400">${game.category} ・ 遊玩 ${rec.plays} 次</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] text-slate-400">最高紀錄</div>
+                            <div class="font-black text-amber-400 text-sm">${rec.bestScore > 0 ? rec.bestScore.toLocaleString() + ' 分' : '-'}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 背景柔和煙火特效 Canvas
+        function initFireworks() {
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const colors = ['#fbbf24', '#f43f5e', '#38bdf8', '#a855f7', '#34d399'];
+
+            class Particle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.color = color;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 3 + 1;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.015 + 0.01;
+                }
+                update() {
+                    this.vx *= 0.96;
+                    this.vy *= 0.96;
+                    this.vy += 0.03; // 微弱重力
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha -= this.decay;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, this.alpha);
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function spawnFirework() {
+                const x = Math.random() * width * 0.8 + width * 0.1;
+                const y = Math.random() * height * 0.4 + height * 0.05;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < 36; i++) {
+                    particles.push(new Particle(x, y, color));
+                }
+            }
+
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    spawnFirework();
+                }
+            }, 2600);
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    particles[i].update();
+                    particles[i].draw();
+                    if (particles[i].alpha <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // 啟動應用程式
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夏祭り花火大会 - 日本夏日煙花季猜謎</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入和風字體 Noto Serif TC 與 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        indigoNight: '#090d16',
+                        deepIndigo: '#131b2e',
+                        vermilion: '#e63946',
+                        festivalGold: '#ffb703',
+                        sakuraPink: '#ff8fa3',
+                        washiPaper: '#fdf8f5',
+                    },
+                    animation: {
+                        'sway': 'sway 3s ease-in-out infinite',
+                        'sway-delayed': 'sway 3.5s ease-in-out 1.5s infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                    },
+                    keyframes: {
+                        sway: {
+                            '0%, 100%': { transform: 'rotate(-6deg)' },
+                            '50%': { transform: 'rotate(6deg)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(255, 183, 3, 0.5)' },
+                            '50%': { boxShadow: '0 0 28px rgba(255, 183, 3, 0.9)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂和風背景與裝飾樣式 */
+        body {
+            background: radial-gradient(circle at 50% 100%, #1a2642 0%, #0d1324 55%, #060911 100%);
+            color: #fdf8f5;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 畫布全螢幕覆蓋於背景層 */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: auto; /* 允許點擊夜空施放煙花 */
+        }
+
+        /* 和紙質感半透明卡片 */
+        .washi-card {
+            background: rgba(19, 27, 46, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 183, 3, 0.35);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 183, 3, 0.08);
+        }
+
+        /* 和風選項按鈕特效 */
+        .option-btn {
+            background: linear-gradient(145deg, rgba(30, 41, 69, 0.9), rgba(20, 28, 48, 0.95));
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #ffb703;
+            background: linear-gradient(145deg, rgba(45, 58, 92, 0.95), rgba(28, 38, 64, 0.98));
+            box-shadow: 0 6px 18px rgba(255, 183, 3, 0.25);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        /* 答對與答錯狀態 */
+        .option-correct {
+            background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%) !important;
+            border-color: #52b788 !important;
+            box-shadow: 0 0 20px rgba(82, 183, 136, 0.5) !important;
+        }
+
+        .option-wrong {
+            background: linear-gradient(135deg, #590d22 0%, #800f2f 100%) !important;
+            border-color: #ff4d6d !important;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4) !important;
+        }
+
+        /* 朱紅祭典主按鈕 */
+        .festival-btn {
+            background: linear-gradient(135deg, #e63946 0%, #c1121f 100%);
+            border: 2px solid #ffb703;
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .festival-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(230, 57, 70, 0.7), 0 0 15px rgba(255, 183, 3, 0.6);
+        }
+
+        .festival-btn:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        /* 日式青海波紋路裝飾條 */
+        .seigaiha-border {
+            background-image: radial-gradient(circle at 100% 150%, transparent 24%, rgba(255,183,3,0.15) 25%, rgba(255,183,3,0.15) 28%, transparent 29%, transparent 36%, rgba(255,183,3,0.15) 36%, rgba(255,183,3,0.15) 40%, transparent 40%, transparent),
+            radial-gradient(circle at 0 150%, transparent 24%, rgba(255,183,3,0.15) 25%, rgba(255,183,3,0.15) 28%, transparent 29%, transparent 36%, rgba(255,183,3,0.15) 36%, rgba(255,183,3,0.15) 40%, transparent 40%, transparent),
+            radial-gradient(circle at 50% 100%, rgba(255,183,3,0.15) 10%, transparent 11%, transparent 23%, rgba(255,183,3,0.15) 24%, rgba(255,183,3,0.15) 30%, transparent 31%, transparent 43%, rgba(255,183,3,0.15) 44%, rgba(255,183,3,0.15) 50%, transparent 51%, transparent 63%, rgba(255,183,3,0.15) 64%, rgba(255,183,3,0.15) 71%, transparent 71%, transparent);
+            background-size: 40px 20px;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffb703;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between font-sans relative">
+
+    <!-- 背景夜空煙花 Canvas -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- 頂部祭典燈籠與音效控制列 -->
+    <header class="relative z-10 w-full flex justify-between items-start px-4 sm:px-8 pt-2 pointer-events-none">
+        <!-- 左側懸掛燈籠 SVG -->
+        <div class="flex space-x-2 sm:space-x-4 pointer-events-auto">
+            <div class="animate-sway origin-top flex flex-col items-center">
+                <div class="w-0.5 h-4 bg-amber-300/60"></div>
+                <svg class="w-10 h-14 sm:w-12 sm:h-16 drop-shadow-[0_0_12px_rgba(230,57,70,0.8)]" viewBox="0 0 60 85">
+                    <rect x="20" y="2" width="20" height="6" rx="2" fill="#1f2937" stroke="#ffb703" stroke-width="1.5"/>
+                    <ellipse cx="30" cy="42" rx="22" ry="32" fill="url(#lanternGrad)" stroke="#ffb703" stroke-width="1.5"/>
+                    <path d="M12 28 Q30 33 48 28 M9 42 Q30 47 51 42 M12 56 Q30 61 48 56" stroke="#9b1c1c" stroke-width="1.5" fill="none"/>
+                    <text x="30" y="47" font-family="Noto Serif TC" font-size="16" font-weight="bold" fill="#fef08a" text-anchor="middle">祭</text>
+                    <rect x="20" y="74" width="20" height="6" rx="2" fill="#1f2937" stroke="#ffb703" stroke-width="1.5"/>
+                    <defs>
+                        <radialGradient id="lanternGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ff758f"/>
+                            <stop offset="60%" stop-color="#e63946"/>
+                            <stop offset="100%" stop-color="#800f2f"/>
+                        </radialGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div class="animate-sway-delayed origin-top hidden sm:flex flex-col items-center">
+                <div class="w-0.5 h-6 bg-amber-300/60"></div>
+                <svg class="w-11 h-15 drop-shadow-[0_0_12px_rgba(255,183,3,0.7)]" viewBox="0 0 60 85">
+                    <rect x="20" y="2" width="20" height="6" rx="2" fill="#1f2937" stroke="#ffb703" stroke-width="1.5"/>
+                    <ellipse cx="30" cy="42" rx="22" ry="32" fill="url(#lanternGold)" stroke="#e63946" stroke-width="1.5"/>
+                    <path d="M12 28 Q30 33 48 28 M9 42 Q30 47 51 42 M12 56 Q30 61 48 56" stroke="#b45309" stroke-width="1.5" fill="none"/>
+                    <text x="30" y="47" font-family="Noto Serif TC" font-size="15" font-weight="bold" fill="#7f1d1d" text-anchor="middle">花火</text>
+                    <rect x="20" y="74" width="20" height="6" rx="2" fill="#1f2937" stroke="#ffb703" stroke-width="1.5"/>
+                    <defs>
+                        <radialGradient id="lanternGold" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="70%" stop-color="#ffb703"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </radialGradient>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 右側互動提示與音效開關 -->
+        <div class="flex items-center space-x-2 sm:space-x-3 pt-3 pointer-events-auto">
+            <span class="hidden md:inline-block text-xs text-amber-200/80 bg-slate-900/60 px-3 py-1.5 rounded-full border border-amber-400/30">
+                ✨ 點擊夜空可隨時施放煙花
+            </span>
+            <button id="soundToggleBtn" aria-label="切換音效" class="flex items-center space-x-1.5 bg-slate-900/80 hover:bg-slate-800 text-amber-300 border border-amber-400/50 px-3.5 py-2 rounded-full shadow-lg transition transform active:scale-95">
+                <span id="soundIcon" class="text-lg">🔊</span>
+                <span id="soundLabel" class="text-xs sm:text-sm font-medium">音效開啟</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要遊戲容器 -->
+    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-4 sm:py-6 pointer-events-none">
+        <div class="w-full max-w-2xl pointer-events-auto">
+
+            <!-- 1. 開始畫面 (Start Screen) -->
+            <section id="startScreen" class="washi-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden transition-all duration-500">
+                <!-- 頂部青海波裝飾 -->
+                <div class="absolute top-0 left-0 right-0 h-5 seigaiha-border opacity-70"></div>
+
+                <!-- 團扇與煙花 SVG 徽章 -->
+                <div class="mx-auto w-24 h-24 sm:w-28 sm:h-28 mb-4 animate-float flex items-center justify-center relative">
+                    <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_15px_rgba(255,183,3,0.6)]">
+                        <!-- 團扇柄 -->
+                        <rect x="56" y="82" width="8" height="32" rx="4" fill="#d97706"/>
+                        <!-- 團扇面 -->
+                        <circle cx="60" cy="50" r="42" fill="#1e293b" stroke="#ffb703" stroke-width="3"/>
+                        <circle cx="60" cy="50" r="36" fill="none" stroke="#ff8fa3" stroke-width="1" stroke-dasharray="4 3"/>
+                        <!-- 扇面上的花火圖騰 -->
+                        <g stroke="#ffb703" stroke-width="2" stroke-linecap="round">
+                            <line x1="60" y1="22" x2="60" y2="34"/>
+                            <line x1="60" y1="66" x2="60" y2="78"/>
+                            <line x1="32" y1="50" x2="44" y2="50"/>
+                            <line x1="76" y1="50" x2="88" y2="50"/>
+                            <line x1="40" y1="30" x2="49" y2="39"/>
+                            <line x1="71" y1="61" x2="80" y2="70"/>
+                            <line x1="80" y1="30" x2="71" y2="39"/>
+                            <line x1="49" y1="61" x2="40" y2="70"/>
+                        </g>
+                        <circle cx="60" cy="50" r="6" fill="#e63946"/>
+                        <circle cx="60" cy="50" r="2.5" fill="#fef08a"/>
+                    </svg>
+                </div>
+
+                <div class="inline-block px-3 py-1 rounded-full bg-vermilion/20 border border-vermilion/50 text-sakuraPink text-xs sm:text-sm font-medium tracking-widest mb-2">
+                    日本の夏・風物詩
+                </div>
+                
+                <h1 class="font-serif text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-rose-300 tracking-wider mb-3 drop-shadow">
+                    夏祭り花火大会
+                </h1>
+                <h2 class="font-serif text-lg sm:text-xl text-amber-100/90 font-semibold mb-5">
+                    — 日本夏日煙花季・趣味猜謎 —
+                </h2>
+
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-8">
+                    換上浴衣、提著燈籠，漫步在璀璨的日本夏日夜空下！<br class="hidden sm:inline">
+                    挑戰 <span class="text-festivalGold font-bold">10 道</span> 關於傳統煙花工藝、祭典美食與夏日習俗的問答。<br>
+                    每答對一題，夜空都將為您綻放一朵專屬的華麗花火！
+                </p>
+
+                <!-- 祭典元素小圖示列 -->
+                <div class="flex justify-center space-x-6 sm:space-x-10 mb-8 text-xs sm:text-sm text-amber-200/80">
+                    <div class="flex flex-col items-center">
+                        <span class="text-2xl mb-1">🎆</span>
+                        <span>江戶花火</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-2xl mb-1">🍧</span>
+                        <span>屋台美食</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-2xl mb-1">👘</span>
+                        <span>浴衣祭典</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-2xl mb-1">🏮</span>
+                        <span>金魚風鈴</span>
+                    </div>
+                </div>
+
+                <button id="startBtn" class="festival-btn text-white font-serif font-bold text-lg sm:text-xl px-10 py-4 rounded-full tracking-widest animate-pulse-glow cursor-pointer">
+                    🏮 開始祭典 🏮
+                </button>
+            </section>
+
+            <!-- 2. 遊戲進行畫面 (Quiz Screen) -->
+            <section id="quizScreen" class="hidden washi-card rounded-3xl p-5 sm:p-8 relative overflow-hidden transition-all duration-300">
+                <!-- 頂部狀態列：題數、Combo、分數 -->
+                <div class="flex flex-wrap justify-between items-center gap-2 pb-4 mb-5 border-b border-amber-400/25">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-vermilion text-white font-serif font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow">
+                            第 <span id="currentQuestionNum">1</span> / 10 題
+                        </span>
+                        <span id="categoryBadge" class="text-xs text-sakuraPink bg-rose-950/60 border border-rose-400/30 px-2.5 py-1 rounded-full">
+                            花火文化
+                        </span>
+                    </div>
+
+                    <div class="flex items-center space-x-3 sm:space-x-4">
+                        <!-- Combo 顯示 -->
+                        <div id="comboBadge" class="opacity-0 transition-opacity duration-300 flex items-center space-x-1 bg-amber-500/20 border border-amber-400 px-2.5 py-1 rounded-full">
+                            <span class="text-sm">🔥</span>
+                            <span class="text-xs sm:text-sm font-bold text-festivalGold"><span id="comboCount">0</span> 連擊!</span>
+                        </div>
+
+                        <!-- 得分顯示 -->
+                        <div class="flex items-center space-x-1.5 bg-slate-900/70 border border-amber-400/40 px-3.5 py-1 rounded-full">
+                            <span class="text-amber-300 text-xs sm:text-sm">得分</span>
+                            <span id="scoreDisplay" class="font-serif font-bold text-lg sm:text-xl text-festivalGold">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 題目進度條 -->
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-6">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-vermilion via-festivalGold to-sakuraPink transition-all duration-500" style="width: 10%;"></div>
+                </div>
+
+                <!-- 題目文字區 -->
+                <div class="mb-6">
+                    <h3 id="questionText" class="font-serif text-lg sm:text-2xl font-bold text-white leading-snug">
+                        題目載入中...
+                    </h3>
+                </div>
+
+                <!-- 四個選項按鈕區 -->
+                <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6">
+                    <!-- 由 JavaScript 動態生成按鈕 -->
+                </div>
+
+                <!-- 回答後的冷知識解析回饋區 -->
+                <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 bg-slate-900/90 border border-amber-400/40 transition-all duration-300">
+                    <div class="flex items-start space-x-3">
+                        <div id="feedbackIcon" class="text-2xl sm:text-3xl mt-0.5">🎆</div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between mb-1">
+                                <h4 id="feedbackTitle" class="font-serif font-bold text-base sm:text-lg text-festivalGold">
+                                    答對了！玉屋～！
+                                </h4>
+                                <span id="pointsEarnedBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                    +100 分
+                                </span>
+                            </div>
+                            <p id="triviaText" class="text-slate-200 text-xs sm:text-sm leading-relaxed">
+                                這裡會顯示有趣的日本花火與祭典冷知識解析。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex justify-end">
+                        <button id="nextBtn" class="festival-btn text-white font-serif font-bold text-sm sm:text-base px-6 py-2.5 rounded-full cursor-pointer">
+                            下一題 ➔
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 結算畫面 (Result Screen) -->
+            <section id="resultScreen" class="hidden washi-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-5 seigaiha-border opacity-70"></div>
+
+                <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-festivalGold text-xs sm:text-sm font-bold tracking-widest mb-3">
+                    祭典圓滿落幕
+                </div>
+
+                <!-- 稱號徽章 -->
+                <div id="rankEmoji" class="text-5xl sm:text-6xl mb-2 animate-float">👑</div>
+                <p class="text-slate-300 text-xs sm:text-sm mb-1">獲得和風稱號</p>
+                <h2 id="rankTitle" class="font-serif text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-rose-300 mb-4">
+                    江戶傳奇花火師
+                </h2>
+
+                <!-- 數據統計卡片 -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-4 max-w-md mx-auto bg-slate-900/75 border border-amber-400/30 rounded-2xl p-4 mb-5">
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1">最終總分</div>
+                        <div id="finalScore" class="font-serif font-bold text-xl sm:text-2xl text-festivalGold">0</div>
+                    </div>
+                    <div class="border-x border-slate-700">
+                        <div class="text-xs text-slate-400 mb-1">答對題數</div>
+                        <div class="font-serif font-bold text-xl sm:text-2xl text-emerald-400"><span id="correctCount">0</span> / 10</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1">最高連擊</div>
+                        <div class="font-serif font-bold text-xl sm:text-2xl text-sakuraPink"><span id="maxComboDisplay">0</span> 🔥</div>
+                    </div>
+                </div>
+
+                <p id="rankComment" class="text-slate-200 text-sm sm:text-base max-w-lg mx-auto leading-relaxed mb-7">
+                    評語載入中...
+                </p>
+
+                <!-- 互動按鈕群：終極壓軸煙花秀 & 重新遊玩 -->
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
+                    <button id="finaleBtn" class="w-full sm:w-auto bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-serif font-black text-base sm:text-lg px-7 py-3.5 rounded-full shadow-[0_0_25px_rgba(255,183,3,0.7)] transition transform hover:scale-105 active:scale-95 cursor-pointer">
+                        🎆 施放終極壓軸大煙花秀
+                    </button>
+                    <button id="restartBtn" class="w-full sm:w-auto bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-400/50 font-serif font-bold text-base px-7 py-3.5 rounded-full transition transform hover:scale-105 active:scale-95 cursor-pointer">
+                        🔄 再次挑戰祭典
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- 底部剪影裝飾（和風屋台、鳥居與人群剪影氛圍） -->
+    <footer class="relative z-10 w-full pointer-events-none select-none overflow-hidden">
+        <!-- 撈金魚水波與剪影裝飾條 -->
+        <div class="w-full h-12 sm:h-16 flex items-end justify-between px-4 sm:px-12 opacity-80">
+            <!-- 左側小鳥居剪影 -->
+            <svg class="w-16 h-14 sm:w-20 sm:h-16 text-slate-950 fill-current drop-shadow-[0_-2px_6px_rgba(230,57,70,0.4)]" viewBox="0 0 100 80">
+                <path d="M5 12 Q50 22 95 12 L92 19 Q50 28 8 19 Z" fill="#800f2f"/>
+                <rect x="15" y="26" width="70" height="5" fill="#800f2f"/>
+                <rect x="24" y="18" width="7" height="62" fill="#590d22"/>
+                <rect x="69" y="18" width="7" height="62" fill="#590d22"/>
+                <rect x="47" y="18" width="6" height="10" fill="#590d22"/>
+            </svg>
+
+            <!-- 中央版權與提示 -->
+            <div class="pb-2 text-center">
+                <p class="text-[11px] sm:text-xs text-amber-200/60 tracking-wider">
+                    點擊夜空任意處可施放煙花 ・ 佩戴耳機體驗更佳
+                </p>
+            </div>
+
+            <!-- 右側和風金魚裝飾 -->
+            <svg class="w-16 h-12 sm:w-20 sm:h-14 animate-float" viewBox="0 0 100 70">
+                <path d="M35 35 C45 20, 65 20, 75 35 C65 50, 45 50, 35 35 Z" fill="#e63946" opacity="0.85"/>
+                <path d="M35 35 C22 20, 12 25, 18 35 C12 45, 22 50, 35 35 Z" fill="#ff8fa3" opacity="0.85"/>
+                <circle cx="65" cy="32" r="2.5" fill="#fff"/>
+                <circle cx="65.5" cy="32" r="1.2" fill="#000"/>
+                <path d="M20 55 Q40 48 60 55 T95 55" stroke="#38bdf8" stroke-width="1.5" fill="none" opacity="0.4"/>
+            </svg>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. Web Audio API 煙花與祭典音效合成引擎 (無需外部音檔)
+         * ============================================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.isMuted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                return this.isMuted;
+            }
+
+            // 煙花升空哨音 (Whistle / Whoosh)
+            playLaunch() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(280, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.55);
+
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.55);
+            }
+
+            // 煙花綻放低音爆炸與火花劈啪聲 (Explosion + Crackle)
+            playExplosion(isGrand = false) {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const duration = isGrand ? 1.8 : 1.1;
+
+                // 產生白噪音緩衝區
+                const bufferSize = this.ctx.sampleRate * duration;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                // 低通濾波器模擬遠處煙花轟鳴聲
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(isGrand ? 420 : 320, now);
+                filter.frequency.exponentialRampToValueAtTime(45, now + duration);
+
+                const gain = this.ctx.createGain();
+                const peakGain = isGrand ? 0.35 : 0.18;
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(peakGain, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                noise.start(now);
+                noise.stop(now + duration);
+            }
+
+            // 答對題目和風清脆鐘聲/風鈴音效
+            playCorrect() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                // 日本五聲音階 (D, E, G, A, B) 營造和風感
+                const notes = [587.33, 783.99, 987.77, 1174.66]; 
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+                    gain.gain.setValueAtTime(0.12, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.45);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.45);
+                });
+            }
+
+            // 答錯題目低沉太鼓聲
+            playWrong() {
+                if (this.isMuted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(65, now + 0.35);
+
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /**
+         * ============================================================================
+         * 2. Canvas 動態夜空煙花粒子特效系統
+         * ============================================================================
+         */
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let cw = window.innerWidth;
+        let ch = window.innerHeight;
+        canvas.width = cw;
+        canvas.height = ch;
+
+        window.addEventListener('resize', () => {
+            cw = window.innerWidth;
+            ch = window.innerHeight;
+            canvas.width = cw;
+            canvas.height = ch;
+        });
+
+        // 夜空背景微閃星星
+        const stars = Array.from({ length: 75 }, () => ({
+            x: Math.random() * cw,
+            y: Math.random() * ch * 0.85,
+            radius: Math.random() * 1.4 + 0.3,
+            alpha: Math.random(),
+            delta: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1)
+        }));
+
+        const fireworks = [];
+        const particles = [];
+
+        // 和風色彩組合
+        const FESTIVAL_PALETTES = [
+            ['#ffb703', '#fb8500', '#fef08a'], // 金黃江戶光
+            ['#e63946', '#ff8fa3', '#fff0f3'], // 朱紅櫻花粉
+            ['#38bdf8', '#818cf8', '#e0f2fe'], // 琉璃靛藍光
+            ['#34d399', '#a7f3d0', '#fef08a'], // 翡翠抹茶金
+            ['#f472b6', '#c084fc', '#fde047']  // 紫藤花見彩
+        ];
+
+        class Firework {
+            constructor(sx, sy, tx, ty, isSpecial = false, fireworkType = 'chrysanthemum') {
+                this.x = sx;
+                this.y = sy;
+                this.sx = sx;
+                this.sy = sy;
+                this.tx = tx;
+                this.ty = ty;
+                this.distanceToTarget = Math.hypot(tx - sx, ty - sy);
+                this.distanceTraveled = 0;
+                this.coordinates = [];
+                this.coordinateCount = 4;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = Math.atan2(ty - sy, tx - sx);
+                this.speed = isSpecial ? 9 : 6.5;
+                this.acceleration = 1.03;
+                this.brightness = Math.random() * 20 + 60;
+                this.isSpecial = isSpecial;
+                this.fireworkType = fireworkType; // 'chrysanthemum'(菊), 'peony'(牡丹), 'willow'(柳), 'sakura'(櫻花)
+                this.palette = FESTIVAL_PALETTES[Math.floor(Math.random() * FESTIVAL_PALETTES.length)];
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+
+                this.speed *= this.acceleration;
+                const vx = Math.cos(this.angle) * this.speed;
+                const vy = Math.sin(this.angle) * this.speed;
+                this.distanceTraveled = Math.hypot(this.x + vx - this.sx, this.y + vy - this.sy);
+
+                if (this.distanceTraveled >= this.distanceToTarget) {
+                    createParticles(this.tx, this.ty, this.palette, this.isSpecial, this.fireworkType);
+                    sound.playExplosion(this.isSpecial);
+                    fireworks.splice(index, 1);
+                } else {
+                    this.x += vx;
+                    this.y += vy;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = this.isSpecial ? '#fef08a' : this.palette[0];
+                ctx.lineWidth = this.isSpecial ? 3 : 2;
+                ctx.stroke();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color, isSpecial, type, customAngle = null, customSpeed = null) {
+                this.x = x;
+                this.y = y;
+                this.coordinates = [];
+                this.coordinateCount = type === 'willow' ? 8 : 5;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = customAngle !== null ? customAngle : Math.random() * Math.PI * 2;
+                const maxSpeed = isSpecial ? 11 : 7;
+                this.speed = customSpeed !== null ? customSpeed : (Math.random() * maxSpeed + 1.5);
+                this.friction = type === 'willow' ? 0.93 : 0.95;
+                this.gravity = type === 'willow' ? 0.14 : 0.09;
+                this.color = color;
+                this.alpha = 1;
+                this.decay = type === 'willow' ? (Math.random() * 0.012 + 0.008) : (Math.random() * 0.018 + 0.012);
+                this.type = type;
+                this.isSpecial = isSpecial;
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                this.alpha -= this.decay;
+
+                if (this.alpha <= this.decay) {
+                    particles.splice(index, 1);
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = this.isSpecial ? 2.5 : 1.8;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function createParticles(x, y, palette, isSpecial, type) {
+            const count = isSpecial ? 130 : 65;
+
+            if (type === 'sakura') {
+                // 櫻花五瓣造型煙花
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count;
+                    const petalShape = 1 + 0.35 * Math.cos(5 * angle);
+                    const speed = (isSpecial ? 7.5 : 5.5) * petalShape;
+                    const color = i % 2 === 0 ? '#ff8fa3' : '#fff0f3';
+                    particles.push(new Particle(x, y, color, isSpecial, 'peony', angle, speed));
+                }
+            } else if (type === 'chrysanthemum') {
+                // 雙層同心圓「菊」煙花
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count;
+                    const speed = isSpecial ? 8.5 : 6;
+                    const color = palette[0];
+                    particles.push(new Particle(x, y, color, isSpecial, 'chrysanthemum', angle, speed));
+                }
+                for (let i = 0; i < count / 2; i++) {
+                    const angle = (Math.PI * 2 * i) / (count / 2);
+                    const speed = isSpecial ? 4.5 : 3.2;
+                    const color = palette[1];
+                    particles.push(new Particle(x, y, color, isSpecial, 'peony', angle, speed));
+                }
+            } else {
+                // 牡丹或垂柳煙花
+                for (let i = 0; i < count; i++) {
+                    const color = palette[Math.floor(Math.random() * palette.length)];
+                    particles.push(new Particle(x, y, color, isSpecial, type));
+                }
+            }
+        }
+
+        // 施放單發煙花輔助函式
+        function launchFirework(targetX = null, targetY = null, isSpecial = false, type = null) {
+            const startX = cw * (0.2 + Math.random() * 0.6);
+            const startY = ch;
+            const tx = targetX !== null ? targetX : cw * (0.15 + Math.random() * 0.7);
+            const ty = targetY !== null ? targetY : ch * (0.12 + Math.random() * 0.38);
+            const types = ['chrysanthemum', 'peony', 'willow', 'sakura'];
+            const chosenType = type || types[Math.floor(Math.random() * types.length)];
+
+            fireworks.push(new Firework(startX, startY, tx, ty, isSpecial, chosenType));
+            if (isSpecial) {
+                sound.playLaunch();
+            }
+        }
+
+        // 答對題目時的專屬慶祝連發煙花
+        function triggerCorrectCelebration(combo) {
+            const burstCount = Math.min(2 + Math.floor(combo / 2), 5);
+            for (let i = 0; i < burstCount; i++) {
+                setTimeout(() => {
+                    const tx = cw * (0.2 + (i + 0.5) * (0.6 / burstCount));
+                    const ty = ch * (0.18 + Math.random() * 0.22);
+                    const type = i % 2 === 0 ? 'chrysanthemum' : 'sakura';
+                    launchFirework(tx, ty, true, type);
+                }, i * 220);
+            }
+        }
+
+        // 終極壓軸大煙花秀 (Grand Finale)
+        let isFinaleRunning = false;
+        function triggerGrandFinale() {
+            if (isFinaleRunning) return;
+            isFinaleRunning = true;
+            const totalWaves = 18;
+            for (let i = 0; i < totalWaves; i++) {
+                setTimeout(() => {
+                    const tx = cw * (0.12 + Math.random() * 0.76);
+                    const ty = ch * (0.12 + Math.random() * 0.38);
+                    const types = ['chrysanthemum', 'sakura', 'willow', 'peony'];
+                    const type = types[i % types.length];
+                    launchFirework(tx, ty, true, type);
+
+                    if (i === totalWaves - 1) {
+                        // 最後三發齊放壓軸
+                        setTimeout(() => {
+                            launchFirework(cw * 0.25, ch * 0.22, true, 'chrysanthemum');
+                            launchFirework(cw * 0.50, ch * 0.16, true, 'sakura');
+                            launchFirework(cw * 0.75, ch * 0.22, true, 'willow');
+                            isFinaleRunning = false;
+                        }, 350);
+                    }
+                }, i * 260);
+            }
+        }
+
+        // 點擊夜空任意處手動施放煙花
+        canvas.addEventListener('click', (e) => {
+            sound.init();
+            launchFirework(e.clientX, e.clientY, true);
+        });
+
+        // 主動畫迴圈
+        let autoLaunchTimer = 0;
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+
+            // 使用半透明深靛藍覆蓋產生煙花尾跡殘影
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(9, 13, 22, 0.22)';
+            ctx.fillRect(0, 0, cw, ch);
+
+            // 繪製閃爍星空
+            stars.forEach(star => {
+                star.alpha += star.delta;
+                if (star.alpha <= 0.1 || star.alpha >= 0.95) star.delta *= -1;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(254, 240, 138, ${star.alpha})`;
+                ctx.fill();
+            });
+
+            // 煙花採用 lighter 混合模式讓光暈疊加更璀璨
+            ctx.globalCompositeOperation = 'lighter';
+
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                fireworks[i].draw();
+                fireworks[i].update(i);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].draw();
+                particles[i].update(i);
+            }
+
+            // 背景自動定時施放氣氛煙花
+            autoLaunchTimer++;
+            if (autoLaunchTimer >= 95) {
+                launchFirework(null, null, false);
+                autoLaunchTimer = 0;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 3. 日本夏日煙花與祭典題庫 (共 10 題精選文化問答)
+         * ============================================================================
+         */
+        const QUIZ_QUESTIONS = [
+            {
+                category: "江戶花火歷史",
+                question: "在日本花火大會上，觀眾常會大喊「玉屋～！（Tamaya）」「鍵屋～！（Kagiya）」，這兩個詞原本指的是什麼？",
+                options: [
+                    "江戶時代兩大知名煙花老舖的名號",
+                    "煙花升空與爆炸時發出的擬聲詞",
+                    "古代祈求晴天的兩位祭典神明",
+                    "製作煙花火藥的兩種核心礦物"
+                ],
+                answer: 0,
+                trivia: "江戶時代（17世紀）兩國川開花火大會時，最負盛名的煙花製造商就是「鍵屋」與從鍵屋分家出來的「玉屋」。兩家常在河岸兩側競賽施放煙花，觀眾便會大喊店號為喜愛的一方喝采！"
+            },
+            {
+                category: "傳統煙花工藝",
+                question: "日本傳統圓形煙花「割物」中，火花從中心筆直放射、拖著長長光尾宛如花瓣盛開的煙花種類稱為什麼？",
+                options: [
+                    "菊（Kiku）",
+                    "牡丹（Botan）",
+                    "蜂（Hachi）",
+                    "千輪（Senrin）"
+                ],
+                answer: 0,
+                trivia: "「菊」的星火（火藥球）在向外飛散時會留下明亮的光之尾跡，就像日本皇室徽章的菊花花瓣；而「牡丹」則是星火本身發光但不留尾跡，呈現點狀綻放，兩者是日本花火最經典的雙壁！"
+            },
+            {
+                category: "花火尺玉奧秘",
+                question: "日本花火大會壓軸常出現震撼全場的「尺玉（一尺玉）」，直徑約 30 公分的煙花彈在空中綻放時，花朵直徑可達多少公尺？",
+                options: [
+                    "約 300 公尺",
+                    "約 50 公尺",
+                    "約 100 公尺",
+                    "約 800 公尺"
+                ],
+                answer: 0,
+                trivia: "一尺玉（10號玉）升空高度約 330 公尺，綻放直徑高達約 300 公尺，幾乎等同於東京鐵塔的高度！而世界紀錄最大的「四尺玉」直徑更可達 800 公尺。"
+            },
+            {
+                category: "屋台祭典美食",
+                question: "在夏日祭典的屋台（攤販）買刨冰（かき氷）時，常看到草莓、哈密瓜、檸檬等不同顏色糖漿，其實它們的基底味道大多是什麼？",
+                options: [
+                    "味道完全一樣，只是色素與香料不同",
+                    "分別用新鮮水果現榨熬煮而成",
+                    "由不同產地的蜂蜜發酵製成",
+                    "用日本清酒搭配果汁調製"
+                ],
+                answer: 0,
+                trivia: "日本祭典屋台的傳統刨冰糖漿，其實基底都是相同的砂糖水，只是加入了不同的食用色素與微量香料！人類大腦會因為視覺顏色與氣味產生「味覺錯覺」，讓你覺得草莓和哈密瓜吃起來不一樣喔！"
+            },
+            {
+                category: "浴衣穿著禮儀",
+                question: "參加花火大會穿著傳統「浴衣（Yukata）」時，無論男女，正確的衣襟穿法應該是什麼？",
+                options: [
+                    "左襟在上（右下左上，稱為「右前」）",
+                    "右襟在上（左下右上，稱為「左前」）",
+                    "左右隨意，依個人習慣即可",
+                    "白天左襟在上，晚上右襟在上"
+                ],
+                answer: 0,
+                trivia: "穿著和服與浴衣時必須「左襟壓在右襟上方」，從對面看呈現小寫字母「y」的形狀（日文稱為『右前』，意指先將右側衣襟貼身）。相反的穿法是壽衣的穿法，在祭典中千萬要注意喔！"
+            },
+            {
+                category: "祭典夜空奇景",
+                question: "煙花在夜空中綻放時，為什麼幾乎看不到「純黑色」或「深咖啡色」的煙花？",
+                options: [
+                    "發光必須靠高溫燃燒，黑色代表沒有光線",
+                    "日本法律禁止在祭典使用暗色系火藥",
+                    "黑色火藥只能在白天施放時看見",
+                    "黑色金屬元素具有強烈毒性"
+                ],
+                answer: 0,
+                trivia: "煙花的色彩來自金屬鹽類高溫燃燒時的「焰色反應」（如鍶呈紅色、鋇呈綠色、鈉呈黃色、銅呈藍色）。因為發光本身就是亮色，在漆黑夜空中無法發出「黑光」，所以沒有黑色煙花！"
+            },
+            {
+                category: "屋台經典小吃",
+                question: "日本祭典屋台上，將整顆小蘋果裹上晶瑩剔透的紅色糖衣、插上竹籤的經典甜點叫什麼？",
+                options: [
+                    "蘋果糖（りんご飴）",
+                    "水信玄餅（水信玄餅）",
+                    "紅豆大福（いちご大福）",
+                    "鯛魚燒（たい焼き）"
+                ],
+                answer: 0,
+                trivia: "「蘋果糖（Ringo Ame）」紅通通的外表非常適合搭配浴衣拍照！由於整顆蘋果直接啃食較硬，現在日本祭典也很流行將蘋果糖切成小塊裝杯販售，方便邊走邊吃。"
+            },
+            {
+                category: "祭典遊戲文化",
+                question: "在祭典體驗「撈金魚（金魚すくい）」時，用來撈魚的紙網日文稱為什麼？",
+                options: [
+                    "ポイ（Poi）",
+                    "うちわ（Uchiwa）",
+                    "てるてる坊主（Teruteru Bozu）",
+                    "おみくじ（Omikuji）"
+                ],
+                answer: 0,
+                trivia: "撈金魚使用的圓形紙網叫做「ポイ（Poi）」，紙張厚度有不同號數（如4號最厚、7號最薄）。高手秘訣是將紙網完全浸濕後斜切入水，利用網框邊緣托起金魚，而不是用中間的薄紙硬撈！"
+            },
+            {
+                category: "煙花種類賞析",
+                question: "有一種煙花在空中爆開後，金色火花會像細長枝條般緩緩垂落至地面，宛如河畔的樹木，這種煙花稱為什麼？",
+                options: [
+                    "柳（Yanagi / 垂柳）",
+                    "向日葵（Himawari）",
+                    "土星（Dosei）",
+                    "冠菊（Kamuro）"
+                ],
+                answer: 0,
+                trivia: "「柳（垂柳）」使用燃燒時間較長的炭粉火藥，讓火花在空中劃出長長下垂的金色弧線，常在煙花大會尾聲施放，營造出既華麗又帶點夏日即將結束的浪漫哀愁（物哀之美）。"
+            },
+            {
+                category: "日本三大花火",
+                question: "下列哪一場煙花大會與秋田「大曲花火」、茨城「土浦全國花火競技大會」並稱為「日本三大花火大會」？",
+                options: [
+                    "新潟・長岡祭大花火大會",
+                    "北海道・洞爺湖花火大會",
+                    "沖繩・琉球海炎祭",
+                    "京都・祇園祭宵山"
+                ],
+                answer: 0,
+                trivia: "「長岡祭大花火大會」、「大曲全國花火競技大會」與「土浦全國花火競技大會」並稱日本三大花火！其中長岡花火的「復興祈願煙花・鳳凰」寬度可達 2 公里，震撼人心。"
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 4. 遊戲狀態管理與 UI 互動邏輯
+         * ============================================================================
+         */
+        let currentIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let correctAnswersCount = 0;
+        let isAnswered = false;
+
+        // DOM 元素參照
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const finaleBtn = document.getElementById('finaleBtn');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundLabel = document.getElementById('soundLabel');
+
+        const currentQuestionNum = document.getElementById('currentQuestionNum');
+        const categoryBadge = document.getElementById('categoryBadge');
+        const comboBadge = document.getElementById('comboBadge');
+        const comboCount = document.getElementById('comboCount');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+
+        const feedbackBox = document.getElementById('feedbackBox');
+        const feedbackIcon = document.getElementById('feedbackIcon');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const pointsEarnedBadge = document.getElementById('pointsEarnedBadge');
+        const triviaText = document.getElementById('triviaText');
+
+        // 音效開關切換
+        soundToggleBtn.addEventListener('click', () => {
+            sound.init();
+            const muted = sound.toggleMute();
+            soundIcon.textContent = muted ? '🔇' : '🔊';
+            soundLabel.textContent = muted ? '已靜音' : '音效開啟';
+        });
+
+        // 開始遊戲
+        function startGame() {
+            sound.init();
+            currentIndex = 0;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            correctAnswersCount = 0;
+            isAnswered = false;
+
+            scoreDisplay.textContent = '0';
+            comboBadge.classList.add('opacity-0');
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            // 開場施放兩發歡迎煙花
+            launchFirework(cw * 0.3, ch * 0.25, true, 'chrysanthemum');
+            setTimeout(() => launchFirework(cw * 0.7, ch * 0.25, true, 'sakura'), 300);
+
+            renderQuestion();
+        }
+
+        // 渲染當前題目與選項
+        function renderQuestion() {
+            isAnswered = false;
+            feedbackBox.classList.add('hidden');
+
+            const q = QUIZ_QUESTIONS[currentIndex];
+            currentQuestionNum.textContent = currentIndex + 1;
+            categoryBadge.textContent = q.category;
+            questionText.textContent = q.question;
+            progressBar.style.width = `${((currentIndex + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+
+            // 最後一題按鈕文字變更
+            nextBtn.textContent = currentIndex === QUIZ_QUESTIONS.length - 1 ? '查看祭典結算 🏮' : '下一題 ➔';
+
+            optionsContainer.innerHTML = '';
+            const optionLabels = ['壱', '弐', '参', '肆'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-2xl flex items-center space-x-3.5 text-slate-100 cursor-pointer';
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/50 text-festivalGold font-serif font-bold flex items-center justify-center text-sm">
+                        ${optionLabels[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+                `;
+                btn.addEventListener('click', () => handleAnswer(idx, btn));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // 處理玩家選擇答案
+        function handleAnswer(selectedIndex, selectedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = QUIZ_QUESTIONS[currentIndex];
+            const allButtons = optionsContainer.querySelectorAll('button');
+            const isCorrect = selectedIndex === q.answer;
+
+            // 鎖定所有按鈕並標示正確答案
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('cursor-pointer');
+                if (idx === q.answer) {
+                    btn.classList.add('option-correct');
+                }
+            });
+
+            if (isCorrect) {
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                correctAnswersCount++;
+
+                // 基礎 100 分 + Combo 連擊加成 (每次連擊額外 +20 分)
+                const comboBonus = (combo - 1) * 20;
+                const earned = 100 + comboBonus;
+                score += earned;
+
+                scoreDisplay.textContent = score;
+                if (combo >= 2) {
+                    comboCount.textContent = combo;
+                    comboBadge.classList.remove('opacity-0');
+                }
+
+                feedbackIcon.textContent = '🎆';
+                feedbackTitle.textContent = combo >= 3 ? `太神啦！${combo} 連擊！玉屋～！` : '答對了！精彩絕倫！';
+                feedbackTitle.className = 'font-serif font-bold text-base sm:text-lg text-festivalGold';
+                pointsEarnedBadge.textContent = comboBonus > 0 ? `+${earned} 分 (含連擊 +${comboBonus})` : `+100 分`;
+                pointsEarnedBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+
+                sound.playCorrect();
+                triggerCorrectCelebration(combo);
+            } else {
+                combo = 0;
+                comboBadge.classList.add('opacity-0');
+                selectedBtn.classList.add('option-wrong');
+
+                feedbackIcon.textContent = '🏮';
+                feedbackTitle.textContent = '惜敗！差一點點呢～';
+                feedbackTitle.className = 'font-serif font-bold text-base sm:text-lg text-sakuraPink';
+                pointsEarnedBadge.textContent = '+0 分';
+                pointsEarnedBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40';
+
+                sound.playWrong();
+            }
+
+            triviaText.textContent = q.trivia;
+            feedbackBox.classList.remove('hidden');
+        }
+
+        // 前往下一題或結算畫面
+        function goNext() {
+            if (currentIndex < QUIZ_QUESTIONS.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // 顯示結算與稱號評級
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = correctAnswersCount;
+            document.getElementById('maxComboDisplay').textContent = maxCombo;
+
+            const rankEmoji = document.getElementById('rankEmoji');
+            const rankTitle = document.getElementById('rankTitle');
+            const rankComment = document.getElementById('rankComment');
+
+            if (correctAnswersCount >= 9) {
+                rankEmoji.textContent = '👑';
+                rankTitle.textContent = '江戶傳奇花火師';
+                rankComment.textContent = '驚人的祭典知識！無論是尺玉工藝還是屋台美食都難不倒你，今晚整片江戶夜空都為你而閃耀！';
+            } else if (correctAnswersCount >= 7) {
+                rankEmoji.textContent = '👘';
+                rankTitle.textContent = '夏祭風物詩達人';
+                rankComment.textContent = '非常出色！你對日本夏日祭典與煙花文化瞭若指掌，快穿上浴衣享受最道地的花火之夜吧！';
+            } else if (correctAnswersCount >= 4) {
+                rankEmoji.textContent = '🍧';
+                rankTitle.textContent = '屋台美食鑑賞家';
+                rankComment.textContent = '表現不錯喔！一邊吃著草莓刨冰與蘋果糖、一邊欣賞夜空煙花，正是夏日祭典最幸福的享受！';
+            } else {
+                rankEmoji.textContent = '🏮';
+                rankTitle.textContent = '花火見習初心者';
+                rankComment.textContent = '祭典的樂趣才剛剛開始！點擊下方按鈕施放壓軸大煙花秀，或再次挑戰收集更多日本花火冷知識吧！';
+            }
+
+            // 自動施放三發結算慶祝煙花
+            setTimeout(() => launchFirework(cw * 0.3, ch * 0.22, true, 'chrysanthemum'), 200);
+            setTimeout(() => launchFirework(cw * 0.7, ch * 0.22, true, 'sakura'), 500);
+            setTimeout(() => launchFirework(cw * 0.5, ch * 0.16, true, 'willow'), 800);
+        }
+
+        // 綁定按鈕事件
+        startBtn.addEventListener('click', startGame);
+        nextBtn.addEventListener('click', goNext);
+        restartBtn.addEventListener('click', startGame);
+        finaleBtn.addEventListener('click', () => {
+            sound.init();
+            triggerGrandFinale();
+        });
+
+        // 頁面載入後啟動夜空煙花動畫
+        window.onload = function () {
+            animateLoop();
+            // 初始施放一發開場煙花
+            setTimeout(() => {
+                launchFirework(cw * 0.5, ch * 0.25, false, 'chrysanthemum');
+            }, 600);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,2756 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>夏祭り・盆踊り｜日本花火節夜市互動遊戲</title>
+    <!-- 引入 Tailwind CSS 與可愛日系圓體字型 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 自訂和風可愛視覺樣式與動畫 */
+        :root {
+            --night-top: #0f1029;
+            --night-mid: #1d1c47;
+            --night-bot: #372357;
+            --lantern-red: #ff4757;
+            --lantern-gold: #ffd32a;
+            --washi-cream: #fff9eb;
+            --wood-dark: #4a2c18;
+            --wood-light: #7c4d2b;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            background-color: var(--night-top);
+            color: #2d1b12;
+        }
+
+        /* 遊戲主舞台 Canvas */
+        #festivalCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+        }
+
+        /* UI 覆蓋層 */
+        #uiLayer {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .interactive {
+            pointer-events: auto;
+        }
+
+        /* 和紙質感卡片 */
+        .washi-card {
+            background-color: var(--washi-cream);
+            background-image: 
+                radial-gradient(rgba(210, 180, 140, 0.15) 1px, transparent 0),
+                radial-gradient(rgba(255, 107, 107, 0.08) 1px, transparent 0);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            border: 4px solid #8c5332;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(212, 163, 115, 0.35);
+            border-radius: 24px;
+        }
+
+        /* 繪馬造型結算卡 */
+        .ema-card {
+            background: linear-gradient(180deg, #f6e3ba 0%, #ebd09e 100%);
+            border: 5px solid #754224;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 0 20px rgba(139, 69, 19, 0.25);
+            border-radius: 24px;
+            position: relative;
+        }
+
+        /* 提燈搖曳動畫 */
+        @keyframes lanternSway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .sway-slow {
+            transform-origin: top center;
+            animation: lanternSway 3.2s ease-in-out infinite;
+        }
+        .sway-fast {
+            transform-origin: top center;
+            animation: lanternSway 2.4s ease-in-out infinite reverse;
+        }
+
+        /* Q彈和風按鈕 */
+        .festival-btn {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+        }
+        .festival-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+        .festival-btn:active, .festival-btn.pressed {
+            transform: translateY(4px) scale(0.95);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        /* 節奏打擊按鈕專屬發光 */
+        .drum-pad {
+            transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+            box-shadow: 0 6px 0 rgba(30, 15, 10, 0.5), 0 8px 16px rgba(0,0,0,0.3);
+        }
+        .drum-pad.active-hit {
+            transform: translateY(5px) scale(0.93);
+            box-shadow: 0 1px 0 rgba(30, 15, 10, 0.5), 0 0 25px rgba(255, 230, 100, 0.9);
+            filter: brightness(1.2);
+        }
+
+        /* 吆喝氣泡彈出動畫 */
+        @keyframes shoutPop {
+            0% { transform: scale(0.3) rotate(-12deg); opacity: 0; }
+            40% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+            70% { transform: scale(0.95) rotate(-2deg); opacity: 1; }
+            100% { transform: scale(1.05) translateY(-25px); opacity: 0; }
+        }
+        .shout-bubble {
+            animation: shoutPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 判定文字動畫 */
+        @keyframes judgeBounce {
+            0% { transform: scale(0.5) translateY(10px); opacity: 0; }
+            35% { transform: scale(1.2) translateY(-4px); opacity: 1; }
+            80% { transform: scale(1.0) translateY(-8px); opacity: 1; }
+            100% { transform: scale(0.9) translateY(-16px); opacity: 0; }
+        }
+        .judge-anim {
+            animation: judgeBounce 0.55s ease-out forwards;
+        }
+
+        /* Fever 彩虹流光邊框 */
+        @keyframes feverGlow {
+            0% { box-shadow: 0 0 15px #ff6b6b, inset 0 0 15px #ffd93d; }
+            50% { box-shadow: 0 0 28px #ff9ff3, inset 0 0 20px #48dbfb; }
+            100% { box-shadow: 0 0 15px #ff6b6b, inset 0 0 15px #ffd93d; }
+        }
+        .fever-active-bar {
+            animation: feverGlow 0.8s infinite alternate;
+        }
+
+        /* 隱藏滾動條 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 全螢幕祭典背景與角色舞台 Canvas -->
+    <canvas id="festivalCanvas"></canvas>
+
+    <!-- 互動介面層 -->
+    <div id="uiLayer">
+
+        <!-- 頂部資訊列（遊戲中與選單皆顯示音效開關） -->
+        <header class="w-full px-3 py-2 sm:px-6 sm:py-3 flex items-center justify-between z-20">
+            <!-- 左側：分數與連擊（僅在遊戲中顯示） -->
+            <div id="hudLeft" class="hidden flex items-center gap-2 sm:gap-4 interactive">
+                <div class="bg-[#2c1618]/85 backdrop-blur-md border-2 border-amber-400/80 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 text-white shadow-lg">
+                    <div class="text-[10px] sm:text-xs text-amber-300 font-bold tracking-wider">祭典得分</div>
+                    <div id="scoreDisplay" class="text-lg sm:text-2xl font-black text-white leading-tight tabular-nums">000000</div>
+                </div>
+                <div id="comboBox" class="bg-gradient-to-br from-rose-600/90 to-amber-600/90 backdrop-blur-md border-2 border-yellow-300 rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 text-white shadow-lg transition-transform duration-100">
+                    <div class="text-[10px] sm:text-xs text-yellow-200 font-bold">連擊 COMBO</div>
+                    <div class="flex items-baseline gap-1">
+                        <span id="comboDisplay" class="text-lg sm:text-2xl font-black text-yellow-100 leading-tight tabular-nums">0</span>
+                        <span class="text-xs font-bold text-yellow-200">連！</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 佔位空盒（標題畫面時維持右側按鈕靠右） -->
+            <div id="hudLeftSpacer"></div>
+
+            <!-- 中央：祭典熱度條（Fever Gauge，僅在遊戲中顯示） -->
+            <div id="hudCenter" class="hidden flex-1 max-w-xs sm:max-w-md mx-2 sm:mx-6">
+                <div class="flex justify-between items-center text-xs font-black mb-1 px-1">
+                    <span id="feverLabel" class="text-amber-200 drop-shadow">🏮 祭典熱度（盛り上がり）</span>
+                    <span id="feverPercent" class="text-yellow-300 drop-shadow">0%</span>
+                </div>
+                <div id="feverBarContainer" class="w-full h-3.5 sm:h-4 bg-[#1a0d12]/80 rounded-full border-2 border-amber-400/80 p-0.5 overflow-hidden shadow-inner">
+                    <div id="feverBarFill" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-yellow-300 transition-all duration-150"></div>
+                </div>
+            </div>
+
+            <!-- 右側：功能控制按鈕 -->
+            <div class="flex items-center gap-2 interactive">
+                <button id="btnToggleMute" title="切換音效" class="festival-btn bg-amber-100 hover:bg-white text-amber-900 border-2 border-amber-700 rounded-full w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-lg sm:text-xl font-bold">
+                    🔊
+                </button>
+                <button id="btnPauseGame" title="暫停 / 返回" class="hidden festival-btn bg-rose-100 hover:bg-white text-rose-900 border-2 border-rose-700 rounded-full px-3 h-10 sm:h-11 flex items-center justify-center text-xs sm:text-sm font-black">
+                    ⏸ 暫停
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== 1. 主標題選單畫面 ==================== -->
+        <main id="titleScreen" class="flex-1 flex items-center justify-center px-4 py-2 overflow-y-auto">
+            <div class="washi-card interactive w-full max-w-xl p-5 sm:p-7 text-center relative">
+                <!-- 頂部祭典裝飾徽章 -->
+                <div class="inline-flex items-center gap-2 bg-rose-600 text-white px-4 py-1 rounded-full text-xs sm:text-sm font-black tracking-widest shadow mb-2 border-2 border-amber-300">
+                    <span>🏮 夏日限定夜市祭典</span>
+                    <span>•</span>
+                    <span>そーれ！</span>
+                </div>
+
+                <!-- 主標題 -->
+                <h1 class="text-3xl sm:text-5xl font-black text-[#4a1c17] tracking-tight drop-shadow-sm mb-1">
+                    夏祭り・盆踊り
+                </h1>
+                <p class="text-sm sm:text-base font-bold text-amber-800 mb-4">
+                    〜 花火と太鼓の可愛盆踊舞祭典 〜
+                </p>
+
+                <!-- 步驟一：選擇可愛舞者角色 -->
+                <div class="mb-4">
+                    <div class="text-xs sm:text-sm font-black text-amber-900 mb-2 flex items-center justify-center gap-1.5">
+                        <span>👘 第一步：選擇你的盆踊舞者</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+                        <button type="button" data-char="girl" class="char-select-btn active-char bg-rose-100 border-3 border-rose-600 ring-4 ring-rose-400/50 rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5 text-left transition-all">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-rose-200 border-2 border-rose-400 flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-inner">
+                                👘
+                            </div>
+                            <div>
+                                <div class="font-black text-rose-950 text-sm sm:text-base">浴衣少女・小花</div>
+                                <div class="text-[11px] sm:text-xs font-bold text-rose-700">朝顏花浴衣＋紅團扇</div>
+                            </div>
+                        </button>
+
+                        <button type="button" data-char="cat" class="char-select-btn bg-amber-50/80 hover:bg-amber-100 border-2 border-amber-400 rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5 text-left transition-all">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-amber-200 border-2 border-amber-400 flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-inner">
+                                🐱
+                            </div>
+                            <div>
+                                <div class="font-black text-amber-950 text-sm sm:text-base">祭典三花貓・小玉</div>
+                                <div class="text-[11px] sm:text-xs font-bold text-amber-700">藍染法被＋豆絞頭巾</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 步驟二：選擇祭典曲目與難度 -->
+                <div class="mb-5">
+                    <div class="text-xs sm:text-sm font-black text-amber-900 mb-2">
+                        🎵 第二步：選擇祭典曲目（點擊立即開跳！）
+                    </div>
+                    <div class="space-y-2.5 max-w-md mx-auto">
+                        <!-- 曲目 1：簡單 -->
+                        <button type="button" data-song="easy" class="song-start-btn festival-btn w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white border-2 border-emerald-200 rounded-2xl px-4 py-2.5 sm:py-3 flex items-center justify-between text-left">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl sm:text-3xl">🏮</span>
+                                <div>
+                                    <div class="font-black text-base sm:text-lg leading-tight">悠閒納涼曲 <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full ml-1">簡單 ★☆☆</span></div>
+                                    <div class="text-xs text-emerald-100 font-medium">微風輕拂的神社夜色・輕鬆上手</div>
+                                </div>
+                            </div>
+                            <span class="font-black text-sm bg-white text-teal-800 px-3 py-1 rounded-xl shadow">開跳 ▶</span>
+                        </button>
+
+                        <!-- 曲目 2：普通 -->
+                        <button type="button" data-song="normal" class="song-start-btn festival-btn w-full bg-gradient-to-r from-amber-500 to-orange-600 text-white border-2 border-amber-200 rounded-2xl px-4 py-2.5 sm:py-3 flex items-center justify-between text-left">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl sm:text-3xl">🎆</span>
+                                <div>
+                                    <div class="font-black text-base sm:text-lg leading-tight">盛夏花火夜 <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full ml-1">普通 ★★☆</span></div>
+                                    <div class="text-xs text-amber-100 font-medium">經典歡快盆踊節奏・煙火齊放！</div>
+                                </div>
+                            </div>
+                            <span class="font-black text-sm bg-white text-orange-800 px-3 py-1 rounded-xl shadow">開跳 ▶</span>
+                        </button>
+
+                        <!-- 曲目 3：困難 -->
+                        <button type="button" data-song="hard" class="song-start-btn festival-btn w-full bg-gradient-to-r from-rose-600 to-purple-700 text-white border-2 border-rose-200 rounded-2xl px-4 py-2.5 sm:py-3 flex items-center justify-between text-left">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl sm:text-3xl">🔥</span>
+                                <div>
+                                    <div class="font-black text-base sm:text-lg leading-tight">祭典最高潮 <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full ml-1">困難 ★★★</span></div>
+                                    <div class="text-xs text-rose-100 font-medium">熱血太鼓連打與華麗轉圈舞步！</div>
+                                </div>
+                            </div>
+                            <span class="font-black text-sm bg-white text-rose-800 px-3 py-1 rounded-xl shadow">挑戰 ▶</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 底部操作說明按鈕 -->
+                <div class="flex items-center justify-center gap-3">
+                    <button id="btnOpenHelp" type="button" class="festival-btn bg-amber-200 hover:bg-amber-300 text-amber-950 border-2 border-amber-700 rounded-xl px-4 py-2 text-xs sm:text-sm font-black flex items-center gap-1.5">
+                        <span>📖 盆踊舞玩法教學</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== 2. 遊戲進行中 HUD 與底部太鼓軌道 ==================== -->
+        <div id="gameplayHud" class="hidden flex-1 flex flex-col justify-between relative">
+            
+            <!-- 舞台中央上方：歌曲進度與吆喝對話框區域 -->
+            <div class="w-full flex flex-col items-center pt-1 px-4">
+                <div class="bg-black/45 backdrop-blur-sm text-amber-100 px-3 py-0.5 rounded-full text-xs font-bold border border-amber-400/40 flex items-center gap-2">
+                    <span id="currentSongTitle">盛夏花火夜</span>
+                    <span>•</span>
+                    <span id="timeRemaining">00:45</span>
+                </div>
+            </div>
+
+            <!-- 漫畫風祭典吆喝泡泡容器（如「そーれ！」「よいしょ！」） -->
+            <div id="shoutContainer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+            <!-- 底部區域：和風捲軸節奏軌道 + 4顆大型舞步按鍵 -->
+            <div class="w-full pb-3 pt-2 px-2 sm:px-6 flex flex-col items-center gap-2.5 sm:gap-3 bg-gradient-to-t from-[#12070d]/95 via-[#1c0c14]/80 to-transparent interactive">
+                
+                <!-- 和風捲軸節奏軌道 -->
+                <div class="relative w-full max-w-3xl h-16 sm:h-20 bg-[#2b1712]/90 border-y-4 border-amber-500 rounded-2xl shadow-2xl overflow-hidden flex items-center">
+                    <!-- 軌道背景和風紋路裝飾 -->
+                    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: repeating-linear-gradient(90deg, transparent, transparent 38px, #fbbf24 38px, #fbbf24 40px);"></div>
+                    
+                    <!-- 曲目進度細線 -->
+                    <div id="songProgressLine" class="absolute top-0 left-0 h-1 bg-gradient-to-r from-amber-300 to-rose-400 w-0"></div>
+
+                    <!-- 左側判定圓環 (Hit Zone) -->
+                    <div id="hitTargetRing" class="relative z-10 ml-5 sm:ml-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-amber-300 bg-amber-500/20 flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.6)] shrink-0 transition-transform duration-75">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-dashed border-white/80 flex items-center justify-center text-[10px] sm:text-xs font-black text-amber-100">
+                            祭
+                        </div>
+                    </div>
+
+                    <!-- 判定文字彈出位置（完璧！/ 素敵！/ おしい） -->
+                    <div id="judgeTextContainer" class="absolute left-4 sm:left-8 -top-1 z-30 pointer-events-none"></div>
+
+                    <!-- 音符流動容器（由 JS 動態渲染音符 DOM 或同步位置） -->
+                    <div id="noteTrackArea" class="relative flex-1 h-full overflow-visible"></div>
+                </div>
+
+                <!-- 4 顆大型和風盆踊舞指令按鈕（支援滑鼠/觸控 + 鍵盤提示） -->
+                <div class="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-3xl">
+                    <!-- 指令 0: ドン (紅 - 拍手太鼓) -->
+                    <button type="button" data-lane="0" class="drum-pad bg-gradient-to-b from-rose-500 to-red-700 border-2 border-rose-200 rounded-2xl py-2 sm:py-3 px-1 flex flex-col items-center justify-center text-white">
+                        <span class="text-xl sm:text-2xl leading-none mb-0.5">🥁</span>
+                        <span class="font-black text-xs sm:text-base tracking-wide">ドン！拍手</span>
+                        <span class="hidden sm:inline-block text-[10px] bg-black/30 px-2 py-0.5 rounded mt-0.5 font-bold text-rose-100">按鍵 D / ←</span>
+                    </button>
+
+                    <!-- 指令 1: カッ (藍 - 左右推手) -->
+                    <button type="button" data-lane="1" class="drum-pad bg-gradient-to-b from-sky-500 to-blue-700 border-2 border-sky-200 rounded-2xl py-2 sm:py-3 px-1 flex flex-col items-center justify-center text-white">
+                        <span class="text-xl sm:text-2xl leading-none mb-0.5">👐</span>
+                        <span class="font-black text-xs sm:text-base tracking-wide">カッ！推手</span>
+                        <span class="hidden sm:inline-block text-[10px] bg-black/30 px-2 py-0.5 rounded mt-0.5 font-bold text-sky-100">按鍵 F / ↓</span>
+                    </button>
+
+                    <!-- 指令 2: ソレ (黃 - 舉扇歡呼) -->
+                    <button type="button" data-lane="2" class="drum-pad bg-gradient-to-b from-amber-400 to-orange-600 border-2 border-yellow-100 rounded-2xl py-2 sm:py-3 px-1 flex flex-col items-center justify-center text-amber-950">
+                        <span class="text-xl sm:text-2xl leading-none mb-0.5">🪭</span>
+                        <span class="font-black text-xs sm:text-base tracking-wide">ソレ！舉扇</span>
+                        <span class="hidden sm:inline-block text-[10px] bg-white/40 px-2 py-0.5 rounded mt-0.5 font-bold text-amber-950">按鍵 J / ↑</span>
+                    </button>
+
+                    <!-- 指令 3: クルッ (粉 - 華麗轉圈) -->
+                    <button type="button" data-lane="3" class="drum-pad bg-gradient-to-b from-pink-400 to-fuchsia-600 border-2 border-pink-100 rounded-2xl py-2 sm:py-3 px-1 flex flex-col items-center justify-center text-white">
+                        <span class="text-xl sm:text-2xl leading-none mb-0.5">🌸</span>
+                        <span class="font-black text-xs sm:text-base tracking-wide">クルッ！轉圈</span>
+                        <span class="hidden sm:inline-block text-[10px] bg-black/30 px-2 py-0.5 rounded mt-0.5 font-bold text-pink-100">按鍵 K / →</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 3. 結算繪馬成績單畫面 ==================== -->
+        <div id="resultScreen" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 interactive">
+            <div class="ema-card w-full max-w-md p-5 sm:p-7 text-center relative">
+                <!-- 繪馬頂部紅繩裝飾 -->
+                <div class="w-16 h-3 bg-rose-700 mx-auto -mt-7 mb-3 rounded-full border-2 border-amber-300 shadow"></div>
+
+                <div class="text-xs font-black text-amber-800 tracking-widest mb-1">🏮 夏日祭典盆踊舞・奉納繪馬 🏮</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-[#4a1c17] mb-1">演出圓滿成功！</h2>
+                <p id="resultSongName" class="text-xs sm:text-sm font-bold text-amber-900 mb-3">曲目：盛夏花火夜</p>
+
+                <!-- 稱號評價徽章 -->
+                <div class="bg-gradient-to-r from-rose-600 via-amber-500 to-rose-600 text-white py-2 px-4 rounded-2xl border-2 border-yellow-200 shadow-md mb-4">
+                    <div class="text-[11px] font-bold text-yellow-100">獲得祭典稱號</div>
+                    <div id="resultRankTitle" class="text-xl sm:text-2xl font-black tracking-wide drop-shadow">👑 盆踊り傳說大師</div>
+                </div>
+
+                <!-- 分數與統計數據 -->
+                <div class="bg-white/75 rounded-2xl p-3.5 border-2 border-amber-700/30 mb-4 space-y-2">
+                    <div class="flex justify-between items-center border-b border-amber-900/15 pb-2">
+                        <span class="font-bold text-amber-950 text-sm">最終祭典總分</span>
+                        <span id="resultFinalScore" class="font-black text-2xl text-rose-600 tabular-nums">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs sm:text-sm font-bold">
+                        <span class="text-amber-900">🔥 最大連擊 (Max Combo)</span>
+                        <span id="resultMaxCombo" class="font-black text-amber-800">0 連</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-xs font-black">
+                        <div class="bg-amber-100/90 rounded-xl py-1.5 px-1 border border-amber-400">
+                            <div class="text-amber-700">完璧 PERFECT</div>
+                            <div id="resultPerfect" class="text-base text-amber-950">0</div>
+                        </div>
+                        <div class="bg-sky-100/90 rounded-xl py-1.5 px-1 border border-sky-400">
+                            <div class="text-sky-700">素敵 GREAT</div>
+                            <div id="resultGreat" class="text-base text-sky-950">0</div>
+                        </div>
+                        <div class="bg-rose-100/90 rounded-xl py-1.5 px-1 border border-rose-400">
+                            <div class="text-rose-700">おしい MISS</div>
+                            <div id="resultMiss" class="text-base text-rose-950">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 結算操作按鈕 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btnRetrySong" type="button" class="festival-btn bg-gradient-to-b from-amber-500 to-orange-600 text-white border-2 border-amber-200 rounded-2xl py-3 font-black text-sm sm:text-base">
+                        🔄 再跳一次
+                    </button>
+                    <button id="btnBackToMenu" type="button" class="festival-btn bg-gradient-to-b from-rose-600 to-red-800 text-white border-2 border-rose-200 rounded-2xl py-3 font-black text-sm sm:text-base">
+                        🏮 返回選單
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 4. 玩法教學彈窗 ==================== -->
+        <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 interactive">
+            <div class="washi-card w-full max-w-md p-5 sm:p-6 text-left relative">
+                <h3 class="text-xl sm:text-2xl font-black text-[#4a1c17] text-center mb-3">
+                    📖 祭典盆踊舞・玩法指南
+                </h3>
+                <div class="space-y-3 text-xs sm:text-sm text-amber-950 font-medium leading-relaxed">
+                    <div class="bg-white/80 p-3 rounded-xl border border-amber-300">
+                        <div class="font-black text-rose-700 mb-1">🎯 1. 跟著節拍跳盆踊舞！</div>
+                        <p>當可愛的祭典音符從右側飄進左側的<span class="font-black text-amber-700">「祭」字判定圓環</span>時，按下對應顏色的舞步按鈕，舞者就會在舞台上做出超可愛動作！</p>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-amber-300">
+                        <div class="font-black text-amber-700 mb-1">🎹 2. 支援雙模式操作</div>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><span class="font-bold">手機 / 滑鼠</span>：直接點擊畫面下方的 4 顆彩色舞步按鈕。</li>
+                            <li><span class="font-bold">電腦鍵盤</span>：使用 <code class="bg-amber-200 px-1 rounded font-bold">D</code> <code class="bg-amber-200 px-1 rounded font-bold">F</code> <code class="bg-amber-200 px-1 rounded font-bold">J</code> <code class="bg-amber-200 px-1 rounded font-bold">K</code> 或方向鍵 <code class="bg-amber-200 px-1 rounded font-bold">←</code> <code class="bg-amber-200 px-1 rounded font-bold">↓</code> <code class="bg-amber-200 px-1 rounded font-bold">↑</code> <code class="bg-amber-200 px-1 rounded font-bold">→</code>。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-amber-300">
+                        <div class="font-black text-purple-700 mb-1">🎆 3. 花火滿開 Fever 模式</div>
+                        <p>連續命中可累積上方「祭典熱度條」與連擊數，熱度集滿時夜空將綻放滿開煙火並獲得<span class="font-black text-rose-600">雙倍分數加成</span>！</p>
+                    </div>
+                </div>
+                <button id="btnCloseHelp" type="button" class="festival-btn w-full mt-4 bg-rose-600 text-white border-2 border-rose-200 rounded-xl py-2.5 font-black text-sm sm:text-base">
+                    我知道了，準備開跳！
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 5. 暫停確認彈窗 ==================== -->
+        <div id="pauseModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 interactive">
+            <div class="washi-card w-full max-w-xs p-5 text-center">
+                <div class="text-3xl mb-1">🏮</div>
+                <h3 class="text-xl font-black text-[#4a1c17] mb-1">祭典小憩中</h3>
+                <p class="text-xs font-bold text-amber-800 mb-4">要繼續跳舞還是返回選單呢？</p>
+                <div class="space-y-2.5">
+                    <button id="btnResumeGame" type="button" class="festival-btn w-full bg-emerald-600 text-white border-2 border-emerald-200 rounded-xl py-2.5 font-black text-sm">
+                        ▶ 繼續跳盆踊舞
+                    </button>
+                    <button id="btnQuitToMenu" type="button" class="festival-btn w-full bg-rose-600 text-white border-2 border-rose-200 rounded-xl py-2.5 font-black text-sm">
+                        🏮 結束並返回選單
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * 《夏祭り・盆踊り》日本花火節夜市互動節奏遊戲核心引擎
+     * 包含：
+     * 1. Web Audio API 即時日式祭典和風音樂與打擊音效合成器（太鼓、篠笛、三味線）
+     * 2. HTML5 Canvas 60fps 動態夜景繪製（煙火粒子、神社鳥居、搖曳提燈、夜市屋台、櫓高台、Q版舞者與應援動物）
+     * 3. 節奏譜面生成器、精準判定系統與連擊熱度（Fever）機制
+     * ============================================================================
+     */
+
+    // ==================== 1. 和風音訊合成引擎 (Web Audio API) ====================
+    class FestivalAudioEngine {
+        constructor() {
+            this.ctx = null;
+            this.isMuted = false;
+            this.masterGain = null;
+        }
+
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioCtx();
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = this.isMuted ? 0 : 0.65;
+                this.masterGain.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        }
+
+        toggleMute() {
+            this.isMuted = !this.isMuted;
+            if (this.masterGain && this.ctx) {
+                this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.65, this.ctx.currentTime);
+            }
+            return this.isMuted;
+        }
+
+        // 合成「ドン！(Don)」大太鼓低沉厚實鼓聲
+        playTaikoDon() {
+            if (this.isMuted) return;
+            this.init();
+            const now = this.ctx.currentTime;
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+
+            gain.gain.setValueAtTime(0.95, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.34);
+        }
+
+        // 合成「カッ！(Ka)」太鼓木框清脆敲擊聲
+        playTaikoKa() {
+            if (this.isMuted) return;
+            this.init();
+            const now = this.ctx.currentTime;
+
+            // 高頻木擊音
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(210, now + 0.11);
+
+            gain.gain.setValueAtTime(0.7, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.13);
+        }
+
+        // 合成「ソレ！(Sore)」清亮祭典鐘鈴/團扇歡呼音
+        playSoreBell() {
+            if (this.isMuted) return;
+            this.init();
+            const now = this.ctx.currentTime;
+
+            const freqs = [880, 1318.5]; // A5 + E6 和聲
+            freqs.forEach((f, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, now + idx * 0.03);
+                gain.gain.setValueAtTime(0.35, now + idx * 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + 0.28);
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(now + idx * 0.03);
+                osc.stop(now + 0.3);
+            });
+        }
+
+        // 合成「クルッ！(Spin)」華麗和風豎琴/三味線滑音
+        playSpinKoto() {
+            if (this.isMuted) return;
+            this.init();
+            const now = this.ctx.currentTime;
+            // 日本陰旋法音階滑奏 (D5, E5, G5, A5, D6)
+            const notes = [587.33, 659.25, 783.99, 880.00, 1174.66];
+            notes.forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.032);
+                gain.gain.setValueAtTime(0.32, now + i * 0.032);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.032 + 0.22);
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(now + i * 0.032);
+                osc.stop(now + i * 0.032 + 0.24);
+            });
+        }
+
+        // 合成背景和風旋律（篠笛 / 三味線音符）
+        playMelodyNote(freq, duration = 0.25, instrument = 'flute', volume = 0.22) {
+            if (this.isMuted || !freq) return;
+            this.init();
+            const now = this.ctx.currentTime;
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            if (instrument === 'flute') {
+                // 篠笛悠揚感：正弦波微帶顫音
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + duration);
+            } else {
+                // 三味線撥弦感：鋸齒波經低通濾波快速衰減
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, now);
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1600, now);
+                filter.frequency.exponentialRampToValueAtTime(400, now + duration);
+
+                gain.gain.setValueAtTime(volume * 0.9, now);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + duration * 0.85);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(now);
+                osc.stop(now + duration);
+                return;
+            }
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        // 煙火綻放遠處低沉砰聲
+        playFireworkBoom() {
+            if (this.isMuted) return;
+            this.init();
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(95, now);
+            osc.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.5);
+        }
+    }
+
+    const audio = new FestivalAudioEngine();
+
+    // ==================== 2. 曲目資料庫（純正日本五聲音階旋律與譜面） ====================
+    // 日本都節音階 / 民謠音階頻率表 (D調：D, E, F, A, B, D6, E6, F6)
+    const NOTE_FREQ = {
+        D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+        D6: 1174.66
+    };
+
+    const SONGS = {
+        easy: {
+            id: 'easy',
+            title: '悠閒納涼曲（簡單）',
+            bpm: 108,
+            duration: 36, // 秒
+            scrollSpeed: 290, // 像素/秒
+            patternDensity: 0.65,
+            melody: [
+                'D5', null, 'E5', 'F5', 'A5', null, 'F5', 'E5',
+                'D5', 'E5', 'F5', null, 'E5', null, 'D5', null,
+                'A4', null, 'D5', 'E5', 'F5', 'A5', 'B5', 'A5',
+                'F5', null, 'E5', 'D5', 'E5', null, 'D5', null
+            ]
+        },
+        normal: {
+            id: 'normal',
+            title: '盛夏花火夜（普通）',
+            bpm: 128,
+            duration: 42,
+            scrollSpeed: 360,
+            patternDensity: 0.82,
+            melody: [
+                'A5', 'A5', 'F5', 'E5', 'D5', 'E5', 'F5', 'A5',
+                'B5', 'A5', 'F5', 'E5', 'D5', null, 'D5', 'E5',
+                'F5', 'F5', 'A5', 'B5', 'D6', 'B5', 'A5', 'F5',
+                'E5', 'F5', 'A5', 'F5', 'E5', 'D5', 'D5', null
+            ]
+        },
+        hard: {
+            id: 'hard',
+            title: '祭典最高潮（困難）',
+            bpm: 148,
+            duration: 46,
+            scrollSpeed: 440,
+            patternDensity: 0.96,
+            melody: [
+                'D6', 'B5', 'A5', 'F5', 'A5', 'B5', 'D6', 'A5',
+                'F5', 'E5', 'D5', 'E5', 'F5', 'A5', 'B5', 'A5',
+                'D6', 'D6', 'B5', 'A5', 'F5', 'A5', 'F5', 'E5',
+                'D5', 'F5', 'A5', 'B5', 'D6', 'B5', 'A5', 'D6'
+            ]
+        }
+    };
+
+    // 4 種音符指令定義
+    const LANE_CONFIG = [
+        { id: 0, name: 'ドン', icon: '🥁', color: '#ff4757', border: '#ffeaa7', pose: 'clap' },
+        { id: 1, name: 'カッ', icon: '👐', color: '#1e90ff', border: '#dff9fb', pose: 'push' },
+        { id: 2, name: 'ソレ', icon: '🪭', color: '#ffa502', border: '#fff200', pose: 'fan' },
+        { id: 3, name: 'クルッ', icon: '🌸', color: '#ff6b81', border: '#ffdde1', pose: 'spin' }
+    ];
+
+    const SHOUT_WORDS = ['そーれ！', 'よいしょ！', 'あっぱれ！', '祭りだ！', '素敵〜！', 'わっしょい！'];
+
+    // ==================== 3. 遊戲狀態管理 ====================
+    const state = {
+        screen: 'title', // 'title' | 'playing' | 'paused' | 'result'
+        selectedChar: 'girl', // 'girl' | 'cat'
+        currentSongKey: 'normal',
+        songStartTime: 0,
+        pauseStartTime: 0,
+        totalPausedTime: 0,
+        elapsedTime: 0,
+        lastBeatIndex: -1,
+
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        fever: 0, // 0 ~ 100
+        isFever: false,
+        feverEndTime: 0,
+
+        stats: {
+            perfect: 0,
+            great: 0,
+            miss: 0
+        },
+
+        notes: [], // 譜面音符陣列
+
+        // 舞者動畫狀態
+        dancer: {
+            pose: 'idle', // 'idle' | 'clap' | 'push' | 'fan' | 'spin'
+            poseTimer: 0,
+            poseDuration: 0.55,
+            pushDir: 1, // 1 或 -1 交替左右推手
+            jumpY: 0,
+            spinAngle: 0,
+            expression: 'happy', // 'happy' | 'excited' | 'perfect' | 'oops'
+            blinkTimer: 0,
+            isBlinking: false,
+            actionParticles: [] // 專屬舞步音符、愛心、螺旋光帶特效
+        },
+
+        // 視覺特效陣列
+        fireworks: [],
+        particles: [],
+        sakuraPetals: [],
+        stars: []
+    };
+
+    // ==================== 4. Canvas 祭典舞台繪製引擎 ====================
+    const canvas = document.getElementById('festivalCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initBackgroundElements();
+    }
+
+    function initBackgroundElements() {
+        // 初始化夜空閃爍星星
+        state.stars = [];
+        const starCount = Math.floor((width * height) / 14000);
+        for (let i = 0; i < starCount; i++) {
+            state.stars.push({
+                x: Math.random() * width,
+                y: Math.random() * (height * 0.55),
+                r: Math.random() * 1.8 + 0.5,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.02 + Math.random() * 0.04
+            });
+        }
+
+        // 初始化飄落櫻花/金粉花瓣
+        state.sakuraPetals = [];
+        for (let i = 0; i < 24; i++) {
+            state.sakuraPetals.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: 4 + Math.random() * 5,
+                vx: -0.4 - Math.random() * 0.8,
+                vy: 0.6 + Math.random() * 1.1,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.06
+            });
+        }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // 生成煙火
+    function spawnFirework(x, y, scale = 1, isSpecial = false) {
+        const palettes = [
+            ['#ff5e7e', '#ffbe76', '#ffffff'],
+            ['#48dbfb', '#ff9ff3', '#feca57'],
+            ['#ff6b6b', '#ffd32a', '#ff9f43'],
+            ['#a29bfe', '#fd79a8', '#ffeaa7'],
+            ['#55efc4', '#81ecec', '#ffeaa7']
+        ];
+        const colors = palettes[Math.floor(Math.random() * palettes.length)];
+        const count = isSpecial ? 56 : 34;
+        const sparks = [];
+
+        for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+            const speed = (2.2 + Math.random() * 3.4) * scale;
+            sparks.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                color: colors[i % colors.length],
+                alpha: 1,
+                decay: 0.013 + Math.random() * 0.01,
+                size: (2.2 + Math.random() * 2) * scale
+            });
+        }
+        state.fireworks.push({ sparks });
+        if (state.screen === 'playing' && Math.random() < 0.45) {
+            audio.playFireworkBoom();
+        }
+    }
+
+    // 生成命中粒子特效
+    function spawnHitParticles(x, y, color) {
+        for (let i = 0; i < 16; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 2 + Math.random() * 5;
+            state.particles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 1.5,
+                color: i % 2 === 0 ? color : '#ffeaa7',
+                size: 3 + Math.random() * 4,
+                alpha: 1,
+                decay: 0.035
+            });
+        }
+    }
+
+    // 繪製圓角矩形輔助函式
+    function drawRoundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+
+    // 繪製整個祭典場景
+    function renderScene(now) {
+        const t = now * 0.001;
+
+        // 1. 夜空漸層背景（Fever 模式時色調更溫暖燦爛）
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.85);
+        if (state.isFever) {
+            skyGrad.addColorStop(0, '#1e1142');
+            skyGrad.addColorStop(0.5, '#4a1c59');
+            skyGrad.addColorStop(1, '#8c2d52');
+        } else {
+            skyGrad.addColorStop(0, '#0b0c24');
+            skyGrad.addColorStop(0.55, '#1d1b4b');
+            skyGrad.addColorStop(1, '#3b2459');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. 閃爍星光與一輪圓月
+        state.stars.forEach(s => {
+            const alpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 2 + s.phase));
+            ctx.fillStyle = `rgba(255, 250, 220, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // 溫暖滿月
+        const moonX = width * 0.82;
+        const moonY = height * 0.17;
+        const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 75);
+        moonGlow.addColorStop(0, 'rgba(255, 244, 184, 0.95)');
+        moonGlow.addColorStop(0.4, 'rgba(255, 224, 130, 0.35)');
+        moonGlow.addColorStop(1, 'rgba(255, 224, 130, 0)');
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 75, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff6cc';
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. 煙火更新與繪製
+        // 隨機自動綻放煙火（連擊越高越頻繁）
+        const autoChance = state.isFever ? 0.085 : (0.015 + Math.min(state.combo, 50) * 0.0009);
+        if (Math.random() < autoChance && state.fireworks.length < 10) {
+            spawnFirework(
+                width * (0.15 + Math.random() * 0.7),
+                height * (0.12 + Math.random() * 0.32),
+                state.isFever ? 1.25 : 0.9,
+                state.isFever
+            );
+        }
+
+        for (let i = state.fireworks.length - 1; i >= 0; i--) {
+            const fw = state.fireworks[i];
+            let alive = false;
+            fw.sparks.forEach(sp => {
+                sp.x += sp.vx;
+                sp.y += sp.vy;
+                sp.vy += 0.035; // 微重力
+                sp.vx *= 0.985;
+                sp.vy *= 0.985;
+                sp.alpha -= sp.decay;
+
+                if (sp.alpha > 0) {
+                    alive = true;
+                    ctx.save();
+                    ctx.globalAlpha = sp.alpha;
+                    ctx.fillStyle = sp.color;
+                    ctx.shadowColor = sp.color;
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            });
+            if (!alive) state.fireworks.splice(i, 1);
+        }
+
+        // 4. 遠景山脈與神社鳥居剪影
+        const horizonY = height * 0.66;
+        ctx.fillStyle = '#141130';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.quadraticCurveTo(width * 0.22, horizonY - 75, width * 0.45, horizonY - 25);
+        ctx.quadraticCurveTo(width * 0.72, horizonY - 95, width, horizonY - 30);
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // 遠處鳥居 (Torii)
+        drawTorii(width * 0.16, horizonY - 35, 0.75);
+
+        // 5. 地面與夜市屋台（章魚燒、蘋果糖攤位）
+        ctx.fillStyle = '#1f1226';
+        ctx.fillRect(0, horizonY, width, height - horizonY);
+
+        // 暖色地面光暈
+        const groundGlow = ctx.createRadialGradient(width * 0.5, horizonY + 40, 20, width * 0.5, horizonY + 40, width * 0.55);
+        groundGlow.addColorStop(0, 'rgba(255, 175, 64, 0.22)');
+        groundGlow.addColorStop(1, 'rgba(255, 175, 64, 0)');
+        ctx.fillStyle = groundGlow;
+        ctx.fillRect(0, horizonY - 40, width, height - horizonY + 40);
+
+        // 左右兩側夜市可愛屋台
+        if (width > 540) {
+            drawYataiStall(width * 0.11, horizonY + 18, 'たこ焼', '#ff4757');
+            drawYataiStall(width * 0.89, horizonY + 18, 'りんご飴', '#ff6b81');
+        }
+
+        // 6. 中央祭典高台「櫓 (Yagura)」與打鼓小狐狸（配合跳舞娃娃站高，背景高台同步微調上移）
+        const stageCenterX = width * 0.5;
+        const stageBaseY = height * 0.58;
+        drawYaguraStage(stageCenterX, stageBaseY - 12, t);
+
+        // 7. 兩側可愛應援動物觀眾（小柴犬 & 小白兔拿團扇，站在兩側稍低處襯托中央主舞者）
+        const audienceSpread = Math.min(width * 0.31, 245);
+        drawShibaCheerer(stageCenterX - audienceSpread, stageBaseY + 32, t);
+        drawBunnyCheerer(stageCenterX + audienceSpread, stageBaseY + 32, t);
+
+        // 8. 中央主角：站高在舞台中央C位，全身與木屐圓盤完全避開底部軌道，動作更一覽無遺！
+        drawMainDancer(stageCenterX, stageBaseY + 14, t);
+
+        // 9. 頂部兩側高掛搖曳的紅白祭典「提燈（燈籠）」與三角旗
+        drawHangingLanterns(t);
+
+        // 10. 飄落的櫻花瓣與命中星光粒子
+        updateAndDrawParticles();
+    }
+
+    // 繪製遠景神社鳥居 (Torii)
+    function drawTorii(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = '#b71c1c';
+        // 左右柱子
+        ctx.fillRect(-36, -65, 10, 85);
+        ctx.fillRect(26, -65, 10, 85);
+        // 下橫樑 (Nuki)
+        ctx.fillRect(-46, -48, 92, 8);
+        // 頂部笠木 (Kasagi)
+        ctx.fillStyle = '#d32f2f';
+        ctx.beginPath();
+        ctx.moveTo(-58, -72);
+        ctx.quadraticCurveTo(0, -64, 58, -72);
+        ctx.lineTo(52, -62);
+        ctx.quadraticCurveTo(0, -56, -52, -62);
+        ctx.closePath();
+        ctx.fill();
+
+        // 黑色頂邊
+        ctx.fillStyle = '#1a0f14';
+        ctx.beginPath();
+        ctx.moveTo(-60, -75);
+        ctx.quadraticCurveTo(0, -67, 60, -75);
+        ctx.lineTo(58, -70);
+        ctx.quadraticCurveTo(0, -62, -58, -70);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    // 繪製可愛夜市屋台攤位（章魚燒 / 蘋果糖）
+    function drawYataiStall(x, y, label, bannerColor) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // 屋台暖光背景
+        const stallGlow = ctx.createRadialGradient(0, -25, 5, 0, -25, 70);
+        stallGlow.addColorStop(0, 'rgba(255, 210, 110, 0.45)');
+        stallGlow.addColorStop(1, 'rgba(255, 210, 110, 0)');
+        ctx.fillStyle = stallGlow;
+        ctx.beginPath();
+        ctx.arc(0, -25, 70, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 木支柱與櫃檯
+        ctx.fillStyle = '#5c3317';
+        ctx.fillRect(-44, -55, 6, 75);
+        ctx.fillRect(38, -55, 6, 75);
+        ctx.fillStyle = '#8d4925';
+        drawRoundRect(-48, -12, 96, 32, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#3b1d0c';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 屋頂
+        ctx.fillStyle = '#3e2212';
+        ctx.beginPath();
+        ctx.moveTo(-56, -52);
+        ctx.lineTo(0, -72);
+        ctx.lineTo(56, -52);
+        ctx.closePath();
+        ctx.fill();
+
+        // 暖簾 (Noren)
+        ctx.fillStyle = bannerColor;
+        drawRoundRect(-44, -52, 88, 20, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#fff5d6';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 0, -38);
+
+        ctx.restore();
+    }
+
+    // 繪製中央祭典高台「櫓 (Yagura)」與打鼓小狐狸
+    function drawYaguraStage(cx, baseY, t) {
+        ctx.save();
+        ctx.translate(cx, baseY);
+
+        const beatBounce = Math.abs(Math.sin(t * 5.2)) * 3;
+
+        // 木造支柱與交叉木樑
+        ctx.fillStyle = '#5c2d16';
+        ctx.strokeStyle = '#241008';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-68, -95, 10, 110);
+        ctx.strokeRect(-68, -95, 10, 110);
+        ctx.fillRect(58, -95, 10, 110);
+        ctx.strokeRect(58, -95, 10, 110);
+
+        ctx.strokeStyle = '#4a2310';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-58, -45); ctx.lineTo(58, 10);
+        ctx.moveTo(58, -45); ctx.lineTo(-58, 10);
+        ctx.stroke();
+
+        // 高台地板與紅白布幔 (紅白幕)
+        ctx.fillStyle = '#8c4a27';
+        drawRoundRect(-78, -56, 156, 12, 4);
+        ctx.fill();
+
+        const stripeW = 18;
+        for (let i = 0; i < 8; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#ff4757' : '#fff8e7';
+            ctx.fillRect(-72 + i * stripeW, -44, stripeW, 18);
+        }
+
+        // 高台上的打鼓小狐狸
+        ctx.save();
+        ctx.translate(-26, -68 - beatBounce);
+        // 狐狸身體
+        ctx.fillStyle = '#273c75';
+        drawRoundRect(-10, 0, 20, 14, 4);
+        ctx.fill();
+        // 狐狸頭與耳朵
+        ctx.fillStyle = '#ff9f43';
+        ctx.beginPath();
+        ctx.arc(0, -8, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-9, -15); ctx.lineTo(-11, -25); ctx.lineTo(-3, -18);
+        ctx.moveTo(9, -15); ctx.lineTo(11, -25); ctx.lineTo(3, -18);
+        ctx.fill();
+        // 揮舞鼓棒 (Bachi)
+        const stickRot = Math.sin(t * 10.4) * 0.45;
+        ctx.save();
+        ctx.translate(8, -2);
+        ctx.rotate(stickRot);
+        ctx.strokeStyle = '#ffeaa7';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, -10); ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+
+        // 高台中央大太鼓
+        ctx.save();
+        ctx.translate(14, -74);
+        ctx.fillStyle = '#8e241b';
+        ctx.strokeStyle = '#241008';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fdf3dc';
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 高台頂棚與小提燈
+        ctx.fillStyle = '#3e2212';
+        ctx.beginPath();
+        ctx.moveTo(-88, -112);
+        ctx.lineTo(0, -136);
+        ctx.lineTo(88, -112);
+        ctx.closePath();
+        ctx.fill();
+
+        for (let i = -2; i <= 2; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#ff4757' : '#ffd32a';
+            ctx.beginPath();
+            ctx.arc(i * 32, -106, 6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.restore();
+    }
+
+    // 繪製左側應援小柴犬
+    function drawShibaCheerer(x, y, t) {
+        const bounce = Math.abs(Math.sin(t * 5.2 + 0.5)) * 7;
+        ctx.save();
+        ctx.translate(x, y - bounce);
+
+        // 浴衣身體
+        ctx.fillStyle = '#38ada9';
+        ctx.strokeStyle = '#24110b';
+        ctx.lineWidth = 2;
+        drawRoundRect(-14, -10, 28, 28, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // 柴犬頭部
+        ctx.fillStyle = '#e59838';
+        ctx.beginPath();
+        ctx.arc(0, -24, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 耳朵
+        ctx.beginPath();
+        ctx.moveTo(-12, -34); ctx.lineTo(-14, -45); ctx.lineTo(-4, -37);
+        ctx.moveTo(12, -34); ctx.lineTo(14, -45); ctx.lineTo(4, -37);
+        ctx.fill();
+        ctx.stroke();
+
+        // 笑眼與腮紅
+        ctx.strokeStyle = '#24110b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-5, -24, 3, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(5, -24, 3, Math.PI, 0);
+        ctx.stroke();
+
+        // 揮舞應援團扇
+        ctx.save();
+        ctx.translate(16, -12);
+        ctx.rotate(Math.sin(t * 8) * 0.45);
+        ctx.fillStyle = '#ff4757';
+        ctx.beginPath();
+        ctx.arc(0, -14, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+    }
+
+    // 繪製右側應援小白兔
+    function drawBunnyCheerer(x, y, t) {
+        const bounce = Math.abs(Math.sin(t * 5.2 + 1.2)) * 7;
+        ctx.save();
+        ctx.translate(x, y - bounce);
+
+        // 浴衣身體
+        ctx.fillStyle = '#ff758f';
+        ctx.strokeStyle = '#24110b';
+        ctx.lineWidth = 2;
+        drawRoundRect(-14, -10, 28, 28, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // 長兔耳
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(-6, -44, 4.5, 13, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(6, -44, 4.5, 13, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 兔頭
+        ctx.beginPath();
+        ctx.arc(0, -24, 14.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 笑眼
+        ctx.strokeStyle = '#24110b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-5, -24, 3, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(5, -24, 3, Math.PI, 0);
+        ctx.stroke();
+
+        // 揮舞應援團扇
+        ctx.save();
+        ctx.translate(-16, -12);
+        ctx.rotate(-Math.sin(t * 8) * 0.45);
+        ctx.fillStyle = '#ffd32a';
+        ctx.beginPath();
+        ctx.arc(0, -14, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+    }
+
+    // 繪製中央主角Q版舞者（1.45倍C位放大、清晰插畫描邊、專屬發光舞台圓盤與誇張張力舞姿！）
+    function drawMainDancer(cx, baseY, t) {
+        const d = state.dancer;
+        const dt = 0.016;
+
+        // 眨眼計時器
+        d.blinkTimer += dt;
+        if (!d.isBlinking && d.blinkTimer > 2.8 + Math.sin(t) * 0.8) {
+            d.isBlinking = true;
+            d.blinkTimer = 0;
+        } else if (d.isBlinking && d.blinkTimer > 0.14) {
+            d.isBlinking = false;
+            d.blinkTimer = 0;
+        }
+
+        // 動作計時器更新
+        if (d.poseTimer > 0) {
+            d.poseTimer = Math.max(0, d.poseTimer - dt);
+            if (d.poseTimer === 0) {
+                d.pose = 'idle';
+                d.expression = 'happy';
+            }
+        }
+
+        const progress = d.poseTimer > 0 ? (1 - d.poseTimer / d.poseDuration) : 0; // 0 -> 1 動作進度
+        const isCat = state.selectedChar === 'cat';
+        const charScale = 1.45; // 角色整體放大 1.45 倍成為絕對視覺焦點
+
+        // 計算各種舞步的全身位移、傾斜、跳躍與旋轉
+        let jumpOffset = 0;
+        let bodyLean = 0;      // 身體左右傾斜角
+        let stepOffsetX = 0;   // 左右跨步水平位移
+        let squashX = 1;       // 彈性形變 X
+        let squashY = 1;       // 彈性形變 Y
+        let spinPhase = 0;     // 0 ~ 2*PI 完整360度旋轉相位
+        let isBackView = false;
+
+        if (d.pose === 'idle') {
+            // 待機律動：隨節拍明顯左右搖擺 + 膝蓋微蹲彈跳
+            const beatWave = Math.sin(t * 5.2);
+            const bounceWave = Math.abs(Math.sin(t * 5.2));
+            stepOffsetX = beatWave * 10;
+            bodyLean = beatWave * 0.11;
+            jumpOffset = bounceWave * 7;
+            squashX = 1 + (1 - bounceWave) * 0.05;
+            squashY = 1 - (1 - bounceWave) * 0.05;
+        } else if (d.pose === 'clap') {
+            // 1. 拍手（ドン）：大力跳躍離地 + 身體後仰歡笑 + 落地彈性
+            const jumpArc = Math.sin(progress * Math.PI);
+            jumpOffset = jumpArc * 38;
+            squashX = 1 - jumpArc * 0.08;
+            squashY = 1 + jumpArc * 0.1;
+            bodyLean = Math.sin(progress * Math.PI) * -0.06; // 微微後仰歡呼感
+        } else if (d.pose === 'push') {
+            // 2. 推手（カッ）：大幅度跨步弓箭步 + 身體朝同側誇張側傾推出「推月」
+            const lungeCurve = Math.sin(progress * Math.PI);
+            stepOffsetX = d.pushDir * lungeCurve * 34;
+            bodyLean = d.pushDir * lungeCurve * 0.34;
+            jumpOffset = lungeCurve * 12;
+            squashX = 1 + lungeCurve * 0.06;
+            squashY = 1 - lungeCurve * 0.04;
+        } else if (d.pose === 'fan') {
+            // 3. 舉扇（ソレ）：身體大幅上下律動 + 優雅搖擺揮扇
+            const wave = Math.sin(progress * Math.PI * 2);
+            jumpOffset = Math.sin(progress * Math.PI) * 20;
+            bodyLean = -0.14 + wave * 0.14;
+            stepOffsetX = wave * 12;
+        } else if (d.pose === 'spin') {
+            // 4. 轉圈（クルッ）：完整流暢 360 度華麗旋轉（含正面->側面->背面->正面翻轉）
+            spinPhase = progress * Math.PI * 2;
+            jumpOffset = Math.sin(progress * Math.PI) * 26;
+            // cos(spinPhase) < 0 時代表轉到背面！
+            isBackView = Math.cos(spinPhase) < 0;
+        }
+
+        // 1. 繪製腳下專屬「發光木頭舞台圓盤」與強烈聚光燈光暈（固定在舞台地面中心）
+        ctx.save();
+        ctx.translate(cx, baseY + 26);
+
+        // 地面擴散光暈
+        const floorAura = ctx.createRadialGradient(0, 4, 10, 0, 4, 98);
+        floorAura.addColorStop(0, state.isFever ? 'rgba(255, 215, 0, 0.78)' : 'rgba(255, 232, 150, 0.55)');
+        floorAura.addColorStop(0.6, state.isFever ? 'rgba(255, 107, 129, 0.35)' : 'rgba(255, 180, 90, 0.2)');
+        floorAura.addColorStop(1, 'rgba(255, 180, 90, 0)');
+        ctx.fillStyle = floorAura;
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 98, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 木頭舞台圓盤厚度（立體側邊）
+        ctx.fillStyle = '#5c2d16';
+        ctx.strokeStyle = '#241008';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 7, 74, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 木頭舞台圓盤頂面（暖金木紋 + 祭典紅金邊框）
+        const woodGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, 74);
+        woodGrad.addColorStop(0, '#ffeaa7');
+        woodGrad.addColorStop(0.75, '#e69d45');
+        woodGrad.addColorStop(1, '#b8621b');
+        ctx.fillStyle = woodGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 74, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = state.isFever ? '#ff4757' : '#fff3c4';
+        ctx.stroke();
+
+        // 舞者腳下動態跟隨陰影
+        const shadowScale = Math.max(0.55, 1 - jumpOffset / 65);
+        ctx.fillStyle = 'rgba(35, 12, 8, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(stepOffsetX, 1, 36 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. 推手動作的動態殘影弧線（在角色後方繪製）
+        if (d.pose === 'push' && d.poseTimer > 0) {
+            ctx.save();
+            ctx.translate(cx + stepOffsetX * 0.45, baseY - jumpOffset - 15);
+            ctx.strokeStyle = 'rgba(116, 185, 255, 0.65)';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            for (let k = -1; k <= 1; k++) {
+                ctx.beginPath();
+                ctx.arc(0, k * 18, 46, d.pushDir > 0 ? Math.PI * 0.75 : -Math.PI * 0.25, d.pushDir > 0 ? Math.PI * 1.25 : Math.PI * 0.25);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // 3. 轉圈動作的螺旋光帶漩渦（後層）
+        if (d.pose === 'spin' && d.poseTimer > 0) {
+            drawSpinSwirlEffect(cx, baseY - jumpOffset - 15, progress, false);
+        }
+
+        // ==================== 開始繪製主舞者本體（放大 1.45 倍） ====================
+        ctx.save();
+        ctx.translate(cx + stepOffsetX, baseY - jumpOffset);
+        ctx.rotate(bodyLean);
+
+        // 轉圈水平 3D 翻轉感（保留最小寬度避免完全消失成一條線）
+        const spinWidthFactor = d.pose === 'spin' ? Math.cos(spinPhase) : 1;
+        const absWidthFactor = Math.max(0.28, Math.abs(spinWidthFactor));
+        const flipSign = spinWidthFactor < 0 ? -1 : 1;
+        ctx.scale(charScale * squashX * absWidthFactor * flipSign, charScale * squashY);
+
+        // 統一插畫深色描邊設定（讓角色輪廓超清晰立體！）
+        const OUTLINE_COLOR = '#24110b';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // 計算四肢角度與動作幅度
+        let leftArmAngle = -0.55 + Math.sin(t * 5.2) * 0.3;
+        let rightArmAngle = 0.55 + Math.sin(t * 5.2) * 0.3;
+        let leftLegOffset = { x: -9, y: 20, rot: 0 };
+        let rightLegOffset = { x: 9, y: 20, rot: 0 };
+        let showFan = false;
+        let fanSwingAngle = 0;
+        let skirtFlare = 0; // 裙擺/法被下擺張開幅度
+
+        if (d.pose === 'idle') {
+            const stepWave = Math.sin(t * 5.2);
+            leftLegOffset.y = 20 - Math.max(0, stepWave) * 4;
+            rightLegOffset.y = 20 - Math.max(0, -stepWave) * 4;
+        } else if (d.pose === 'clap') {
+            // 拍手：雙手高舉過頭大力擊掌 + 雙腳開心彎曲離地
+            const clapPulse = Math.sin(progress * Math.PI * 2) * 0.15;
+            leftArmAngle = -2.75 + clapPulse;
+            rightArmAngle = 2.75 - clapPulse;
+            leftLegOffset = { x: -12, y: 16, rot: 0.35 };
+            rightLegOffset = { x: 12, y: 16, rot: -0.35 };
+            skirtFlare = 5;
+        } else if (d.pose === 'push') {
+            // 推手：雙手朝同側大幅平伸推出「推月」經典盆踊手勢 + 弓箭步跨步
+            const pushExt = Math.sin(progress * Math.PI);
+            if (d.pushDir > 0) {
+                // 向右大幅推出
+                leftArmAngle = -1.45 - pushExt * 0.25;
+                rightArmAngle = -1.75 - pushExt * 0.25;
+                leftLegOffset = { x: -16, y: 21, rot: 0.25 };
+                rightLegOffset = { x: 15, y: 18, rot: -0.35 };
+            } else {
+                // 向左大幅推出
+                leftArmAngle = 1.75 + pushExt * 0.25;
+                rightArmAngle = 1.45 + pushExt * 0.25;
+                leftLegOffset = { x: -15, y: 18, rot: 0.35 };
+                rightLegOffset = { x: 16, y: 21, rot: -0.25 };
+            }
+            skirtFlare = 6 * pushExt;
+        } else if (d.pose === 'fan') {
+            // 舉扇：右手高舉和風金箔日扇大幅左右揮舞，左手優雅叉腰
+            const wave = Math.sin(progress * Math.PI * 3);
+            leftArmAngle = 0.65; // 左手叉腰/微收
+            rightArmAngle = 2.45 + wave * 0.45;
+            showFan = true;
+            fanSwingAngle = wave * 0.4;
+            leftLegOffset = { x: -10, y: 18, rot: 0.15 };
+            rightLegOffset = { x: 10, y: 19, rot: -0.15 };
+            skirtFlare = 4;
+        } else if (d.pose === 'spin') {
+            // 轉圈：雙臂優雅張開 + 浴衣下擺如花朵般大幅向外張開旋轉
+            leftArmAngle = -1.75;
+            rightArmAngle = 1.75;
+            showFan = true;
+            fanSwingAngle = 0.2;
+            skirtFlare = 12 * Math.sin(progress * Math.PI);
+            leftLegOffset = { x: -8, y: 18, rot: 0.2 };
+            rightLegOffset = { x: 8, y: 18, rot: -0.2 };
+        }
+
+        // A. 繪製可愛小腳與木屐 / 白足袋
+        drawDancerFoot(leftLegOffset.x, leftLegOffset.y, leftLegOffset.rot, isCat, OUTLINE_COLOR);
+        drawDancerFoot(rightLegOffset.x, rightLegOffset.y, rightLegOffset.rot, isCat, OUTLINE_COLOR);
+
+        // B. 繪製身體（浴衣少女 vs 祭典三花貓，含背面轉身細節與飄揚蝴蝶結）
+        if (!isCat) {
+            // 浴衣少女・小花（珊瑚粉朝顏花浴衣 + 明黃大蝴蝶結兵兒帶）
+            ctx.fillStyle = '#ff5e7e';
+            ctx.strokeStyle = OUTLINE_COLOR;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-17, -18);
+            ctx.lineTo(17, -18);
+            ctx.lineTo(25 + skirtFlare, 20);
+            ctx.lineTo(-25 - skirtFlare, 20);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 浴衣下擺白邊與花朵圖騰
+            ctx.fillStyle = '#fff5f7';
+            ctx.beginPath();
+            ctx.arc(-9, 7, 4.2, 0, Math.PI * 2);
+            ctx.arc(10, 11, 4.8, 0, Math.PI * 2);
+            ctx.arc(-3, 15, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (!isBackView) {
+                // 正面和服交領 (Y字襟)
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-7, -18); ctx.lineTo(1, -5);
+                ctx.moveTo(7, -18); ctx.lineTo(-1, -5);
+                ctx.stroke();
+            }
+
+            // 黃色腰帶 (Obi)
+            ctx.fillStyle = '#ffd32a';
+            ctx.strokeStyle = OUTLINE_COLOR;
+            ctx.lineWidth = 2.2;
+            drawRoundRect(-19, -6, 38, 10, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // 背後大蝴蝶結（轉圈到背面或側身時超明顯飄揚！）
+            const bowSway = Math.sin(t * 7) * 2.5 + (d.pose === 'push' ? -d.pushDir * 5 : 0);
+            if (isBackView || d.pose === 'spin' || d.pose === 'push') {
+                ctx.save();
+                ctx.translate(isBackView ? 0 : -d.pushDir * 14, -1 + bowSway * 0.3);
+                ctx.fillStyle = '#ffdd59';
+                ctx.strokeStyle = OUTLINE_COLOR;
+                ctx.lineWidth = 2;
+                // 左翼與右翼蝴蝶結
+                ctx.beginPath();
+                ctx.ellipse(-9, 0, 8, 5.5, -0.25, 0, Math.PI * 2);
+                ctx.ellipse(9, 0, 8, 5.5, 0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                // 垂墜飄帶
+                ctx.beginPath();
+                ctx.moveTo(-3, 3); ctx.lineTo(-8 + bowSway, 15);
+                ctx.moveTo(3, 3); ctx.lineTo(8 + bowSway, 15);
+                ctx.stroke();
+                ctx.restore();
+            }
+        } else {
+            // 祭典三花貓・小玉（靛藍祭典法被 + 紅白祭典腰帶 + 搖擺貓尾巴）
+            // 背後俏皮貓尾巴
+            const tailWag = Math.sin(t * 8) * 0.45 + (d.pose === 'push' ? -d.pushDir * 0.4 : 0);
+            ctx.save();
+            ctx.translate(isBackView ? 0 : 14, 12);
+            ctx.rotate(tailWag);
+            ctx.strokeStyle = OUTLINE_COLOR;
+            ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(14, -8, 12, -20); ctx.stroke();
+            ctx.strokeStyle = '#ff9f43';
+            ctx.lineWidth = 3.8;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(14, -8, 12, -20); ctx.stroke();
+            ctx.restore();
+
+            // 法被外衣
+            ctx.fillStyle = '#273c75';
+            ctx.strokeStyle = OUTLINE_COLOR;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-18, -18);
+            ctx.lineTo(18, -18);
+            ctx.lineTo(24 + skirtFlare, 19);
+            ctx.lineTo(-24 - skirtFlare, 19);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            if (!isBackView) {
+                // 白色襟領
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.moveTo(-8, -18); ctx.lineTo(0, -4); ctx.lineTo(8, -18);
+                ctx.stroke();
+            } else {
+                // 背面大型金色「祭」字圓徽章
+                ctx.fillStyle = '#ff4757';
+                ctx.strokeStyle = '#ffd32a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 3, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('祭', 0, 7);
+            }
+
+            // 紅白祭典腰帶
+            ctx.fillStyle = '#e84118';
+            ctx.strokeStyle = OUTLINE_COLOR;
+            ctx.lineWidth = 2.2;
+            drawRoundRect(-19, -5, 38, 9, 3);
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // C. 繪製左右手臂與寬大飄逸振袖（含金箔和風日扇）
+        drawDancerArm(-17, -14, leftArmAngle, isCat ? '#273c75' : '#ff5e7e', false, 0, OUTLINE_COLOR);
+        drawDancerArm(17, -14, rightArmAngle, isCat ? '#273c75' : '#ff5e7e', showFan, fanSwingAngle, OUTLINE_COLOR);
+
+        // D. 拍手指令時的頭頂擊掌閃光波紋
+        if (d.pose === 'clap' && d.poseTimer > 0) {
+            ctx.save();
+            ctx.translate(0, -68);
+            const ringScale = 0.6 + progress * 0.9;
+            ctx.strokeStyle = `rgba(255, 223, 64, ${1 - progress})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 16 * ringScale, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // E. 繪製Q版頭部（正面與背面轉身自動切換）
+        ctx.save();
+        ctx.translate(Math.sin(t * 5.2) * 1.2, -37);
+
+        if (!isCat) {
+            // 【浴衣少女・小花】
+            // 雙丸子頭
+            ctx.fillStyle = '#4a2518';
+            ctx.strokeStyle = OUTLINE_COLOR;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(-20, -14, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(20, -14, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 髮簪花飾
+            ctx.fillStyle = '#ff4757';
+            ctx.beginPath(); ctx.arc(-20, -14, 4.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffd32a';
+            ctx.beginPath(); ctx.arc(20, -14, 4.2, 0, Math.PI * 2); ctx.fill();
+
+            if (isBackView) {
+                // 背面後腦勺秀髮與可愛蝴蝶結髮飾
+                ctx.fillStyle = '#4a2518';
+                ctx.beginPath();
+                ctx.arc(0, 0, 21, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ff6b81';
+                ctx.beginPath();
+                ctx.arc(0, 6, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                // 正面可愛臉蛋
+                ctx.fillStyle = '#ffe6d5';
+                ctx.beginPath();
+                ctx.arc(0, 2, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // 齊瀏海與側鬢髮
+                ctx.fillStyle = '#4a2518';
+                ctx.beginPath();
+                ctx.arc(0, -3, 20.2, Math.PI * 0.95, Math.PI * 2.05);
+                ctx.quadraticCurveTo(8, -6, 0, -9);
+                ctx.quadraticCurveTo(-8, -6, -20.2, -3);
+                ctx.fill();
+                ctx.stroke();
+            }
+        } else {
+            // 【祭典三花貓・小玉】
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = OUTLINE_COLOR;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(0, 0, 21.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 貓耳朵（左橘右黑三花斑紋）
+            ctx.fillStyle = '#ff9f43';
+            ctx.beginPath();
+            ctx.moveTo(-18, -10); ctx.lineTo(-21, -28); ctx.lineTo(-6, -18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#2f3640';
+            ctx.beginPath();
+            ctx.moveTo(18, -10); ctx.lineTo(21, -28); ctx.lineTo(6, -18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            if (!isBackView) {
+                // 正面三花斑紋
+                ctx.fillStyle = '#ff9f43';
+                ctx.beginPath();
+                ctx.arc(-12, -9, 8.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 祭典豆絞頭巾 (Hachimaki)
+            ctx.fillStyle = '#e84118';
+            drawRoundRect(-21, -14, 42, 7.5, 3.5);
+            ctx.fill();
+            ctx.stroke();
+
+            if (!isBackView) {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(0, -10.2, 4.2, 0, Math.PI * 2); ctx.fill();
+            } else {
+                // 背面頭巾打結飄帶
+                ctx.fillStyle = '#e84118';
+                ctx.beginPath();
+                ctx.moveTo(0, -10); ctx.lineTo(-9, 2); ctx.lineTo(-3, 4);
+                ctx.moveTo(0, -10); ctx.lineTo(9, 2); ctx.lineTo(3, 4);
+                ctx.fill();
+                ctx.stroke();
+            }
+        }
+
+        // F. 繪製生動豐富的表情（僅正面時繪製）
+        if (!isBackView) {
+            // 粉嫩腮紅
+            ctx.fillStyle = 'rgba(255, 107, 129, 0.62)';
+            ctx.beginPath();
+            ctx.ellipse(-11.5, 6.5, 5, 3, 0, 0, Math.PI * 2);
+            ctx.ellipse(11.5, 6.5, 5, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (d.expression === 'perfect') {
+                // 達成 Perfect 時：閃亮金色星星眼 + 開心大笑
+                drawStarShape(-7.5, 1, 5, 5, 2.3, '#ffd32a', OUTLINE_COLOR);
+                drawStarShape(7.5, 1, 5, 5, 2.3, '#ffd32a', OUTLINE_COLOR);
+
+                ctx.fillStyle = '#ff4757';
+                ctx.strokeStyle = OUTLINE_COLOR;
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(0, 7.5, 5, 0, Math.PI);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (d.expression === 'excited') {
+                // 達成 Great / 動作中：彎彎月牙笑眼 + 歡呼小嘴
+                ctx.strokeStyle = OUTLINE_COLOR;
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                ctx.arc(-7.5, 1.5, 4, Math.PI, 0);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(7.5, 1.5, 4, Math.PI, 0);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ff4757';
+                ctx.beginPath();
+                ctx.arc(0, 8, 4.5, 0, Math.PI);
+                ctx.fill();
+            } else if (d.expression === 'oops') {
+                // Miss 時：可愛慌張 ＞＜ 眼 + 波浪嘴 + 額頭小汗滴
+                ctx.strokeStyle = OUTLINE_COLOR;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(-10.5, -1.5); ctx.lineTo(-5.5, 1.5); ctx.lineTo(-10.5, 4.5);
+                ctx.moveTo(10.5, -1.5); ctx.lineTo(5.5, 1.5); ctx.lineTo(10.5, 4.5);
+                ctx.stroke();
+
+                // 慌張小波浪嘴
+                ctx.beginPath();
+                ctx.arc(0, 9.5, 3.2, Math.PI, 0);
+                ctx.stroke();
+
+                // 額頭藍色小汗滴
+                ctx.fillStyle = '#48dbfb';
+                ctx.strokeStyle = '#0984e3';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(15, -8);
+                ctx.quadraticCurveTo(18.5, -2, 15, 0);
+                ctx.quadraticCurveTo(11.5, -2, 15, -8);
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                // 待機表情：眨眼動畫或水汪汪大眼睛
+                if (d.isBlinking) {
+                    ctx.strokeStyle = OUTLINE_COLOR;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-11, 1.5); ctx.lineTo(-4, 1.5);
+                    ctx.moveTo(4, 1.5); ctx.lineTo(11, 1.5);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = OUTLINE_COLOR;
+                    ctx.beginPath();
+                    ctx.arc(-7.5, 1, 3.6, 0, Math.PI * 2);
+                    ctx.arc(7.5, 1, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    // 閃亮眼睛高光
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-8.6, -0.4, 1.5, 0, Math.PI * 2);
+                    ctx.arc(6.4, -0.4, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 甜美微笑
+                ctx.strokeStyle = OUTLINE_COLOR;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                if (isCat) {
+                    // 貓咪 ω 嘴型
+                    ctx.arc(-2.5, 6.5, 2.5, 0.1 * Math.PI, 0.9 * Math.PI);
+                    ctx.arc(2.5, 6.5, 2.5, 0.1 * Math.PI, 0.9 * Math.PI);
+                } else {
+                    ctx.arc(0, 6.5, 3.8, 0.15 * Math.PI, 0.85 * Math.PI);
+                }
+                ctx.stroke();
+            }
+        }
+
+        ctx.restore();
+        ctx.restore();
+
+        // 4. 轉圈動作的螺旋光帶漩渦（前層）與專屬舞步音符/愛心粒子
+        if (d.pose === 'spin' && d.poseTimer > 0) {
+            drawSpinSwirlEffect(cx, baseY - jumpOffset - 15, progress, true);
+        }
+        updateAndDrawDancerActionParticles();
+    }
+
+    // 繪製舞者可愛小腳與木屐 / 白足袋
+    function drawDancerFoot(x, y, rot, isCat, outlineColor) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = isCat ? '#ffffff' : '#fff5eb';
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = 2.2;
+        drawRoundRect(-5.5, -2, 11, 8, 4);
+        ctx.fill();
+        ctx.stroke();
+        // 紅色木屐鼻緒帶
+        ctx.fillStyle = '#ff4757';
+        ctx.fillRect(-4, 1, 8, 2.5);
+        ctx.restore();
+    }
+
+    // 繪製星星形狀（用於星星眼與特效）
+    function drawStarShape(cx, cy, spikes, outerR, innerR, fill, stroke) {
+        let rot = (Math.PI / 2) * 3;
+        let step = Math.PI / spikes;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+            ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+            rot += step;
+            ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+            rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // 繪製轉圈（クルッ）螺旋光帶漩渦特效
+    function drawSpinSwirlEffect(cx, cy, progress, isFront) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const alpha = Math.sin(progress * Math.PI) * 0.85;
+        ctx.strokeStyle = isFront ? `rgba(255, 223, 100, ${alpha})` : `rgba(255, 118, 168, ${alpha * 0.7})`;
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+
+        const startAng = progress * Math.PI * 4 + (isFront ? 0 : Math.PI);
+        const endAng = startAng + Math.PI * 0.85;
+
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 68, 22, -0.15, startAng, endAng);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 58, 18, 0.15, startAng + 0.6, endAng + 0.6);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // 生成舞者專屬舞步特效粒子（拍手音符愛心、舉扇金粉櫻花、轉圈花瓣漩渦）
+    function spawnDancerActionEffects(poseType) {
+        const cx = width * 0.5;
+        const cy = height * 0.58 + 14;
+        const d = state.dancer;
+
+        if (poseType === 'clap') {
+            // 頭頂迸發金色音符與愛心火花
+            const symbols = ['♪', '♫', '♥', '✦'];
+            for (let i = 0; i < 7; i++) {
+                const angle = -Math.PI * 0.85 + (i / 6) * Math.PI * 0.7;
+                const speed = 2.8 + Math.random() * 2.2;
+                d.actionParticles.push({
+                    x: cx + (Math.random() - 0.5) * 24,
+                    y: cy - 68,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    symbol: symbols[i % symbols.length],
+                    color: i % 2 === 0 ? '#ffd32a' : '#ff6b81',
+                    size: 16 + Math.random() * 6,
+                    alpha: 1,
+                    decay: 0.025
+                });
+            }
+        } else if (poseType === 'fan') {
+            // 日扇揮動時產生櫻花花瓣與金色閃粉軌跡
+            for (let i = 0; i < 10; i++) {
+                d.actionParticles.push({
+                    x: cx + 25 + (Math.random() - 0.5) * 40,
+                    y: cy - 55 + (Math.random() - 0.5) * 25,
+                    vx: (Math.random() - 0.3) * 4.5,
+                    vy: -1.5 - Math.random() * 2.5,
+                    symbol: i % 2 === 0 ? '🌸' : '✨',
+                    color: '#ffeaa7',
+                    size: 15 + Math.random() * 5,
+                    alpha: 1,
+                    decay: 0.024
+                });
+            }
+        } else if (poseType === 'spin') {
+            // 轉圈周圍環繞花瓣漩渦
+            for (let i = 0; i < 12; i++) {
+                const ang = (Math.PI * 2 * i) / 12;
+                d.actionParticles.push({
+                    x: cx + Math.cos(ang) * 45,
+                    y: cy - 15 + Math.sin(ang) * 18,
+                    vx: Math.cos(ang + 1.2) * 3.5,
+                    vy: -1.2 - Math.random() * 1.5,
+                    symbol: i % 3 === 0 ? '🌸' : '✦',
+                    color: '#ff9ff3',
+                    size: 15,
+                    alpha: 1,
+                    decay: 0.022
+                });
+            }
+        }
+    }
+
+    // 更新與繪製舞者專屬特效粒子
+    function updateAndDrawDancerActionParticles() {
+        const list = state.dancer.actionParticles;
+        for (let i = list.length - 1; i >= 0; i--) {
+            const p = list[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.04;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0) {
+                list.splice(i, 1);
+            } else {
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.font = `bold ${Math.round(p.size)}px "Zen Maru Gothic", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = 'rgba(0,0,0,0.6)';
+                ctx.shadowBlur = 4;
+                ctx.fillText(p.symbol, p.x, p.y);
+                ctx.restore();
+            }
+        }
+    }
+
+    // 繪製舞者手臂、寬大飄逸振袖與和風金箔摺扇
+    function drawDancerArm(x, y, angle, sleeveColor, withFan, fanSwingAngle, outlineColor) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        // 寬大飄逸和服振袖 (Furisode sleeve)
+        ctx.fillStyle = sleeveColor;
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(6, 21);
+        ctx.quadraticCurveTo(-4, 24, -10, 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 可愛小圓手
+        ctx.fillStyle = '#ffe6d5';
+        ctx.beginPath();
+        ctx.arc(1, 22, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 若舉扇則畫出展開的和風金箔日扇 (Sensu Folding Fan)
+        if (withFan) {
+            ctx.save();
+            ctx.translate(1, 23);
+            ctx.rotate(fanSwingAngle);
+
+            // 扇骨底座
+            ctx.fillStyle = '#6c3418';
+            ctx.fillRect(-2.5, 0, 5, 7);
+
+            // 展開的半圓金箔紅日摺扇
+            const fanGrad = ctx.createRadialGradient(0, 4, 3, 0, 4, 24);
+            fanGrad.addColorStop(0, '#fff200');
+            fanGrad.addColorStop(0.55, '#ff9f1a');
+            fanGrad.addColorStop(1, '#ff3838');
+
+            ctx.fillStyle = fanGrad;
+            ctx.strokeStyle = outlineColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 4);
+            ctx.arc(0, 4, 23, Math.PI * 0.14, Math.PI * 0.86);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 摺扇金色骨架放射紋路
+            ctx.strokeStyle = 'rgba(255, 250, 210, 0.75)';
+            ctx.lineWidth = 1.2;
+            for (let r = 0.28; r <= 0.75; r += 0.15) {
+                const rad = Math.PI * r;
+                ctx.beginPath();
+                ctx.moveTo(0, 4);
+                ctx.lineTo(Math.cos(rad) * 21, 4 + Math.sin(rad) * 21);
+                ctx.stroke();
+            }
+
+            // 扇面中央「祭」字徽章
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px "Zen Maru Gothic", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('祭', 0, 20);
+
+            ctx.restore();
+        }
+
+        ctx.restore();
+    }
+
+    // 繪製頂部兩側溫暖發光的紅白「提燈（燈籠）」
+    function drawHangingLanterns(t) {
+        const count = width < 600 ? 4 : 8;
+        const spacing = width / (count + 1);
+
+        // 懸掛電線弧度
+        ctx.strokeStyle = 'rgba(20, 10, 15, 0.8)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 10);
+        ctx.quadraticCurveTo(width * 0.5, 42, width, 10);
+        ctx.stroke();
+
+        for (let i = 1; i <= count; i++) {
+            const lx = spacing * i;
+            // 計算弧線上的 y 座標
+            const normX = (lx / width) * 2 - 1;
+            const ly = 26 * (1 - normX * normX) + 10;
+            const sway = Math.sin(t * 2.4 + i) * 0.08;
+
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(sway);
+
+            // 提燈溫暖光暈
+            const glow = ctx.createRadialGradient(0, 22, 4, 0, 22, 36);
+            glow.addColorStop(0, 'rgba(255, 190, 80, 0.55)');
+            glow.addColorStop(1, 'rgba(255, 120, 50, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 22, 36, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 掛繩
+            ctx.strokeStyle = '#2d1b12';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 8); ctx.stroke();
+
+            // 燈籠本體（紅白交替）
+            const isRed = i % 2 === 1;
+            ctx.fillStyle = isRed ? '#ff4757' : '#fff6df';
+            drawRoundRect(-12, 8, 24, 28, 10);
+            ctx.fill();
+
+            // 上下黑木蓋
+            ctx.fillStyle = '#2d1b12';
+            ctx.fillRect(-8, 6, 16, 4);
+            ctx.fillRect(-8, 35, 16, 4);
+
+            // 燈籠文字
+            ctx.fillStyle = isRed ? '#fff6df' : '#d63031';
+            ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(isRed ? '祭' : '盆', 0, 26);
+
+            ctx.restore();
+        }
+    }
+
+    // 更新與繪製櫻花花瓣與命中粒子
+    function updateAndDrawParticles() {
+        // 櫻花花瓣飄落
+        state.sakuraPetals.forEach(p => {
+            p.x += p.vx * (state.isFever ? 1.8 : 1);
+            p.y += p.vy * (state.isFever ? 1.6 : 1);
+            p.rot += p.vRot;
+
+            if (p.x < -20) p.x = width + 20;
+            if (p.y > height + 20) {
+                p.y = -15;
+                p.x = Math.random() * width;
+            }
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = state.isFever ? 'rgba(255, 223, 128, 0.85)' : 'rgba(255, 183, 197, 0.75)';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+
+        // 命中爆發星星粒子
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+            const pt = state.particles[i];
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.vy += 0.15;
+            pt.alpha -= pt.decay;
+
+            if (pt.alpha <= 0) {
+                state.particles.splice(i, 1);
+            } else {
+                ctx.save();
+                ctx.globalAlpha = pt.alpha;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+    }
+
+    // ==================== 5. 遊戲節奏邏輯與譜面生成 ====================
+    const noteTrackArea = document.getElementById('noteTrackArea');
+    const hitTargetRing = document.getElementById('hitTargetRing');
+
+    // 根據曲目生成節奏音符譜面
+    function generateBeatmap(song) {
+        const notes = [];
+        const beatInterval = 60 / song.bpm; // 每拍秒數
+        const startOffset = 2.2; // 開場預備緩衝時間
+        const endLimit = song.duration - 2.0;
+
+        let currentTime = startOffset;
+        let step = 0;
+
+        while (currentTime < endLimit) {
+            // 依照密度決定此拍是否生成音符
+            if (Math.random() < song.patternDensity || step % 4 === 0) {
+                let lane = 0;
+                if (song.id === 'easy') {
+                    // 簡單模式以紅(0)、藍(1)為主，偶爾出現黃(2)
+                    const pool = [0, 0, 1, 1, 2];
+                    lane = pool[step % pool.length];
+                } else if (song.id === 'normal') {
+                    // 普通模式四種舞步均衡出現
+                    const pool = [0, 1, 2, 0, 1, 3, 2, 0];
+                    lane = pool[(step + Math.floor(Math.random() * 2)) % pool.length];
+                } else {
+                    // 困難模式隨機活潑連段
+                    lane = Math.floor(Math.random() * 4);
+                }
+
+                // 建立音符 DOM 元素
+                const el = document.createElement('div');
+                const cfg = LANE_CONFIG[lane];
+                el.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 sm:w-13 sm:h-13 rounded-full flex flex-col items-center justify-center shadow-lg border-3 font-black text-white select-none pointer-events-none';
+                el.style.backgroundColor = cfg.color;
+                el.style.borderColor = cfg.border;
+                el.style.left = '120%';
+                el.innerHTML = `<span class="text-lg sm:text-xl leading-none">${cfg.icon}</span><span class="text-[9px] leading-none mt-0.5">${cfg.name}</span>`;
+
+                notes.push({
+                    id: step,
+                    time: currentTime,
+                    lane: lane,
+                    hit: false,
+                    missed: false,
+                    el: el
+                });
+            }
+
+            // 困難與普通模式偶爾加入半拍連打
+            if (song.id === 'hard' && step % 4 === 2 && Math.random() < 0.55) {
+                const halfTime = currentTime + beatInterval * 0.5;
+                if (halfTime < endLimit) {
+                    const lane = (step + 1) % 4;
+                    const cfg = LANE_CONFIG[lane];
+                    const el = document.createElement('div');
+                    el.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 sm:w-13 sm:h-13 rounded-full flex flex-col items-center justify-center shadow-lg border-3 font-black text-white select-none pointer-events-none';
+                    el.style.backgroundColor = cfg.color;
+                    el.style.borderColor = cfg.border;
+                    el.style.left = '120%';
+                    el.innerHTML = `<span class="text-lg sm:text-xl leading-none">${cfg.icon}</span><span class="text-[9px] leading-none mt-0.5">${cfg.name}</span>`;
+
+                    notes.push({
+                        id: step + 0.5,
+                        time: halfTime,
+                        lane: lane,
+                        hit: false,
+                        missed: false,
+                        el: el
+                    });
+                }
+            }
+
+            currentTime += beatInterval;
+            step++;
+        }
+
+        return notes;
+    }
+
+    // 開始遊戲
+    function startGame(songKey) {
+        audio.init();
+        state.currentSongKey = songKey;
+        const song = SONGS[songKey];
+
+        // 重置數值
+        state.score = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.fever = 0;
+        state.isFever = false;
+        state.stats = { perfect: 0, great: 0, miss: 0 };
+        state.lastBeatIndex = -1;
+        state.totalPausedTime = 0;
+
+        // 清空舊音符
+        noteTrackArea.innerHTML = '';
+        state.notes = generateBeatmap(song);
+        state.notes.forEach(n => noteTrackArea.appendChild(n.el));
+
+        // 切換 UI 畫面
+        document.getElementById('titleScreen').classList.add('hidden');
+        document.getElementById('resultScreen').classList.add('hidden');
+        document.getElementById('pauseModal').classList.add('hidden');
+        document.getElementById('gameplayHud').classList.remove('hidden');
+        document.getElementById('hudLeft').classList.remove('hidden');
+        document.getElementById('hudLeftSpacer').classList.add('hidden');
+        document.getElementById('hudCenter').classList.remove('hidden');
+        document.getElementById('btnPauseGame').classList.remove('hidden');
+
+        document.getElementById('currentSongTitle').textContent = song.title;
+        updateHudDisplay();
+
+        state.songStartTime = performance.now();
+        state.screen = 'playing';
+
+        // 開場慶祝煙火
+        spawnFirework(width * 0.3, height * 0.25, 1.1, true);
+        spawnFirework(width * 0.7, height * 0.22, 1.1, true);
+    }
+
+    // 玩家輸入處理（點擊按鈕或按下鍵盤）
+    function handlePlayerInput(laneIndex) {
+        if (state.screen !== 'playing') return;
+
+        // 按鈕視覺回饋
+        const padBtn = document.querySelector(`.drum-pad[data-lane="${laneIndex}"]`);
+        if (padBtn) {
+            padBtn.classList.add('active-hit');
+            setTimeout(() => padBtn.classList.remove('active-hit'), 110);
+        }
+
+        // 判定圈震動回饋
+        hitTargetRing.style.transform = 'scale(1.16)';
+        setTimeout(() => { hitTargetRing.style.transform = 'scale(1)'; }, 90);
+
+        // 播放對應和風打擊音效
+        if (laneIndex === 0) audio.playTaikoDon();
+        else if (laneIndex === 1) audio.playTaikoKa();
+        else if (laneIndex === 2) audio.playSoreBell();
+        else if (laneIndex === 3) audio.playSpinKoto();
+
+        // 讓角色立即做出對應可愛盆踊舞動作！
+        triggerDancerPose(laneIndex);
+
+        // 尋找判定視窗內最近且尚未擊中的同軌道音符
+        const currentSongTime = (performance.now() - state.songStartTime - state.totalPausedTime) / 1000;
+        const PERFECT_WINDOW = 0.11; // ±110ms
+        const GREAT_WINDOW = 0.23;   // ±230ms
+
+        let targetNote = null;
+        let minDiff = Infinity;
+
+        for (let i = 0; i < state.notes.length; i++) {
+            const n = state.notes[i];
+            if (!n.hit && !n.missed && n.lane === laneIndex) {
+                const diff = Math.abs(n.time - currentSongTime);
+                if (diff <= GREAT_WINDOW && diff < minDiff) {
+                    minDiff = diff;
+                    targetNote = n;
+                }
+            }
+        }
+
+        if (targetNote) {
+            targetNote.hit = true;
+            targetNote.el.remove();
+
+            const ringRect = hitTargetRing.getBoundingClientRect();
+            const hitX = ringRect.left + ringRect.width / 2;
+            const hitY = ringRect.top + ringRect.height / 2;
+            spawnHitParticles(hitX, hitY, LANE_CONFIG[laneIndex].color);
+
+            if (minDiff <= PERFECT_WINDOW) {
+                registerHit('perfect');
+            } else {
+                registerHit('great');
+            }
+        }
+    }
+
+    // 觸發主角可愛舞姿與專屬張力特效
+    function triggerDancerPose(laneIndex) {
+        const cfg = LANE_CONFIG[laneIndex];
+        state.dancer.pose = cfg.pose;
+        state.dancer.poseDuration = cfg.pose === 'spin' ? 0.62 : 0.54;
+        state.dancer.poseTimer = state.dancer.poseDuration;
+        state.dancer.expression = 'excited';
+        if (cfg.pose === 'push') {
+            state.dancer.pushDir *= -1;
+        }
+        spawnDancerActionEffects(cfg.pose);
+    }
+
+    // 處理判定結果與加分
+    function registerHit(type) {
+        const multiplier = state.isFever ? 2 : 1;
+
+        if (type === 'perfect') {
+            state.stats.perfect++;
+            state.combo++;
+            state.score += (300 + Math.min(state.combo, 50) * 10) * multiplier;
+            state.dancer.expression = 'perfect'; // Perfect 觸發閃亮星星眼！
+            addFever(7);
+            showJudgePopup('完璧！', 'text-amber-300');
+        } else if (type === 'great') {
+            state.stats.great++;
+            state.combo++;
+            state.score += (180 + Math.min(state.combo, 50) * 5) * multiplier;
+            state.dancer.expression = 'excited';
+            addFever(4);
+            showJudgePopup('素敵！', 'text-sky-300');
+        } else {
+            state.stats.miss++;
+            state.combo = 0;
+            state.dancer.expression = 'oops'; // Miss 觸發慌張小汗滴表情
+            showJudgePopup('おしい', 'text-rose-400');
+        }
+
+        if (state.combo > state.maxCombo) {
+            state.maxCombo = state.combo;
+        }
+
+        // 每 10 連擊跳出祭典吆喝漫畫氣泡並施放煙火！
+        if (state.combo > 0 && state.combo % 10 === 0) {
+            spawnShoutBubble();
+            spawnFirework(width * (0.2 + Math.random() * 0.6), height * (0.15 + Math.random() * 0.25), 1.15, true);
+        }
+
+        updateHudDisplay();
+    }
+
+    // 累積熱度與觸發 Fever 模式
+    function addFever(amount) {
+        if (state.isFever) return;
+        state.fever = Math.min(100, state.fever + amount);
+        if (state.fever >= 100) {
+            state.isFever = true;
+            state.feverEndTime = performance.now() + 9000; // Fever 持續 9 秒
+            document.getElementById('feverBarContainer').classList.add('fever-active-bar');
+            spawnShoutBubble('🎆 花火滿開 FEVER！');
+            // 連續施放多發華麗煙火
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => {
+                    spawnFirework(width * (0.2 + i * 0.2), height * (0.16 + (i % 2) * 0.1), 1.35, true);
+                }, i * 180);
+            }
+        }
+    }
+
+    // 顯示判定文字彈窗
+    function showJudgePopup(text, colorClass) {
+        const container = document.getElementById('judgeTextContainer');
+        const el = document.createElement('div');
+        el.className = `judge-anim font-black text-lg sm:text-2xl ${colorClass} drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] whitespace-nowrap`;
+        el.textContent = text;
+        container.innerHTML = '';
+        container.appendChild(el);
+    }
+
+    // 顯示漫畫風祭典吆喝氣泡
+    function spawnShoutBubble(customText = null) {
+        const container = document.getElementById('shoutContainer');
+        const word = customText || SHOUT_WORDS[Math.floor(Math.random() * SHOUT_WORDS.length)];
+        const bubble = document.createElement('div');
+        const isLeft = Math.random() < 0.5;
+
+        bubble.className = 'shout-bubble absolute bg-amber-100 text-rose-700 border-3 border-rose-600 rounded-2xl px-3.5 py-1.5 font-black text-sm sm:text-lg shadow-xl';
+        bubble.style.top = `${26 + Math.random() * 18}%`;
+        if (isLeft) {
+            bubble.style.left = `${8 + Math.random() * 14}%`;
+        } else {
+            bubble.style.right = `${8 + Math.random() * 14}%`;
+        }
+        bubble.textContent = word;
+
+        container.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 950);
+    }
+
+    // 更新頂部 HUD 數值顯示
+    function updateHudDisplay() {
+        document.getElementById('scoreDisplay').textContent = String(state.score).padStart(6, '0');
+        document.getElementById('comboDisplay').textContent = state.combo;
+
+        const comboBox = document.getElementById('comboBox');
+        comboBox.style.transform = 'scale(1.1)';
+        setTimeout(() => { comboBox.style.transform = 'scale(1)'; }, 90);
+
+        const feverPct = Math.floor(state.fever);
+        document.getElementById('feverPercent').textContent = state.isFever ? 'MAX!! 2X' : `${feverPct}%`;
+        document.getElementById('feverBarFill').style.width = `${feverPct}%`;
+        document.getElementById('feverLabel').textContent = state.isFever ? '🎆 花火滿開（分數加倍中！）' : '🏮 祭典熱度（盛り上がり）';
+    }
+
+    // 結束演出並顯示繪馬結算畫面
+    function finishSong() {
+        state.screen = 'result';
+        const song = SONGS[state.currentSongKey];
+
+        // 隱藏遊戲 HUD
+        document.getElementById('gameplayHud').classList.add('hidden');
+        document.getElementById('btnPauseGame').classList.add('hidden');
+        document.getElementById('feverBarContainer').classList.remove('fever-active-bar');
+
+        // 計算稱號評價
+        const totalNotes = state.stats.perfect + state.stats.great + state.stats.miss;
+        const accuracy = totalNotes > 0 ? (state.stats.perfect + state.stats.great * 0.6) / totalNotes : 0;
+
+        let rankTitle = '🌸 可愛見習盆踊舞者';
+        if (accuracy >= 0.92 && state.stats.miss <= 2) {
+            rankTitle = '👑 傳說級・盆踊り大師！';
+        } else if (accuracy >= 0.78) {
+            rankTitle = '🏮 夏日祭典人氣王！';
+        } else if (accuracy >= 0.55) {
+            rankTitle = '🪭 活力滿滿祭典舞者！';
+        }
+
+        // 填入結算數據
+        document.getElementById('resultSongName').textContent = `演出曲目：${song.title}`;
+        document.getElementById('resultRankTitle').textContent = rankTitle;
+        document.getElementById('resultFinalScore').textContent = state.score.toLocaleString();
+        document.getElementById('resultMaxCombo').textContent = `${state.maxCombo} 連`;
+        document.getElementById('resultPerfect').textContent = state.stats.perfect;
+        document.getElementById('resultGreat').textContent = state.stats.great;
+        document.getElementById('resultMiss').textContent = state.stats.miss;
+
+        document.getElementById('resultScreen').classList.remove('hidden');
+
+        // 結算慶祝煙火連發
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                spawnFirework(width * (0.15 + i * 0.17), height * (0.15 + (i % 2) * 0.12), 1.3, true);
+            }, i * 240);
+        }
+    }
+
+    // 返回主標題選單
+    function returnToMenu() {
+        state.screen = 'title';
+        state.isFever = false;
+        noteTrackArea.innerHTML = '';
+
+        document.getElementById('gameplayHud').classList.add('hidden');
+        document.getElementById('resultScreen').classList.add('hidden');
+        document.getElementById('pauseModal').classList.add('hidden');
+        document.getElementById('hudLeft').classList.add('hidden');
+        document.getElementById('hudLeftSpacer').classList.remove('hidden');
+        document.getElementById('hudCenter').classList.add('hidden');
+        document.getElementById('btnPauseGame').classList.add('hidden');
+        document.getElementById('feverBarContainer').classList.remove('fever-active-bar');
+
+        document.getElementById('titleScreen').classList.remove('hidden');
+    }
+
+    // ==================== 6. 主遊戲迴圈 (60fps) ====================
+    function mainLoop(now) {
+        // 繪製背景與角色舞台
+        renderScene(now);
+
+        if (state.screen === 'playing') {
+            const song = SONGS[state.currentSongKey];
+            const elapsed = (now - state.songStartTime - state.totalPausedTime) / 1000;
+            state.elapsedTime = elapsed;
+
+            // 更新剩餘時間與進度條
+            const remain = Math.max(0, Math.ceil(song.duration - elapsed));
+            const mins = String(Math.floor(remain / 60)).padStart(2, '0');
+            const secs = String(remain % 60).padStart(2, '0');
+            document.getElementById('timeRemaining').textContent = `${mins}:${secs}`;
+            document.getElementById('songProgressLine').style.width = `${Math.min(100, (elapsed / song.duration) * 100)}%`;
+
+            // 檢查 Fever 狀態是否結束
+            if (state.isFever) {
+                const feverLeft = Math.max(0, (state.feverEndTime - now) / 9000);
+                state.fever = feverLeft * 100;
+                document.getElementById('feverBarFill').style.width = `${state.fever}%`;
+                if (now >= state.feverEndTime) {
+                    state.isFever = false;
+                    state.fever = 0;
+                    document.getElementById('feverBarContainer').classList.remove('fever-active-bar');
+                    updateHudDisplay();
+                }
+            }
+
+            // 同步播放背景和風旋律（篠笛 + 三味線伴奏）
+            const beatDuration = 60 / song.bpm;
+            const currentBeat = Math.floor(elapsed / beatDuration);
+            if (currentBeat > state.lastBeatIndex && elapsed < song.duration - 1) {
+                state.lastBeatIndex = currentBeat;
+                const noteName = song.melody[currentBeat % song.melody.length];
+                if (noteName && NOTE_FREQ[noteName]) {
+                    audio.playMelodyNote(NOTE_FREQ[noteName], beatDuration * 0.9, 'flute', 0.2);
+                }
+                // 每兩拍三味線低音撥弦伴奏
+                if (currentBeat % 2 === 0) {
+                    const bassFreq = currentBeat % 4 === 0 ? NOTE_FREQ.D4 : NOTE_FREQ.A4;
+                    audio.playMelodyNote(bassFreq, beatDuration * 0.7, 'shamisen', 0.16);
+                }
+            }
+
+            // 更新軌道上所有音符位置
+            const trackWidth = noteTrackArea.clientWidth || 500;
+            // 判定中心相對於 noteTrackArea 左邊界的位置（判定圈在軌道左側外緣附近）
+            const targetOffsetX = -24;
+
+            for (let i = 0; i < state.notes.length; i++) {
+                const n = state.notes[i];
+                if (n.hit || n.missed) continue;
+
+                const timeDiff = n.time - elapsed; // 正值代表尚未到達判定點
+                const posX = targetOffsetX + timeDiff * song.scrollSpeed;
+
+                if (posX <= trackWidth + 60) {
+                    n.el.style.left = `${posX}px`;
+                }
+
+                // 超過判定窗口仍未按下 -> 判定為 MISS
+                if (timeDiff < -0.24) {
+                    n.missed = true;
+                    n.el.style.opacity = '0.35';
+                    setTimeout(() => n.el.remove(), 180);
+                    registerHit('miss');
+                }
+            }
+
+            // 檢查曲目是否演奏結束
+            if (elapsed >= song.duration) {
+                finishSong();
+            }
+        }
+
+        requestAnimationFrame(mainLoop);
+    }
+
+    // ==================== 7. 事件監聽綁定 ====================
+    // 角色選擇切換
+    document.querySelectorAll('.char-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            audio.init();
+            audio.playTaikoKa();
+            state.selectedChar = btn.dataset.char;
+
+            document.querySelectorAll('.char-select-btn').forEach(b => {
+                b.classList.remove('active-char', 'bg-rose-100', 'border-3', 'border-rose-600', 'ring-4', 'ring-rose-400/50');
+                b.classList.add('bg-amber-50/80', 'border-2', 'border-amber-400');
+            });
+            btn.classList.remove('bg-amber-50/80', 'border-2', 'border-amber-400');
+            btn.classList.add('active-char', 'bg-rose-100', 'border-3', 'border-rose-600', 'ring-4', 'ring-rose-400/50');
+        });
+    });
+
+    // 曲目開始按鈕
+    document.querySelectorAll('.song-start-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            startGame(btn.dataset.song);
+        });
+    });
+
+    // 底部 4 顆節奏按鈕（同時支援觸控與滑鼠點擊）
+    document.querySelectorAll('.drum-pad').forEach(pad => {
+        const lane = parseInt(pad.dataset.lane, 10);
+        pad.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handlePlayerInput(lane);
+        });
+    });
+
+    // 鍵盤操作支援 (D/F/J/K 與 方向鍵 ←/↓/↑/→)
+    window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const key = e.key.toLowerCase();
+        if (key === 'd' || e.key === 'ArrowLeft') {
+            handlePlayerInput(0);
+        } else if (key === 'f' || e.key === 'ArrowDown') {
+            handlePlayerInput(1);
+        } else if (key === 'j' || e.key === 'ArrowUp') {
+            handlePlayerInput(2);
+        } else if (key === 'k' || e.key === 'ArrowRight') {
+            handlePlayerInput(3);
+        } else if (e.key === 'Escape' && state.screen === 'playing') {
+            pauseGame();
+        }
+    });
+
+    // 音效開關
+    document.getElementById('btnToggleMute').addEventListener('click', (e) => {
+        const muted = audio.toggleMute();
+        e.currentTarget.textContent = muted ? '🔇' : '🔊';
+    });
+
+    // 玩法教學彈窗控制
+    document.getElementById('btnOpenHelp').addEventListener('click', () => {
+        audio.init();
+        audio.playTaikoKa();
+        document.getElementById('helpModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseHelp').addEventListener('click', () => {
+        audio.playTaikoDon();
+        document.getElementById('helpModal').classList.add('hidden');
+    });
+
+    // 暫停與繼續功能
+    function pauseGame() {
+        if (state.screen !== 'playing') return;
+        state.screen = 'paused';
+        state.pauseStartTime = performance.now();
+        document.getElementById('pauseModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnPauseGame').addEventListener('click', pauseGame);
+    document.getElementById('btnResumeGame').addEventListener('click', () => {
+        if (state.screen !== 'paused') return;
+        state.totalPausedTime += performance.now() - state.pauseStartTime;
+        document.getElementById('pauseModal').classList.add('hidden');
+        state.screen = 'playing';
+    });
+    document.getElementById('btnQuitToMenu').addEventListener('click', returnToMenu);
+
+    // 結算畫面按鈕
+    document.getElementById('btnRetrySong').addEventListener('click', () => {
+        startGame(state.currentSongKey);
+    });
+    document.getElementById('btnBackToMenu').addEventListener('click', returnToMenu);
+
+    // 啟動主視覺動畫迴圈
+    window.onload = function() {
+        requestAnimationFrame(mainLoop);
+    };
+    </script>
+</body>
+</html>

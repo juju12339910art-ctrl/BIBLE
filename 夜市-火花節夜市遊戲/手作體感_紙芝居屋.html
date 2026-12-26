@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本夏季煙火祭・緣日紙芝居屋（八大名作典藏版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 18%, #1c2854 0%, #0b1126 55%, #050814 100%);
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      color: #fff8eb;
+      overflow-x: hidden;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 紅白祭典提燈搖曳 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .lantern {
+      transform-origin: top center;
+      animation: lanternSway 3.3s ease-in-out infinite;
+    }
+    .lantern:nth-child(even) {
+      animation-delay: -1.65s;
+    }
+    .lantern-red {
+      background: radial-gradient(circle at 35% 35%, #ff8585, #dc2626 62%, #7f1d1d);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.75);
+    }
+    .lantern-gold {
+      background: radial-gradient(circle at 35% 35%, #ffffff, #fde047 65%, #ca8a04);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.7);
+    }
+
+    /* 日式屋台木紋質感 */
+    .wood-texture {
+      background-color: #4a2009;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 2px,
+        transparent 2px,
+        transparent 14px
+      ), linear-gradient(to bottom, #6b3010, #381605);
+    }
+
+    /* 暖簾布簾效果 */
+    .noren-flap {
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 立體祭典按鈕 */
+    .matsuri-btn {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 2px solid #fde047;
+      box-shadow: 0 4px 0 #7f1d1d, 0 8px 16px rgba(0, 0, 0, 0.4);
+      transition: all 0.12s ease;
+    }
+    .matsuri-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .matsuri-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7f1d1d;
+    }
+    .matsuri-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .gold-btn {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 2px solid #fef9c3;
+      color: #451a03;
+      box-shadow: 0 4px 0 #92400e, 0 8px 16px rgba(0, 0, 0, 0.4);
+      transition: all 0.12s ease;
+    }
+    .gold-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .gold-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #92400e;
+    }
+
+    /* 紙芝居木格拉門動畫 */
+    .shoji-door-left, .shoji-door-right {
+      transition: transform 0.85s cubic-bezier(0.34, 1.35, 0.64, 1);
+    }
+    .doors-open .shoji-door-left { transform: translateX(-89%); }
+    .doors-open .shoji-door-right { transform: translateX(89%); }
+
+    /* 和紙質感 */
+    .washi-paper {
+      background-color: #FFFDF7;
+      background-image:
+        radial-gradient(rgba(218, 185, 138, 0.18) 1px, transparent 0),
+        radial-gradient(rgba(235, 120, 110, 0.08) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    /* 畫片抽換滑入動畫 */
+    @keyframes slideCardIn {
+      0% { opacity: 0.15; transform: translateX(55px) scale(0.96); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .slide-card-anim {
+      animation: slideCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 拍子木敲擊震動 */
+    @keyframes stageShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 2px); }
+      50% { transform: translate(4px, -2px); }
+      75% { transform: translate(-2px, -1px); }
+    }
+    .stage-shake {
+      animation: stageShake 0.25s ease-in-out;
+    }
+
+    /* 麥芽糖旋轉光澤 */
+    @keyframes candyFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+    .candy-float {
+      animation: candyFloat 2.4s ease-in-out infinite;
+    }
+
+    /* 橫向滾動條美化 */
+    .story-scroll::-webkit-scrollbar { height: 6px; }
+    .story-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 3px; }
+    .story-scroll::-webkit-scrollbar-thumb { background: #b45309; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+  <!-- 全局夜空與動態粒子煙火畫布（點擊夜空任意處可隨時施放煙火） -->
+  <canvas id="globalFireworksCanvas" class="fixed inset-0 w-full h-full z-0 cursor-pointer"></canvas>
+
+  <!-- 遠景富士山與鳥居剪影 -->
+  <div class="fixed bottom-0 inset-x-0 pointer-events-none z-0 opacity-45 overflow-hidden">
+    <svg viewBox="0 0 1440 220" class="w-full h-36 md:h-52" preserveAspectRatio="none">
+      <path d="M0,220 L0,165 Q240,120 480,160 L720,45 L960,160 Q1200,125 1440,155 L1440,220 Z" fill="#0d152c"/>
+      <path d="M720,45 L665,92 L688,88 L705,100 L720,86 L738,98 L754,87 L775,92 Z" fill="#334155"/>
+      <rect x="0" y="185" width="1440" height="35" fill="#050814"/>
+      <g transform="translate(110, 92)" fill="#1a162e">
+        <rect x="22" y="18" width="10" height="80"/>
+        <rect x="78" y="18" width="10" height="80"/>
+        <path d="M5,12 Q55,22 105,12 L110,20 Q55,30 0,20 Z"/>
+        <rect x="12" y="34" width="86" height="7"/>
+        <rect x="51" y="20" width="8" height="16"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 頂部導覽與狀態列 -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b-2 border-amber-500/55 shadow-xl">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 屋台標題 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-red-800 border-2 border-amber-300 flex items-center justify-center shadow-md">
+          <span class="font-serif-jp font-black text-amber-200 text-xl">劇</span>
+        </div>
+        <div>
+          <h1 class="font-serif-jp font-black text-base sm:text-xl tracking-wider text-amber-300 leading-tight">
+            緣日紙芝居屋・八大名作繪卷
+          </h1>
+          <p class="text-[11px] sm:text-xs text-amber-100/80">手繪插畫舞台 × 說書人旁白 × 八齣傳奇故事</p>
+        </div>
+      </div>
+
+      <!-- 工具與狀態按鈕 -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="KamishibaiGame.openGalleryModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-red-900/90 hover:bg-red-800 border border-amber-400/70 text-amber-100 font-bold text-xs sm:text-sm flex items-center gap-1 cursor-pointer shadow" title="查看收集的名畫冊">
+          <span>🖼️</span>
+          <span>名畫冊 (<span id="hdrGalleryCnt">0</span>/8)</span>
+        </button>
+
+        <button onclick="KamishibaiGame.playHyoshigi(true)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-900/90 hover:bg-amber-800 border border-amber-400/70 text-amber-100 font-bold text-xs sm:text-sm flex items-center gap-1 cursor-pointer shadow" title="敲響拍子木">
+          <span>🪵</span>
+          <span class="hidden sm:inline">敲拍子木</span>
+        </button>
+
+        <button onclick="fireworks.launchGrandFinale()" class="matsuri-btn px-2.5 sm:px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm text-amber-100 flex items-center gap-1 cursor-pointer" title="一鍵施放連續煙火秀">
+          <span>🎆</span>
+          <span class="hidden sm:inline">煙火喝采</span>
+        </button>
+
+        <button id="bgmToggleBtn" onclick="soundManager.toggleBgm()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-xs font-bold text-amber-200 flex items-center gap-1 transition cursor-pointer" title="切換祭典笛韻配樂">
+          <span>🎶</span>
+          <span class="hidden md:inline" id="bgmStatusText">配樂：開</span>
+        </button>
+
+        <button id="soundToggleBtn" onclick="soundManager.toggleMute()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 flex items-center justify-center text-base sm:text-lg transition cursor-pointer" title="靜音切換">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- 搖曳紅白祭典提燈串 -->
+    <div class="w-full overflow-hidden pointer-events-none h-7 flex justify-around items-start px-2 border-t border-red-900/40 bg-gradient-to-b from-red-950/45 to-transparent">
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-amber-100">紙</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-red-800">芝</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-amber-100">居</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-red-800">屋</div></div>
+      <div class="lantern hidden sm:flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-amber-100">八</div></div>
+      <div class="lantern hidden sm:flex flex-col items-center"><div class="w-3 h-1 bg-stone-900"></div><div class="w-5 h-5 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[9px] font-serif-jp font-bold text-red-800">景</div></div>
+    </div>
+  </header>
+
+  <!-- 主遊戲舞台 -->
+  <main class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 flex flex-col justify-center">
+    <div id="kamishibaiMount" class="w-full"></div>
+  </main>
+
+  <!-- 彈窗：緣日名畫冊（收藏已完成的 8 齣劇目插畫明信片） -->
+  <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="washi-paper border-4 border-red-700 rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl text-stone-800">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-amber-400 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🖼️</span>
+          <div>
+            <h3 class="font-serif-jp font-black text-lg sm:text-xl text-red-800">緣日紙芝居・八大傳奇珍藏名畫冊</h3>
+            <p class="text-xs text-stone-600">完整演出各齣物語並敲響終幕拍子木，即可解鎖專屬紀念繪卷與觀眾評語！</p>
+          </div>
+        </div>
+        <button onclick="KamishibaiGame.closeGalleryModal()" class="w-8 h-8 rounded-full bg-red-100 hover:bg-red-200 text-red-800 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 max-h-[64vh] overflow-y-auto pr-1">
+        <!-- 由 JS 動態生成 8 張名畫明信片 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 祭典音效與五聲音階悠揚配樂引擎
+     * ============================================================================
+     */
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+        this.bgmEnabled = true;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.scale = [293.66, 329.63, 349.23, 440.00, 493.88, 587.33, 659.25, 698.46];
+        this.melodyPattern = [0, 2, 3, 5, 3, 2, 1, 0, -1, 3, 5, 6, 5, 3, 2, -1];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        if (this.bgmEnabled && !this.bgmTimer) {
+          this.startBgmLoop();
+        }
+      }
+
+      startBgmLoop() {
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+        this.bgmTimer = setInterval(() => {
+          if (this.isMuted || !this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+          const idx = this.melodyPattern[this.bgmStep % this.melodyPattern.length];
+          if (idx >= 0) {
+            const freq = this.scale[idx];
+            this.playTone(freq, 'sine', 0.42, 0.032, 0);
+          }
+          this.bgmStep++;
+        }, 480);
+      }
+
+      toggleBgm() {
+        this.bgmEnabled = !this.bgmEnabled;
+        const lbl = document.getElementById('bgmStatusText');
+        if (lbl) lbl.textContent = `配樂：${this.bgmEnabled ? '開' : '關'}`;
+        if (this.bgmEnabled) {
+          this.init();
+          this.playPop(620);
+        }
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        const btn = document.getElementById('soundToggleBtn');
+        if (btn) btn.textContent = this.isMuted ? '🔇' : '🔊';
+        if (!this.isMuted) {
+          this.init();
+          this.playPop(560);
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.16, vol = 0.16, delay = 0) {
+        if (this.isMuted) return;
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playPop(freq = 640) {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.28, now + 0.1);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      playCardSlide() {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const duration = 0.18;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playChimeChord(notes = [523.25, 659.25, 783.99, 1046.50]) {
+        this.init();
+        notes.forEach((f, idx) => this.playTone(f, 'triangle', 0.48, 0.15, idx * 0.065));
+      }
+
+      playFireworkBoom(isGrand = false) {
+        if (this.isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isGrand ? 130 : 105, now);
+        osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+        gain.gain.setValueAtTime(isGrand ? 0.32 : 0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+
+        const duration = isGrand ? 0.72 : 0.4;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.14));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1050;
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(isGrand ? 0.2 : 0.12, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+    }
+
+    const soundManager = new SoundManager();
+
+    /**
+     * ============================================================================
+     * 2. 夏夜煙火背景動畫系統
+     * ============================================================================
+     */
+    class GlobalFireworksSystem {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.rockets = [];
+        this.particles = [];
+        this.stars = [];
+        this.petals = [];
+        this.resize();
+        this.initAmbience();
+        window.addEventListener('resize', () => this.resize());
+
+        this.canvas.addEventListener('click', (e) => {
+          soundManager.init();
+          const shapes = ['chrysanthemum', 'heart', 'sakura', 'willow'];
+          const chosen = shapes[Math.floor(Math.random() * shapes.length)];
+          this.launch(e.clientX, e.clientY, true, chosen);
+        });
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      initAmbience() {
+        this.stars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight * 0.65,
+          r: Math.random() * 1.6 + 0.4,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        this.petals = Array.from({ length: 20 }, (_, i) => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          vy: 14 + Math.random() * 20,
+          phase: Math.random() * Math.PI * 2,
+          size: 2.5 + Math.random() * 3,
+          isFirefly: i % 2 === 0
+        }));
+      }
+
+      launch(targetX = null, targetY = null, isGrand = false, shape = 'chrysanthemum') {
+        const sx = targetX !== null ? targetX + (Math.random() * 50 - 25) : window.innerWidth * (0.15 + Math.random() * 0.7);
+        const tx = targetX !== null ? targetX : sx + (Math.random() * 80 - 40);
+        const ty = targetY !== null ? targetY : window.innerHeight * (0.12 + Math.random() * 0.3);
+
+        const palettes = [
+          ['#ff4d4d', '#ffd700', '#ffffff'],
+          ['#38bdf8', '#818cf8', '#f472b6'],
+          ['#34d399', '#fde047', '#fb923c'],
+          ['#ff8fa3', '#ffb3c6', '#fff0f3']
+        ];
+        const colors = palettes[Math.floor(Math.random() * palettes.length)];
+        this.rockets.push({
+          x: sx, y: this.canvas.height, tx, ty,
+          vx: (tx - sx) / 36, vy: (ty - this.canvas.height) / 36,
+          colors, isGrand, shape, trail: []
+        });
+      }
+
+      explode(r) {
+        if (r.isGrand) soundManager.playFireworkBoom(true);
+        const count = r.isGrand ? 90 : 48;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.08);
+          let vx, vy;
+          const color = r.colors[i % r.colors.length];
+
+          if (r.shape === 'heart') {
+            const hx = 16 * Math.pow(Math.sin(angle), 3);
+            const hy = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+            const sc = (r.isGrand ? 0.28 : 0.2);
+            vx = hx * sc; vy = hy * sc;
+          } else if (r.shape === 'sakura') {
+            const petal = 1 + 0.35 * Math.cos(5 * angle);
+            const spd = (r.isGrand ? 4.4 : 3.0) * petal;
+            vx = Math.cos(angle) * spd; vy = Math.sin(angle) * spd;
+          } else {
+            const spd = (r.isGrand ? 4.2 : 2.9) * (0.45 + Math.random() * 0.7);
+            vx = Math.cos(angle) * spd; vy = Math.sin(angle) * spd;
+          }
+
+          this.particles.push({
+            x: r.x, y: r.y, vx, vy, color,
+            alpha: 1,
+            decay: r.shape === 'willow' ? 0.01 : (0.013 + Math.random() * 0.01),
+            gravity: r.shape === 'willow' ? 0.065 : 0.04,
+            size: r.isGrand ? 2.6 : 2.0
+          });
+        }
+      }
+
+      launchCelebration() {
+        this.launch(this.canvas.width * 0.25, this.canvas.height * 0.22, true, 'chrysanthemum');
+        setTimeout(() => this.launch(this.canvas.width * 0.75, this.canvas.height * 0.20, true, 'sakura'), 220);
+      }
+
+      launchGrandFinale() {
+        const shapes = ['chrysanthemum', 'heart', 'sakura', 'willow'];
+        for (let i = 0; i < 12; i++) {
+          setTimeout(() => {
+            const tx = this.canvas.width * (0.14 + Math.random() * 0.72);
+            const ty = this.canvas.height * (0.12 + Math.random() * 0.28);
+            this.launch(tx, ty, true, shapes[i % shapes.length]);
+          }, i * 240);
+        }
+      }
+
+      updateAndDraw() {
+        const ctx = this.ctx;
+        ctx.fillStyle = 'rgba(6, 9, 24, 0.23)';
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        const now = Date.now() * 0.002;
+        this.stars.forEach(s => {
+          const a = 0.25 + 0.65 * Math.abs(Math.sin(now + s.phase));
+          ctx.fillStyle = `rgba(254, 249, 195, ${a})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        this.petals.forEach(pt => {
+          pt.y += pt.vy * 0.016;
+          pt.x += Math.sin(now + pt.phase) * 0.45;
+          if (pt.y > this.canvas.height + 10) { pt.y = -10; pt.x = Math.random() * this.canvas.width; }
+          ctx.save();
+          if (pt.isFirefly) {
+            const g = 0.35 + 0.65 * Math.sin(now * 2 + pt.phase);
+            ctx.fillStyle = `rgba(190, 242, 100, ${g * 0.85})`;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = 'rgba(253, 164, 175, 0.5)';
+            ctx.beginPath();
+            ctx.ellipse(pt.x, pt.y, pt.size, pt.size * 0.55, now + pt.phase, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        if (Math.random() < 0.012) this.launch();
+
+        for (let i = this.rockets.length - 1; i >= 0; i--) {
+          const r = this.rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 6) r.trail.shift();
+          r.x += r.vx; r.y += r.vy;
+
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          r.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+
+          if (r.y <= r.ty) {
+            this.explode(r);
+            this.rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx; p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985; p.vy *= 0.985;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) { this.particles.splice(i, 1); continue; }
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 7;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(() => this.updateAndDraw());
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. 緣日紙芝居・手繪插畫與八大名作四幕互動連環畫劇
+     * ============================================================================
+     */
+    const KamishibaiGame = {
+      // 專屬手繪和風 SVG 插畫庫（8 齣劇目 × 4 幕 = 32 張完整場景繪卡）
+      illustrations: {
+        // 1. 桃太郎 4 幕
+        momo_1: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fed7aa"/></linearGradient>
+            <linearGradient id="riverBlue" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+          </defs>
+          <rect width="640" height="270" fill="url(#skyWarm)"/>
+          <circle cx="510" cy="65" r="36" fill="#fef08a" opacity="0.85"/>
+          <path d="M0,150 Q160,115 320,145 T640,130 L640,270 L0,270 Z" fill="#86efac"/>
+          <path d="M0,185 Q220,165 440,195 T640,175 L640,270 L0,270 Z" fill="url(#riverBlue)"/>
+          <g transform="translate(320, 175)">
+            <ellipse cx="0" cy="0" rx="54" ry="44" fill="#fb7185" stroke="#881337" stroke-width="4"/>
+            <path d="M0,-44 Q-18,0 0,44" fill="none" stroke="#ffe4e6" stroke-width="4"/>
+            <path d="M-12,-42 Q-35,-65 -5,-62 Z" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
+            <path d="M12,-42 Q35,-65 5,-62 Z" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
+            <circle cx="0" cy="-6" r="18" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
+            <circle cx="-6" cy="-8" r="2.5" fill="#1e293b"/><circle cx="6" cy="-8" r="2.5" fill="#1e293b"/>
+            <path d="M-5,0 Q0,5 5,0" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <text x="145" y="160" font-size="46">👵</text>
+          <text x="455" y="158" font-size="46">👴</text>
+          <text x="240" y="92" font-size="26">✨</text><text x="385" y="95" font-size="26">✨</text>
+        </svg>`,
+
+        momo_2: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#fef3c7"/>
+          <path d="M0,210 Q320,195 640,210 L640,270 L0,270 Z" fill="#d97706" opacity="0.35"/>
+          <rect x="115" y="45" width="7" height="170" fill="#78350f"/>
+          <rect x="122" y="50" width="54" height="95" rx="4" fill="#fffbeb" stroke="#b91c1c" stroke-width="3"/>
+          <text x="149" y="80" text-anchor="middle" fill="#b91c1c" font-size="16" font-weight="900">日</text>
+          <text x="149" y="102" text-anchor="middle" fill="#b91c1c" font-size="16" font-weight="900">本</text>
+          <text x="149" y="124" text-anchor="middle" fill="#b91c1c" font-size="16" font-weight="900">一</text>
+          <text x="210" y="185" font-size="58">👦</text>
+          <text x="305" y="192" font-size="48">🐕</text>
+          <text x="385" y="190" font-size="48">🐒</text>
+          <text x="465" y="175" font-size="46">🐦</text>
+          <text x="340" y="95" font-size="42">🍡✨</text>
+        </svg>`,
+
+        momo_3: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <defs><linearGradient id="stormSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs>
+          <rect width="640" height="270" fill="url(#stormSea)"/>
+          <path d="M410,185 L435,85 L465,105 L495,65 L525,105 L555,80 L585,185 Z" fill="#0f172a" stroke="#f43f5e" stroke-width="2.5"/>
+          <text x="495" y="155" text-anchor="middle" font-size="42">👹</text>
+          <path d="M0,195 Q80,175 160,195 T320,195 T480,195 T640,195 L640,270 L0,270 Z" fill="#0284c7"/>
+          <path d="M120,175 L290,175 L265,205 L145,205 Z" fill="#92400e" stroke="#fef3c7" stroke-width="2"/>
+          <text x="155" y="168" font-size="38">👦</text>
+          <text x="205" y="170" font-size="34">🐕</text>
+          <text x="245" y="168" font-size="34">🐒</text>
+          <text x="325" y="110" font-size="36">🐦⚡</text>
+        </svg>`,
+
+        momo_4: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#31102f"/>
+          <circle cx="160" cy="75" r="45" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="6 6"/>
+          <circle cx="480" cy="70" r="52" fill="none" stroke="#fb7185" stroke-width="3" stroke-dasharray="6 6"/>
+          <text x="160" y="88" text-anchor="middle" font-size="48">🎆</text>
+          <text x="480" y="84" text-anchor="middle" font-size="52">🎇</text>
+          <rect x="0" y="205" width="640" height="65" fill="#451a03"/>
+          <text x="170" y="195" font-size="48">👦</text>
+          <text x="245" y="198" font-size="44">👹</text>
+          <text x="320" y="195" font-size="46">💎</text>
+          <text x="395" y="198" font-size="44">🐕</text>
+          <text x="465" y="196" font-size="44">🐒</text>
+        </svg>`,
+
+        // 2. 浦島太郎 4 幕
+        ura_1: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#bae6fd"/>
+          <circle cx="110" cy="60" r="32" fill="#fde047"/>
+          <path d="M0,155 Q320,140 640,155 L640,210 L0,210 Z" fill="#0284c7"/>
+          <path d="M0,195 Q320,180 640,195 L640,270 L0,270 Z" fill="#fde68a"/>
+          <text x="235" y="192" font-size="52">👦</text>
+          <text x="345" y="205" font-size="54">🐢</text>
+          <text x="395" y="165" font-size="28">✨💕</text>
+        </svg>`,
+
+        ura_2: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <defs><linearGradient id="deepSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0e7490"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs>
+          <rect width="640" height="270" fill="url(#deepSea)"/>
+          <path d="M180,195 L210,115 L430,115 L460,195 Z" fill="#be123c" stroke="#fde047" stroke-width="3"/>
+          <path d="M235,115 L260,68 L380,68 L405,115 Z" fill="#e11d48" stroke="#fde047" stroke-width="3"/>
+          <text x="320" y="178" text-anchor="middle" font-size="50">🧜‍♀️🏯👦</text>
+          <text x="120" y="110" font-size="36">🐠</text>
+          <text x="515" y="120" font-size="38">🪼</text>
+          <text x="140" y="220" font-size="34">🪸</text>
+          <text x="490" y="220" font-size="34">🐚</text>
+        </svg>`,
+
+        ura_3: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#172554"/>
+          <circle cx="320" cy="135" r="95" fill="#fde047" opacity="0.16"/>
+          <rect x="260" y="115" width="120" height="75" rx="12" fill="#991b1b" stroke="#fbbf24" stroke-width="4"/>
+          <path d="M255,125 L385,125" stroke="#fbbf24" stroke-width="5"/>
+          <path d="M320,115 L320,190" stroke="#fbbf24" stroke-width="5"/>
+          <circle cx="320" cy="152" r="12" fill="#fde047"/>
+          <text x="175" y="175" font-size="46">🧜‍♀️</text>
+          <text x="435" y="175" font-size="46">👦</text>
+          <text x="320" y="85" text-anchor="middle" font-size="28">✨玉手箱✨</text>
+        </svg>`,
+
+        ura_4: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#090d24"/>
+          <text x="200" y="85" font-size="48">🎆</text>
+          <text x="420" y="80" font-size="52">🎇</text>
+          <path d="M0,185 Q320,170 640,185 L640,270 L0,270 Z" fill="#0369a1"/>
+          <text x="255" y="178" font-size="50">👴</text>
+          <text x="340" y="182" font-size="46">🐢</text>
+          <text x="305" y="122" font-size="34">☁️✨</text>
+        </svg>`,
+
+        // 3. 小狐狸阿空 4 幕
+        fox_1: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#ffedd5"/>
+          <rect x="130" y="65" width="14" height="165" fill="#dc2626"/>
+          <rect x="240" y="65" width="14" height="165" fill="#dc2626"/>
+          <rect x="110" y="60" width="164" height="14" rx="4" fill="#b91c1c"/>
+          <rect x="120" y="92" width="144" height="10" fill="#dc2626"/>
+          <path d="M0,215 L640,215 L640,270 L0,270 Z" fill="#fb923c" opacity="0.35"/>
+          <text x="360" y="188" font-size="62">🦊</text>
+          <text x="378" y="125" font-size="32">🍃✨</text>
+          <text x="455" y="155" font-size="34">🏮</text>
+        </svg>`,
+
+        fox_2: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#450a0a"/>
+          <rect x="120" y="55" width="400" height="165" rx="18" fill="#7c2d12" stroke="#fbbf24" stroke-width="3"/>
+          <text x="320" y="102" text-anchor="middle" fill="#fde047" font-size="20" font-weight="900">🏮 夏夜縁日屋台街 🏮</text>
+          <text x="200" y="178" font-size="52">🍎</text>
+          <text x="300" y="180" font-size="52">👦</text>
+          <text x="400" y="178" font-size="52">🐠</text>
+        </svg>`,
+
+        fox_3: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#1e1b4b"/>
+          <circle cx="170" cy="85" r="14" fill="#fde047"/><circle cx="250" cy="65" r="16" fill="#fbbf24"/>
+          <circle cx="390" cy="65" r="16" fill="#fbbf24"/><circle cx="470" cy="85" r="14" fill="#fde047"/>
+          <text x="170" y="91" text-anchor="middle" font-size="22">🔥</text>
+          <text x="250" y="71" text-anchor="middle" font-size="24">🔥</text>
+          <text x="390" y="71" text-anchor="middle" font-size="24">🔥</text>
+          <text x="470" y="91" text-anchor="middle" font-size="22">🔥</text>
+          <text x="245" y="190" font-size="52">👧</text>
+          <text x="355" y="190" font-size="52">🦊</text>
+          <text x="305" y="140" font-size="30">✨💕</text>
+        </svg>`,
+
+        fox_4: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#090d24"/>
+          <circle cx="515" cy="65" r="34" fill="#fef08a"/>
+          <text x="185" y="88" font-size="50">🎆</text>
+          <rect x="210" y="145" width="220" height="16" rx="5" fill="#dc2626"/>
+          <rect x="240" y="161" width="16" height="109" fill="#b91c1c"/>
+          <rect x="384" y="161" width="16" height="109" fill="#b91c1c"/>
+          <text x="320" y="140" text-anchor="middle" font-size="54">🦊</text>
+          <text x="368" y="128" font-size="28">🍭</text>
+        </svg>`,
+
+        // 4. 竹取物語 4 幕
+        kaguya_1: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#064e3b"/>
+          <rect x="110" y="0" width="22" height="270" fill="#10b981"/>
+          <rect x="500" y="0" width="24" height="270" fill="#059669"/>
+          <rect x="295" y="40" width="50" height="190" rx="10" fill="#fde047" stroke="#f59e0b" stroke-width="4"/>
+          <circle cx="320" cy="145" r="46" fill="#fef9c3" opacity="0.75"/>
+          <text x="320" y="162" text-anchor="middle" font-size="52">👶✨</text>
+          <text x="195" y="195" font-size="44">👴</text>
+          <text x="425" y="195" font-size="44">👵</text>
+        </svg>`,
+
+        kaguya_2: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#1e1b4b"/>
+          <circle cx="320" cy="135" r="85" fill="#f472b6" opacity="0.2"/>
+          <text x="320" y="168" text-anchor="middle" font-size="64">👸</text>
+          <text x="200" y="120" font-size="36">👘</text>
+          <text x="435" y="120" font-size="36">🎐</text>
+          <text x="230" y="205" font-size="26">✨</text>
+          <text x="405" y="205" font-size="26">✨</text>
+        </svg>`,
+
+        kaguya_3: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#31102f"/>
+          <text x="320" y="75" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">💎 五道難題的月下考驗 🐉</text>
+          <text x="150" y="165" font-size="44">🏺</text>
+          <text x="235" y="165" font-size="44">🌿</text>
+          <text x="320" y="165" font-size="48">👸</text>
+          <text x="405" y="165" font-size="44">🔥</text>
+          <text x="490" y="165" font-size="44">🐉</text>
+        </svg>`,
+
+        kaguya_4: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#090d24"/>
+          <circle cx="320" cy="82" r="56" fill="#fef08a"/>
+          <text x="320" y="98" text-anchor="middle" font-size="48">👸</text>
+          <text x="150" y="95" font-size="48">🎆</text>
+          <text x="490" y="95" font-size="48">🎇</text>
+          <text x="245" y="210" font-size="44">👴</text>
+          <text x="385" y="210" font-size="44">👵</text>
+        </svg>`,
+
+        // 5. 白鶴報恩 4 幕
+        crane_1: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#e0f2fe"/>
+          <path d="M0,190 Q320,175 640,190 L640,270 L0,270 Z" fill="#ffffff"/>
+          <text x="150" y="90" font-size="28">❄️</text>
+          <text x="490" y="80" font-size="28">❄️</text>
+          <text x="245" y="185" font-size="52">🧣👦</text>
+          <text x="375" y="185" font-size="56">🦢</text>
+        </svg>`,
+
+        crane_2: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#fef3c7"/>
+          <rect x="170" y="55" width="300" height="165" rx="12" fill="#fffbeb" stroke="#92400e" stroke-width="4"/>
+          <line x1="320" y1="55" x2="320" y2="220" stroke="#92400e" stroke-width="3"/>
+          <text x="245" y="155" text-anchor="middle" font-size="50">👩</text>
+          <text x="395" y="155" text-anchor="middle" font-size="46">🧵✨</text>
+          <text x="515" y="175" font-size="42">🍵</text>
+        </svg>`,
+
+        crane_3: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#4c0519"/>
+          <rect x="210" y="55" width="220" height="150" rx="14" fill="none" stroke="#fde047" stroke-width="4"/>
+          <text x="320" y="115" text-anchor="middle" font-size="38">🎆✨👘✨🎆</text>
+          <text x="320" y="168" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">星河羽衣花火錦緞</text>
+          <text x="145" y="185" font-size="44">🦢</text>
+          <text x="495" y="185" font-size="44">👦</text>
+        </svg>`,
+
+        crane_4: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#090d24"/>
+          <circle cx="490" cy="70" r="36" fill="#fef08a"/>
+          <text x="195" y="95" font-size="52">🎆</text>
+          <text x="330" y="125" text-anchor="middle" font-size="62">🦢✨</text>
+          <text x="330" y="215" text-anchor="middle" font-size="44">👦🪶</text>
+        </svg>`,
+
+        // 6. 一寸法師 4 幕 (新增)
+        issun_1: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#fef3c7"/>
+          <circle cx="320" cy="145" r="78" fill="#fde68a" opacity="0.6"/>
+          <text x="200" y="190" font-size="46">👴</text>
+          <text x="420" y="190" font-size="46">👵</text>
+          <!-- 迷你一寸法師 -->
+          <text x="320" y="168" text-anchor="middle" font-size="28">👶✨</text>
+          <text x="320" y="105" text-anchor="middle" fill="#b45309" font-size="16" font-weight="900">身高只有一寸的小武士！</text>
+        </svg>`,
+
+        issun_2: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#bae6fd"/>
+          <path d="M0,165 Q160,145 320,165 T640,165 L640,270 L0,270 Z" fill="#0284c7"/>
+          <!-- 漆器木碗小船與筷子船槳 -->
+          <path d="M230,150 Q320,215 410,150 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="4"/>
+          <line x1="340" y1="120" x2="430" y2="195" stroke="#fef3c7" stroke-width="6" stroke-linecap="round"/>
+          <text x="305" y="146" text-anchor="middle" font-size="32">👦</text>
+          <text x="275" y="135" font-size="24">🪡</text>
+        </svg>`,
+
+        issun_3: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#31102f"/>
+          <text x="395" y="185" font-size="82">👹</text>
+          <text x="215" y="175" font-size="32">👦🪡⚡</text>
+          <text x="150" y="185" font-size="46">👸</text>
+          <text x="320" y="85" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">繡花針寶劍・智勇雙全大作戰！</text>
+        </svg>`,
+
+        issun_4: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#1e1b4b"/>
+          <text x="175" y="85" font-size="48">🎆</text>
+          <text x="465" y="85" font-size="48">🎇</text>
+          <text x="320" y="115" text-anchor="middle" font-size="44">🔨✨</text>
+          <text x="260" y="195" font-size="56">🧑</text>
+          <text x="355" y="195" font-size="52">👸</text>
+        </svg>`,
+
+        // 7. 笠地藏 4 幕 (新增)
+        kasa_1: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#cbd5e1"/>
+          <path d="M0,195 Q320,180 640,195 L640,270 L0,270 Z" fill="#ffffff"/>
+          <text x="140" y="80" font-size="26">❄️</text><text x="320" y="65" font-size="28">❄️</text><text x="500" y="85" font-size="26">❄️</text>
+          <text x="275" y="190" font-size="50">👴</text>
+          <text x="355" y="188" font-size="42">👒👒👒</text>
+        </svg>`,
+
+        kasa_2: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#94a3b8"/>
+          <path d="M0,195 L640,195 L640,270 L0,270 Z" fill="#f8fafc"/>
+          <!-- 六尊地藏菩薩與斗笠 -->
+          <text x="130" y="185" font-size="44">🗿</text><text x="132" y="148" font-size="30">👒</text>
+          <text x="220" y="185" font-size="44">🗿</text><text x="222" y="148" font-size="30">👒</text>
+          <text x="310" y="185" font-size="44">🗿</text><text x="312" y="148" font-size="30">👒</text>
+          <text x="415" y="190" font-size="48">👴🧣</text>
+        </svg>`,
+
+        kasa_3: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#1e293b"/>
+          <circle cx="510" cy="65" r="32" fill="#fef08a"/>
+          <path d="M0,195 L640,195 L640,270 L0,270 Z" fill="#f1f5f9"/>
+          <text x="180" y="185" font-size="46">🗿👒</text>
+          <text x="270" y="185" font-size="46">🗿👒</text>
+          <text x="390" y="185" font-size="50">🛷🎁🌾</text>
+        </svg>`,
+
+        kasa_4: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#451a03"/>
+          <text x="165" y="88" font-size="46">🎆</text>
+          <text x="475" y="88" font-size="46">🎇</text>
+          <text x="220" y="190" font-size="48">👴</text>
+          <text x="320" y="188" font-size="48">🎍🍱</text>
+          <text x="415" y="190" font-size="48">👵</text>
+        </svg>`,
+
+        // 8. 貓咪的夏夜報恩祭 4 幕 (新增)
+        cat_1: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#ffedd5"/>
+          <path d="M0,190 Q320,175 640,190 L640,270 L0,270 Z" fill="#fed7aa"/>
+          <text x="235" y="188" font-size="50">👧</text>
+          <text x="355" y="192" font-size="50">🐱</text>
+          <text x="315" y="160" font-size="34">🐟✨</text>
+        </svg>`,
+
+        cat_2: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#1e1b4b"/>
+          <rect x="130" y="55" width="380" height="165" rx="18" fill="#7f1d1d" stroke="#fde047" stroke-width="3"/>
+          <text x="320" y="98" text-anchor="middle" fill="#fde047" font-size="19" font-weight="900">🐾 貓咪神社・夏夜秘密屋台 🐾</text>
+          <text x="200" y="178" font-size="48">🐈</text>
+          <text x="285" y="178" font-size="48">🐈‍⬛</text>
+          <text x="370" y="178" font-size="48">🐱</text>
+          <text x="445" y="175" font-size="36">🏮</text>
+        </svg>`,
+
+        cat_3: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#31102f"/>
+          <text x="320" y="78" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">💃 喵喵盆踊舞與招財鈴鐺 鈴〜♪</text>
+          <text x="210" y="178" font-size="52">🐱👘</text>
+          <text x="320" y="175" font-size="48">🥁</text>
+          <text x="425" y="178" font-size="50">👧✨</text>
+        </svg>`,
+
+        cat_4: `<svg viewBox="0 0 640 270" class="w-full h-full">
+          <rect width="640" height="270" fill="#090d24"/>
+          <!-- 貓咪形狀煙火 -->
+          <circle cx="320" cy="85" r="46" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="5 5"/>
+          <text x="320" y="98" text-anchor="middle" font-size="46">🐱🎆</text>
+          <text x="170" y="95" font-size="42">🎇</text>
+          <text x="470" y="95" font-size="42">🎇</text>
+          <text x="275" y="205" font-size="48">👧</text>
+          <text x="355" y="208" font-size="44">🐱🔔</text>
+        </svg>`
+      },
+
+      stories: [
+        {
+          id: 'momotaro',
+          title: '《桃太郎與花火鬼島》',
+          subtitle: '經典傳奇・夏日祭典特別篇',
+          badge: '經典熱血',
+          cardArt: 'momo_4',
+          poem: [
+            '碧溪金桃破浪來，',
+            '糰子分甘聚英才；',
+            '鬼島化干戈為玉，',
+            '夏夜花火照和平。'
+          ],
+          audienceNote: '「桃太郎在煙火下與鬼族和解的瞬間，全場孩子都拍紅了手掌！」',
+          slides: [
+            {
+              artKey: 'momo_1',
+              sceneLabel: '第一幕・川邊奇遇',
+              narration: '「咚咚——喀喀！」老奶奶在清澈的溪邊洗衣服時，一顆閃耀著金光的巨大水蜜桃順流而下！切開一看，裡面竟然蹦出了一個元氣滿滿的小男孩——桃太郎！',
+              choicePrompt: '老夫婦細心扶養桃太郎長大，祭典夜裡決定為他準備哪一樣行囊？',
+              choices: [
+                { text: '🚩 繡有「日本第一」的祭典金字旗幟', pts: 150, reply: '微風吹動金字旗幟，桃太郎瞬間散發出小小英雄的氣概！' },
+                { text: '🥋 職人手縫的赤紅祭典法被與頭巾', pts: 150, reply: '穿上祭典法被的桃太郎精神抖擻，村裡人人稱讚！' }
+              ]
+            },
+            {
+              artKey: 'momo_2',
+              sceneLabel: '第二幕・招募夥伴',
+              narration: '桃太郎踏上前往鬼島的旅程，沿途遇見了忠誠的小白狗、機靈的小猴子與英勇的雉雞。大家都想跟著桃太郎一起守護村莊的夏季煙火祭！',
+              choicePrompt: '出發前，你要先分發哪一種祭典點心給動物夥伴？',
+              choices: [
+                { text: '🍡 祖傳吉備糰子（忠誠度＋100）', pts: 160, reply: '小白狗、小猴子與雉雞吃下香甜的吉備糰子，士氣大振！' },
+                { text: '🍧 草莓彩虹刨冰（清涼解暑＋100）', pts: 160, reply: '夥伴們吃得眼睛發亮，暑氣全消，跑步速度加倍！' }
+              ]
+            },
+            {
+              artKey: 'momo_3',
+              sceneLabel: '第三幕・乘風破浪',
+              narration: '桃太郎帶著三位夥伴乘著木船航向大海。遠方雷雲密布，鬼島的黑色城門出現在夏夜海平線上！',
+              choicePrompt: '面對守門的赤鬼與青鬼，桃太郎決定如何進攻？',
+              choices: [
+                { text: '🐦 雉雞空中偵察＋猴子智取鑰匙', pts: 180, reply: '天衣無縫的團隊合作！大門轟然打開，赤鬼嚇得直發抖！' },
+                { text: '🥁 敲響和太鼓用祭典氣勢正面突破', pts: 180, reply: '震天鼓聲響徹雲霄，連鬼王都忍不住跟著節奏跳起盆踊舞！' }
+              ]
+            },
+            {
+              artKey: 'momo_4',
+              sceneLabel: '終幕・和解與慶典煙火',
+              narration: '鬼王連連求饒，交出搶來的寶物並承諾不再作惡。桃太郎邀請鬼族一起回到村莊參加夏季煙火祭，夜空中綻放出象徵和平的燦爛大玉！',
+              choicePrompt: '故事圓滿落幕！敲響拍子木為觀眾獻上祝福吧：',
+              choices: [
+                { text: '👏 敲響拍子木「おしまい！」（全劇終）', pts: 240, reply: '全場觀眾報以熱烈掌聲與喝采，解鎖《桃太郎》珍藏名畫與題詩！' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'urashima',
+          title: '《浦島太郎與龍宮花火宴》',
+          subtitle: '海之奇幻・玉手箱之謎',
+          badge: '奇幻浪漫',
+          cardArt: 'ura_4',
+          poem: [
+            '白浪救龜入水晶，',
+            '珊瑚宮闕舞衣輕；',
+            '玉匣一縷雲煙起，',
+            '海天花火映長情。'
+          ],
+          audienceNote: '「海底龍宮城的珊瑚煙火實在太美了，讓人捨不得離開！」',
+          slides: [
+            {
+              artKey: 'ura_1',
+              sceneLabel: '第一幕・海邊救龜',
+              narration: '夏日午後的沙灘上，善良的漁夫浦島太郎救下了一隻被欺負的小海龜。大海龜為了報恩，背著太郎潛入閃耀著珊瑚光芒的深海龍宮城！',
+              choicePrompt: '潛入蔚藍深海的途中，浦島太郎對海龜說了什麼？',
+              choices: [
+                { text: '🌊 「哇！成群發光水母就像海底煙火一樣！」', pts: 150, reply: '海龜開心地游得更快了，深海魚群紛紛列隊歡迎！' },
+                { text: '🐢 「謝謝你帶我見識這麼夢幻的海洋世界！」', pts: 150, reply: '海龜微笑點頭，前方出現了金碧輝煌的龍宮大門！' }
+              ]
+            },
+            {
+              artKey: 'ura_2',
+              sceneLabel: '第二幕・龍宮華麗舞宴',
+              narration: '來到華麗的龍宮城，乙姬公主熱情迎接，在珊瑚宮殿中舉辦了盛大的海底祭典晚宴。',
+              choicePrompt: '在龍宮晚宴上，你要先體驗哪一項節目？',
+              choices: [
+                { text: '💃 欣賞水母與鯛魚的龍宮舞宴', pts: 160, reply: '夢幻的深海舞蹈讓人忘卻時間流逝，乙姬公主微笑點頭！' },
+                { text: '🍱 品嚐龍宮特製海味玉手御膳', pts: 160, reply: '每一道料理都像寶石般閃閃發光，體力與幸福感滿滿！' }
+              ]
+            },
+            {
+              artKey: 'ura_3',
+              sceneLabel: '第三幕・臨別的玉手箱',
+              narration: '快樂的日子過得飛快，太郎想念家鄉的母親決定告別。乙姬公主遞給他一個精緻的漆器「玉手箱」，叮嚀他無論如何都不要打開。',
+              choicePrompt: '回到陸地後，面對神秘的玉手箱，你會怎麼做？',
+              choices: [
+                { text: '🔒 遵守約定珍藏在神社寶庫中', pts: 190, reply: '守信的太郎獲得海神祝福，成為村裡最受尊敬的長壽智者！' },
+                { text: '💨 忍不住打開一探究竟（白煙升起！）', pts: 180, reply: '噗咻——白煙化作滿天夏夜星火，太郎變成了慈祥的白髮老爺爺！' }
+              ]
+            },
+            {
+              artKey: 'ura_4',
+              sceneLabel: '終幕・海天一色的花火',
+              narration: '每當夏季花火大會來臨，海面上總會浮現龍宮城的倒影，與夜空煙花交織成永恆的傳說。',
+              choicePrompt: '敲響木拍子，結束這段奇幻的龍宮之旅：',
+              choices: [
+                { text: '👏 敲響拍子木「おしまい！」（全劇終）', pts: 240, reply: '觀眾們聽得如癡如醉，解鎖《浦島太郎》珍藏名畫與題詩！' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'kitsune',
+          title: '《小狐狸的浴衣祭典夜》',
+          subtitle: '暖心物語・稻荷神的祕密約定',
+          badge: '暖心治癒',
+          cardArt: 'fox_4',
+          poem: [
+            '銀杏葉落幻浴衣，',
+            '狐火點燈引童歸；',
+            '鳥居高坐銜飴笑，',
+            '滿天星火照赤扉。'
+          ],
+          audienceNote: '「小狐狸坐在鳥居上舔麥芽糖的模樣，暖心又可愛！」',
+          slides: [
+            {
+              artKey: 'fox_1',
+              sceneLabel: '第一幕・樹葉變身術',
+              narration: '住在後山稻荷神社的小狐狸「阿空」，每年最期待的就是人間的夏季煙火祭！他頭頂一片神聖的銀杏葉，「砰」的一聲變身成穿浴衣的小男孩！',
+              choicePrompt: '變身成功後，阿空偷偷照了照神社水盆的倒影：',
+              choices: [
+                { text: '🍃 趕緊把蓬鬆的狐狸尾巴藏進浴衣腰帶裡', pts: 150, reply: '差一點就露餡啦！阿空整理好浴衣，蹦蹦跳跳跑下山！' },
+                { text: '🦊 戴上可愛的迷你狐狸面具當作祭典裝飾', pts: 150, reply: '既應景又聰明！就算耳朵動了一下也沒人會懷疑！' }
+              ]
+            },
+            {
+              artKey: 'fox_2',
+              sceneLabel: '第二幕・熱鬧的縁日屋台',
+              narration: '阿空來到燈火通明的商店街，空氣中飄著烤醬油團子與蘋果糖的香甜氣味。',
+              choicePrompt: '阿空最先被哪一攤吸引？',
+              choices: [
+                { text: '🍎 晶瑩剔透的紅色蘋果糖屋台', pts: 160, reply: '阿空咬了一口脆甜的蘋果糖，開心到尾巴差點露出來！' },
+                { text: '🐠 閃閃發光的夏夜撈金魚水池', pts: 160, reply: '阿空用超敏捷的身手撈起一尾小金魚，全場驚呼連連！' }
+              ]
+            },
+            {
+              artKey: 'fox_3',
+              sceneLabel: '第三幕・迷路的小女孩',
+              narration: '逛到一半，阿空發現燈籠樹下有個走失的小女孩正在哭泣。為了逗她開心，阿空決定施展一點小小的狐火魔法！',
+              choicePrompt: '你要施展哪一種狐火魔法幫小女孩找到家人？',
+              choices: [
+                { text: '🏮 點亮一排漂浮的金色狐火燈籠引路', pts: 190, reply: '溫暖的狐火照亮了整條小徑，爸爸媽媽很快就順著燈光找到了她！' },
+                { text: '🎭 變出會跳舞的摺紙小狐狸逗她笑', pts: 185, reply: '小女孩破涕為笑，在鳥居前與家人重逢，還送了阿空一顆麥芽糖！' }
+              ]
+            },
+            {
+              artKey: 'fox_4',
+              sceneLabel: '終幕・鳥居上的煙火',
+              narration: '祭典尾聲，阿空變回小狐狸坐在高高的朱紅鳥居上，嘴裡叼著麥芽糖，望著滿天綻放的煙花露出了幸福的微笑。',
+              choicePrompt: '故事結束啦！敲響拍子木向阿空道晚安：',
+              choices: [
+                { text: '👏 敲響拍子木「おしまい！」（全劇終）', pts: 240, reply: '暖心的物語贏得滿場掌聲，解鎖《小狐狸祭典夜》珍藏名畫與題詩！' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'kaguya',
+          title: '《竹取物語・暉月姬與夏夜花火》',
+          subtitle: '月宮傳說・竹林中的光之公主',
+          badge: '古典奇譚',
+          cardArt: 'kaguya_4',
+          poem: [
+            '翠竹生輝降玉姝，',
+            '巧設五題試誠心；',
+            '中秋雲車歸銀漢，',
+            '人間花火寄相思。'
+          ],
+          audienceNote: '「仰望明月與煙火的那一幕，彷彿真的看見了天人雲車！」',
+          slides: [
+            {
+              artKey: 'kaguya_1',
+              sceneLabel: '第一幕・發光的竹節',
+              narration: '「咚咚——喀喀！」在月光灑落的竹林深處，老爺爺發現一節散發著柔和金光的竹子。輕輕剖開一看，裡面竟然坐著一位如月光般晶瑩可愛的小公主——暉月姬！',
+              choicePrompt: '老夫婦把暉月姬捧在手心帶回家，決定如何照顧她？',
+              choices: [
+                { text: '🎋 用最柔軟的絲綢與竹籃為她打造搖籃', pts: 150, reply: '暉月姬在溫暖的竹籃裡露出天使般的笑容，竹林裡螢火蟲飛舞！' },
+                { text: '🌕 每晚抱著她到庭院欣賞月光與夏夜微風', pts: 150, reply: '在月光滋養下，暉月姬每天都健康快樂地長大！' }
+              ]
+            },
+            {
+              artKey: 'kaguya_2',
+              sceneLabel: '第二幕・竹林中的光之公主',
+              narration: '轉眼間，暉月姬出落得亭亭玉立，整座屋子即使在夜晚也散發著柔和的光芒。',
+              choicePrompt: '祭典夜裡，老夫婦決定送她哪一樣禮物？',
+              choices: [
+                { text: '👘 織有銀色星河與玉兔圖案的絲綢浴衣', pts: 165, reply: '暉月姬穿上浴衣在月下起舞，美得連螢火蟲都圍繞著她飛舞！' },
+                { text: '🎐 隨夏風發出清脆天籟的水晶風鈴', pts: 165, reply: '風鈴聲響徹竹林，傳說連遙遠的月宮都聽見了這份人間的溫暖！' }
+              ]
+            },
+            {
+              artKey: 'kaguya_3',
+              sceneLabel: '第三幕・五道難題的考驗',
+              narration: '暉月姬的美名傳遍京都，五位貴族前來求婚。聰慧的暉月姬笑著出題：唯有尋得「佛御石缽、蓬萊玉枝、火鼠裘、龍首之玉、燕子安貝」其中之一的真心之人，才能打動她的芳心。',
+              choicePrompt: '面對絡繹不絕的求婚者，暉月姬如何在夏夜祭典中巧妙應對？',
+              choices: [
+                { text: '🏮 邀請大家一起賞花火，用謎題考驗誠意', pts: 195, reply: '眾人被機智的燈謎難倒，紛紛佩服公主的才華，笑聲充滿整條商店街！' },
+                { text: '🍡 請大家品嚐親手做的月見白玉團子', pts: 185, reply: '香甜軟糯的團子化解了尷尬，大家化干戈為玉帛，一起仰望煙火！' }
+              ]
+            },
+            {
+              artKey: 'kaguya_4',
+              sceneLabel: '終幕・月宮使者與永恆花火',
+              narration: '八月十五滿月之夜，天人駕著雲車前來迎接暉月姬返回月宮。臨別前，她將最珍貴的回憶留給老夫婦，人間從此每年施放滿天煙火，只為向月宮傳遞思念！',
+              choicePrompt: '仰望皎潔明月，敲響拍子木為暉月姬送上祝福：',
+              choices: [
+                { text: '👏 敲響拍子木「おしまい！」（全劇終）', pts: 240, reply: '如夢似幻的月宮傳說讓全場感動不已，解鎖《竹取物語》珍藏名畫與題詩！' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'crane',
+          title: '《白鶴報恩・織錦花火夜》',
+          subtitle: '唯美民話・夕陽下的羽衣之約',
+          badge: '唯美感人',
+          cardArt: 'crane_4',
+          poem: [
+            '寒雪救鶴結善緣，',
+            '機杼聲聲織星河；',
+            '一朝羽化凌空去，',
+            '留得花火耀人間。'
+          ],
+          audienceNote: '「化作白鶴飛向煙火銀河的那一刻，眼眶都濕潤了呢！」',
+          slides: [
+            {
+              artKey: 'crane_1',
+              sceneLabel: '第一幕・雪夜救鶴',
+              narration: '寒冬雪地裡，善良的年輕人救下了一隻中箭受傷的白鶴。白鶴在雪光中優雅地點了點頭，展翅飛向遠山。',
+              choicePrompt: '年輕人看著白鶴飛去的方向，輕聲說了什麼？',
+              choices: [
+                { text: '🧣 「傷口好了就自由飛翔吧，要平平安安喔！」', pts: 150, reply: '白鶴在空中盤旋一圈鳴叫致謝，將這份恩情銘記在心！' },
+                { text: '❄️ 「希望來年夏天，還能再見到健康美麗的你。」', pts: 150, reply: '雪花靜靜飄落，一段跨越季節的奇蹟約定就此種下！' }
+              ]
+            },
+            {
+              artKey: 'crane_2',
+              sceneLabel: '第二幕・織布機前的約定',
+              narration: '到了夏天祭典前夕，一位溫柔清秀的姑娘來到門前，說自己無家可歸，希望能留下來幫忙織布迎接煙火祭。',
+              choicePrompt: '姑娘走進織布房前，溫柔地提出了一個請求：',
+              choices: [
+                { text: '🚪 「請答應我，織布時絕對不要偷看房間喔！」', pts: 165, reply: '年輕人鄭重地立下約定，在屋外細心守護著織布房！' },
+                { text: '🍵 端上熱茶與點心放在門外體貼照顧姑娘', pts: 165, reply: '姑娘感受到滿滿的溫柔，織布機傳來「喀噠、喀噠」悅耳的聲響！' }
+              ]
+            },
+            {
+              artKey: 'crane_3',
+              sceneLabel: '第三幕・星河羽衣錦',
+              narration: '三天三夜後，姑娘捧出一匹織有夏日煙火與星辰的絕美錦緞，在祭典市集上驚豔四座！然而好奇心驅使下，年輕人還是忍不住從門縫往裡看了一眼——竟然看見一隻白鶴正拔下自己的羽毛織布！',
+              choicePrompt: '秘密被發現後，白鶴姑娘含淚準備展翅飛向夜空，你會怎麼做？',
+              choices: [
+                { text: '🎆 為她施放一發最璀璨的金色垂柳煙火送行', pts: 200, reply: '白鶴在金色火花中優雅盤旋三圈，留下一根閃耀的幸運白羽！' },
+                { text: '🙏 真誠道歉並感謝她帶來的幸福與美好回憶', pts: 190, reply: '白鶴微笑點頭，化作一道銀光飛向夏夜銀河，守護著善良的人們！' }
+              ]
+            },
+            {
+              artKey: 'crane_4',
+              sceneLabel: '終幕・夜空中的白鶴星跡',
+              narration: '每當夏季花火綻放時，人們總能看見一隻潔白仙鶴掠過五彩斑斕的煙花雲霞，為重信守義的人們帶來永恆的祝福。',
+              choicePrompt: '故事落幕！敲響木拍子為這段唯美民話喝采：',
+              choices: [
+                { text: '👏 敲響拍子木「おしまい！」（全劇終）', pts: 240, reply: '感人至深的白鶴物語贏得滿場掌聲，解鎖《白鶴報恩》珍藏名畫與題詩！' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'issunboshi',
+          title: '《一寸法師・碗公船與花火祭》',
+          subtitle: '迷你勇者・萬寶槌的奇蹟',
+          badge: '機智勇氣',
+          cardArt: 'issun_4',
+          poem: [
+            '一寸男兒志氣豪，',
+            '漆碗為舟繡針刀；',
+            '智退赤鬼得寶槌，',
+            '京都花下慶良宵。'
+          ],
+          audienceNote: '「乘著紅漆木碗劃過夏夜河流的模樣，既可愛又帥氣！」',
+          slides: [
+            {
+              artKey: 'issun_1',
+              sceneLabel: '第一幕・拇指大的小英雄',
+              narration: '從前有一對老夫婦向神明祈求孩子，果然生下了一個只有「一寸（約三公分）」高的小男孩——一寸法師！雖然個子迷你，但他每天都勤奮練習武藝，夢想去京都闖蕩！',
+              choicePrompt: '出發前往京都前，老奶奶為一寸法師準備了哪樣秘密武器？',
+              choices: [
+                { text: '🪡 一根閃閃發亮的銀色繡花針當作寶劍', pts: 155, reply: '配上麥稈做的劍鞘，簡直就是威風凜凜的迷你武士！' },
+                { text: '🍙 一顆香噴噴的迷你海苔飯糰當作便當', pts: 155, reply: '吃飽喝足力氣百倍，一寸法師精神飽滿地出發啦！' }
+              ]
+            },
+            {
+              artKey: 'issun_2',
+              sceneLabel: '第二幕・紅漆碗公大航海',
+              narration: '一寸法師把朱紅色的漆器飯碗當作小船，拿著竹筷當作船槳，「嘿咻、嘿咻！」順著閃耀夕陽的河流一路划向繁華的京都！',
+              choicePrompt: '在河面上航行時，突然吹起一陣夏夜微風，你會怎麼做？',
+              choices: [
+                { text: '🍃 舉起一片大荷葉當作風帆乘風破浪', pts: 165, reply: '好聰明！碗公船像飛一樣迅速抵達了熱鬧的京都碼頭！' },
+                { text: '🎶 哼著祭典小調配合水波節奏穩穩划槳', pts: 165, reply: '連河裡的小鯉魚都游在船邊為他領航加油！' }
+              ]
+            },
+            {
+              artKey: 'issun_3',
+              sceneLabel: '第三幕・勇救公主智退大鬼',
+              narration: '一寸法師在京都遇見了溫柔的公主。夏季煙火祭當晚，一隻龐大的赤鬼突然闖入神社！一寸法師毫不畏懼，揮舞繡花針寶劍靈巧地跳躍反擊，把赤鬼嚇得落荒而逃！',
+              choicePrompt: '赤鬼逃跑時掉下了一把神奇的「萬寶槌」，公主笑著問你要許什麼願？',
+              choices: [
+                { text: '🔨 搖動萬寶槌：「變高吧！變成堂堂正正的武士！」', pts: 195, reply: '「叮鈴鈴——！」金光閃過，一寸法師長成英俊挺拔的青年武士！' },
+                { text: '🎆 搖動萬寶槌：「為全城百姓變出滿天祝福煙火！」', pts: 190, reply: '絢爛花火照亮整座京都，公主感動地為他鼓掌喝采！' }
+              ]
+            },
+            {
+              artKey: 'issun_4',
+              sceneLabel: '終幕・京都花火下的婚禮祝福',
+              narration: '長大的一寸法師接來老爺爺與老奶奶同住，在夏夜璀璨的煙火下與公主幸福地生活在一起。',
+              choicePrompt: '故事圓滿結束！敲響拍子木為勇者喝采：',
+              choices: [
+                { text: '👏 敲響拍子木「おしまい！」（全劇終）', pts: 245, reply: '勇氣不分身高！全場報以熱烈掌聲，解鎖《一寸法師》珍藏名畫與題詩！' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'kasajizo',
+          title: '《笠地藏・雪夜斗笠與暖心祭》',
+          subtitle: '溫情民話・善有善報的奇蹟',
+          badge: '溫馨感人',
+          cardArt: 'kasa_4',
+          poem: [
+            '風雪暮歸心自溫，',
+            '竹笠紅巾護石尊；',
+            '夜半雪橇送福至，',
+            '花燈萬盞照善門。'
+          ],
+          audienceNote: '「老爺爺把自己的圍巾也替地藏菩薩圍上時，心裡暖呼呼的！」',
+          slides: [
+            {
+              artKey: 'kasa_1',
+              sceneLabel: '第一幕・風雪中的賣笠翁',
+              narration: '年關將近的雪夜裡，貧窮卻善良的老爺爺帶著五頂親手編織的竹斗笠到鎮上販賣，想換點年糕過節，可惜大雪紛飛一頂也沒賣出去。',
+              choicePrompt: '回家的路上風雪越來越大，老爺爺心裡想著什麼？',
+              choices: [
+                { text: '❄️ 「沒關係，只要回家和老伴一起喝碗熱湯就很幸福了。」', pts: 155, reply: '老爺爺保持樂觀的笑容，踏著積雪一步步往村莊走去。' },
+                { text: '👒 「這些竹斗笠編得很結實，一定能派上用場的！」', pts: 155, reply: '老爺爺細心拍掉斗笠上的積雪，繼續往前行。' }
+              ]
+            },
+            {
+              artKey: 'kasa_2',
+              sceneLabel: '第二幕・替地藏菩薩戴斗笠',
+              narration: '經過村口時，老爺爺看見路邊並排站著六尊石頭地藏菩薩，頭頂與肩膀全積滿了厚厚的白雪。「哎呀，這麼冷的天氣一定很凍吧！」老爺爺連忙把五頂斗笠戴在五尊地藏頭上。',
+              choicePrompt: '可是還有一尊地藏菩薩沒有斗笠，老爺爺會怎麼做？',
+              choices: [
+                { text: '🧣 解下自己暖和的舊圍巾替第六尊地藏細心圍好', pts: 185, reply: '老爺爺自己頂著風雪回家，心裡卻因為幫到了地藏菩薩而無比溫暖！' },
+                { text: '🙏 雙手合十向地藏菩薩鞠躬祈求全村平安健康', pts: 175, reply: '石像彷彿在風雪中露出了慈祥微笑，默默記住了這份善心。' }
+              ]
+            },
+            {
+              artKey: 'kasa_3',
+              sceneLabel: '第三幕・深夜雪地裡的歌聲',
+              narration: '半夜裡，屋外突然傳來陣陣整齊的拉雪橇歌聲：「老爺爺、好心腸，斗笠圍巾暖洋洋——咚！」門前竟堆滿了米袋、年糕與祭典燈籠！',
+              choicePrompt: '老夫婦推開木門一看，雪地裡正走遠的背影是誰？',
+              choices: [
+                { text: '🗿 戴著竹斗笠與舊圍巾的六尊地藏菩薩！', pts: 195, reply: '六尊地藏回頭微笑點頭，化作一道溫暖金光消失在雪夜星空中！' },
+                { text: '🏮 邀請全村鄰居一起分享這份從天而降的福氣', pts: 190, reply: '老夫婦把年糕分送給大家，整個村莊充滿了歡笑與感謝！' }
+              ]
+            },
+            {
+              artKey: 'kasa_4',
+              sceneLabel: '終幕・夏夜祭典的感謝花火',
+              narration: '從那以後，老夫婦每年都會替六尊地藏換上新斗笠，並在夏季煙火祭時點亮紅燈籠，與全村人一同仰望璀璨花火。',
+              choicePrompt: '溫暖人心的好故事！敲響拍子木送上祝福：',
+              choices: [
+                { text: '👏 敲響拍子木「おしまい！」（全劇終）', pts: 245, reply: '觀眾們感動得紛紛投下賞錢，解鎖《笠地藏》珍藏名畫與題詩！' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'catfestival',
+          title: '《貓咪的夏夜報恩祭》',
+          subtitle: '原創萌物語・喵喵神社的秘密',
+          badge: '萌貓奇幻',
+          cardArt: 'cat_4',
+          poem: [
+            '石階分魚結喵緣，',
+            '竹林深處燈火喧；',
+            '鈴鐺輕搖盆踊舞，',
+            '貓耳花火笑滿天。'
+          ],
+          audienceNote: '「夜空綻放貓咪形狀煙火的那一刻，全場都發出『哇——』的驚呼！」',
+          slides: [
+            {
+              artKey: 'cat_1',
+              sceneLabel: '第一幕・屋簷下的三花小貓',
+              narration: '夏夜祭典前夕，善良的小女孩小花在神社石階旁遇見一隻肚子餓得「喵嗚」叫的三花貓，便把自己的小魚乾與溫牛奶分給牠吃。',
+              choicePrompt: '三花貓吃完點心後，用毛茸茸的臉頰蹭了蹭小花的手心：',
+              choices: [
+                { text: '🐱 輕輕摸摸牠的下巴，約定明天一起去看煙火', pts: 155, reply: '三花貓開心地呼嚕呼嚕叫，眨了眨琥珀色的大眼睛！' },
+                { text: '🎀 替牠繫上一條小小的紅白祭典鈴鐺緞帶', pts: 155, reply: '鈴鐺發出清脆的「叮鈴」聲，三花貓神氣地甩了甩尾巴！' }
+              ]
+            },
+            {
+              artKey: 'cat_2',
+              sceneLabel: '第二幕・誤闖貓咪秘密屋台',
+              narration: '煙火祭當晚，小花跟著清脆的鈴鐺聲走進神社後方的竹林小徑，眼前竟然出現了一座只有貓咪才知道的「喵喵縁日屋台街」！',
+              choicePrompt: '戴著浴衣頭巾的貓咪店長熱情招呼，你要先逛哪一攤？',
+              choices: [
+                { text: '🐟 黑貓師傅現烤的「黃金鯛魚燒屋台」', pts: 170, reply: '香噴噴的紅豆鯛魚燒外脆內軟，黑貓師傅還多送了一塊貓掌仙貝！' },
+                { text: '🎈 白貓妹妹顧攤的「肉球圖案水球釣樂」', pts: 170, reply: '小花一次就釣起粉紅肉球水球，全場貓咪一起舉爪拍手！' }
+              ]
+            },
+            {
+              artKey: 'cat_3',
+              sceneLabel: '第三幕・喵喵盆踊舞大會',
+              narration: '鼓聲響起，所有貓咪圍著紅白高台跳起可愛的「喵喵盆踊舞」！三花貓牽起小花的手，一起跟著太鼓節奏轉圈圈！',
+              choicePrompt: '太鼓節奏越來越歡快，大家一起喊出貓咪祭典口號：',
+              choices: [
+                { text: '🥁 「喵屋〜！（Nyanya-ya!）好運全來到！」', pts: 195, reply: '歡樂的喊聲直衝雲霄，連月光都灑下銀白色的星粉！' },
+                { text: '💃 跟著三花貓擺出招牌「招財貓雙手舉高」姿勢', pts: 190, reply: '可愛指數爆表！整座貓咪神社閃耀著幸福的金光！' }
+              ]
+            },
+            {
+              artKey: 'cat_4',
+              sceneLabel: '終幕・夜空中的貓耳大花火',
+              narration: '壓軸時刻，「砰——！」夜空中竟然綻放出一朵超巨大的「貓咪笑臉煙火」！小花低頭一看，三花貓正坐在身邊搖著鈴鐺，送上最真摯的夏夜祝福。',
+              choicePrompt: '太可愛啦！敲響拍子木為喵喵祭典喝采：',
+              choices: [
+                { text: '👏 敲響拍子木「おしまい！」（全劇終）', pts: 250, reply: '萌翻全場的貓咪物語獲得滿堂喝采，解鎖《貓咪報恩祭》珍藏名畫與題詩！' }
+              ]
+            }
+          ]
+        }
+      ],
+      state: {
+        storyIdx: 0,
+        slideIdx: 0,
+        score: 0,
+        clappedIntro: false,
+        answeredSlide: false,
+        completedIds: new Set(),
+        typewriterTimer: null
+      },
+
+      mount(container) {
+        this.loadProgress();
+        container.innerHTML = `
+        <div id="kamishibaiBooth" class="wood-texture rounded-3xl overflow-hidden border-2 border-amber-500/75 shadow-[0_20px_50px_rgba(0,0,0,0.75)] flex flex-col">
+          <!-- 屋台暖簾布簾頂棚 -->
+          <div class="h-2.5 bg-gradient-to-r from-stone-950 via-stone-800 to-stone-950 border-b border-amber-500/40"></div>
+          <div class="grid grid-cols-4 gap-1.5 px-3 sm:px-6 pt-1.5 pb-2.5 bg-amber-950/75 border-b border-amber-500/30">
+            <div class="noren-flap bg-amber-800 border-x border-b border-amber-300/40 py-1.5 text-center"><span class="font-serif-jp font-black text-base sm:text-xl text-amber-100">紙</span></div>
+            <div class="noren-flap bg-red-800 border-x border-b border-amber-300/40 py-1.5 text-center"><span class="font-serif-jp font-black text-base sm:text-xl text-amber-100">芝</span></div>
+            <div class="noren-flap bg-amber-800 border-x border-b border-amber-300/40 py-1.5 text-center"><span class="font-serif-jp font-black text-base sm:text-xl text-amber-100">居</span></div>
+            <div class="noren-flap bg-red-800 border-x border-b border-amber-300/40 py-1.5 text-center"><span class="font-serif-jp font-black text-base sm:text-xl text-amber-100">屋</span></div>
+          </div>
+
+          <div class="p-3.5 sm:p-5 bg-slate-950/85 flex flex-col gap-3.5">
+            <!-- 頂部狀態與隨機點戲列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-black text-amber-300">📜 點選劇目（共 ${this.stories.length} 齣）：</span>
+                <button onclick="KamishibaiGame.pickRandomStory()" class="px-2.5 py-1 rounded-lg bg-amber-800/90 hover:bg-amber-700 border border-amber-400/60 text-amber-100 text-xs font-bold cursor-pointer">
+                  🎲 隨機點戲
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2.5 bg-amber-950/90 border border-amber-400/50 rounded-xl px-3 py-1 text-xs ml-auto">
+                <span class="text-amber-200">麥芽糖賞錢：<strong id="ksScore" class="text-yellow-300 text-sm">${this.state.score}</strong> 分</span>
+                <span class="text-slate-500">|</span>
+                <button onclick="KamishibaiGame.openGalleryModal()" class="text-emerald-300 hover:text-emerald-200 font-bold underline cursor-pointer">
+                  名畫冊 <span id="ksDoneCnt">${this.state.completedIds.size}</span>/${this.stories.length}
+                </button>
+              </div>
+            </div>
+
+            <!-- 八齣劇目橫向可滑動選單 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto story-scroll pb-2 border-b border-amber-500/30">
+              ${this.stories.map((st, idx) => {
+                const isDone = this.state.completedIds.has(st.id);
+                return `
+                <button onclick="KamishibaiGame.selectStory(${idx})" id="ksTab-${idx}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer transition flex items-center gap-1 ${idx === this.state.storyIdx ? 'bg-red-700 border-amber-300 text-amber-100 shadow' : 'bg-slate-900 border-amber-500/30 text-amber-200/80 hover:border-amber-400'}">
+                  <span>${isDone ? '💮' : '📜'}</span>
+                  <span>${st.title}</span>
+                </button>`;
+              }).join('')}
+            </div>
+
+            <!-- 木造紙芝居舞台框 (Butai) -->
+            <div class="max-w-3xl mx-auto w-full wood-texture p-3 sm:p-4 rounded-3xl border-4 border-amber-400/85 shadow-[0_14px_35px_rgba(0,0,0,0.65)] relative">
+              <!-- 舞台頂部劇目招牌與四幕進度點 -->
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-950/95 border border-amber-500/40 rounded-xl px-3.5 py-2 mb-2.5 text-xs sm:text-sm">
+                <span id="ksStoryHeader" class="font-serif-jp font-black text-amber-200">《桃太郎與花火鬼島》</span>
+                <div class="flex items-center gap-2">
+                  <div id="ksStepDots" class="flex items-center gap-1"></div>
+                  <span id="ksSceneIndicator" class="bg-red-700 text-amber-100 font-bold px-2.5 py-0.5 rounded-full text-xs">開場・拍子木</span>
+                </div>
+              </div>
+
+              <!-- 舞台畫面區（帶左/右拉門遮罩與手繪插畫畫片） -->
+              <div class="relative h-[230px] sm:h-[265px] rounded-2xl overflow-hidden border-4 border-[#3e1d0b] bg-[#fffdf7] shadow-inner">
+                <!-- 手繪插畫內容 -->
+                <div id="ksSlideArtBox" class="w-full h-full relative flex items-center justify-center">
+                  <div id="ksSvgHolder" class="w-full h-full"></div>
+                  <div id="ksSlideBadge" class="absolute top-2.5 left-3 px-3 py-1 rounded-full bg-red-700/95 border border-amber-300 text-amber-100 text-xs font-black shadow-md">第一幕</div>
+                </div>
+
+                <!-- 木格舞台拉門（開場前關閉，敲響拍子木後滑開） -->
+                <div id="ksStageDoors" class="absolute inset-0 z-10 flex pointer-events-none">
+                  <div class="shoji-door-left w-1/2 h-full bg-[#6b3010] border-r-2 border-amber-400 flex items-center justify-end pr-4">
+                    <div class="w-14 h-28 rounded-l-xl bg-red-800 border-2 border-amber-300 flex items-center justify-center font-serif-jp font-black text-amber-200 text-2xl shadow-lg">紙</div>
+                  </div>
+                  <div class="shoji-door-right w-1/2 h-full bg-[#6b3010] border-l-2 border-amber-400 flex items-center justify-start pl-4">
+                    <div class="w-14 h-28 rounded-r-xl bg-red-800 border-2 border-amber-300 flex items-center justify-center font-serif-jp font-black text-amber-200 text-2xl shadow-lg">劇</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 說書人台詞卷軸與互動選項區 -->
+              <div class="mt-3 washi-paper rounded-2xl border-2 border-amber-600/65 p-3.5 sm:p-4 text-stone-800 shadow">
+                <div class="flex items-start gap-2.5 mb-3">
+                  <div class="w-9 h-9 rounded-full bg-amber-800 border-2 border-amber-400 flex items-center justify-center text-lg shrink-0 shadow">👴</div>
+                  <div class="flex-1 min-h-[3.6rem]">
+                    <div class="flex items-center justify-between mb-0.5">
+                      <span class="text-[11px] font-black text-amber-900">【街頭說書人爺爺】</span>
+                      <button id="ksSkipTextBtn" onclick="KamishibaiGame.finishTypewriter()" class="hidden text-[11px] text-rose-700 underline font-bold cursor-pointer">顯示全文 ⏭</button>
+                    </div>
+                    <p id="ksNarrationText" class="font-serif-jp text-sm sm:text-base font-bold text-stone-800 leading-relaxed"></p>
+                  </div>
+                </div>
+
+                <!-- 互動按鈕容器 -->
+                <div id="ksActionArea" class="flex flex-col gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+        this.updateGalleryBadge();
+        this.renderStage();
+      },
+
+      loadProgress() {
+        try {
+          const raw = localStorage.getItem('kamishibai_deluxe_v3');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state.score = parsed.score || 0;
+            this.state.completedIds = new Set(parsed.completedIds || []);
+          }
+        } catch (e) {}
+      },
+
+      saveProgress() {
+        try {
+          localStorage.setItem('kamishibai_deluxe_v3', JSON.stringify({
+            score: this.state.score,
+            completedIds: Array.from(this.state.completedIds)
+          }));
+        } catch (e) {}
+        this.updateGalleryBadge();
+      },
+
+      updateGalleryBadge() {
+        const hdr = document.getElementById('hdrGalleryCnt');
+        const cnt = document.getElementById('ksDoneCnt');
+        if (hdr) hdr.textContent = this.state.completedIds.size;
+        if (cnt) cnt.textContent = this.state.completedIds.size;
+      },
+
+      pickRandomStory() {
+        let nextIdx;
+        do {
+          nextIdx = Math.floor(Math.random() * this.stories.length);
+        } while (nextIdx === this.state.storyIdx && this.stories.length > 1);
+        this.selectStory(nextIdx);
+      },
+
+      selectStory(idx) {
+        this.state.storyIdx = idx;
+        this.state.slideIdx = 0;
+        this.state.clappedIntro = false;
+        this.state.answeredSlide = false;
+        this.updateTabsUI();
+        const tab = document.getElementById(`ksTab-${idx}`);
+        if (tab) tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        soundManager.playPop(540);
+        this.renderStage();
+      },
+
+      updateTabsUI() {
+        this.stories.forEach((st, i) => {
+          const tab = document.getElementById(`ksTab-${i}`);
+          if (tab) {
+            const isDone = this.state.completedIds.has(st.id);
+            tab.innerHTML = `<span>${isDone ? '💮' : '📜'}</span><span>${st.title}</span>`;
+            tab.className = i === this.state.storyIdx
+              ? 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer transition flex items-center gap-1 bg-red-700 border-amber-300 text-amber-100 shadow'
+              : 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition flex items-center gap-1 bg-slate-900 border-amber-500/30 text-amber-200/80 hover:border-amber-400';
+          }
+        });
+      },
+
+      playHyoshigi(withShake = false) {
+        soundManager.init();
+        soundManager.playTone(1180, 'square', 0.055, 0.35, 0);
+        soundManager.playTone(1240, 'square', 0.065, 0.38, 0.16);
+        if (withShake) {
+          const booth = document.getElementById('kamishibaiBooth');
+          if (booth) {
+            booth.classList.remove('stage-shake');
+            void booth.offsetWidth;
+            booth.classList.add('stage-shake');
+          }
+        }
+      },
+
+      typewriteText(fullText, onDone) {
+        if (this.state.typewriterTimer) clearInterval(this.state.typewriterTimer);
+        this.currentFullText = fullText;
+        this.currentOnDone = onDone;
+        const el = document.getElementById('ksNarrationText');
+        const skipBtn = document.getElementById('ksSkipTextBtn');
+        if (!el) return;
+
+        el.textContent = '';
+        if (skipBtn) skipBtn.classList.remove('hidden');
+        let idx = 0;
+
+        this.state.typewriterTimer = setInterval(() => {
+          idx++;
+          el.textContent = fullText.slice(0, idx);
+          if (idx % 4 === 0) {
+            soundManager.playTone(420 + (idx % 3) * 45, 'sine', 0.03, 0.03, 0);
+          }
+          if (idx >= fullText.length) {
+            this.finishTypewriter();
+          }
+        }, 28);
+      },
+
+      finishTypewriter() {
+        if (this.state.typewriterTimer) {
+          clearInterval(this.state.typewriterTimer);
+          this.state.typewriterTimer = null;
+        }
+        const el = document.getElementById('ksNarrationText');
+        const skipBtn = document.getElementById('ksSkipTextBtn');
+        if (el && this.currentFullText) el.textContent = this.currentFullText;
+        if (skipBtn) skipBtn.classList.add('hidden');
+        if (this.currentOnDone) {
+          const cb = this.currentOnDone;
+          this.currentOnDone = null;
+          cb();
+        }
+      },
+
+      startShow() {
+        this.playHyoshigi(true);
+        this.state.clappedIntro = true;
+        this.state.slideIdx = 0;
+        this.state.answeredSlide = false;
+        this.state.score += 100;
+        this.saveProgress();
+        document.getElementById('ksScore').textContent = this.state.score;
+        document.getElementById('ksStageDoors').classList.add('doors-open');
+        this.renderStage();
+      },
+
+      renderStepDots(total, activeIdx, isStarted) {
+        const box = document.getElementById('ksStepDots');
+        if (!box) return;
+        box.innerHTML = Array.from({ length: total }, (_, i) => {
+          const lit = isStarted && i <= activeIdx;
+          return `<span class="w-2.5 h-2.5 rounded-full transition-all ${lit ? 'bg-yellow-300 scale-110 shadow' : 'bg-amber-900 border border-amber-500/40'}"></span>`;
+        }).join('');
+      },
+
+      renderStage() {
+        const story = this.stories[this.state.storyIdx];
+        document.getElementById('ksStoryHeader').textContent = `${story.title}（${story.subtitle}）`;
+        const actionArea = document.getElementById('ksActionArea');
+        this.renderStepDots(story.slides.length, this.state.slideIdx, this.state.clappedIntro);
+
+        if (!this.state.clappedIntro) {
+          document.getElementById('ksStageDoors').classList.remove('doors-open');
+          document.getElementById('ksSceneIndicator').textContent = '開場準備・購買水飴';
+          const introLine = `「來喔來喔！現捲麥芽糖仙貝（水飴）開賣啦！買一份香甜麥芽糖，敲響拍子木立即開演${story.title}！」`;
+          actionArea.innerHTML = `
+            <button onclick="KamishibaiGame.startShow()" class="matsuri-btn w-full py-3 rounded-xl text-white font-black text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2">
+              <span class="candy-float inline-block text-xl">🍘</span>
+              <span>買麥芽糖並敲響拍子木・開演！（+100分）</span>
+            </button>
+          `;
+          this.typewriteText(introLine, null);
+          return;
+        }
+
+        const slide = story.slides[this.state.slideIdx];
+        const artBox = document.getElementById('ksSlideArtBox');
+        artBox.classList.remove('slide-card-anim');
+        void artBox.offsetWidth;
+        artBox.classList.add('slide-card-anim');
+
+        document.getElementById('ksSvgHolder').innerHTML = this.illustrations[slide.artKey] || '';
+        document.getElementById('ksSlideBadge').textContent = slide.sceneLabel;
+        document.getElementById('ksSceneIndicator').textContent = `${slide.sceneLabel} (${this.state.slideIdx + 1}/${story.slides.length})`;
+
+        actionArea.innerHTML = `<div class="text-xs text-stone-500 italic py-2 text-center">說書人正在講述劇情中……</div>`;
+
+        this.typewriteText(slide.narration, () => {
+          if (!this.state.answeredSlide) {
+            actionArea.innerHTML = `
+              <div class="text-xs sm:text-sm font-black text-rose-700 mb-1">🎭 ${slide.choicePrompt}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-${slide.choices.length} gap-2.5">
+                ${slide.choices.map((ch, cIdx) => `
+                  <button onclick="KamishibaiGame.chooseOption(${cIdx})" class="py-2.5 px-3.5 rounded-xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-700 text-amber-950 font-black text-xs sm:text-sm cursor-pointer transition text-left sm:text-center shadow-xs">
+                    ${ch.text}
+                  </button>
+                `).join('')}
+              </div>
+            `;
+          }
+        });
+      },
+
+      chooseOption(cIdx) {
+        if (this.state.answeredSlide) return;
+        this.state.answeredSlide = true;
+        const story = this.stories[this.state.storyIdx];
+        const slide = story.slides[this.state.slideIdx];
+        const choice = slide.choices[cIdx];
+
+        this.playHyoshigi(true);
+        this.state.score += choice.pts;
+        document.getElementById('ksScore').textContent = this.state.score;
+
+        const isLast = this.state.slideIdx >= story.slides.length - 1;
+        const actionArea = document.getElementById('ksActionArea');
+
+        if (isLast) {
+          const isNewUnlock = !this.state.completedIds.has(story.id);
+          this.state.completedIds.add(story.id);
+          this.saveProgress();
+          this.updateTabsUI();
+          soundManager.playChimeChord();
+          fireworks.launchCelebration();
+
+          actionArea.innerHTML = `
+            <div class="bg-emerald-50 border-2 border-emerald-500 rounded-xl p-3 text-xs sm:text-sm font-bold text-emerald-900 mb-2">
+              ✨ ${choice.reply}（累積賞錢：${this.state.score} 分）
+              ${isNewUnlock ? '<div class="mt-1 text-rose-700 font-black">🖼️ 新解鎖珍藏名畫明信片！可點擊上方「名畫冊」欣賞！</div>' : ''}
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button onclick="KamishibaiGame.selectStory((KamishibaiGame.state.storyIdx + 1) % KamishibaiGame.stories.length)" class="matsuri-btn flex-1 py-2.5 rounded-xl text-white font-black text-xs sm:text-sm cursor-pointer">
+                📜 接著看下一齣故事 ➔
+              </button>
+              <button onclick="KamishibaiGame.openGalleryModal()" class="gold-btn px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm cursor-pointer">
+                🖼️ 欣賞名畫冊
+              </button>
+              <button onclick="KamishibaiGame.selectStory(KamishibaiGame.state.storyIdx)" class="px-4 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-black text-xs sm:text-sm cursor-pointer">
+                🔄 重演
+              </button>
+            </div>
+          `;
+        } else {
+          this.saveProgress();
+          actionArea.innerHTML = `
+            <div class="bg-amber-50 border-2 border-amber-500 rounded-xl p-3 text-xs sm:text-sm font-bold text-amber-900 mb-2">
+              ✨ ${choice.reply}（+${choice.pts} 分）
+            </div>
+            <button onclick="KamishibaiGame.nextSlide()" class="matsuri-btn w-full py-2.5 rounded-xl text-white font-black text-xs sm:text-sm cursor-pointer">
+              🖼️ 抽換下一張連環畫片 ➔
+            </button>
+          `;
+        }
+      },
+
+      nextSlide() {
+        this.playHyoshigi(false);
+        soundManager.playCardSlide();
+        this.state.slideIdx++;
+        this.state.answeredSlide = false;
+        this.renderStage();
+      },
+
+      // --- 珍藏名畫冊彈窗（含題詩與匯出 JPG 繪卷明信片） ---
+      openGalleryModal() {
+        soundManager.playPop(620);
+        const grid = document.getElementById('galleryGrid');
+        grid.innerHTML = this.stories.map((st, idx) => {
+          const unlocked = this.state.completedIds.has(st.id);
+          const poemHtml = st.poem.map(line => `<div>${line}</div>`).join('');
+          return `
+            <div class="rounded-2xl border-2 ${unlocked ? 'border-red-600 bg-white shadow-md' : 'border-stone-300 bg-stone-100 opacity-85'} overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="h-28 w-full relative overflow-hidden bg-slate-900 flex items-center justify-center">
+                  ${unlocked
+                    ? `<div class="w-full h-full">${this.illustrations[st.cardArt]}</div>`
+                    : `<div class="text-center p-3"><div class="text-2xl mb-1">🔒</div><div class="text-[11px] text-amber-200 font-bold">演完本劇即可解鎖</div></div>`
+                  }
+                  <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-black ${unlocked ? 'bg-red-600 text-white' : 'bg-stone-700 text-stone-300'}">
+                    ${unlocked ? '💮 珍藏済' : '未解鎖'}
+                  </span>
+                </div>
+                <div class="p-2.5">
+                  <div class="font-serif-jp font-black text-xs sm:text-sm text-stone-900 mb-1">${st.title}</div>
+                  ${unlocked
+                    ? `<div class="bg-amber-50/95 border border-amber-300 rounded-xl px-2.5 py-1.5 mb-1.5 font-serif-jp text-[11px] font-bold text-red-900 leading-relaxed text-center tracking-wider">${poemHtml}</div>
+                       <p class="text-[10px] text-stone-500 leading-snug">${st.audienceNote}</p>`
+                    : `<div class="bg-stone-200/70 rounded-xl px-2.5 py-2 mb-1.5 text-[11px] text-stone-500 text-center">演完四幕故事並敲響拍子木，即可解鎖專屬物語題詩與紀念繪卷！</div>`
+                  }
+                </div>
+              </div>
+              <div class="px-2.5 pb-2.5 flex flex-col gap-1.5">
+                ${unlocked ? `
+                  <button onclick="KamishibaiGame.downloadPostcardJPG(${idx})" class="gold-btn w-full py-1.5 rounded-xl text-xs font-black cursor-pointer flex items-center justify-center gap-1">
+                    <span>📥</span>
+                    <span>儲存為 JPG 名畫卡</span>
+                  </button>
+                ` : ''}
+                <button onclick="KamishibaiGame.closeGalleryModal(); KamishibaiGame.selectStory(${idx});" class="w-full py-1.5 rounded-xl text-xs font-black ${unlocked ? 'bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-500' : 'matsuri-btn text-white'} cursor-pointer">
+                  ${unlocked ? '🎭 再次點播' : '▶ 前往觀賞'}
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+        document.getElementById('galleryModal').classList.remove('hidden');
+      },
+
+      closeGalleryModal() {
+        document.getElementById('galleryModal').classList.add('hidden');
+      },
+
+      // 原生 Canvas 繪製八大名作紀念插畫（徹底避免 SVG Blob 造成 Canvas 污染無法存檔）
+      drawCardArtworkOnCanvas(ctx, artKey, x, y, w, h) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 18);
+        ctx.clip();
+        ctx.translate(x, y);
+        const sx = w / 640;
+        const sy = h / 270;
+        ctx.scale(sx, sy);
+
+        const drawEmoji = (txt, ex, ey, size, align = 'center') => {
+          ctx.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+          ctx.textAlign = align;
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(txt, ex, ey);
+        };
+
+        if (artKey === 'momo_4') {
+          ctx.fillStyle = '#31102f';
+          ctx.fillRect(0, 0, 640, 270);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath(); ctx.arc(160, 75, 45, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#fb7185';
+          ctx.beginPath(); ctx.arc(480, 70, 52, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          drawEmoji('🎆', 160, 92, 50);
+          drawEmoji('🎇', 480, 88, 54);
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(0, 205, 640, 65);
+          drawEmoji('👦', 175, 196, 50);
+          drawEmoji('👹', 250, 198, 46);
+          drawEmoji('💎', 325, 196, 48);
+          drawEmoji('🐕', 400, 198, 46);
+          drawEmoji('🐒', 470, 196, 46);
+        } else if (artKey === 'ura_4') {
+          ctx.fillStyle = '#090d24';
+          ctx.fillRect(0, 0, 640, 270);
+          drawEmoji('🎆', 200, 90, 50);
+          drawEmoji('🎇', 430, 85, 54);
+          ctx.fillStyle = '#0369a1';
+          ctx.beginPath(); ctx.moveTo(0, 185); ctx.quadraticCurveTo(320, 170, 640, 185); ctx.lineTo(640, 270); ctx.lineTo(0, 270); ctx.fill();
+          drawEmoji('👴', 265, 182, 52);
+          drawEmoji('🐢', 355, 186, 48);
+          drawEmoji('☁️✨', 315, 125, 34);
+        } else if (artKey === 'fox_4') {
+          ctx.fillStyle = '#090d24';
+          ctx.fillRect(0, 0, 640, 270);
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(515, 65, 34, 0, Math.PI * 2); ctx.fill();
+          drawEmoji('🎆', 185, 92, 52);
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.roundRect(210, 145, 220, 16, 5); ctx.fill();
+          ctx.fillStyle = '#b91c1c';
+          ctx.fillRect(240, 161, 16, 109);
+          ctx.fillRect(384, 161, 16, 109);
+          drawEmoji('🦊', 320, 142, 56);
+          drawEmoji('🍭', 376, 130, 30);
+        } else if (artKey === 'kaguya_4') {
+          ctx.fillStyle = '#090d24';
+          ctx.fillRect(0, 0, 640, 270);
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(320, 85, 56, 0, Math.PI * 2); ctx.fill();
+          drawEmoji('👸', 320, 102, 50);
+          drawEmoji('🎆', 150, 98, 50);
+          drawEmoji('🎇', 490, 98, 50);
+          drawEmoji('👴', 250, 212, 46);
+          drawEmoji('👵', 390, 212, 46);
+        } else if (artKey === 'crane_4') {
+          ctx.fillStyle = '#090d24';
+          ctx.fillRect(0, 0, 640, 270);
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(490, 70, 36, 0, Math.PI * 2); ctx.fill();
+          drawEmoji('🎆', 195, 98, 54);
+          drawEmoji('🦢✨', 330, 130, 62);
+          drawEmoji('👦🪶', 330, 218, 46);
+        } else if (artKey === 'issun_4') {
+          ctx.fillStyle = '#1e1b4b';
+          ctx.fillRect(0, 0, 640, 270);
+          drawEmoji('🎆', 175, 90, 50);
+          drawEmoji('🎇', 465, 90, 50);
+          drawEmoji('🔨✨', 320, 118, 46);
+          drawEmoji('🧑', 265, 200, 56);
+          drawEmoji('👸', 365, 200, 54);
+        } else if (artKey === 'kasa_4') {
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(0, 0, 640, 270);
+          drawEmoji('🎆', 165, 92, 48);
+          drawEmoji('🎇', 475, 92, 48);
+          drawEmoji('👴', 225, 195, 50);
+          drawEmoji('🎍🍱', 325, 192, 50);
+          drawEmoji('👵', 425, 195, 50);
+        } else {
+          ctx.fillStyle = '#090d24';
+          ctx.fillRect(0, 0, 640, 270);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.arc(320, 85, 48, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          drawEmoji('🐱🎆', 320, 100, 46);
+          drawEmoji('🎇', 170, 98, 44);
+          drawEmoji('🎇', 470, 98, 44);
+          drawEmoji('👧', 280, 208, 50);
+          drawEmoji('🐱🔔', 365, 210, 46);
+        }
+        ctx.restore();
+      },
+
+      // 將手繪插畫 + 和風題詩 + 朱印章合成為高解析度 JPG 檔案，支援自動下載與預覽長按儲存
+      downloadPostcardJPG(idx) {
+        const st = this.stories[idx];
+        if (!st) return;
+        soundManager.playChimeChord([587.33, 783.99, 1046.50]);
+
+        const canvas = document.createElement('canvas');
+        const W = 900;
+        const H = 1180;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // 1. 和紙暖米色底色與微細纖維紋理
+        ctx.fillStyle = '#FFFDF6';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.06)';
+        for (let y = 20; y < H; y += 24) {
+          for (let x = 20; x < W; x += 24) {
+            ctx.beginPath();
+            ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 2. 外框雙層和風朱紅與金邊框線
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(42, 42, W - 84, H - 84);
+
+        // 3. 頂部祭典徽章與標題
+        ctx.fillStyle = '#991b1b';
+        ctx.font = 'bold 24px "Noto Serif TC", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🏮 日本夏季煙火祭・緣日紙芝居屋典藏繪卷 🏮', W / 2, 95);
+
+        ctx.fillStyle = '#1c1917';
+        ctx.font = '900 42px "Noto Serif TC", serif';
+        ctx.fillText(st.title, W / 2, 155);
+
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+        ctx.fillText(`— ${st.subtitle} —`, W / 2, 195);
+
+        // 4. 中央名畫插畫框（純原生 Canvas 繪製，零污染）
+        const artX = 75;
+        const artY = 225;
+        const artW = W - 150;
+        const artH = 380;
+        this.drawCardArtworkOnCanvas(ctx, st.cardArt, artX, artY, artW, artH);
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(artX, artY, artW, artH, 18);
+        ctx.stroke();
+
+        // 5. 物語題詩區（和風淡金詩箋底框）
+        const poemBoxY = 635;
+        const poemBoxH = 330;
+        ctx.fillStyle = '#FEF9EC';
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(95, poemBoxY, W - 190, poemBoxH, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#991b1b';
+        ctx.font = 'bold 20px "Noto Serif TC", serif';
+        ctx.fillText('【 物語題詩 】', W / 2, poemBoxY + 42);
+
+        ctx.fillStyle = '#292524';
+        ctx.font = '900 34px "Noto Serif TC", serif';
+        st.poem.forEach((line, i) => {
+          ctx.fillText(line, W / 2, poemBoxY + 102 + i * 54);
+        });
+
+        // 6. 底部觀眾評語與和風朱印章
+        ctx.fillStyle = '#57534e';
+        ctx.font = 'italic 20px "Noto Sans TC", sans-serif';
+        ctx.fillText(st.audienceNote, W / 2, 1025);
+
+        ctx.save();
+        ctx.translate(W - 145, 1085);
+        ctx.rotate(-0.08);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(-48, -28, 96, 56);
+        ctx.fillStyle = '#dc2626';
+        ctx.font = '900 22px "Noto Serif TC", serif';
+        ctx.fillText('💮 珍藏済', 0, 8);
+        ctx.restore();
+
+        ctx.fillStyle = '#78716c';
+        ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('夏祭り巡禮・緣日紙芝居紀念明信片', 75, 1095);
+
+        // 匯出為高品質 JPG
+        const jpgDataUrl = canvas.toDataURL('image/jpeg', 0.94);
+        const cleanName = st.title.replace(/[《》]/g, '');
+        const fileName = `紙芝居名畫_${cleanName}.jpg`;
+
+        // 方式 A：嘗試自動觸發檔案下載
+        try {
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = jpgDataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (e) {}
+
+        // 方式 B：同時開啟高清 JPG 預覽視窗（支援手機/iPad長按儲存或電腦右鍵另存新檔）
+        this.showJpgPreviewModal(jpgDataUrl, fileName, st.title);
+      },
+
+      showJpgPreviewModal(dataUrl, fileName, title) {
+        let modal = document.getElementById('jpgPreviewModal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'jpgPreviewModal';
+          modal.className = 'fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4';
+          document.body.appendChild(modal);
+        }
+        modal.innerHTML = `
+          <div class="washi-paper border-4 border-amber-500 rounded-3xl max-w-md w-full p-4 sm:p-5 text-stone-800 shadow-2xl flex flex-col items-center">
+            <div class="w-full flex items-center justify-between border-b border-amber-300 pb-2 mb-3">
+              <span class="font-serif-jp font-black text-sm sm:text-base text-red-800">📸 ${title}・JPG 紀念名畫卡</span>
+              <button onclick="document.getElementById('jpgPreviewModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-red-100 hover:bg-red-200 text-red-800 font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="w-full max-h-[58vh] overflow-y-auto rounded-xl border-2 border-amber-400 shadow-inner bg-stone-100 p-1 mb-3">
+              <img src="${dataUrl}" alt="${fileName}" class="w-full h-auto rounded-lg block select-all" />
+            </div>
+            <p class="text-xs text-stone-600 text-center mb-3">
+              💡 若瀏覽器未自動下載，請直接在上方圖片<strong class="text-red-700">按右鍵「另存圖片」</strong>（手機/iPad 請<strong class="text-red-700">長按圖片儲存</strong>）即可存為 JPG！
+            </p>
+            <div class="flex gap-2 w-full">
+              <a href="${dataUrl}" download="${fileName}" class="matsuri-btn flex-1 py-2.5 rounded-xl text-white font-black text-xs sm:text-sm text-center cursor-pointer">
+                📥 再次下載 JPG 檔
+              </a>
+              <button onclick="document.getElementById('jpgPreviewModal').classList.add('hidden')" class="gold-btn px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm cursor-pointer">
+                關閉
+              </button>
+            </div>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+      }
+    };
+
+    let fireworks;
+    window.addEventListener('DOMContentLoaded', () => {
+      fireworks = new GlobalFireworksSystem('globalFireworksCanvas');
+      fireworks.updateAndDraw();
+      KamishibaiGame.mount(document.getElementById('kamishibaiMount'));
+    });
+  </script>
+</body>
+</html>

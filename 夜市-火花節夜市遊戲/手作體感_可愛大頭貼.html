@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本花火節夜市祭典大頭貼機</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-cute: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      --font-sans: 'Noto Sans TC', sans-serif;
+      --font-serif: 'Noto Serif TC', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-cute);
+      background: radial-gradient(circle at 50% 0%, #2b184a 0%, #150b28 55%, #0c0618 100%);
+      color: #fff8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 背景煙火與燈籠動畫 */
+    @keyframes floatLantern {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    @keyframes flashShutter {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    .lantern-float {
+      animation: floatLantern 3.6s ease-in-out infinite;
+    }
+
+    .lantern-float-delay {
+      animation: floatLantern 4.1s ease-in-out 1.2s infinite;
+    }
+
+    .shutter-flash {
+      animation: flashShutter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 拍貼機機身外框質感 */
+    .purikura-cabinet {
+      background: linear-gradient(145deg, rgba(255, 240, 246, 0.97) 0%, rgba(255, 228, 238, 0.96) 50%, rgba(252, 235, 245, 0.98) 100%);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        0 0 0 4px #ff8fb1,
+        0 0 0 8px #ffd166,
+        0 0 35px rgba(255, 143, 177, 0.45);
+      color: #4a2538;
+    }
+
+    /* 自訂捲軸 */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 182, 193, 0.2);
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #ff7aa2;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #f4538a;
+    }
+
+    /* 畫布容器與觸控防護 */
+    #canvas-wrapper {
+      touch-action: none;
+      user-select: none;
+      background-image:
+        radial-gradient(#f8bbd0 1.2px, transparent 1.2px),
+        radial-gradient(#ffe082 1.2px, #fff7fa 1.2px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* 可愛按鈕立體感 */
+    .kawaii-btn {
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 rgba(180, 58, 98, 0.28);
+    }
+    .kawaii-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(180, 58, 98, 0.28);
+    }
+
+    /* 標籤頁啟用狀態 */
+    .tab-active {
+      background: linear-gradient(135deg, #ff5d8f 0%, #ff8fa3 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(255, 93, 143, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* 子分類膠囊按鈕啟用狀態 */
+    .subpill-active {
+      background: #ff4d80;
+      color: #ffffff;
+      border-color: #ff4d80;
+      box-shadow: 0 2px 8px rgba(255, 77, 128, 0.35);
+    }
+
+    /* 範圍滑桿美化 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #ffd6e0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ff4d80;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-pink-400 selection:text-white">
+
+  <!-- 背景動態煙火畫布 -->
+  <canvas id="bg-fireworks" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- 頂部祭典燈籠裝飾與標題 -->
+  <header class="relative z-10 max-w-6xl mx-auto pt-3 pb-2 px-4 flex items-center justify-between">
+    <!-- 左側紅燈籠 -->
+    <div class="hidden sm:flex items-center gap-3 lantern-float">
+      <svg class="w-11 h-14 drop-shadow-[0_0_12px_rgba(255,90,90,0.8)]" viewBox="0 0 60 80">
+        <line x1="30" y1="0" x2="30" y2="10" stroke="#ffd166" stroke-width="3"/>
+        <rect x="20" y="9" width="20" height="6" rx="2" fill="#2b184a"/>
+        <ellipse cx="30" cy="40" rx="22" ry="27" fill="url(#lanternGrad)"/>
+        <path d="M12 28 Q30 33 48 28 M9 40 Q30 45 51 40 M12 52 Q30 57 48 52" stroke="#9b111e" stroke-width="1.5" fill="none"/>
+        <text x="30" y="45" text-anchor="middle" fill="#ffd166" font-size="16" font-weight="900" font-family="Noto Serif TC">祭</text>
+        <rect x="20" y="65" width="20" height="6" rx="2" fill="#2b184a"/>
+        <line x1="25" y1="71" x2="25" y2="79" stroke="#ffd166" stroke-width="2"/>
+        <line x1="30" y1="71" x2="30" y2="80" stroke="#ffd166" stroke-width="2"/>
+        <line x1="35" y1="71" x2="35" y2="79" stroke="#ffd166" stroke-width="2"/>
+        <defs>
+          <radialGradient id="lanternGrad" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#ff7b54"/>
+            <stop offset="65%" stop-color="#e63946"/>
+            <stop offset="100%" stop-color="#9b111e"/>
+          </radialGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- 中央招牌 -->
+    <div class="mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-pink-500/30 via-amber-400/30 to-pink-500/30 border border-amber-300/40 backdrop-blur-sm mb-1">
+        <span class="text-amber-300 text-xs sm:text-sm font-bold tracking-wider">✨ 夏夜限定・花火大會夜市特設機台 ✨</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-amber-200 drop-shadow-[0_2px_10px_rgba(255,105,180,0.65)]">
+        🎆 浪漫花火祭・夢幻大頭貼機 🏮
+      </h1>
+    </div>
+
+    <!-- 右側紅燈籠 -->
+    <div class="hidden sm:flex items-center gap-3 lantern-float-delay">
+      <svg class="w-11 h-14 drop-shadow-[0_0_12px_rgba(255,90,90,0.8)]" viewBox="0 0 60 80">
+        <line x1="30" y1="0" x2="30" y2="10" stroke="#ffd166" stroke-width="3"/>
+        <rect x="20" y="9" width="20" height="6" rx="2" fill="#2b184a"/>
+        <ellipse cx="30" cy="40" rx="22" ry="27" fill="url(#lanternGrad)"/>
+        <path d="M12 28 Q30 33 48 28 M9 40 Q30 45 51 40 M12 52 Q30 57 48 52" stroke="#9b111e" stroke-width="1.5" fill="none"/>
+        <text x="30" y="45" text-anchor="middle" fill="#ffd166" font-size="16" font-weight="900" font-family="Noto Serif TC">福</text>
+        <rect x="20" y="65" width="20" height="6" rx="2" fill="#2b184a"/>
+        <line x1="25" y1="71" x2="25" y2="79" stroke="#ffd166" stroke-width="2"/>
+        <line x1="30" y1="71" x2="30" y2="80" stroke="#ffd166" stroke-width="2"/>
+        <line x1="35" y1="71" x2="35" y2="79" stroke="#ffd166" stroke-width="2"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- 主拍貼機機身容器 -->
+  <main class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pb-8">
+    <div class="purikura-cabinet rounded-3xl p-3 sm:p-5 lg:p-6">
+
+      <!-- 頂部狀態與快捷功能列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-pink-200/80">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-pink-500 text-white font-black text-sm shadow">♥</span>
+          <div>
+            <p class="text-sm sm:text-base font-black text-pink-700 leading-tight">PURIKURA STUDIO 2026</p>
+            <p id="status-hint" class="text-xs text-pink-500 font-medium">請先開啟鏡頭拍照，或從相簿載入美照！</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 切換操作模式按鈕 -->
+          <div class="inline-flex rounded-2xl bg-pink-100 p-1 border border-pink-300 shadow-inner">
+            <button id="mode-select-btn" onclick="setInteractionMode('select')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition tab-active flex items-center gap-1">
+              <span>👆</span> <span>移動貼圖/照片</span>
+            </button>
+            <button id="mode-draw-btn" onclick="setInteractionMode('draw')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-pink-700 hover:bg-pink-200/60 transition flex items-center gap-1">
+              <span>🖌️</span> <span>自由畫筆</span>
+            </button>
+          </div>
+
+          <!-- 匯出 JPG 主按鈕 -->
+          <button onclick="exportJPG()" class="kawaii-btn px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-white font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md hover:brightness-105">
+            <span>📸</span>
+            <span>存成 JPG 照片</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 雙欄主要工作區：左側拍貼畫布 / 右側魔法工具箱 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- 左側：拍貼機螢幕與相機控制 (6 cols on lg) -->
+        <div class="lg:col-span-6 xl:col-span-6 flex flex-col items-center">
+          <!-- 相機 / 載入控制列 -->
+          <div class="w-full flex flex-wrap items-center justify-center gap-2 mb-3">
+            <button id="btn-start-cam" onclick="startCamera()" class="kawaii-btn px-3.5 py-2 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5">
+              <span>📹</span> <span>開啟鏡頭</span>
+            </button>
+
+            <button id="btn-capture" onclick="triggerCountdownCapture()" disabled class="kawaii-btn px-4 py-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 disabled:opacity-40 disabled:pointer-events-none text-white font-black text-xs sm:text-sm flex items-center gap-1.5">
+              <span>✨</span> <span>倒數快門拍照</span>
+            </button>
+
+            <button id="btn-mirror" onclick="toggleMirror()" class="kawaii-btn px-3 py-2 rounded-2xl bg-white border border-pink-300 text-pink-700 hover:bg-pink-50 font-bold text-xs sm:text-sm flex items-center gap-1" title="左右鏡像翻轉">
+              <span>🪞</span> <span id="mirror-label">鏡像：開</span>
+            </button>
+
+            <label class="kawaii-btn cursor-pointer px-3.5 py-2 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5">
+              <span>🖼️</span> <span>載入照片</span>
+              <input type="file" id="upload-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            </label>
+
+            <button onclick="resetPhoto()" class="kawaii-btn px-3 py-2 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs sm:text-sm flex items-center gap-1" title="重拍或清除底圖">
+              <span>🔄</span> <span>重拍</span>
+            </button>
+
+            <!-- 版面方向切換（直向 3:4 / 橫向 4:3） -->
+            <div class="inline-flex rounded-2xl bg-pink-100 p-1 border border-pink-300 shadow-inner">
+              <button id="orient-portrait-btn" onclick="setOrientation('portrait')" class="px-2.5 py-1 rounded-xl text-xs font-black transition tab-active flex items-center gap-1" title="直向大頭貼 (3:4)">
+                <span>📱</span> <span>直向 3:4</span>
+              </button>
+              <button id="orient-landscape-btn" onclick="setOrientation('landscape')" class="px-2.5 py-1 rounded-xl text-xs font-black text-pink-700 hover:bg-pink-200/60 transition flex items-center gap-1" title="橫向大頭貼 (4:3)">
+                <span>🖼️</span> <span>橫向 4:3</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 相機權限/環境提示橫幅 -->
+          <div id="camera-fallback-banner" class="hidden w-full max-w-[430px] mb-3 p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 text-xs shadow-sm">
+            <div class="flex items-start gap-2">
+              <span class="text-lg leading-none">⚠️</span>
+              <div class="flex-1 space-y-1.5">
+                <p id="camera-fallback-reason" class="font-bold leading-snug">目前環境無法存取攝影機（可能為權限未開啟、無鏡頭裝置或受限於預覽視窗）。</p>
+                <div class="flex flex-wrap gap-2 pt-0.5">
+                  <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-black shadow-sm">
+                    🖼️ 從裝置選擇照片
+                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 拍貼機主畫布外框 (支援直向 3:4 與橫向 4:3 切換) -->
+          <div id="canvas-outer-frame" class="relative w-full max-w-[430px] mx-auto rounded-3xl p-2.5 bg-gradient-to-b from-pink-300 via-rose-200 to-amber-200 shadow-xl border-4 border-white transition-all duration-300">
+            <div id="canvas-wrapper" class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden shadow-inner border-2 border-pink-300 transition-all duration-300">
+              <!-- 主編輯畫布 -->
+              <canvas id="purikura-canvas" class="w-full h-full block"></canvas>
+
+              <!-- 隱藏的 Webcam 視訊源 -->
+              <video id="webcam-video" autoplay playsinline muted class="hidden"></video>
+
+              <!-- 倒數計時大字覆蓋層 -->
+              <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/25 backdrop-blur-[1px] flex flex-col items-center justify-center pointer-events-none z-20">
+                <span id="countdown-number" class="text-8xl font-black text-white drop-shadow-[0_4px_20px_rgba(255,77,128,0.95)] scale-110 transition-transform">3</span>
+                <span class="mt-2 px-4 py-1 rounded-full bg-pink-500/90 text-white text-sm font-bold shadow">擺出最可愛的姿勢吧～✌️</span>
+              </div>
+
+              <!-- 快門閃光覆蓋層 -->
+              <div id="flash-overlay" class="hidden absolute inset-0 bg-white pointer-events-none z-30"></div>
+
+              <!-- 畫布底部快速物件操作浮動列（含新增的水平翻轉 ↔️） -->
+              <div id="object-toolbar" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border-2 border-pink-300 shadow-lg max-w-[96%]">
+                <button onclick="scaleSelected(1.12)" class="px-2 py-1 rounded-full hover:bg-pink-100 text-pink-700 font-bold text-[11px] whitespace-nowrap" title="放大">➕放大</button>
+                <button onclick="scaleSelected(0.88)" class="px-2 py-1 rounded-full hover:bg-pink-100 text-pink-700 font-bold text-[11px] whitespace-nowrap" title="縮小">➖縮小</button>
+                <button onclick="flipSelectedHorizontal()" class="px-2 py-1 rounded-full hover:bg-pink-100 text-pink-700 font-bold text-[11px] whitespace-nowrap" title="水平翻轉">↔️翻轉</button>
+                <button onclick="rotateSelected(-15)" class="px-1.5 py-1 rounded-full hover:bg-pink-100 text-pink-700 font-bold text-xs" title="向左旋轉">↺</button>
+                <button onclick="rotateSelected(15)" class="px-1.5 py-1 rounded-full hover:bg-pink-100 text-pink-700 font-bold text-xs" title="向右旋轉">↻</button>
+                <button onclick="bringSelectedToFront()" class="px-2 py-1 rounded-full hover:bg-amber-100 text-amber-700 font-bold text-[11px] whitespace-nowrap" title="移到最上層">⬆頂層</button>
+                <button onclick="deleteSelected()" class="px-2 py-1 rounded-full hover:bg-red-100 text-red-600 font-bold text-[11px] whitespace-nowrap" title="刪除">🗑️刪除</button>
+              </div>
+            </div>
+
+            <!-- 底圖縮放微調列 -->
+            <div class="mt-2.5 px-2 py-1.5 rounded-2xl bg-white/85 flex flex-wrap items-center justify-between gap-2 text-xs text-pink-800">
+              <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
+                <span class="font-bold whitespace-nowrap">🔍 照片縮放：</span>
+                <input type="range" id="photo-zoom" min="0.5" max="2.5" step="0.02" value="1" oninput="updatePhotoTransform()" class="w-full">
+              </div>
+              <button onclick="centerPhotoTransform()" class="px-2.5 py-1 rounded-xl bg-pink-100 hover:bg-pink-200 font-bold text-pink-700 whitespace-nowrap">
+                置中復位
+              </button>
+            </div>
+          </div>
+
+          <p class="mt-2 text-center text-xs text-pink-700/80 font-medium">
+            💡 提示：直接拖曳畫布可移動貼圖/文字或調整照片位置；拖曳選取框右下角可自由旋轉與縮放！
+          </p>
+        </div>
+
+        <!-- 右側：祭典魔法裝飾面板 (6 cols on lg) -->
+        <div class="lg:col-span-6 xl:col-span-6 bg-white/90 rounded-3xl p-3.5 sm:p-4 border-2 border-pink-200 shadow-inner">
+          <!-- 主分頁導覽列 -->
+          <div class="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-pink-100/90 mb-4">
+            <button onclick="switchTab('beauty')" id="tab-beauty" class="tab-btn tab-active py-2 px-1 rounded-xl text-xs sm:text-sm font-black flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+              <span>✨</span><span>美顏相框</span>
+            </button>
+            <button onclick="switchTab('stickers')" id="tab-stickers" class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-black text-pink-700 hover:bg-white/60 flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+              <span>🦊</span><span>可愛遮擋貼</span>
+            </button>
+            <button onclick="switchTab('blessings')" id="tab-blessings" class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-black text-pink-700 hover:bg-white/60 flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+              <span>☀️</span><span>早安祝福語</span>
+            </button>
+            <button onclick="switchTab('brush')" id="tab-brush" class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-black text-pink-700 hover:bg-white/60 flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+              <span>🎨</span><span>自由畫筆</span>
+            </button>
+          </div>
+
+          <!-- 分頁 1：美顏濾鏡與祭典相框 -->
+          <div id="panel-beauty" class="tab-panel space-y-4">
+            <div>
+              <h3 class="text-sm font-black text-pink-800 mb-2 flex items-center gap-1.5">
+                <span>💖</span> <span>日系美顏濾鏡</span>
+              </h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="filter-grid">
+                <!-- 由 JS 動態生成 -->
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-pink-50 border border-pink-200 space-y-2.5">
+              <div>
+                <div class="flex justify-between text-xs font-bold text-pink-800 mb-1">
+                  <span>✨ 柔光美肌提亮程度</span>
+                  <span id="beauty-val">35%</span>
+                </div>
+                <input type="range" id="beauty-slider" min="0" max="100" value="35" oninput="updateBeautyLevel(this.value)" class="w-full">
+              </div>
+            </div>
+
+            <!-- 祭典主題相框 -->
+            <div>
+              <h3 class="text-sm font-black text-pink-800 mb-2 flex items-center gap-1.5">
+                <span>🖼️</span> <span>花火祭典相框</span>
+              </h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="frame-grid">
+                <!-- 由 JS 動態生成 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 分頁 2：可愛祭典與遮擋專用貼圖（含分類篩選與搜尋） -->
+          <div id="panel-stickers" class="tab-panel hidden space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <h3 class="text-sm font-black text-pink-800 flex items-center gap-1">
+                <span>🎐</span> <span>可愛與遮擋貼圖庫（共 <span id="sticker-count-badge">125</span> 款）</span>
+              </h3>
+              <span class="text-[11px] text-pink-500 font-bold">點選貼圖可↔️翻轉</span>
+            </div>
+
+            <!-- 貼圖關鍵字搜尋列 -->
+            <div class="relative">
+              <input type="text" id="sticker-search-input" oninput="filterStickersBySearch(this.value)" placeholder="🔍 搜尋貼圖（如：墨鏡、遮臉、貓、煙火、冰淇淋...）"
+                class="w-full px-3 py-1.5 rounded-xl border border-pink-300 focus:border-pink-500 focus:outline-none text-xs font-bold text-pink-950 bg-pink-50/60" />
+            </div>
+
+            <!-- 貼圖分類篩選膠囊列 -->
+            <div class="flex flex-wrap gap-1.5" id="sticker-category-bar">
+              <button onclick="setStickerCategory('all')" data-cat="all" class="sticker-cat-btn subpill-active px-2.5 py-1 rounded-full border border-pink-300 text-xs font-black transition">
+                全部
+              </button>
+              <button onclick="setStickerCategory('custom')" data-cat="custom" class="sticker-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                自訂去背 ✨
+              </button>
+              <button onclick="setStickerCategory('cover')" data-cat="cover" class="sticker-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                遮擋專用 🙈
+              </button>
+              <button onclick="setStickerCategory('festival')" data-cat="festival" class="sticker-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                祭典萌物 🦊
+              </button>
+              <button onclick="setStickerCategory('food')" data-cat="food" class="sticker-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                美食甜點 🍡
+              </button>
+              <button onclick="setStickerCategory('cute')" data-cat="cute" class="sticker-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                表情裝飾 💖
+              </button>
+            </div>
+
+            <!-- 上傳自訂圖案並去背當貼圖區塊 -->
+            <div class="p-2.5 rounded-2xl bg-gradient-to-r from-pink-50 via-purple-50 to-amber-50 border border-pink-300/80 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="kawaii-btn cursor-pointer px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 hover:brightness-105 text-white font-black text-xs flex items-center gap-1.5 shadow-sm">
+                  <span>🪄</span> <span>上傳圖案去背當貼圖</span>
+                  <input type="file" id="custom-sticker-upload" accept="image/*" class="hidden" onchange="handleCustomStickerUpload(event)" />
+                </label>
+
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-800 cursor-pointer select-none">
+                  <input type="checkbox" id="bg-remove-enabled" checked onchange="reprocessLastCustomSticker()" class="rounded text-pink-500 focus:ring-pink-400 w-4 h-4 accent-pink-500" />
+                  <span>自動去背</span>
+                </label>
+              </div>
+
+              <!-- 最近上傳圖案的去背容許度微調列 -->
+              <div id="custom-sticker-tuner" class="hidden pt-1 border-t border-pink-200/70 flex flex-wrap items-center gap-2 text-[11px] text-pink-800">
+                <span class="font-bold whitespace-nowrap">🎯 去背強度：</span>
+                <input type="range" id="bg-remove-tolerance" min="5" max="120" value="38" oninput="reprocessLastCustomSticker()" class="flex-1 min-w-[100px]" />
+                <span id="bg-remove-val" class="font-black w-7 text-right">38</span>
+                <button onclick="reAddLastCustomSticker()" class="px-2.5 py-1 rounded-lg bg-pink-500 hover:bg-pink-600 text-white font-bold whitespace-nowrap">
+                  ＋再貼一張
+                </button>
+              </div>
+            </div>
+
+            <div id="sticker-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-[260px] overflow-y-auto pr-1 custom-scrollbar">
+              <!-- 由 JS 生成精緻 SVG 與祭典貼圖 -->
+            </div>
+          </div>
+
+          <!-- 分頁 3：精選祝福語庫（早安問候 / 晚安日常 / 花火祭典 / 幸福開運） -->
+          <div id="panel-blessings" class="tab-panel hidden space-y-2.5">
+            <!-- 自訂輸入區 -->
+            <div class="p-2.5 rounded-2xl bg-gradient-to-br from-pink-50 to-amber-50 border border-pink-200 space-y-2">
+              <label class="block text-xs font-black text-pink-800">✍️ 輸入專屬祝福語、早安問候或日期：</label>
+              <div class="flex gap-2">
+                <input type="text" id="custom-text-input" placeholder="例如：早安！美好的一天 ☀️" maxlength="24"
+                  class="flex-1 px-3 py-1.5 rounded-xl border-2 border-pink-300 focus:border-pink-500 focus:outline-none text-sm font-bold text-pink-950 bg-white" />
+                <button onclick="addCustomTextFromInput()" class="kawaii-btn px-3.5 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-black text-xs sm:text-sm whitespace-nowrap">
+                  ＋加入畫布
+                </button>
+              </div>
+
+              <!-- 字體與顏色選擇 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                <div>
+                  <span class="block text-[11px] font-bold text-pink-700 mb-1">字體風格：</span>
+                  <div class="flex gap-1">
+                    <button onclick="setTextStylePreset('cute')" id="font-cute" class="font-preset-btn flex-1 py-1 px-2 rounded-lg bg-pink-500 text-white text-xs font-bold">可愛圓體</button>
+                    <button onclick="setTextStylePreset('serif')" id="font-serif" class="font-preset-btn flex-1 py-1 px-2 rounded-lg bg-white border border-pink-200 text-pink-800 text-xs font-bold">祭典明朝</button>
+                    <button onclick="setTextStylePreset('pop')" id="font-pop" class="font-preset-btn flex-1 py-1 px-2 rounded-lg bg-white border border-pink-200 text-pink-800 text-xs font-bold">霓虹發光</button>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-bold text-pink-700 mb-1">文字配色：</span>
+                  <div class="flex items-center gap-1.5" id="text-color-swatches">
+                    <!-- 由 JS 生成色票 -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 精選祝福語分類切換、搜尋與清單 -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <h3 class="text-xs sm:text-sm font-black text-pink-800 flex items-center gap-1">
+                  <span>🎋</span> <span>精選祝福語庫（共 <span id="blessing-count-badge">130</span> 句）</span>
+                </h3>
+                <input type="text" id="blessing-search-input" oninput="filterBlessingsBySearch(this.value)" placeholder="🔍 搜尋早安、晚安、好運..."
+                  class="w-36 sm:w-44 px-2.5 py-1 rounded-xl border border-pink-300 focus:border-pink-500 focus:outline-none text-xs font-bold text-pink-950 bg-pink-50/60" />
+              </div>
+
+              <!-- 祝福語分類膠囊按鈕 -->
+              <div class="flex flex-wrap gap-1.5" id="blessing-category-bar">
+                <button onclick="setBlessingCategory('all')" data-bcat="all" class="blessing-cat-btn subpill-active px-2.5 py-1 rounded-full border border-pink-300 text-xs font-black transition">
+                  全部
+                </button>
+                <button onclick="setBlessingCategory('morning')" data-bcat="morning" class="blessing-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                  早安問候 ☀️
+                </button>
+                <button onclick="setBlessingCategory('daily')" data-bcat="daily" class="blessing-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                  晚安/日常 🌙
+                </button>
+                <button onclick="setBlessingCategory('festival')" data-bcat="festival" class="blessing-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                  花火祭典 🎆
+                </button>
+                <button onclick="setBlessingCategory('luck')" data-bcat="luck" class="blessing-cat-btn px-2.5 py-1 rounded-full border border-pink-300 bg-white text-pink-800 hover:bg-pink-50 text-xs font-black transition">
+                  幸福開運 🍀
+                </button>
+              </div>
+
+              <div id="blessings-list" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[205px] overflow-y-auto pr-1 custom-scrollbar">
+                <!-- 由 JS 生成祝福語 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 分頁 4：自由畫筆 -->
+          <div id="panel-brush" class="tab-panel hidden space-y-3.5">
+            <div class="p-3 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-between">
+              <div>
+                <p class="text-sm font-black text-pink-800">🖌️ 塗鴉畫筆狀態</p>
+                <p class="text-xs text-pink-600">開啟後可直接在照片上彩繪簽名！</p>
+              </div>
+              <button id="brush-toggle-big" onclick="toggleDrawMode()" class="kawaii-btn px-4 py-2 rounded-xl bg-pink-500 text-white font-black text-xs sm:text-sm">
+                切換為畫筆模式
+              </button>
+            </div>
+
+            <!-- 筆刷種類 -->
+            <div>
+              <span class="block text-xs font-black text-pink-800 mb-1.5">✨ 選擇筆刷特效：</span>
+              <div class="grid grid-cols-2 gap-2" id="brush-type-grid">
+                <button onclick="setBrushType('neon')" id="brush-neon" class="brush-type-btn p-2.5 rounded-xl border-2 border-pink-500 bg-pink-100 text-pink-900 font-bold text-xs flex items-center gap-2">
+                  <span class="text-base">🌟</span>
+                  <div class="text-left">
+                    <div>霓虹發光筆</div>
+                    <div class="text-[10px] text-pink-600">經典拍貼機光暈</div>
+                  </div>
+                </button>
+                <button onclick="setBrushType('pastel')" id="brush-pastel" class="brush-type-btn p-2.5 rounded-xl border-2 border-pink-200 bg-white text-pink-800 font-bold text-xs flex items-center gap-2">
+                  <span class="text-base">🖍️</span>
+                  <div class="text-left">
+                    <div>粉彩實心筆</div>
+                    <div class="text-[10px] text-pink-500">滑順手寫簽名</div>
+                  </div>
+                </button>
+                <button onclick="setBrushType('dashed')" id="brush-dashed" class="brush-type-btn p-2.5 rounded-xl border-2 border-pink-200 bg-white text-pink-800 font-bold text-xs flex items-center gap-2">
+                  <span class="text-base">🪡</span>
+                  <div class="text-left">
+                    <div>可愛虛線筆</div>
+                    <div class="text-[10px] text-pink-500">手帳縫線裝飾</div>
+                  </div>
+                </button>
+                <button onclick="setBrushType('sparkle')" id="brush-sparkle" class="brush-type-btn p-2.5 rounded-xl border-2 border-pink-200 bg-white text-pink-800 font-bold text-xs flex items-center gap-2">
+                  <span class="text-base">💖</span>
+                  <div class="text-left">
+                    <div>星光愛心撒花筆</div>
+                    <div class="text-[10px] text-pink-500">沿筆跡灑出閃亮星心</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 畫筆顏色 -->
+            <div>
+              <span class="block text-xs font-black text-pink-800 mb-1.5">🎨 畫筆顏色：</span>
+              <div class="flex flex-wrap gap-2" id="brush-color-swatches">
+                <!-- 由 JS 生成 -->
+              </div>
+            </div>
+
+            <!-- 畫筆粗細 -->
+            <div>
+              <div class="flex justify-between text-xs font-bold text-pink-800 mb-1">
+                <span>📏 筆觸粗細</span>
+                <span id="brush-size-val">8 px</span>
+              </div>
+              <input type="range" id="brush-size-slider" min="2" max="28" value="8" oninput="setBrushSize(this.value)" class="w-full">
+            </div>
+
+            <!-- 復原與清除 -->
+            <div class="flex gap-2 pt-1">
+              <button onclick="undoLastStroke()" class="kawaii-btn flex-1 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+                <span>↩️</span> <span>復原上一筆</span>
+              </button>
+              <button onclick="clearAllStrokes()" class="kawaii-btn flex-1 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+                <span>🧹</span> <span>清除全部塗鴉</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 匯出成功預覽彈窗 -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 text-center border-4 border-pink-400 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+      <div class="text-3xl mb-1">🎉📸✨</div>
+      <h2 class="text-xl font-black text-pink-700">大頭貼沖洗完成！</h2>
+      <p class="text-xs text-pink-600 mt-1 mb-3">已自動為您下載 JPG 照片，也可以長按下方圖片儲存喔！</p>
+      <div class="rounded-2xl overflow-hidden border-2 border-pink-200 shadow-md mx-auto max-h-[55vh] bg-pink-50 flex items-center justify-center">
+        <img id="exported-preview-img" src="" alt="大頭貼成品預覽" class="max-h-[52vh] w-auto object-contain" />
+      </div>
+      <div class="mt-4 flex gap-2 justify-center">
+        <a id="manual-download-link" href="#" download="hanabi-purikura.jpg" class="kawaii-btn px-4 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-500 text-white font-black text-sm">
+          ⬇️ 再次下載 JPG
+        </a>
+        <button onclick="closeExportModal()" class="kawaii-btn px-5 py-2.5 rounded-2xl bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold text-sm">
+          繼續編輯
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 訊息提示氣泡 (Toast) -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
+    <div id="toast-msg" class="px-5 py-2.5 rounded-full bg-pink-600/95 text-white text-sm font-bold shadow-xl border border-pink-300">
+      提示訊息
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 日本花火節夜市祭典大頭貼機 - 核心邏輯 (升級版：遮擋貼圖 + 早安日常祝福庫 + 直橫版面切換)
+     * ============================================================================
+     */
+
+    let CANVAS_W = 900;
+    let CANVAS_H = 1200;
+
+    const canvas = document.getElementById('purikura-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = CANVAS_W;
+    canvas.height = CANVAS_H;
+
+    const video = document.getElementById('webcam-video');
+
+    // 應用程式全域狀態
+    const state = {
+      orientation: 'portrait',   // 'portrait' (900x1200, 3:4) | 'landscape' (1200x900, 4:3)
+      interactionMode: 'select', // 'select' | 'draw'
+      cameraActive: false,
+      cameraStream: null,
+      isMirrored: true,          // 相機鏡頭即時鏡像
+      photoFlipped: false,       // 已拍攝或載入照片的左右翻轉狀態
+      capturedImage: null,
+      photoTransform: { x: 0, y: 0, scale: 1 },
+      filterId: 'soft_beauty',
+      beautyLevel: 35,
+      frameId: 'hanabi_night',
+
+      // 畫布物件陣列
+      objects: [],
+      selectedId: null,
+
+      // 貼圖篩選狀態
+      stickerCategory: 'all',
+      stickerSearch: '',
+      customStickers: [],
+      lastUploadedRawImage: null,
+      lastCustomStickerId: null,
+
+      // 祝福語篩選狀態
+      blessingCategory: 'all',
+      blessingSearch: '',
+
+      // 自由畫筆筆畫陣列
+      strokes: [],
+      currentStroke: null,
+      brushType: 'neon',
+      brushColor: '#ffffff',
+      brushSize: 8,
+
+      // 新增文字預設樣式
+      textPreset: 'cute',
+      textColor: '#ffffff',
+      textStrokeColor: '#ff3b7f',
+
+      // 拖曳/變形互動狀態
+      dragAction: null,
+      dragStartPt: { x: 0, y: 0 },
+      dragObjInitial: null,
+      dragPhotoInitial: null
+    };
+
+    // 濾鏡定義
+    const FILTERS = [
+      { id: 'original', name: '原圖自然', icon: '📷', css: 'none' },
+      { id: 'soft_beauty', name: '日系清透美肌', icon: '✨', css: 'brightness(1.08) contrast(0.96) saturate(1.12)' },
+      { id: 'peach_glow', name: '粉嫩蜜桃肌', icon: '🍑', css: 'brightness(1.09) contrast(0.95) saturate(1.22) sepia(0.12) hue-rotate(-8deg)' },
+      { id: 'retro_hanabi', name: '復古花火底片', icon: '🎞️', css: 'contrast(1.12) saturate(1.25) sepia(0.22) brightness(1.02)' },
+      { id: 'dreamy_soft', name: '夢幻柔焦光暈', icon: '🌸', css: 'brightness(1.12) contrast(0.92) saturate(1.15)' },
+      { id: 'warm_lantern', name: '暖陽祭典燈火', icon: '🏮', css: 'brightness(1.06) contrast(1.05) saturate(1.3) sepia(0.18)' }
+    ];
+
+    // 祭典相框定義
+    const FRAMES = [
+      { id: 'hanabi_night', name: '花火夜空', icon: '🎆' },
+      { id: 'red_lantern', name: '祭典紅燈籠', icon: '🏮' },
+      { id: 'goldfish_scoop', name: '撈金魚水波', icon: '🐠' },
+      { id: 'sakura_yukata', name: '櫻花浴衣', icon: '🌸' },
+      { id: 'none', name: '無相框', icon: '⬜' }
+    ];
+
+    // 精選 125 款可愛與遮擋貼圖庫 (遮擋專用 25 + 祭典萌物 35 + 美食甜點 30 + 表情裝飾 35)
+    const STICKERS = [
+      // === 1. 遮擋專用 (25款) ===
+      { id: 'pixel_sunglasses', category: 'cover', label: '馬賽克墨鏡', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 70"><rect x="8" y="14" width="164" height="10" fill="#111827"/><rect x="18" y="24" width="62" height="28" fill="#111827"/><rect x="100" y="24" width="62" height="28" fill="#111827"/><rect x="26" y="30" width="10" height="10" fill="#ffffff"/><rect x="36" y="40" width="10" height="10" fill="#ffffff"/><rect x="108" y="30" width="10" height="10" fill="#ffffff"/><rect x="118" y="40" width="10" height="10" fill="#ffffff"/></svg>` },
+      { id: 'heart_sunglasses', category: 'cover', label: '愛心遮眼墨鏡', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 80"><path d="M50 30 C38 14 14 18 14 38 C14 56 50 70 50 70 C50 70 86 56 86 38 C86 18 62 14 50 30 Z" fill="#ff3b7f" stroke="#ffffff" stroke-width="4"/><path d="M130 30 C118 14 94 18 94 38 C94 56 130 70 130 70 C130 70 166 56 166 38 C166 18 142 14 130 30 Z" fill="#ff3b7f" stroke="#ffffff" stroke-width="4"/><path d="M84 34 Q90 28 96 34" stroke="#ffffff" stroke-width="5" fill="none"/></svg>` },
+      { id: 'star_visor', category: 'cover', label: '星光遮眼罩', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 76"><rect x="12" y="18" width="156" height="40" rx="20" fill="#1e1b4b" stroke="#ffd166" stroke-width="4"/><text x="52" y="47" text-anchor="middle" fill="#ffd166" font-size="28">★</text><text x="90" y="47" text-anchor="middle" fill="#ff7aa2" font-size="24">✦</text><text x="128" y="47" text-anchor="middle" fill="#ffd166" font-size="28">★</text></svg>` },
+      { id: 'cyber_goggles', category: 'cover', label: '霓虹護目鏡', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 76"><rect x="10" y="16" width="160" height="44" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/><path d="M22 28 L158 28" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/><path d="M30 46 L110 46" stroke="#72efdd" stroke-width="4" stroke-linecap="round"/></svg>` },
+      { id: 'cat_paws_cover', category: 'cover', label: '貓爪遮臉', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110"><g transform="translate(8,10)"><ellipse cx="34" cy="56" rx="28" ry="34" fill="#fff5f7" stroke="#ff7aa2" stroke-width="4"/><ellipse cx="34" cy="62" rx="14" ry="11" fill="#ff8fa3"/><circle cx="20" cy="43" r="6" fill="#ff8fa3"/><circle cx="34" cy="38" r="6" fill="#ff8fa3"/><circle cx="48" cy="43" r="6" fill="#ff8fa3"/></g><g transform="translate(84,10)"><ellipse cx="34" cy="56" rx="28" ry="34" fill="#fff5f7" stroke="#ff7aa2" stroke-width="4"/><ellipse cx="34" cy="62" rx="14" ry="11" fill="#ff8fa3"/><circle cx="20" cy="43" r="6" fill="#ff8fa3"/><circle cx="34" cy="38" r="6" fill="#ff8fa3"/><circle cx="48" cy="43" r="6" fill="#ff8fa3"/></g></svg>` },
+      { id: 'fluffy_cloud_cover', category: 'cover', label: '軟綿白雲遮臉', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110"><path d="M44 86 H138 A26 26 0 0 0 142 35 A34 34 0 0 0 78 24 A28 28 0 0 0 36 42 A24 24 0 0 0 44 86 Z" fill="#ffffff" stroke="#93c5fd" stroke-width="4"/><circle cx="72" cy="58" r="4" fill="#334155"/><circle cx="108" cy="58" r="4" fill="#334155"/><path d="M84 64 Q90 70 96 64" stroke="#fb7185" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'secret_stamp', category: 'cover', label: '保密協議遮條', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 70"><rect x="10" y="12" width="160" height="46" rx="10" fill="#18181b" stroke="#ffd166" stroke-width="3.5"/><text x="90" y="43" text-anchor="middle" fill="#ffd166" font-size="22" font-weight="900" font-family="Noto Sans TC">🙈 顏值保密中</text></svg>` },
+      { id: 'shy_face_mask', category: 'cover', label: '害羞大遮罩', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><ellipse cx="80" cy="62" rx="64" ry="48" fill="#ffe4e6" stroke="#fb7185" stroke-width="4"/><text x="80" y="56" text-anchor="middle" fill="#e11d48" font-size="22" font-weight="900" font-family="Zen Maru Gothic">＞／／／＜</text><text x="80" y="84" text-anchor="middle" fill="#be123c" font-size="16" font-weight="900" font-family="Noto Sans TC">害羞遮一下♡</text></svg>` },
+      { id: 'no_peek_sign', category: 'cover', label: '禁止偷看牌', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 80"><rect x="10" y="12" width="150" height="56" rx="14" fill="#ef4444" stroke="#ffffff" stroke-width="4"/><text x="85" y="48" text-anchor="middle" fill="#ffffff" font-size="23" font-weight="900" font-family="Noto Sans TC">🚫 禁止偷看</text></svg>` },
+      { id: 'bear_mask_cover', category: 'cover', label: '小熊遮臉面具', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 140"><circle cx="34" cy="34" r="20" fill="#b07d4f" stroke="#6f4518" stroke-width="4"/><circle cx="116" cy="34" r="20" fill="#b07d4f" stroke="#6f4518" stroke-width="4"/><ellipse cx="75" cy="78" rx="56" ry="48" fill="#c69363" stroke="#6f4518" stroke-width="4"/><ellipse cx="75" cy="88" rx="22" ry="16" fill="#faedcd"/><circle cx="55" cy="68" r="5" fill="#2b1810"/><circle cx="95" cy="68" r="5" fill="#2b1810"/><ellipse cx="75" cy="83" rx="7" ry="5" fill="#2b1810"/></svg>` },
+      { id: 'bunny_mask_cover', category: 'cover', label: '白兔遮臉面具', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 155"><ellipse cx="52" cy="38" rx="14" ry="32" fill="#ffffff" stroke="#ff8fa3" stroke-width="4"/><ellipse cx="98" cy="38" rx="14" ry="32" fill="#ffffff" stroke="#ff8fa3" stroke-width="4"/><ellipse cx="75" cy="96" rx="54" ry="45" fill="#ffffff" stroke="#ff8fa3" stroke-width="4"/><circle cx="55" cy="90" r="5" fill="#be185d"/><circle cx="95" cy="90" r="5" fill="#be185d"/><circle cx="44" cy="102" r="7" fill="#ffb3c6"/><circle cx="106" cy="102" r="7" fill="#ffb3c6"/><path d="M68 104 Q75 111 82 104" stroke="#be185d" stroke-width="3" fill="none"/></svg>` },
+      { id: 'frog_mask_cover', category: 'cover', label: '青蛙遮臉面具', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 135"><circle cx="46" cy="34" r="18" fill="#84cc16" stroke="#3f6212" stroke-width="4"/><circle cx="104" cy="34" r="18" fill="#84cc16" stroke="#3f6212" stroke-width="4"/><circle cx="46" cy="34" r="8" fill="#ffffff"/><circle cx="104" cy="34" r="8" fill="#ffffff"/><circle cx="46" cy="34" r="4" fill="#1a2e05"/><circle cx="104" cy="34" r="4" fill="#1a2e05"/><ellipse cx="75" cy="78" rx="58" ry="44" fill="#84cc16" stroke="#3f6212" stroke-width="4"/><path d="M52 84 Q75 102 98 84" stroke="#3f6212" stroke-width="4" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'panda_mask_cover', category: 'cover', label: '熊貓遮臉面具', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 135"><circle cx="32" cy="34" r="18" fill="#1f2937"/><circle cx="118" cy="34" r="18" fill="#1f2937"/><ellipse cx="75" cy="76" rx="56" ry="46" fill="#ffffff" stroke="#1f2937" stroke-width="4"/><ellipse cx="52" cy="72" rx="14" ry="11" transform="rotate(-18 52 72)" fill="#1f2937"/><ellipse cx="98" cy="72" rx="14" ry="11" transform="rotate(18 98 72)" fill="#1f2937"/><circle cx="54" cy="71" r="4" fill="#ffffff"/><circle cx="96" cy="71" r="4" fill="#ffffff"/><ellipse cx="75" cy="88" rx="7" ry="5" fill="#1f2937"/></svg>` },
+      { id: 'strawberry_cover', category: 'cover', label: '大草莓遮臉', emoji: '🍓' },
+      { id: 'peach_cover', category: 'cover', label: '水蜜桃遮臉', emoji: '🍑' },
+      { id: 'sunflower_cover', category: 'cover', label: '向日葵遮臉', emoji: '🌻' },
+      { id: 'hibiscus_cover', category: 'cover', label: '扶桑花遮臉', emoji: '🌺' },
+      { id: 'bouquet_cover', category: 'cover', label: '浪漫花束遮臉', emoji: '💐' },
+      { id: 'masquerade_cover', category: 'cover', label: '舞會神秘面具', emoji: '🎭' },
+      { id: 'alien_cover', category: 'cover', label: '外星人遮臉', emoji: '👽' },
+      { id: 'ghost_cover', category: 'cover', label: '萌鬼遮臉', emoji: '👻' },
+      { id: 'monkey_cover', category: 'cover', label: '害羞遮眼猴', emoji: '🙈' },
+      { id: 'sleeping_mask_cover', category: 'cover', label: '晚安眼罩', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 78"><path d="M18 38 Q90 12 162 38 Q154 66 112 62 Q90 54 68 62 Q26 66 18 38 Z" fill="#c084fc" stroke="#ffffff" stroke-width="4"/><path d="M46 42 Q58 50 70 42" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M110 42 Q122 50 134 42" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'sun_smile_mask', category: 'cover', label: '笑臉太陽遮罩', emoji: '🌞' },
+      { id: 'moon_face_mask', category: 'cover', label: '微笑月亮遮罩', emoji: '🌝' },
+
+      // === 2. 祭典萌物 (35款) ===
+      { id: 'fox_mask', category: 'festival', label: '狐狸面具', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M22 18 L44 42 L76 42 L98 18 L104 62 Q104 98 60 110 Q16 98 16 62 Z" fill="#fffaf5" stroke="#e63946" stroke-width="4"/><path d="M25 23 L41 40 L27 48 Z" fill="#e63946"/><path d="M95 23 L79 40 L93 48 Z" fill="#e63946"/><path d="M35 64 Q45 56 53 65" stroke="#1d1e2c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M85 64 Q75 56 67 65" stroke="#1d1e2c" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="33" cy="76" r="7" fill="#ff8fa3" opacity="0.7"/><circle cx="87" cy="76" r="7" fill="#ff8fa3" opacity="0.7"/><ellipse cx="60" cy="86" rx="6" ry="4" fill="#1d1e2c"/></svg>` },
+      { id: 'daruma', category: 'festival', label: '開運達摩', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><ellipse cx="60" cy="64" rx="44" ry="48" fill="#e63946" stroke="#9b111e" stroke-width="4"/><ellipse cx="60" cy="48" rx="31" ry="23" fill="#ffe8d6"/><circle cx="47" cy="50" r="6" fill="#1d1e2c"/><circle cx="73" cy="50" r="6" fill="#fff" stroke="#1d1e2c" stroke-width="2.5"/><text x="60" y="96" text-anchor="middle" fill="#ffd166" font-size="22" font-weight="900" font-family="Noto Serif TC">福</text></svg>` },
+      { id: 'uchiwa', category: 'festival', label: '花火團扇', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="56" y="76" width="8" height="36" rx="4" fill="#d4a373"/><ellipse cx="60" cy="48" rx="40" ry="34" fill="#1d3557" stroke="#ffd166" stroke-width="4"/><circle cx="60" cy="48" r="18" fill="none" stroke="#ff7aa2" stroke-width="3" stroke-dasharray="4 4"/><circle cx="60" cy="48" r="8" fill="#ffd166"/></svg>` },
+      { id: 'goldfish', category: 'festival', label: '可愛金魚', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M74 60 Q102 32 108 46 Q96 60 108 74 Q102 88 74 60 Z" fill="#ff758f"/><ellipse cx="52" cy="60" rx="30" ry="22" fill="#ff4d6d" stroke="#c9184a" stroke-width="3"/><circle cx="34" cy="54" r="5" fill="#ffffff"/><circle cx="33" cy="54" r="2.5" fill="#1d1e2c"/></svg>` },
+      { id: 'firework_burst', category: 'festival', label: '璀璨花火', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g stroke-linecap="round" stroke-width="4"><line x1="60" y1="10" x2="60" y2="34" stroke="#ffd166"/><line x1="60" y1="86" x2="60" y2="110" stroke="#ffd166"/><line x1="10" y1="60" x2="34" y2="60" stroke="#ff7aa2"/><line x1="86" y1="60" x2="110" y2="60" stroke="#ff7aa2"/><line x1="24" y1="24" x2="42" y2="42" stroke="#72efdd"/><line x1="78" y1="78" x2="96" y2="96" stroke="#72efdd"/><line x1="96" y1="24" x2="78" y2="42" stroke="#c77dff"/><line x1="42" y1="78" x2="24" y2="96" stroke="#c77dff"/></g><circle cx="60" cy="60" r="10" fill="#fff3b0"/></svg>` },
+      { id: 'sakura_flower', category: 'festival', label: '粉嫩櫻花', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g transform="translate(60,60)"><path d="M0 -8 C-14 -28 -22 -48 0 -52 C22 -48 14 -28 0 -8" fill="#ffb3c6" stroke="#ff758f" stroke-width="2" transform="rotate(0)"/><path d="M0 -8 C-14 -28 -22 -48 0 -52 C22 -48 14 -28 0 -8" fill="#ffb3c6" stroke="#ff758f" stroke-width="2" transform="rotate(72)"/><path d="M0 -8 C-14 -28 -22 -48 0 -52 C22 -48 14 -28 0 -8" fill="#ffb3c6" stroke="#ff758f" stroke-width="2" transform="rotate(144)"/><path d="M0 -8 C-14 -28 -22 -48 0 -52 C22 -48 14 -28 0 -8" fill="#ffb3c6" stroke="#ff758f" stroke-width="2" transform="rotate(216)"/><path d="M0 -8 C-14 -28 -22 -48 0 -52 C22 -48 14 -28 0 -8" fill="#ffb3c6" stroke="#ff758f" stroke-width="2" transform="rotate(288)"/><circle r="9" fill="#ff4d6d"/></g></svg>` },
+      { id: 'torii_gate', category: 'festival', label: '祭典紅鳥居', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M12 24 Q60 32 108 24 L104 34 Q60 40 16 34 Z" fill="#ef233c" stroke="#9b111e" stroke-width="2"/><rect x="24" y="46" width="72" height="8" fill="#ef233c"/><rect x="34" y="34" width="10" height="74" fill="#d90429"/><rect x="76" y="34" width="10" height="74" fill="#d90429"/><rect x="55" y="34" width="10" height="14" fill="#1d1e2c"/></svg>` },
+      { id: 'omamori_charm', category: 'festival', label: '戀愛御守', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 130"><path d="M32 30 L78 30 L86 46 L86 114 L24 114 L24 46 Z" fill="#ff758f" stroke="#c9184a" stroke-width="3.5"/><path d="M44 30 Q55 10 66 30" stroke="#ffd166" stroke-width="4" fill="none"/><rect x="38" y="54" width="34" height="44" rx="6" fill="#fff0f3"/><text x="55" y="83" text-anchor="middle" fill="#c9184a" font-size="18" font-weight="900" font-family="Noto Serif TC">良縁</text></svg>` },
+      { id: 'shiba_hachimaki', category: 'festival', label: '祭典柴犬', emoji: '🐕' },
+      { id: 'maneki_neko', category: 'festival', label: '招財貓咪', emoji: '🐱' },
+      { id: 'lantern_emoji', category: 'festival', label: '祭典紅燈籠', emoji: '🏮' },
+      { id: 'wind_chime', category: 'festival', label: '夏日風鈴', emoji: '🎐' },
+      { id: 'fireworks_sky', category: 'festival', label: '夜空煙火', emoji: '🎆' },
+      { id: 'sparkler_hanabi', category: 'festival', label: '仙女棒煙火', emoji: '🎇' },
+      { id: 'mount_fuji', category: 'festival', label: '富士山', emoji: '🗻' },
+      { id: 'tanabata_bamboo', category: 'festival', label: '七夕許願竹', emoji: '🎋' },
+      { id: 'carp_streamer', category: 'festival', label: '鯉魚旗', emoji: '🎏' },
+      { id: 'japanese_dolls', category: 'festival', label: '祭典人偶', emoji: '🎎' },
+      { id: 'origami_crane', category: 'festival', label: '千紙鶴', emoji: '🦢' },
+      { id: 'kimono_outfit', category: 'festival', label: '華麗浴衣', emoji: '👘' },
+      { id: 'taiko_drum', category: 'festival', label: '祭典太鼓', emoji: '🥁' },
+      { id: 'shrine_bell', category: 'festival', label: '神社鈴鐺', emoji: '🔔' },
+      { id: 'tanuki_cute', category: 'festival', label: '小狸貓', emoji: '🦝' },
+      { id: 'fox_cute', category: 'festival', label: '小狐狸', emoji: '🦊' },
+      { id: 'white_rabbit', category: 'festival', label: '月見白兔', emoji: '🐰' },
+      { id: 'penguin_cool', category: 'festival', label: '清涼企鵝', emoji: '🐧' },
+      { id: 'whale_summer', category: 'festival', label: '夏日藍鯨', emoji: '🐳' },
+      { id: 'jellyfish_glow', category: 'festival', label: '夢幻水母', emoji: '🪼' },
+      { id: 'sea_turtle', category: 'festival', label: '悠游海龜', emoji: '🐢' },
+      { id: 'tropical_fish', category: 'festival', label: '熱帶小魚', emoji: '🐠' },
+      { id: 'octopus_cute', category: 'festival', label: '祭典小章魚', emoji: '🐙' },
+      { id: 'crab_summer', category: 'festival', label: '夏夜小螃蟹', emoji: '🦀' },
+      { id: 'duckling_float', category: 'festival', label: '撈鴨鴨', emoji: '🐤' },
+      { id: 'frog_festival', category: 'festival', label: '幸運小青蛙', emoji: '🐸' },
+      { id: 'hamster_cute', category: 'festival', label: '倉鼠寶寶', emoji: '🐹' },
+
+      // === 3. 美食甜點 (30款) ===
+      { id: 'taiyaki', category: 'food', label: '甜蜜鯛魚燒', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M18 60 Q32 28 72 34 Q90 38 106 24 Q100 56 106 94 Q90 80 72 86 Q32 92 18 60 Z" fill="#e09f3e" stroke="#9e5a16" stroke-width="4" stroke-linejoin="round"/><circle cx="36" cy="54" r="4.5" fill="#5c330a"/><path d="M52 44 Q62 58 52 74 M64 43 Q74 58 64 75 M76 44 Q85 58 76 74" stroke="#9e5a16" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'apple_candy', category: 'food', label: '祭典蘋果糖', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="56" y="64" width="8" height="48" rx="4" fill="#f3d5b5" stroke="#b08968" stroke-width="2"/><circle cx="60" cy="46" r="32" fill="#ef233c" stroke="#9b111e" stroke-width="4"/><path d="M42 30 Q52 22 64 26" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.85"/></svg>` },
+      { id: 'kakigori', category: 'food', label: '草莓刨冰', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M26 68 Q60 12 94 68 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/><path d="M34 54 Q46 34 60 32 Q74 34 86 54 Q76 62 68 55 Q60 63 52 55 Q44 62 34 54 Z" fill="#ff4d80"/><path d="M24 68 L96 68 L84 102 L36 102 Z" fill="#72efdd" stroke="#0096c7" stroke-width="3.5" stroke-linejoin="round"/></svg>` },
+      { id: 'choco_banana', category: 'food', label: '巧克力香蕉', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="56" y="74" width="8" height="36" rx="4" fill="#e9c46a"/><path d="M38 76 Q34 32 60 18 Q86 32 82 76 Z" fill="#5c330a" stroke="#3d2105" stroke-width="3"/><circle cx="50" cy="36" r="3" fill="#ff7aa2"/><circle cx="68" cy="44" r="3" fill="#ffd166"/><circle cx="54" cy="56" r="3" fill="#72efdd"/></svg>` },
+      { id: 'dango', category: 'food', label: '三色糰子', emoji: '🍡' },
+      { id: 'shaved_ice', category: 'food', label: '夏祭刨冰', emoji: '🍧' },
+      { id: 'soft_icecream', category: 'food', label: '霜淇淋', emoji: '🍦' },
+      { id: 'ice_cream_bowl', category: 'food', label: '聖代冰淇淋', emoji: '🍨' },
+      { id: 'takoyaki_food', category: 'food', label: '章魚燒串', emoji: '🧆' },
+      { id: 'ramune_soda', category: 'food', label: '波子汽水', emoji: '🍾' },
+      { id: 'grilled_corn', category: 'food', label: '夜市烤玉米', emoji: '🌽' },
+      { id: 'yakisoba', category: 'food', label: '祭典炒麵', emoji: '🍝' },
+      { id: 'oden_skewer', category: 'food', label: '關東煮', emoji: '🍢' },
+      { id: 'boba_tea', category: 'food', label: '珍珠奶茶', emoji: '🧋' },
+      { id: 'matcha_tea', category: 'food', label: '宇治抹茶', emoji: '🍵' },
+      { id: 'onigiri', category: 'food', label: '海苔飯糰', emoji: '🍙' },
+      { id: 'sushi_roll', category: 'food', label: '美味壽司', emoji: '🍣' },
+      { id: 'ramen_bowl', category: 'food', label: '豚骨拉麵', emoji: '🍜' },
+      { id: 'donut_pink', category: 'food', label: '草莓甜甜圈', emoji: '🍩' },
+      { id: 'shortcake', category: 'food', label: '草莓鮮奶油蛋糕', emoji: '🍰' },
+      { id: 'cupcake_sweet', category: 'food', label: '杯子蛋糕', emoji: '🧁' },
+      { id: 'pudding_flan', category: 'food', label: '焦糖布丁', emoji: '🍮' },
+      { id: 'lollipop_candy', category: 'food', label: '七彩棒棒糖', emoji: '🍭' },
+      { id: 'wrapped_candy', category: 'food', label: '水果糖果', emoji: '🍬' },
+      { id: 'watermelon_slice', category: 'food', label: '冰涼大西瓜', emoji: '🍉' },
+      { id: 'cherries_pair', category: 'food', label: '雙子櫻桃', emoji: '🍒' },
+      { id: 'pineapple_sweet', category: 'food', label: '黃金鳳梨', emoji: '🍍' },
+      { id: 'pancakes_stack', category: 'food', label: '蜂蜜鬆餅', emoji: '🥞' },
+      { id: 'croissant_bread', category: 'food', label: '香酥可頌', emoji: '🥐' },
+      { id: 'morning_coffee', category: 'food', label: '早安拿鐵咖啡', emoji: '☕' },
+
+      // === 4. 表情裝飾 (35款) ===
+      { id: 'cat_ears', category: 'cute', label: '祭典貓耳', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80"><path d="M12 72 L28 12 L68 56 Z" fill="#fff0f5" stroke="#ff4d80" stroke-width="5" stroke-linejoin="round"/><path d="M22 62 L31 26 L56 54 Z" fill="#ff8fa3"/><path d="M148 72 L132 12 L92 56 Z" fill="#fff0f5" stroke="#ff4d80" stroke-width="5" stroke-linejoin="round"/><path d="M138 62 L129 26 L104 54 Z" fill="#ff8fa3"/><circle cx="28" cy="64" r="7" fill="#ffd166" stroke="#d97706" stroke-width="2"/><circle cx="132" cy="64" r="7" fill="#ffd166" stroke="#d97706" stroke-width="2"/></svg>` },
+      { id: 'bear_ears_head', category: 'cute', label: '呆萌小熊耳', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 70"><circle cx="34" cy="36" r="26" fill="#c69363" stroke="#6f4518" stroke-width="4"/><circle cx="34" cy="36" r="14" fill="#faedcd"/><circle cx="126" cy="36" r="26" fill="#c69363" stroke="#6f4518" stroke-width="4"/><circle cx="126" cy="36" r="14" fill="#faedcd"/></svg>` },
+      { id: 'devil_horns', category: 'cute', label: '小惡魔犄角', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 75"><path d="M24 66 Q16 26 42 12 Q46 38 56 56 Z" fill="#e11d48" stroke="#ffffff" stroke-width="3.5"/><path d="M136 66 Q144 26 118 12 Q114 38 104 56 Z" fill="#e11d48" stroke="#ffffff" stroke-width="3.5"/></svg>` },
+      { id: 'ribbon_bow', category: 'cute', label: '粉紅蝴蝶結', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 90"><path d="M65 45 L18 16 Q10 45 18 74 Z" fill="#ff7aa2" stroke="#d6336c" stroke-width="4" stroke-linejoin="round"/><path d="M75 45 L122 16 Q130 45 122 74 Z" fill="#ff7aa2" stroke="#d6336c" stroke-width="4" stroke-linejoin="round"/><rect x="58" y="32" width="24" height="26" rx="8" fill="#ff4d80" stroke="#d6336c" stroke-width="4"/></svg>` },
+      { id: 'flower_crown', category: 'cute', label: '花環頭飾', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 65"><path d="M16 44 Q90 14 164 44" stroke="#4ade80" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="34" cy="36" r="11" fill="#ff7aa2" stroke="#fff" stroke-width="2"/><circle cx="62" cy="27" r="12" fill="#ffd166" stroke="#fff" stroke-width="2"/><circle cx="90" cy="24" r="13" fill="#ff4d80" stroke="#fff" stroke-width="2"/><circle cx="118" cy="27" r="12" fill="#ffd166" stroke="#fff" stroke-width="2"/><circle cx="146" cy="36" r="11" fill="#ff7aa2" stroke="#fff" stroke-width="2"/></svg>` },
+      { id: 'sparkle_heart', category: 'cute', label: '閃亮愛心', emoji: '💖' },
+      { id: 'growing_heart', category: 'cute', label: '怦然心動', emoji: '💗' },
+      { id: 'beating_heart', category: 'cute', label: '撲通愛心', emoji: '💓' },
+      { id: 'two_hearts', category: 'cute', label: '雙心飛舞', emoji: '💕' },
+      { id: 'revolving_hearts', category: 'cute', label: '旋轉愛心', emoji: '💞' },
+      { id: 'heart_arrow', category: 'cute', label: '邱比特之箭', emoji: '💘' },
+      { id: 'heart_ribbon', category: 'cute', label: '禮物愛心', emoji: '💝' },
+      { id: 'star_glow', category: 'cute', label: '閃耀星星', emoji: '🌟' },
+      { id: 'sparkles_magic', category: 'cute', label: 'Bling閃光', emoji: '✨' },
+      { id: 'dizzy_star', category: 'cute', label: '流星光環', emoji: '💫' },
+      { id: 'crown', category: 'cute', label: '公主小皇冠', emoji: '👑' },
+      { id: 'angel_halo', category: 'cute', label: '天使光環', emoji: '😇' },
+      { id: 'butterfly_pink', category: 'cute', label: '夢幻蝴蝶', emoji: '🦋' },
+      { id: 'rainbow_arc', category: 'cute', label: '雨過天晴彩虹', emoji: '🌈' },
+      { id: 'four_leaf_clover', category: 'cute', label: '四葉幸運草', emoji: '🍀' },
+      { id: 'cherry_blossom', category: 'cute', label: '櫻花瓣', emoji: '🌸' },
+      { id: 'rose_flower', category: 'cute', label: '紅玫瑰', emoji: '🌹' },
+      { id: 'tulip_pink', category: 'cute', label: '粉紅鬱金香', emoji: '🌷' },
+      { id: 'music_notes', category: 'cute', label: '歡樂音符', emoji: '🎶' },
+      { id: 'kiss_mark', category: 'cute', label: '甜美唇印', emoji: '💋' },
+      { id: 'anger_vein', category: 'cute', label: '可愛爆青筋', emoji: '💢' },
+      { id: 'sweat_drops', category: 'cute', label: '緊張冒汗', emoji: '💦' },
+      { id: 'zzz_sleepy', category: 'cute', label: '想睡覺Zzz', emoji: '💤' },
+      { id: 'speech_balloon', category: 'cute', label: '對話泡泡', emoji: '💬' },
+      { id: 'thought_balloon', category: 'cute', label: '內心小劇場', emoji: '💭' },
+      { id: 'party_popper', category: 'cute', label: '慶祝拉炮', emoji: '🎉' },
+      { id: 'balloon_red', category: 'cute', label: '派對氣球', emoji: '🎈' },
+      { id: 'magic_wand', category: 'cute', label: '仙女魔法棒', emoji: '🪄' },
+      { id: 'gem_stone', category: 'cute', label: '閃耀鑽石', emoji: '💎' },
+      { id: 'sunny_morning', category: 'cute', label: '元氣小太陽', emoji: '☀️' }
+    ];
+
+    // 精選 130 句祝福語庫 (早安問候 30 + 晚安/日常 30 + 花火祭典 45 + 幸福開運 25)
+    const BLESSING_ITEMS = [
+      // === 1. 早安問候 (30句) ===
+      { category: 'morning', text: '早安！美好的一天 ☀️' },
+      { category: 'morning', text: '早安呀～元氣滿滿 ⚡' },
+      { category: 'morning', text: 'おはよう！早安安 🌸' },
+      { category: 'morning', text: 'Good Morning ✨' },
+      { category: 'morning', text: '早安！今天也要開心 😄' },
+      { category: 'morning', text: '早安祝福・平安喜樂 🍀' },
+      { category: 'morning', text: '新的一天・好運報到 🌟' },
+      { category: 'morning', text: '早安！微笑開啟好心情 😊' },
+      { category: 'morning', text: '早安咖啡・活力加倍 ☕' },
+      { category: 'morning', text: '晨光微暖・早安愉快 🌤️' },
+      { category: 'morning', text: '早安！萬事順心如意 💖' },
+      { category: 'morning', text: '早安寶貝・天天可愛 🎀' },
+      { category: 'morning', text: '早安！今天也是閃亮的一天 ✨' },
+      { category: 'morning', text: '早安問候・幸福常伴 🌷' },
+      { category: 'morning', text: '早安！記得吃早餐喔 🥐' },
+      { category: 'morning', text: '陽光正好・早安你好 🌻' },
+      { category: 'morning', text: '早安！喜樂平安每一天 🕊️' },
+      { category: 'morning', text: '早安！心想事成好運來 🌈' },
+      { category: 'morning', text: '早安呀！一起加油吧 💪' },
+      { category: 'morning', text: '早安！願你被世界溫柔以待 💕' },
+      { category: 'morning', text: '早安・福氣滿滿一整天 🏮' },
+      { category: 'morning', text: '早安！笑口常開好彩頭 🎉' },
+      { category: 'morning', text: '早安！健康平安最重要 🍎' },
+      { category: 'morning', text: '早安～甜甜蜜蜜每一刻 🍯' },
+      { category: 'morning', text: '早安！迎向希望與陽光 🌅' },
+      { category: 'morning', text: '早安！好心情不打烊 🎈' },
+      { category: 'morning', text: '早安！事事順遂沒煩惱 🍃' },
+      { category: 'morning', text: '早安！幸運女神眷顧你 🪄' },
+      { category: 'morning', text: '早安！快樂出發 GO GO 🚀' },
+      { category: 'morning', text: '早安・暖心祝福送給你 💌' },
+
+      // === 2. 晚安 / 日常問候 (30句) ===
+      { category: 'daily', text: '晚安！祝你好夢 🌙' },
+      { category: 'daily', text: 'おやすみ・甜甜入睡 💤' },
+      { category: 'daily', text: 'Good Night ✨' },
+      { category: 'daily', text: '辛苦了！好好休息喔 🛁' },
+      { category: 'daily', text: '今天也超棒的！💯' },
+      { category: 'daily', text: '開心每一天 😄' },
+      { category: 'daily', text: '永遠的好朋友 👯‍♀️' },
+      { category: 'daily', text: '友誼長存・不見不散 💖' },
+      { category: 'daily', text: '可愛無敵 🎀' },
+      { category: 'daily', text: '青春不散場 ✨' },
+      { category: 'daily', text: '遇見美好 🌸' },
+      { category: 'daily', text: '閃閃發光 🌟' },
+      { category: 'daily', text: '元氣滿滿 ⚡' },
+      { category: 'daily', text: '心動瞬間 💓' },
+      { category: 'daily', text: '笑口常開 😆' },
+      { category: 'daily', text: '有你真好 💕' },
+      { category: 'daily', text: '天天都要幸福喔 🍀' },
+      { category: 'daily', text: '週末愉快・放鬆一下 🍹' },
+      { category: 'daily', text: '生日快樂 Happy Birthday 🎂' },
+      { category: 'daily', text: '紀念日快樂 💍' },
+      { category: 'daily', text: '謝謝你一直都在 🙏' },
+      { category: 'daily', text: '加油！你是最棒的 🔥' },
+      { category: 'daily', text: '保持熱愛・奔赴山海 🌊' },
+      { category: 'daily', text: '生活明朗・萬物可愛 🐱' },
+      { category: 'daily', text: '凡事發生皆有利於我 ✨' },
+      { category: 'daily', text: '暴富暴美暴瘦 💎' },
+      { category: 'daily', text: '吃飽睡好沒煩惱 🍙' },
+      { category: 'daily', text: '今日份快樂已送達 📦' },
+      { category: 'daily', text: '願所有美好如期而至 🦋' },
+      { category: 'daily', text: '歲月靜好・平安順遂 🍵' },
+
+      // === 3. 花火祭典 (45句) ===
+      { category: 'festival', text: '花火大会 2026 🎆' },
+      { category: 'festival', text: '夏日限定回憶 🎐' },
+      { category: 'festival', text: '夏祭り最高！🏮' },
+      { category: 'festival', text: '一起看煙火吧 🎇' },
+      { category: 'festival', text: '璀璨如煙火 ✨' },
+      { category: 'festival', text: '甜甜一整夏 🍧' },
+      { category: 'festival', text: '夏夜浪漫祭典 💕' },
+      { category: 'festival', text: '一期一會 🌸' },
+      { category: 'festival', text: '浴衣美人登場 👘' },
+      { category: 'festival', text: '撈金魚大作戰 🐠' },
+      { category: 'festival', text: '夜市美食吃透透 🍡' },
+      { category: 'festival', text: '風鈴聲聲傳祝福 🎐' },
+      { category: 'festival', text: '夜空最亮的那顆星 🌟' },
+      { category: 'festival', text: '盛夏光年・青春萬歲 ☀️' },
+      { category: 'festival', text: '祭典燈火暖人心 🏮' },
+      { category: 'festival', text: '夏夜微風與煙火 🌌' },
+      { category: 'festival', text: '夏日奇蹟 🌠' },
+      { category: 'festival', text: '狐狸面具下的微笑 🦊' },
+      { category: 'festival', text: '蘋果糖般甜蜜 🍎' },
+      { category: 'festival', text: '波子汽水的夏天 🍾' },
+      { category: 'festival', text: '今夜煙火為你綻放 🎆' },
+      { category: 'festival', text: '祭典狂歡夜 🎉' },
+      { category: 'festival', text: '夏の思い出 2026 📸' },
+      { category: 'festival', text: '緣結神社・良緣必達 ⛩️' },
+      { category: 'festival', text: '夏日浪漫進行式 💓' },
+      { category: 'festival', text: '星河滾燙・人間理想 ✨' },
+      { category: 'festival', text: '祭典太鼓咚咚響 🥁' },
+      { category: 'festival', text: '冰涼刨冰消暑氣 🍨' },
+      { category: 'festival', text: '和風夏日物語 🎋' },
+      { category: 'festival', text: '定格最美夏夜瞬間 🎞️' },
+      { category: 'festival', text: '花火絢爛・歲月溫柔 🌸' },
+      { category: 'festival', text: '一起逛遍日本夜市 🏮' },
+      { category: 'festival', text: '夏夜星光閃爍 💫' },
+      { category: 'festival', text: '鯛魚燒超好吃 🐟' },
+      { category: 'festival', text: '願年年共賞此花火 🎆' },
+      { category: 'festival', text: '夏祭りデート 💖' },
+      { category: 'festival', text: '心願隨煙火升空 🚀' },
+      { category: 'festival', text: '清涼一夏・快樂無邊 🍉' },
+      { category: 'festival', text: '燈火闌珊處遇見你 💕' },
+      { category: 'festival', text: '夏日限定心動警報 🚨' },
+      { category: 'festival', text: '千紙鶴祈願平安 🦢' },
+      { category: 'festival', text: '祭典歡笑聲不斷 😆' },
+      { category: 'festival', text: '夏夜魔法時刻 🪄' },
+      { category: 'festival', text: '專屬我們的花火節 🎇' },
+      { category: 'festival', text: '仲夏夜之夢 🌙' },
+
+      // === 4. 幸福開運 (25句) ===
+      { category: 'luck', text: '幸福滿滿 ♥' },
+      { category: 'luck', text: '心想事成 ✨' },
+      { category: 'luck', text: '好運連連 🍀' },
+      { category: 'luck', text: '戀愛成就 💕' },
+      { category: 'luck', text: '平安健康 🍎' },
+      { category: 'luck', text: '夢想成真 🌟' },
+      { category: 'luck', text: '財源廣進 💰' },
+      { category: 'luck', text: '學業進步 📚' },
+      { category: 'luck', text: '萬事勝意 🌈' },
+      { category: 'luck', text: '歲歲平安 🏮' },
+      { category: 'luck', text: '大吉大利 🎍' },
+      { category: 'luck', text: '幸福常伴 🌷' },
+      { category: 'luck', text: '開運招福 🐱' },
+      { category: 'luck', text: '金榜題名 🎓' },
+      { category: 'luck', text: '事業高升 🚀' },
+      { category: 'luck', text: '吉星高照 ⭐' },
+      { category: 'luck', text: '諸事大吉 🧧' },
+      { category: 'luck', text: '好運爆棚 💥' },
+      { category: 'luck', text: '甜甜蜜蜜 🍓' },
+      { category: 'luck', text: '闔家安康 🏡' },
+      { category: 'luck', text: '順風順水 ⛵' },
+      { category: 'luck', text: '貴人相助 🤝' },
+      { category: 'luck', text: '桃花朵朵開 🌸' },
+      { category: 'luck', text: '福壽安康 🍑' },
+      { category: 'luck', text: '好運一整年 🎊' }
+    ];
+
+    // 預載 SVG 貼圖成乾淨的 Data URL Image 物件
+    const loadedStickerImages = {};
+    STICKERS.forEach(st => {
+      if (st.svg) {
+        const img = new Image();
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(st.svg);
+        loadedStickerImages[st.id] = img;
+      }
+    });
+
+    // 文字與畫筆色票
+    const TEXT_COLORS = [
+      { fill: '#ffffff', stroke: '#ff3b7f' },
+      { fill: '#ff3b7f', stroke: '#ffffff' },
+      { fill: '#ffd166', stroke: '#8c1d40' },
+      { fill: '#38bdf8', stroke: '#ffffff' },
+      { fill: '#1e1b4b', stroke: '#fde047' },
+      { fill: '#c77dff', stroke: '#ffffff' }
+    ];
+
+    const BRUSH_COLORS = [
+      '#ffffff', '#ff4d80', '#ffd166', '#72efdd',
+      '#38bdf8', '#c77dff', '#ff7b54', '#2b184a'
+    ];
+
+    /**
+     * ============================================================================
+     * 提示訊息與狀態更新
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-msg');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    function updateStatusHint(msg) {
+      const hint = document.getElementById('status-hint');
+      if (hint) hint.textContent = msg;
+    }
+
+    /**
+     * ============================================================================
+     * 相機控制、拍照、鏡像翻轉與照片載入
+     * ============================================================================
+     */
+    let isCountingDown = false;
+
+    async function startCamera() {
+      const fallbackBanner = document.getElementById('camera-fallback-banner');
+      const fallbackReason = document.getElementById('camera-fallback-reason');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (fallbackBanner) fallbackBanner.classList.remove('hidden');
+        if (fallbackReason) {
+          fallbackReason.textContent = '目前瀏覽器或不安全的 HTTP 連線環境不支援視訊鏡頭，請點擊下方按鈕從裝置載入照片！';
+        }
+        showToast('此環境不支援鏡頭，請改用「載入照片」');
+        return;
+      }
+
+      try {
+        stopCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'user',
+            width: { ideal: 1280 },
+            height: { ideal: 1280 }
+          },
+          audio: false
+        });
+        state.cameraStream = stream;
+        state.cameraActive = true;
+        state.capturedImage = null;
+        state.photoFlipped = false;
+        video.srcObject = stream;
+        await video.play();
+
+        if (fallbackBanner) fallbackBanner.classList.add('hidden');
+        document.getElementById('btn-capture').disabled = false;
+        updateMirrorButtonUI();
+        centerPhotoTransform();
+        updateStatusHint('鏡頭已開啟！按下「倒數快門拍照」捕捉最可愛瞬間 ✨');
+        showToast('📹 鏡頭開啟成功！');
+      } catch (err) {
+        console.warn('無法開啟攝影機:', err);
+        state.cameraActive = false;
+        updateMirrorButtonUI();
+        if (fallbackBanner) fallbackBanner.classList.remove('hidden');
+        if (fallbackReason) {
+          fallbackReason.textContent = '無法存取攝影機（可能為權限未開啟、無鏡頭裝置或受限於預覽視窗）。您可以直接從裝置載入照片！';
+        }
+        showToast('無法開啟鏡頭，請改從裝置載入照片');
+      }
+    }
+
+    function stopCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(track => track.stop());
+        state.cameraStream = null;
+      }
+      state.cameraActive = false;
+      const capBtn = document.getElementById('btn-capture');
+      if (capBtn) capBtn.disabled = true;
+    }
+
+    function toggleMirror() {
+      if (state.cameraActive) {
+        state.isMirrored = !state.isMirrored;
+        updateMirrorButtonUI();
+        showToast(state.isMirrored ? '🪞 鏡頭鏡像：開啟' : '🪞 鏡頭鏡像：關閉');
+      } else if (state.capturedImage) {
+        state.photoFlipped = !state.photoFlipped;
+        state.photoTransform.x = -state.photoTransform.x;
+        updateMirrorButtonUI();
+        showToast(state.photoFlipped ? '🪞 照片已左右鏡像翻轉' : '🪞 照片已恢復原始方向');
+      } else {
+        state.isMirrored = !state.isMirrored;
+        updateMirrorButtonUI();
+        showToast(state.isMirrored ? '🪞 預設鏡頭鏡像：開啟' : '🪞 預設鏡頭鏡像：關閉');
+      }
+    }
+
+    function updateMirrorButtonUI() {
+      const lbl = document.getElementById('mirror-label');
+      if (!lbl) return;
+      if (state.cameraActive) {
+        lbl.textContent = state.isMirrored ? '鏡像：開' : '鏡像：關';
+      } else if (state.capturedImage) {
+        lbl.textContent = state.photoFlipped ? '鏡像：翻轉' : '鏡像：原向';
+      } else {
+        lbl.textContent = state.isMirrored ? '鏡像：開' : '鏡像：關';
+      }
+    }
+
+    function triggerCountdownCapture() {
+      if (!state.cameraActive || video.readyState < 2 || isCountingDown) {
+        showToast('請先開啟鏡頭再拍照喔！');
+        return;
+      }
+      isCountingDown = true;
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-number');
+      let count = 3;
+      numEl.textContent = count;
+      overlay.classList.remove('hidden');
+
+      const timer = setInterval(() => {
+        count -= 1;
+        if (count > 0) {
+          numEl.textContent = count;
+        } else {
+          clearInterval(timer);
+          overlay.classList.add('hidden');
+          captureNow();
+          isCountingDown = false;
+        }
+      }, 900);
+    }
+
+    function captureNow() {
+      if (!state.cameraActive || video.readyState < 2) return;
+
+      const flash = document.getElementById('flash-overlay');
+      flash.classList.remove('hidden', 'shutter-flash');
+      void flash.offsetWidth;
+      flash.classList.add('shutter-flash');
+      setTimeout(() => flash.classList.add('hidden'), 480);
+
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = video.videoWidth || CANVAS_W;
+      snapCanvas.height = video.videoHeight || CANVAS_H;
+      const sctx = snapCanvas.getContext('2d');
+
+      if (state.isMirrored) {
+        sctx.translate(snapCanvas.width, 0);
+        sctx.scale(-1, 1);
+      }
+      sctx.drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
+
+      const img = new Image();
+      img.onload = () => {
+        state.capturedImage = img;
+        state.photoFlipped = false;
+        stopCamera();
+        updateMirrorButtonUI();
+        centerPhotoTransform();
+        updateStatusHint('拍照完成！快用右側貼圖、早安祝福語與畫筆裝飾吧 💖');
+        showToast('📸 喀擦！拍攝完成！');
+      };
+      img.src = snapCanvas.toDataURL('image/png');
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          stopCamera();
+          const fallbackBanner = document.getElementById('camera-fallback-banner');
+          if (fallbackBanner) fallbackBanner.classList.add('hidden');
+          state.capturedImage = img;
+          state.photoFlipped = false;
+          updateMirrorButtonUI();
+          centerPhotoTransform();
+          updateStatusHint('照片載入成功！可點擊「🪞 鏡像」翻轉照片，或拖曳調整構圖 ✨');
+          showToast('🖼️ 照片載入成功！');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetPhoto() {
+      stopCamera();
+      state.capturedImage = null;
+      state.photoFlipped = false;
+      updateMirrorButtonUI();
+      centerPhotoTransform();
+      updateStatusHint('已清除底圖，請重新開啟鏡頭拍照或載入照片！');
+      showToast('🔄 已清除目前照片');
+    }
+
+    function updatePhotoTransform() {
+      const zoomEl = document.getElementById('photo-zoom');
+      if (zoomEl) {
+        state.photoTransform.scale = parseFloat(zoomEl.value) || 1;
+      }
+    }
+
+    function centerPhotoTransform() {
+      state.photoTransform = { x: 0, y: 0, scale: 1 };
+      const zoomEl = document.getElementById('photo-zoom');
+      if (zoomEl) zoomEl.value = 1;
+    }
+
+    /**
+     * ============================================================================
+     * 大頭貼版面方向切換（直向 3:4 / 橫向 4:3）
+     * ============================================================================
+     */
+    function setOrientation(mode) {
+      if (state.orientation === mode) return;
+
+      const oldW = CANVAS_W;
+      const oldH = CANVAS_H;
+
+      state.orientation = mode;
+      if (mode === 'landscape') {
+        CANVAS_W = 1200;
+        CANVAS_H = 900;
+      } else {
+        CANVAS_W = 900;
+        CANVAS_H = 1200;
+      }
+
+      canvas.width = CANVAS_W;
+      canvas.height = CANVAS_H;
+
+      const wrapper = document.getElementById('canvas-wrapper');
+      const outerFrame = document.getElementById('canvas-outer-frame');
+      const portBtn = document.getElementById('orient-portrait-btn');
+      const landBtn = document.getElementById('orient-landscape-btn');
+
+      if (mode === 'landscape') {
+        if (wrapper) {
+          wrapper.classList.remove('aspect-[3/4]');
+          wrapper.classList.add('aspect-[4/3]');
+        }
+        if (outerFrame) {
+          outerFrame.classList.remove('max-w-[430px]');
+          outerFrame.classList.add('max-w-[540px]');
+        }
+        if (landBtn && portBtn) {
+          landBtn.classList.add('tab-active');
+          landBtn.classList.remove('text-pink-700', 'hover:bg-pink-200/60');
+          portBtn.classList.remove('tab-active');
+          portBtn.classList.add('text-pink-700', 'hover:bg-pink-200/60');
+        }
+      } else {
+        if (wrapper) {
+          wrapper.classList.remove('aspect-[4/3]');
+          wrapper.classList.add('aspect-[3/4]');
+        }
+        if (outerFrame) {
+          outerFrame.classList.remove('max-w-[540px]');
+          outerFrame.classList.add('max-w-[430px]');
+        }
+        if (portBtn && landBtn) {
+          portBtn.classList.add('tab-active');
+          portBtn.classList.remove('text-pink-700', 'hover:bg-pink-200/60');
+          landBtn.classList.remove('tab-active');
+          landBtn.classList.add('text-pink-700', 'hover:bg-pink-200/60');
+        }
+      }
+
+      // 等比例重新映射已放置的貼圖、祝福語、手繪筆跡與照片偏移
+      const ratioX = CANVAS_W / oldW;
+      const ratioY = CANVAS_H / oldH;
+
+      state.objects.forEach(obj => {
+        obj.x *= ratioX;
+        obj.y *= ratioY;
+      });
+
+      state.strokes.forEach(st => {
+        if (st.points) {
+          st.points.forEach(pt => {
+            pt.x *= ratioX;
+            pt.y *= ratioY;
+          });
+        }
+      });
+
+      state.photoTransform.x *= ratioX;
+      state.photoTransform.y *= ratioY;
+
+      showToast(mode === 'landscape' ? '🖼️ 已切換為橫向版面 (4:3)' : '📱 已切換為直向版面 (3:4)');
+    }
+
+    /**
+     * ============================================================================
+     * 分頁與互動模式切換
+     * ============================================================================
+     */
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-pink-700', 'hover:bg-white/60');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('tab-active');
+        activeBtn.classList.remove('text-pink-700', 'hover:bg-white/60');
+      }
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`panel-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      if (tabName === 'brush') {
+        setInteractionMode('draw');
+      } else if (state.interactionMode === 'draw') {
+        setInteractionMode('select');
+      }
+    }
+
+    function setInteractionMode(mode) {
+      state.interactionMode = mode;
+      const selBtn = document.getElementById('mode-select-btn');
+      const drawBtn = document.getElementById('mode-draw-btn');
+      const bigToggle = document.getElementById('brush-toggle-big');
+
+      if (mode === 'draw') {
+        state.selectedId = null;
+        updateObjectToolbar();
+        selBtn.classList.remove('tab-active');
+        selBtn.classList.add('text-pink-700', 'hover:bg-pink-200/60');
+        drawBtn.classList.add('tab-active');
+        drawBtn.classList.remove('text-pink-700', 'hover:bg-pink-200/60');
+        canvas.style.cursor = 'crosshair';
+        if (bigToggle) bigToggle.textContent = '✅ 畫筆繪圖中（點此切回移動）';
+      } else {
+        drawBtn.classList.remove('tab-active');
+        drawBtn.classList.add('text-pink-700', 'hover:bg-pink-200/60');
+        selBtn.classList.add('tab-active');
+        selBtn.classList.remove('text-pink-700', 'hover:bg-pink-200/60');
+        canvas.style.cursor = 'grab';
+        if (bigToggle) bigToggle.textContent = '切換為畫筆模式';
+      }
+    }
+
+    function toggleDrawMode() {
+      setInteractionMode(state.interactionMode === 'draw' ? 'select' : 'draw');
+    }
+
+    /**
+     * ============================================================================
+     * 貼圖分類篩選、搜尋、加入畫布與上傳圖案智慧去背
+     * ============================================================================
+     */
+    function setStickerCategory(cat) {
+      state.stickerCategory = cat;
+      document.querySelectorAll('.sticker-cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add('subpill-active');
+          btn.classList.remove('bg-white', 'text-pink-800', 'hover:bg-pink-50');
+        } else {
+          btn.classList.remove('subpill-active');
+          btn.classList.add('bg-white', 'text-pink-800', 'hover:bg-pink-50');
+        }
+      });
+      renderStickerGrid();
+    }
+
+    function filterStickersBySearch(query) {
+      state.stickerSearch = (query || '').trim().toLowerCase();
+      renderStickerGrid();
+    }
+
+    function renderStickerGrid() {
+      const stickerGrid = document.getElementById('sticker-grid');
+      const countBadge = document.getElementById('sticker-count-badge');
+      if (!stickerGrid) return;
+
+      const allPool = [...state.customStickers, ...STICKERS];
+      const filtered = allPool.filter(st => {
+        const matchCat = state.stickerCategory === 'all' || st.category === state.stickerCategory;
+        const matchQuery = !state.stickerSearch || st.label.toLowerCase().includes(state.stickerSearch);
+        return matchCat && matchQuery;
+      });
+
+      if (countBadge) {
+        countBadge.textContent = filtered.length;
+      }
+
+      stickerGrid.innerHTML = '';
+      if (filtered.length === 0) {
+        stickerGrid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-pink-500 font-bold">找不到符合的貼圖，試試其他關鍵字或上傳自訂圖案吧 ✨</div>`;
+        return;
+      }
+
+      filtered.forEach(st => {
+        const btn = document.createElement('button');
+        btn.className = 'p-2 rounded-2xl bg-pink-50/80 hover:bg-pink-100 border border-pink-200 flex flex-col items-center gap-1 transition active:scale-95';
+        let previewHTML = '';
+        if (st.customDataUrl) {
+          previewHTML = `<div class="w-11 h-11 flex items-center justify-center"><img src="${st.customDataUrl}" alt="${st.label}" class="max-w-full max-h-full object-contain drop-shadow-sm" /></div>`;
+        } else if (st.svg) {
+          previewHTML = `<div class="w-11 h-11 flex items-center justify-center">${st.svg}</div>`;
+        } else {
+          previewHTML = `<div class="w-11 h-11 flex items-center justify-center text-3xl">${st.emoji}</div>`;
+        }
+        btn.innerHTML = `${previewHTML}<span class="text-[11px] font-bold text-pink-900 truncate w-full text-center">${st.label}</span>`;
+        btn.onclick = () => addStickerObject(st);
+        stickerGrid.appendChild(btn);
+      });
+    }
+
+    function addStickerObject(stickerDef) {
+      setInteractionMode('select');
+      const newObj = {
+        id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        kind: 'sticker',
+        stickerId: stickerDef.id,
+        emoji: stickerDef.emoji || null,
+        isCover: stickerDef.category === 'cover',
+        x: CANVAS_W / 2 + (Math.random() - 0.5) * 90,
+        y: CANVAS_H / 2 + (Math.random() - 0.5) * 90,
+        scale: stickerDef.category === 'cover' ? 1.35 : 1.15,
+        flipX: false,
+        rotation: stickerDef.category === 'cover' ? 0 : (Math.random() - 0.5) * 0.22
+      };
+      state.objects.push(newObj);
+      state.selectedId = newObj.id;
+      updateObjectToolbar();
+      showToast(`已貼上「${stickerDef.label}」✨`);
+    }
+
+    /**
+     * 上傳圖片自動智慧去背並轉為貼圖
+     */
+    function processImageCutout(sourceImg, removeBg, tolerance) {
+      const maxDim = 520;
+      const scale = Math.min(1, maxDim / Math.max(sourceImg.width, sourceImg.height));
+      const w = Math.max(1, Math.round(sourceImg.width * scale));
+      const h = Math.max(1, Math.round(sourceImg.height * scale));
+
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width = w;
+      tmpCanvas.height = h;
+      const tctx = tmpCanvas.getContext('2d');
+      tctx.drawImage(sourceImg, 0, 0, w, h);
+
+      if (!removeBg) {
+        return tmpCanvas.toDataURL('image/png');
+      }
+
+      const imgData = tctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      // 取樣四個角落的像素作為背景色基準
+      const sampleCoords = [
+        [0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1],
+        [Math.floor(w / 2), 0], [Math.floor(w / 2), h - 1]
+      ];
+      const bgColors = sampleCoords.map(([sx, sy]) => {
+        const idx = (sy * w + sx) * 4;
+        return { r: data[idx], g: data[idx + 1], b: data[idx + 2], a: data[idx + 3] };
+      });
+
+      const tolSq = tolerance * tolerance * 3;
+      const softTolSq = (tolerance + 18) * (tolerance + 18) * 3;
+
+      let minX = w, minY = h, maxX = 0, maxY = 0;
+      let hasOpaquePixel = false;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
+
+          if (a < 15) continue;
+
+          // 找出與任一角落背景色的最小色差距離
+          let minDistSq = Infinity;
+          for (let c = 0; c < bgColors.length; c++) {
+            if (bgColors[c].a < 15) continue;
+            const dr = r - bgColors[c].r;
+            const dg = g - bgColors[c].g;
+            const db = b - bgColors[c].b;
+            const dSq = dr * dr + dg * dg + db * db;
+            if (dSq < minDistSq) minDistSq = dSq;
+          }
+
+          if (minDistSq <= tolSq) {
+            data[i + 3] = 0;
+          } else if (minDistSq < softTolSq) {
+            const ratio = (minDistSq - tolSq) / (softTolSq - tolSq);
+            data[i + 3] = Math.round(a * ratio);
+          }
+
+          if (data[i + 3] > 25) {
+            hasOpaquePixel = true;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      tctx.putImageData(imgData, 0, 0);
+
+      // 自動裁切透明留白邊界，讓貼圖外框精準貼合圖案
+      if (hasOpaquePixel && maxX > minX && maxY > minY) {
+        const pad = 4;
+        const cx = Math.max(0, minX - pad);
+        const cy = Math.max(0, minY - pad);
+        const cw = Math.min(w - cx, maxX - minX + 1 + pad * 2);
+        const ch = Math.min(h - cy, maxY - minY + 1 + pad * 2);
+
+        const cropCanvas = document.createElement('canvas');
+        cropCanvas.width = cw;
+        cropCanvas.height = ch;
+        cropCanvas.getContext('2d').drawImage(tmpCanvas, cx, cy, cw, ch, 0, 0, cw, ch);
+        return cropCanvas.toDataURL('image/png');
+      }
+
+      return tmpCanvas.toDataURL('image/png');
+    }
+
+    function handleCustomStickerUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawImg = new Image();
+        rawImg.onload = () => {
+          state.lastUploadedRawImage = rawImg;
+          const removeBg = document.getElementById('bg-remove-enabled')?.checked ?? true;
+          const tolerance = Number(document.getElementById('bg-remove-tolerance')?.value || 38);
+          const cutoutUrl = processImageCutout(rawImg, removeBg, tolerance);
+
+          const customId = 'custom_st_' + Date.now();
+          state.lastCustomStickerId = customId;
+
+          const stickerObj = {
+            id: customId,
+            category: 'custom',
+            label: file.name.replace(/\.[^/.]+$/, '').slice(0, 8) || '自訂去背貼',
+            customDataUrl: cutoutUrl
+          };
+
+          const cachedImg = new Image();
+          cachedImg.onload = () => {
+            loadedStickerImages[customId] = cachedImg;
+            state.customStickers.unshift(stickerObj);
+
+            const tuner = document.getElementById('custom-sticker-tuner');
+            if (tuner) tuner.classList.remove('hidden');
+
+            setStickerCategory('custom');
+            addStickerObject(stickerObj);
+            showToast('🪄 已自動去背並加入貼圖庫！');
+          };
+          cachedImg.src = cutoutUrl;
+        };
+        rawImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function reprocessLastCustomSticker() {
+      const tolEl = document.getElementById('bg-remove-tolerance');
+      const valEl = document.getElementById('bg-remove-val');
+      const tolerance = Number(tolEl?.value || 38);
+      if (valEl) valEl.textContent = tolerance;
+
+      if (!state.lastUploadedRawImage || !state.lastCustomStickerId) return;
+      const removeBg = document.getElementById('bg-remove-enabled')?.checked ?? true;
+      const cutoutUrl = processImageCutout(state.lastUploadedRawImage, removeBg, tolerance);
+
+      const targetDef = state.customStickers.find(s => s.id === state.lastCustomStickerId);
+      if (targetDef) {
+        targetDef.customDataUrl = cutoutUrl;
+      }
+
+      const updatedImg = new Image();
+      updatedImg.onload = () => {
+        loadedStickerImages[state.lastCustomStickerId] = updatedImg;
+        renderStickerGrid();
+      };
+      updatedImg.src = cutoutUrl;
+    }
+
+    function reAddLastCustomSticker() {
+      if (!state.lastCustomStickerId) return;
+      const targetDef = state.customStickers.find(s => s.id === state.lastCustomStickerId);
+      if (targetDef) addStickerObject(targetDef);
+    }
+
+    /**
+     * ============================================================================
+     * 祝福語分類篩選、搜尋、加入畫布與畫筆設定
+     * ============================================================================
+     */
+    function updateBeautyLevel(val) {
+      state.beautyLevel = Number(val);
+      const lbl = document.getElementById('beauty-val');
+      if (lbl) lbl.textContent = `${state.beautyLevel}%`;
+    }
+
+    function setBlessingCategory(cat) {
+      state.blessingCategory = cat;
+      document.querySelectorAll('.blessing-cat-btn').forEach(btn => {
+        if (btn.dataset.bcat === cat) {
+          btn.classList.add('subpill-active');
+          btn.classList.remove('bg-white', 'text-pink-800', 'hover:bg-pink-50');
+        } else {
+          btn.classList.remove('subpill-active');
+          btn.classList.add('bg-white', 'text-pink-800', 'hover:bg-pink-50');
+        }
+      });
+      renderBlessingsList();
+    }
+
+    function filterBlessingsBySearch(query) {
+      state.blessingSearch = (query || '').trim().toLowerCase();
+      renderBlessingsList();
+    }
+
+    function renderBlessingsList() {
+      const listEl = document.getElementById('blessings-list');
+      const badgeEl = document.getElementById('blessing-count-badge');
+      if (!listEl) return;
+
+      const filtered = BLESSING_ITEMS.filter(item => {
+        const matchCat = state.blessingCategory === 'all' || item.category === state.blessingCategory;
+        const matchQuery = !state.blessingSearch || item.text.toLowerCase().includes(state.blessingSearch);
+        return matchCat && matchQuery;
+      });
+
+      if (badgeEl) {
+        badgeEl.textContent = filtered.length;
+      }
+
+      listEl.innerHTML = '';
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-pink-500 font-bold">找不到符合的祝福語，請試試其他關鍵字或直接上方自訂輸入 ✍️</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'px-2.5 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-900 font-bold text-xs text-left truncate transition active:scale-95';
+        btn.textContent = item.text;
+        btn.title = item.text;
+        btn.onclick = () => addBlessingTextObject(item.text);
+        listEl.appendChild(btn);
+      });
+    }
+
+    function addBlessingTextObject(rawText) {
+      const text = (rawText || '').trim();
+      if (!text) {
+        showToast('請先輸入祝福語內容喔！');
+        return;
+      }
+      setInteractionMode('select');
+      const newObj = {
+        id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        kind: 'text',
+        text,
+        preset: state.textPreset,
+        fillColor: state.textColor,
+        strokeColor: state.textStrokeColor,
+        x: CANVAS_W / 2,
+        y: CANVAS_H * 0.74 + (Math.random() - 0.5) * 90,
+        scale: 1,
+        flipX: false,
+        rotation: (Math.random() - 0.5) * 0.1
+      };
+      state.objects.push(newObj);
+      state.selectedId = newObj.id;
+      updateObjectToolbar();
+      showToast(`已加入祝福語：「${text}」✨`);
+    }
+
+    function addCustomTextFromInput() {
+      const input = document.getElementById('custom-text-input');
+      if (!input) return;
+      addBlessingTextObject(input.value);
+      input.value = '';
+    }
+
+    function setTextStylePreset(preset) {
+      state.textPreset = preset;
+      document.querySelectorAll('.font-preset-btn').forEach(btn => {
+        btn.classList.remove('bg-pink-500', 'text-white');
+        btn.classList.add('bg-white', 'border', 'border-pink-200', 'text-pink-800');
+      });
+      const active = document.getElementById(`font-${preset}`);
+      if (active) {
+        active.classList.add('bg-pink-500', 'text-white');
+        active.classList.remove('bg-white', 'border', 'border-pink-200', 'text-pink-800');
+      }
+
+      const sel = state.objects.find(o => o.id === state.selectedId && o.kind === 'text');
+      if (sel) sel.preset = preset;
+    }
+
+    function setBrushType(type) {
+      state.brushType = type;
+      setInteractionMode('draw');
+      document.querySelectorAll('.brush-type-btn').forEach(btn => {
+        btn.classList.remove('border-pink-500', 'bg-pink-100', 'text-pink-900');
+        btn.classList.add('border-pink-200', 'bg-white', 'text-pink-800');
+      });
+      const active = document.getElementById(`brush-${type}`);
+      if (active) {
+        active.classList.add('border-pink-500', 'bg-pink-100', 'text-pink-900');
+        active.classList.remove('border-pink-200', 'bg-white', 'text-pink-800');
+      }
+    }
+
+    function setBrushSize(val) {
+      state.brushSize = Number(val);
+      const lbl = document.getElementById('brush-size-val');
+      if (lbl) lbl.textContent = `${state.brushSize} px`;
+    }
+
+    function undoLastStroke() {
+      if (state.strokes.length > 0) {
+        state.strokes.pop();
+        showToast('↩️ 已復原上一筆塗鴉');
+      } else {
+        showToast('目前沒有可復原的筆畫');
+      }
+    }
+
+    function clearAllStrokes() {
+      state.strokes = [];
+      showToast('🧹 已清除全部塗鴉');
+    }
+
+    // 選取物件浮動工具列操作
+    function updateObjectToolbar() {
+      const bar = document.getElementById('object-toolbar');
+      if (!bar) return;
+      if (state.selectedId) {
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function scaleSelected(factor) {
+      const sel = state.objects.find(o => o.id === state.selectedId);
+      if (sel) {
+        sel.scale = Math.min(3.5, Math.max(0.35, sel.scale * factor));
+      }
+    }
+
+    function flipSelectedHorizontal() {
+      const sel = state.objects.find(o => o.id === state.selectedId);
+      if (sel) {
+        sel.flipX = !sel.flipX;
+        showToast('↔️ 已水平翻轉貼圖');
+      }
+    }
+
+    function rotateSelected(deg) {
+      const sel = state.objects.find(o => o.id === state.selectedId);
+      if (sel) {
+        sel.rotation += (deg * Math.PI) / 180;
+      }
+    }
+
+    function bringSelectedToFront() {
+      const idx = state.objects.findIndex(o => o.id === state.selectedId);
+      if (idx > -1) {
+        const [item] = state.objects.splice(idx, 1);
+        state.objects.push(item);
+        showToast('已移至最上層 ✨');
+      }
+    }
+
+    function deleteSelected() {
+      if (!state.selectedId) return;
+      state.objects = state.objects.filter(o => o.id !== state.selectedId);
+      state.selectedId = null;
+      updateObjectToolbar();
+      showToast('🗑️ 已刪除選取項目');
+    }
+
+    /**
+     * ============================================================================
+     * 畫布渲染引擎
+     * ============================================================================
+     */
+    function getObjectMetrics(obj) {
+      if (obj.kind === 'sticker') {
+        const customImg = loadedStickerImages[obj.stickerId];
+        if (obj.stickerId && obj.stickerId.startsWith('custom_st_') && customImg && customImg.naturalWidth && customImg.naturalHeight) {
+          const baseSize = 185;
+          const aspect = customImg.naturalWidth / customImg.naturalHeight;
+          return aspect >= 1
+            ? { w: baseSize, h: Math.round(baseSize / aspect) }
+            : { w: Math.round(baseSize * aspect), h: baseSize };
+        }
+        return obj.isCover ? { w: 195, h: 120 } : { w: 150, h: 150 };
+      }
+      ctx.save();
+      ctx.font = getFontCSS(obj.preset, 48);
+      const w = Math.max(130, ctx.measureText(obj.text).width + 48);
+      ctx.restore();
+      return { w, h: 74 };
+    }
+
+    function getFontCSS(preset, sizePx) {
+      if (preset === 'serif') return `900 ${sizePx}px "Noto Serif TC", serif`;
+      return `900 ${sizePx}px "Zen Maru Gothic", "Noto Sans TC", sans-serif`;
+    }
+
+    function renderScene(targetCtx, showSelectionUI = true) {
+      targetCtx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+      // 1. 繪製底圖
+      targetCtx.save();
+      const filterObj = FILTERS.find(f => f.id === state.filterId) || FILTERS[0];
+      const beautyBoost = 1 + (state.beautyLevel / 100) * 0.14;
+      const baseCss = filterObj.css !== 'none' ? filterObj.css : '';
+      targetCtx.filter = `brightness(${beautyBoost.toFixed(2)}) ${baseCss}`.trim();
+
+      const activeSource = state.cameraActive && video.readyState >= 2
+        ? video
+        : state.capturedImage;
+
+      if (activeSource) {
+        const srcW = activeSource.videoWidth || activeSource.naturalWidth || activeSource.width;
+        const srcH = activeSource.videoHeight || activeSource.naturalHeight || activeSource.height;
+        if (srcW && srcH) {
+          const coverScale = Math.max(CANVAS_W / srcW, CANVAS_H / srcH) * state.photoTransform.scale;
+          const drawW = srcW * coverScale;
+          const drawH = srcH * coverScale;
+
+          targetCtx.translate(
+            CANVAS_W / 2 + state.photoTransform.x,
+            CANVAS_H / 2 + state.photoTransform.y
+          );
+          const shouldFlip = state.cameraActive ? state.isMirrored : state.photoFlipped;
+          if (shouldFlip) {
+            targetCtx.scale(-1, 1);
+          }
+          targetCtx.drawImage(activeSource, -drawW / 2, -drawH / 2, drawW, drawH);
+        }
+      } else {
+        const bgGrad = targetCtx.createLinearGradient(0, 0, 0, CANVAS_H);
+        bgGrad.addColorStop(0, '#fff0f6');
+        bgGrad.addColorStop(0.5, '#ffe3ec');
+        bgGrad.addColorStop(1, '#fff3bf');
+        targetCtx.fillStyle = bgGrad;
+        targetCtx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+        targetCtx.filter = 'none';
+        targetCtx.fillStyle = '#d6336c';
+        targetCtx.font = '900 38px "Zen Maru Gothic", sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText('🎆 歡迎來到花火祭大頭貼機 🏮', CANVAS_W / 2, CANVAS_H / 2 - 45);
+
+        targetCtx.fillStyle = '#862e9c';
+        targetCtx.font = '700 26px "Zen Maru Gothic", sans-serif';
+        targetCtx.fillText('請點上方「開啟鏡頭」拍照', CANVAS_W / 2, CANVAS_H / 2 + 15);
+        targetCtx.fillText('或點「🖼️ 載入照片」立即開始！', CANVAS_W / 2, CANVAS_H / 2 + 60);
+      }
+      targetCtx.restore();
+
+      // 2. 柔光美肌粉嫩光暈疊層
+      if (state.beautyLevel > 0 && activeSource) {
+        targetCtx.save();
+        targetCtx.fillStyle = `rgba(255, 220, 235, ${(state.beautyLevel / 100) * 0.16})`;
+        targetCtx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        targetCtx.restore();
+      }
+
+      // 3. 繪製祭典主題相框
+      drawFrameLayer(targetCtx, state.frameId);
+
+      // 4. 繪製自由畫筆塗鴉層
+      const strokesToDraw = state.currentStroke
+        ? [...state.strokes, state.currentStroke]
+        : state.strokes;
+      strokesToDraw.forEach(st => drawStrokeLayer(targetCtx, st));
+
+      // 5. 繪製貼圖與祝福語物件
+      state.objects.forEach(obj => {
+        drawObjectLayer(targetCtx, obj, showSelectionUI && obj.id === state.selectedId);
+      });
+    }
+
+    function drawFrameLayer(c, frameId) {
+      if (frameId === 'none') return;
+      c.save();
+
+      if (frameId === 'hanabi_night') {
+        const b = 34;
+        c.strokeStyle = '#141e46';
+        c.lineWidth = b * 2;
+        c.strokeRect(0, 0, CANVAS_W, CANVAS_H);
+
+        c.strokeStyle = '#ffd166';
+        c.lineWidth = 5;
+        c.strokeRect(b, b, CANVAS_W - b * 2, CANVAS_H - b * 2);
+
+        c.fillStyle = '#141e46';
+        c.fillRect(0, CANVAS_H - 86, CANVAS_W, 86);
+        c.fillStyle = '#ffd166';
+        c.font = '900 28px "Zen Maru Gothic", sans-serif';
+        c.textAlign = 'center';
+        c.fillText('✦ SUMMER HANABI FESTIVAL 2026 ✦', CANVAS_W / 2, CANVAS_H - 34);
+      } else if (frameId === 'red_lantern') {
+        const b = 32;
+        c.strokeStyle = '#d90429';
+        c.lineWidth = b * 2;
+        c.strokeRect(0, 0, CANVAS_W, CANVAS_H);
+
+        c.strokeStyle = '#ffd166';
+        c.lineWidth = 4;
+        c.setLineDash([14, 10]);
+        c.strokeRect(b, b, CANVAS_W - b * 2, CANVAS_H - b * 2);
+        c.setLineDash([]);
+      } else if (frameId === 'goldfish_scoop') {
+        const b = 32;
+        c.strokeStyle = '#0096c7';
+        c.lineWidth = b * 2;
+        c.strokeRect(0, 0, CANVAS_W, CANVAS_H);
+
+        c.strokeStyle = '#90e0ef';
+        c.lineWidth = 6;
+        c.strokeRect(b, b, CANVAS_W - b * 2, CANVAS_H - b * 2);
+      } else if (frameId === 'sakura_yukata') {
+        const b = 34;
+        c.strokeStyle = '#ff8fa3';
+        c.lineWidth = b * 2;
+        c.strokeRect(0, 0, CANVAS_W, CANVAS_H);
+
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 6;
+        c.strokeRect(b, b, CANVAS_W - b * 2, CANVAS_H - b * 2);
+      }
+
+      c.restore();
+    }
+
+    function drawStrokeLayer(c, stroke) {
+      const pts = stroke.points;
+      if (!pts || pts.length === 0) return;
+      c.save();
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+
+      if (stroke.type === 'neon') {
+        c.shadowColor = stroke.color;
+        c.shadowBlur = 18;
+        c.strokeStyle = stroke.color;
+        c.lineWidth = stroke.size + 6;
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.stroke();
+
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = Math.max(2, stroke.size * 0.45);
+        c.stroke();
+      } else if (stroke.type === 'dashed') {
+        c.strokeStyle = stroke.color;
+        c.lineWidth = stroke.size;
+        c.setLineDash([stroke.size * 1.8, stroke.size * 1.5]);
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.stroke();
+        c.setLineDash([]);
+      } else if (stroke.type === 'sparkle') {
+        c.strokeStyle = stroke.color;
+        c.lineWidth = Math.max(3, stroke.size * 0.45);
+        c.globalAlpha = 0.7;
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.stroke();
+        c.globalAlpha = 1;
+
+        for (let i = 0; i < pts.length; i += 4) {
+          const p = pts[i];
+          c.fillStyle = i % 8 === 0 ? '#ffd166' : stroke.color;
+          c.font = `${stroke.size + 16}px sans-serif`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(i % 8 === 0 ? '✦' : '♥', p.x, p.y);
+        }
+      } else {
+        c.strokeStyle = stroke.color;
+        c.lineWidth = stroke.size;
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.stroke();
+      }
+
+      c.restore();
+    }
+
+    function drawObjectLayer(c, obj, isSelected) {
+      const box = getObjectMetrics(obj);
+      c.save();
+      c.translate(obj.x, obj.y);
+      c.rotate(obj.rotation);
+      c.scale(obj.scale, obj.scale);
+
+      // 內容本體（支援水平翻轉）
+      c.save();
+      if (obj.flipX) {
+        c.scale(-1, 1);
+      }
+
+      if (obj.kind === 'sticker') {
+        const img = loadedStickerImages[obj.stickerId];
+        if (img && img.complete) {
+          c.drawImage(img, -box.w / 2, -box.h / 2, box.w, box.h);
+        } else if (obj.emoji) {
+          c.font = '115px sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(obj.emoji, 0, 4);
+        }
+      } else if (obj.kind === 'text') {
+        c.font = getFontCSS(obj.preset, 48);
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineJoin = 'round';
+
+        if (obj.preset === 'pop') {
+          c.shadowColor = obj.strokeColor || '#ff3b7f';
+          c.shadowBlur = 18;
+        } else {
+          c.shadowColor = 'rgba(0, 0, 0, 0.35)';
+          c.shadowBlur = 8;
+          c.shadowOffsetY = 3;
+        }
+
+        c.strokeStyle = obj.strokeColor || '#ff3b7f';
+        c.lineWidth = 12;
+        c.strokeText(obj.text, 0, 0);
+
+        c.shadowColor = 'transparent';
+        c.fillStyle = obj.fillColor || '#ffffff';
+        c.fillText(obj.text, 0, 0);
+      }
+      c.restore();
+
+      // 選取外框與右下角變形控制點（保持正向不隨 flipX 顛倒）
+      if (isSelected) {
+        const hw = box.w / 2 + 10;
+        const hh = box.h / 2 + 10;
+        c.strokeStyle = '#ff4d80';
+        c.lineWidth = 3 / obj.scale;
+        c.setLineDash([8 / obj.scale, 6 / obj.scale]);
+        c.strokeRect(-hw, -hh, hw * 2, hh * 2);
+        c.setLineDash([]);
+
+        const r = 18 / obj.scale;
+        c.fillStyle = '#ff4d80';
+        c.beginPath();
+        c.arc(hw, hh, r, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 3 / obj.scale;
+        c.stroke();
+
+        c.fillStyle = '#ffffff';
+        c.font = `bold ${Math.round(20 / obj.scale)}px sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('↻', hw, hh);
+      }
+
+      c.restore();
+    }
+
+    function mainAnimationLoop() {
+      renderScene(ctx, true);
+      requestAnimationFrame(mainAnimationLoop);
+    }
+
+    /**
+     * ============================================================================
+     * 畫布滑鼠與觸控互動
+     * ============================================================================
+     */
+    function getCanvasCoordinates(e) {
+      const rect = canvas.getBoundingClientRect();
+      const touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+      const clientX = touch ? touch.clientX : e.clientX;
+      const clientY = touch ? touch.clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * CANVAS_W,
+        y: ((clientY - rect.top) / rect.height) * CANVAS_H
+      };
+    }
+
+    function worldToLocal(pt, obj) {
+      const dx = pt.x - obj.x;
+      const dy = pt.y - obj.y;
+      const cos = Math.cos(-obj.rotation);
+      const sin = Math.sin(-obj.rotation);
+      return {
+        x: (dx * cos - dy * sin) / obj.scale,
+        y: (dx * sin + dy * cos) / obj.scale
+      };
+    }
+
+    function onPointerDown(e) {
+      e.preventDefault();
+      const pt = getCanvasCoordinates(e);
+
+      if (state.interactionMode === 'draw') {
+        state.dragAction = 'draw';
+        state.currentStroke = {
+          type: state.brushType,
+          color: state.brushColor,
+          size: state.brushSize,
+          points: [pt]
+        };
+        return;
+      }
+
+      if (state.selectedId) {
+        const sel = state.objects.find(o => o.id === state.selectedId);
+        if (sel) {
+          const box = getObjectMetrics(sel);
+          const hw = box.w / 2 + 10;
+          const hh = box.h / 2 + 10;
+          const local = worldToLocal(pt, sel);
+          if (Math.hypot(local.x - hw, local.y - hh) <= 36 / sel.scale) {
+            state.dragAction = 'transform_obj';
+            state.dragObjInitial = {
+              startDist: Math.max(12, Math.hypot(pt.x - sel.x, pt.y - sel.y)),
+              startAngle: Math.atan2(pt.y - sel.y, pt.x - sel.x),
+              scale: sel.scale,
+              rotation: sel.rotation
+            };
+            return;
+          }
+        }
+      }
+
+      let hit = null;
+      for (let i = state.objects.length - 1; i >= 0; i--) {
+        const obj = state.objects[i];
+        const box = getObjectMetrics(obj);
+        const local = worldToLocal(pt, obj);
+        if (Math.abs(local.x) <= box.w / 2 + 14 && Math.abs(local.y) <= box.h / 2 + 14) {
+          hit = obj;
+          break;
+        }
+      }
+
+      if (hit) {
+        state.selectedId = hit.id;
+        state.objects = state.objects.filter(o => o.id !== hit.id);
+        state.objects.push(hit);
+        state.dragAction = 'move_obj';
+        state.dragStartPt = pt;
+        state.dragObjInitial = { x: hit.x, y: hit.y };
+        updateObjectToolbar();
+        return;
+      }
+
+      state.selectedId = null;
+      updateObjectToolbar();
+      if (state.capturedImage || state.cameraActive) {
+        state.dragAction = 'pan_photo';
+        state.dragStartPt = pt;
+        state.dragPhotoInitial = { x: state.photoTransform.x, y: state.photoTransform.y };
+      }
+    }
+
+    function onPointerMove(e) {
+      if (!state.dragAction) return;
+      e.preventDefault();
+      const pt = getCanvasCoordinates(e);
+
+      if (state.dragAction === 'draw' && state.currentStroke) {
+        state.currentStroke.points.push(pt);
+        return;
+      }
+
+      if (state.dragAction === 'pan_photo' && state.dragPhotoInitial) {
+        state.photoTransform.x = state.dragPhotoInitial.x + (pt.x - state.dragStartPt.x);
+        state.photoTransform.y = state.dragPhotoInitial.y + (pt.y - state.dragStartPt.y);
+        return;
+      }
+
+      const sel = state.objects.find(o => o.id === state.selectedId);
+      if (!sel || !state.dragObjInitial) return;
+
+      if (state.dragAction === 'move_obj') {
+        sel.x = state.dragObjInitial.x + (pt.x - state.dragStartPt.x);
+        sel.y = state.dragObjInitial.y + (pt.y - state.dragStartPt.y);
+      } else if (state.dragAction === 'transform_obj') {
+        const curDist = Math.max(12, Math.hypot(pt.x - sel.x, pt.y - sel.y));
+        const curAngle = Math.atan2(pt.y - sel.y, pt.x - sel.x);
+        sel.scale = Math.min(3.5, Math.max(0.35, state.dragObjInitial.scale * (curDist / state.dragObjInitial.startDist)));
+        sel.rotation = state.dragObjInitial.rotation + (curAngle - state.dragObjInitial.startAngle);
+      }
+    }
+
+    function onPointerUp() {
+      if (state.dragAction === 'draw' && state.currentStroke) {
+        if (state.currentStroke.points.length > 0) {
+          state.strokes.push(state.currentStroke);
+        }
+        state.currentStroke = null;
+      }
+      state.dragAction = null;
+      state.dragObjInitial = null;
+      state.dragPhotoInitial = null;
+    }
+
+    canvas.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+    window.addEventListener('touchmove', onPointerMove, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+
+    /**
+     * ============================================================================
+     * 存成 JPG 檔案
+     * ============================================================================
+     */
+    function exportJPG() {
+      state.selectedId = null;
+      updateObjectToolbar();
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = CANVAS_W;
+      outCanvas.height = CANVAS_H;
+      const outCtx = outCanvas.getContext('2d');
+
+      outCtx.fillStyle = '#ffffff';
+      outCtx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      renderScene(outCtx, false);
+
+      try {
+        const dataURL = outCanvas.toDataURL('image/jpeg', 0.95);
+        const filename = `hanabi_purikura_${new Date().toISOString().slice(0, 10)}.jpg`;
+
+        const link = document.createElement('a');
+        link.href = dataURL;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        const previewImg = document.getElementById('exported-preview-img');
+        const manualLink = document.getElementById('manual-download-link');
+        previewImg.src = dataURL;
+        manualLink.href = dataURL;
+        manualLink.download = filename;
+        document.getElementById('export-modal').classList.remove('hidden');
+        showToast('大頭貼 JPG 沖洗完成！🎉');
+      } catch (err) {
+        console.error('JPG 匯出失敗:', err);
+        showToast('匯出圖片時發生異常，請重試一次！');
+      }
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.add('hidden');
+    }
+
+    window.addEventListener('beforeunload', () => {
+      stopCamera();
+    });
+
+    /**
+     * ============================================================================
+     * 背景煙火特效與初始化
+     * ============================================================================
+     */
+    const bgCanvas = document.getElementById('bg-fireworks');
+    const bgCtx = bgCanvas.getContext('2d');
+    const particles = [];
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBgCanvas);
+
+    function spawnFirework() {
+      const fx = Math.random() * bgCanvas.width * 0.8 + bgCanvas.width * 0.1;
+      const fy = Math.random() * bgCanvas.height * 0.45 + bgCanvas.height * 0.08;
+      const palette = ['#ff7aa2', '#ffd166', '#72efdd', '#c77dff', '#ff7b54'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const count = 32;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = 1.2 + Math.random() * 2.6;
+        particles.push({
+          x: fx,
+          y: fy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          radius: 1.8 + Math.random() * 1.8,
+          color,
+          alpha: 1
+        });
+      }
+    }
+
+    function updateAndDrawFireworks() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.alpha -= 0.013;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        bgCtx.save();
+        bgCtx.globalAlpha = p.alpha;
+        bgCtx.fillStyle = p.color;
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        bgCtx.fill();
+        bgCtx.restore();
+      }
+      requestAnimationFrame(updateAndDrawFireworks);
+    }
+
+    function buildControlGrids() {
+      // 1. 美顏濾鏡網格
+      const filterGrid = document.getElementById('filter-grid');
+      if (filterGrid) {
+        FILTERS.forEach(f => {
+          const btn = document.createElement('button');
+          btn.className = `filter-opt-btn p-2.5 rounded-2xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+            f.id === state.filterId
+              ? 'border-pink-500 bg-pink-100 text-pink-900 shadow-sm'
+              : 'border-pink-200 bg-white text-pink-800 hover:bg-pink-50'
+          }`;
+          btn.innerHTML = `<span>${f.icon}</span><span>${f.name}</span>`;
+          btn.onclick = () => {
+            state.filterId = f.id;
+            document.querySelectorAll('.filter-opt-btn').forEach(b => {
+              b.classList.remove('border-pink-500', 'bg-pink-100', 'text-pink-900', 'shadow-sm');
+              b.classList.add('border-pink-200', 'bg-white', 'text-pink-800');
+            });
+            btn.classList.add('border-pink-500', 'bg-pink-100', 'text-pink-900', 'shadow-sm');
+            btn.classList.remove('border-pink-200', 'bg-white', 'text-pink-800');
+            showToast(`套用濾鏡：${f.name} ${f.icon}`);
+          };
+          filterGrid.appendChild(btn);
+        });
+      }
+
+      // 2. 花火祭典相框網格
+      const frameGrid = document.getElementById('frame-grid');
+      if (frameGrid) {
+        FRAMES.forEach(fr => {
+          const btn = document.createElement('button');
+          btn.className = `frame-opt-btn p-2.5 rounded-2xl border-2 text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+            fr.id === state.frameId
+              ? 'border-pink-500 bg-pink-100 text-pink-900 shadow-sm'
+              : 'border-pink-200 bg-white text-pink-800 hover:bg-pink-50'
+          }`;
+          btn.innerHTML = `<span>${fr.icon}</span><span>${fr.name}</span>`;
+          btn.onclick = () => {
+            state.frameId = fr.id;
+            document.querySelectorAll('.frame-opt-btn').forEach(b => {
+              b.classList.remove('border-pink-500', 'bg-pink-100', 'text-pink-900', 'shadow-sm');
+              b.classList.add('border-pink-200', 'bg-white', 'text-pink-800');
+            });
+            btn.classList.add('border-pink-500', 'bg-pink-100', 'text-pink-900', 'shadow-sm');
+            btn.classList.remove('border-pink-200', 'bg-white', 'text-pink-800');
+            showToast(`已更換相框：${fr.name} ${fr.icon}`);
+          };
+          frameGrid.appendChild(btn);
+        });
+      }
+
+      // 3. 渲染 125 款貼圖網格
+      renderStickerGrid();
+
+      // 4. 渲染 130 句祝福語網格
+      renderBlessingsList();
+
+      // 5. 文字配色色票
+      const textSwatches = document.getElementById('text-color-swatches');
+      if (textSwatches) {
+        TEXT_COLORS.forEach((pair, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `w-6 h-6 rounded-full border-2 transition ${idx === 0 ? 'ring-2 ring-pink-500 scale-110' : ''}`;
+          btn.style.backgroundColor = pair.fill;
+          btn.style.borderColor = pair.stroke;
+          btn.onclick = () => {
+            state.textColor = pair.fill;
+            state.textStrokeColor = pair.stroke;
+            textSwatches.querySelectorAll('button').forEach(b => b.classList.remove('ring-2', 'ring-pink-500', 'scale-110'));
+            btn.classList.add('ring-2', 'ring-pink-500', 'scale-110');
+
+            const sel = state.objects.find(o => o.id === state.selectedId && o.kind === 'text');
+            if (sel) {
+              sel.fillColor = pair.fill;
+              sel.strokeColor = pair.stroke;
+            }
+          };
+          textSwatches.appendChild(btn);
+        });
+      }
+
+      // 6. 畫筆配色色票
+      const brushSwatches = document.getElementById('brush-color-swatches');
+      if (brushSwatches) {
+        BRUSH_COLORS.forEach((hex, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `w-7 h-7 rounded-full border-2 border-pink-300 shadow-sm transition ${idx === 0 ? 'ring-2 ring-pink-500 scale-110' : ''}`;
+          btn.style.backgroundColor = hex;
+          btn.onclick = () => {
+            state.brushColor = hex;
+            setInteractionMode('draw');
+            brushSwatches.querySelectorAll('button').forEach(b => b.classList.remove('ring-2', 'ring-pink-500', 'scale-110'));
+            btn.classList.add('ring-2', 'ring-pink-500', 'scale-110');
+          };
+          brushSwatches.appendChild(btn);
+        });
+      }
+    }
+
+    window.onload = function () {
+      resizeBgCanvas();
+      buildControlGrids();
+      spawnFirework();
+      setInterval(() => {
+        if (particles.length < 180) spawnFirework();
+      }, 1700);
+      updateAndDrawFireworks();
+      mainAnimationLoop();
+    };
+  </script>
+</body>
+</html>

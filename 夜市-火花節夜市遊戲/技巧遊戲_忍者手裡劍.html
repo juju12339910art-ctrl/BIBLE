@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本花火節夜市｜ダーツ・手裏剣投げ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-night: #0c1229;
+      --wood-dark: #4a2511;
+      --wood-mid: #753c1d;
+      --wood-light: #a65c32;
+      --crimson: #e63946;
+      --gold: #ffbe0b;
+      --cream: #fff8eb;
+      --pink-glow: #ff758f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      background-color: var(--bg-night);
+      color: var(--cream);
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1100px;
+      max-height: 780px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      border-radius: 18px;
+      border: 3px solid #6b381a;
+      background: #0d1533;
+    }
+
+    @media (max-width: 768px) {
+      #game-wrapper {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* 頂部 HUD 狀態列 */
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hud-badge {
+      background: linear-gradient(180deg, rgba(58, 28, 14, 0.92), rgba(36, 16, 7, 0.95));
+      border: 2px solid #f4a261;
+      border-radius: 16px;
+      padding: 6px 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 86px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      color: #ffd166;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+    }
+
+    .hud-value {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+      line-height: 1.15;
+    }
+
+    .hud-value.highlight {
+      color: #ffbe0b;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      background: linear-gradient(180deg, #ff6b6b, #d62828);
+      border: 2px solid #fff3b0;
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      transform: scale(1.08);
+      filter: brightness(1.1);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 底部武器選擇欄 */
+    .weapon-dock {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      background: rgba(34, 15, 7, 0.88);
+      border: 2px solid #e9c46a;
+      padding: 6px 12px;
+      border-radius: 999px;
+      z-index: 10;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .weapon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: #f8edeb;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .weapon-btn:hover {
+      background: rgba(255, 214, 102, 0.2);
+    }
+
+    .weapon-btn.active {
+      background: linear-gradient(180deg, #ffbe0b, #fb8500);
+      color: #2b1105;
+      border-color: #fff8eb;
+      box-shadow: 0 3px 10px rgba(255, 190, 11, 0.45);
+      transform: translateY(-2px);
+    }
+
+    /* 覆蓋層視窗（首頁與結算景品所） */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(20, 26, 58, 0.82), rgba(9, 12, 28, 0.94));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 16px;
+      backdrop-filter: blur(5px);
+      transition: opacity 0.3s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #fff9ee 0%, #ffedd8 100%);
+      color: #3d1e0d;
+      border: 4px solid #e63946;
+      border-radius: 28px;
+      max-width: 540px;
+      width: 100%;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(255, 190, 11, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background: repeating-linear-gradient(
+        90deg,
+        #e63946 0px,
+        #e63946 24px,
+        #ffffff 24px,
+        #ffffff 48px
+      );
+    }
+
+    .jp-subtitle {
+      display: inline-block;
+      background: #e63946;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      letter-spacing: 1.5px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      box-shadow: 0 3px 0 #9e1b24;
+    }
+
+    .modal-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #2b1105;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: #6c3b1e;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    /* 標靶說明小圖鑑 */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(230, 57, 70, 0.08);
+      border: 2px dashed #e5989b;
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 18px;
+    }
+
+    .legend-item {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .legend-emoji {
+      font-size: 20px;
+    }
+
+    .legend-pts {
+      color: #d62828;
+      font-weight: 900;
+      font-size: 11px;
+    }
+
+    .legend-pts.bad {
+      color: #5c677d;
+    }
+
+    .mode-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-festival {
+      border: none;
+      border-radius: 18px;
+      padding: 14px 12px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-festival:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn-festival:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff595e 0%, #d62828 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #8d141b, 0 8px 18px rgba(214, 40, 40, 0.35);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #ffca3a 0%, #f77f00 100%);
+      color: #2b1105;
+      box-shadow: 0 5px 0 #b85600, 0 8px 18px rgba(247, 127, 0, 0.35);
+    }
+
+    .btn-main-text {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .btn-sub-text {
+      font-size: 11px;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+
+    /* 結算景品區 */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #fff;
+      border: 2px solid #f4a261;
+      border-radius: 14px;
+      padding: 8px 4px;
+    }
+
+    .stat-box .s-label {
+      font-size: 11px;
+      color: #7f4f24;
+      font-weight: 700;
+    }
+
+    .stat-box .s-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: #d62828;
+    }
+
+    .prize-shelf {
+      background: linear-gradient(180deg, #7f4f24, #582f0e);
+      border: 3px solid #ddb892;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 16px;
+      color: #fff8eb;
+    }
+
+    .prize-shelf-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffd166;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .prize-list {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .prize-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid #ffd166;
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 78px;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      .modal-title { font-size: 22px; }
+      .hud-badge { padding: 4px 10px; min-width: 72px; }
+      .hud-value { font-size: 17px; }
+      .weapon-btn { padding: 5px 10px; font-size: 12px; }
+      .mode-buttons { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <!-- 遊戲主畫布 -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 頂部祭典狀態欄 -->
+  <div class="hud-top">
+    <div class="hud-group">
+      <div class="hud-badge">
+        <span class="hud-label">祭典點數</span>
+        <span class="hud-value highlight" id="hud-score">0</span>
+      </div>
+      <div class="hud-badge">
+        <span class="hud-label" id="hud-limit-label">剩餘時間</span>
+        <span class="hud-value" id="hud-limit">60s</span>
+      </div>
+      <div class="hud-badge" id="combo-badge" style="opacity: 0.45; transition: opacity 0.2s;">
+        <span class="hud-label">連續命中</span>
+        <span class="hud-value" id="hud-combo">0x</span>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <button class="hud-btn" id="btn-sound" title="音效開關">🔊</button>
+      <button class="hud-btn" id="btn-home" title="返回屋台入口">🏮</button>
+    </div>
+  </div>
+
+  <!-- 底部武器切換欄 -->
+  <div class="weapon-dock" id="weapon-dock">
+    <button class="weapon-btn active" data-weapon="shuriken">
+      <span>✦</span> 忍者手裏劍
+    </button>
+    <button class="weapon-btn" data-weapon="dart">
+      <span>🎯</span> 祭典飛鏢
+    </button>
+    <button class="weapon-btn" data-weapon="pinwheel">
+      <span>✺</span> 風車八方劍
+    </button>
+  </div>
+
+  <!-- 開始畫面覆蓋層 -->
+  <div class="overlay" id="start-overlay">
+    <div class="modal-card">
+      <div class="jp-subtitle">夏祭り・的屋屋台</div>
+      <h1 class="modal-title">ダーツ・手裏剣投げ<br><span style="font-size: 19px; color: #d62828;">花火祭典・飛鏢與手裏劍屋台</span></h1>
+      <p class="modal-desc">移動準星瞄準木架上的可愛祭典標靶，點擊或輕觸即可投擲！連續命中可累積高分倍率，兌換限定夏祭景品！</p>
+
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="legend-emoji">🪆</span>
+          <span>幸運達摩</span>
+          <span class="legend-pts">+100 pt</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-emoji">🐱</span>
+          <span>招財福貓</span>
+          <span class="legend-pts">+150 pt</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-emoji">🦊</span>
+          <span>稻荷狐面</span>
+          <span class="legend-pts">+200 pt</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-emoji">🐟</span>
+          <span>祭典鯛魚燒</span>
+          <span class="legend-pts">+80 pt</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-emoji">🦝</span>
+          <span>黃金狸貓</span>
+          <span class="legend-pts">+300 & +彈/秒</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-emoji">👻</span>
+          <span>搗蛋小幽靈</span>
+          <span class="legend-pts bad">-50 & 斷連擊</span>
+        </div>
+      </div>
+
+      <div class="mode-buttons">
+        <button class="btn-festival btn-primary" id="btn-start-timed">
+          <span class="btn-main-text">🎆 祭典限時挑戰</span>
+          <span class="btn-sub-text">60 秒內盡情投擲衝高分！</span>
+        </button>
+        <button class="btn-festival btn-secondary" id="btn-start-ammo">
+          <span class="btn-main-text">🥷 忍者精準試煉</span>
+          <span class="btn-sub-text">15 枚手裏劍・考驗神準度</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結算與景品兌換所 -->
+  <div class="overlay hidden" id="end-overlay">
+    <div class="modal-card">
+      <div class="jp-subtitle">景品交換所・結果発表</div>
+      <h2 class="modal-title" id="end-rank-title">祭典見習忍者！</h2>
+      <p class="modal-desc" id="end-rank-desc">精彩的投擲表現！這是老闆送給你的夏祭紀念景品：</p>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="s-label">最終點數</div>
+          <div class="s-val" id="end-score">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">命中準確率</div>
+          <div class="s-val" id="end-accuracy">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">最高連擊</div>
+          <div class="s-val" id="end-max-combo">0x</div>
+        </div>
+      </div>
+
+      <div class="prize-shelf">
+        <div class="prize-shelf-title">🎁 獲得的祭典景品</div>
+        <div class="prize-list" id="prize-list"></div>
+      </div>
+
+      <div class="mode-buttons">
+        <button class="btn-festival btn-primary" id="btn-replay">
+          <span class="btn-main-text">🏮 再玩一局</span>
+          <span class="btn-sub-text">挑戰更高祭典稱號</span>
+        </button>
+        <button class="btn-festival btn-secondary" id="btn-back-menu">
+          <span class="btn-main-text">🎋 切換模式</span>
+          <span class="btn-sub-text">返回屋台首頁</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ==========================================
+  // 1. 音效合成引擎 (Web Audio API - 無需外部音檔)
+  // ==========================================
+  class FestivalAudio {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioContext();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      return this.muted;
+    }
+
+    // 投擲破風聲
+    playThrow(weaponType) {
+      if (this.muted) return;
+      this.init();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = weaponType === 'dart' ? 'sine' : 'triangle';
+      const startFreq = weaponType === 'pinwheel' ? 520 : 680;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    // 擊中木板聲
+    playWoodThud() {
+      if (this.muted) return;
+      this.init();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    }
+
+    // 命中可愛標靶鈴聲 (隨連擊音高上升)
+    playHit(combo = 1, isBonus = false) {
+      if (this.muted) return;
+      this.init();
+      const now = this.ctx.currentTime;
+      const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+      const baseFreq = pentatonic[Math.min(combo - 1, pentatonic.length - 1)];
+
+      const notes = isBonus ? [baseFreq, baseFreq * 1.25, baseFreq * 1.5] : [baseFreq, baseFreq * 1.5];
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+
+        gain.gain.setValueAtTime(0.2, now + idx * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.28);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.055);
+        osc.stop(now + idx * 0.055 + 0.3);
+      });
+    }
+
+    // 誤擊小幽靈音效
+    playGhost() {
+      if (this.muted) return;
+      this.init();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.28);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.31);
+    }
+
+    // 煙火綻放輕響
+    playFirework() {
+      if (this.muted) return;
+      this.init();
+      const now = this.ctx.currentTime;
+      const bufferSize = this.ctx.sampleRate * 0.25;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.06));
+      }
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 950;
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start(now);
+    }
+  }
+
+  const audio = new FestivalAudio();
+
+  // ==========================================
+  // 2. 遊戲核心狀態與參數設定
+  // ==========================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const WEAPONS = {
+    shuriken: {
+      id: 'shuriken',
+      name: '忍者手裏劍',
+      flightTime: 0.26,
+      hitRadius: 26,
+      spinSpeed: 26,
+      trailColor: '#a8dadc',
+      accent: '#e63946'
+    },
+    dart: {
+      id: 'dart',
+      name: '祭典飛鏢',
+      flightTime: 0.20,
+      hitRadius: 20,
+      spinSpeed: 8,
+      trailColor: '#ffbe0b',
+      accent: '#ff006e'
+    },
+    pinwheel: {
+      id: 'pinwheel',
+      name: '風車八方劍',
+      flightTime: 0.30,
+      hitRadius: 34,
+      spinSpeed: 32,
+      trailColor: '#ff758f',
+      accent: '#3a86ff'
+    }
+  };
+
+  const TARGET_TYPES = [
+    { type: 'daruma', label: '幸運達摩', points: 100, radius: 28, weight: 32, phrase: '大吉大利！' },
+    { type: 'neko', label: '招財福貓', points: 150, radius: 30, weight: 24, phrase: '招財進寶！' },
+    { type: 'kitsune', label: '稻荷狐面', points: 200, radius: 29, weight: 16, phrase: '神明保佑！' },
+    { type: 'taiyaki', label: '祭典鯛魚燒', points: 80, radius: 26, weight: 26, phrase: '美味滿點！' },
+    { type: 'tanuki', label: '黃金狸貓', points: 300, radius: 31, weight: 8, isBonus: true, phrase: '大当たり！+獎勵' },
+    { type: 'ghost', label: '搗蛋小幽靈', points: -50, radius: 26, weight: 14, isHazard: true, phrase: '哎呀！幽靈搗蛋' }
+  ];
+
+  const state = {
+    width: 1000,
+    height: 700,
+    dpr: 1,
+    isPlaying: false,
+    mode: 'timed', // 'timed' | 'ammo'
+    score: 0,
+    timeLeft: 60,
+    ammoLeft: 15,
+    combo: 0,
+    maxCombo: 0,
+    shotsFired: 0,
+    shotsHit: 0,
+    weapon: 'shuriken',
+    pointer: { x: 500, y: 350, active: false },
+    recoil: 0,
+    screenShake: 0,
+    targets: [],
+    projectiles: [],
+    stuckWeapons: [],
+    particles: [],
+    fireworks: [],
+    popups: [],
+    fireflies: [],
+    lastTime: 0,
+    fireworkTimer: 0,
+    spawnTimers: [0, 0, 0]
+  };
+
+  // ==========================================
+  // 3. 響應式畫布調整
+  // ==========================================
+  function resizeCanvas() {
+    const wrapper = document.getElementById('game-wrapper');
+    const rect = wrapper.getBoundingClientRect();
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.width = rect.width;
+    state.height = rect.height;
+    canvas.width = state.width * state.dpr;
+    canvas.height = state.height * state.dpr;
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+    if (!state.pointer.active) {
+      state.pointer.x = state.width * 0.5;
+      state.pointer.y = state.height * 0.48;
+    }
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  // 初始化夏夜螢火蟲粒子
+  for (let i = 0; i < 28; i++) {
+    state.fireflies.push({
+      x: Math.random() * state.width,
+      y: Math.random() * state.height * 0.65,
+      r: 1.5 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2,
+      vx: (Math.random() - 0.5) * 18,
+      vy: (Math.random() - 0.5) * 12
+    });
+  }
+
+  // ==========================================
+  // 4. 遊戲流程控制 (開始 / 結束 / 景品計算)
+  // ==========================================
+  function startGame(mode) {
+    audio.init();
+    state.mode = mode;
+    state.isPlaying = true;
+    state.score = 0;
+    state.timeLeft = 60;
+    state.ammoLeft = 15;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.shotsFired = 0;
+    state.shotsHit = 0;
+    state.targets = [];
+    state.projectiles = [];
+    state.stuckWeapons = [];
+    state.particles = [];
+    state.popups = [];
+    state.spawnTimers = [0.2, 0.5, 0.8];
+
+    // 預先生成幾隻可愛標靶讓畫面立刻熱鬧起來
+    for (let row = 0; row < 3; row++) {
+      spawnTarget(row, state.width * (0.3 + row * 0.2));
+    }
+
+    document.getElementById('start-overlay').classList.add('hidden');
+    document.getElementById('end-overlay').classList.add('hidden');
+    updateHUD();
+  }
+
+  function endGame() {
+    state.isPlaying = false;
+    const accuracy = state.shotsFired > 0
+      ? Math.round((state.shotsHit / state.shotsFired) * 100)
+      : 0;
+
+    document.getElementById('end-score').textContent = state.score;
+    document.getElementById('end-accuracy').textContent = `${accuracy}%`;
+    document.getElementById('end-max-combo').textContent = `${state.maxCombo}x`;
+
+    // 稱號評級
+    let rankTitle = '祭典見習忍者 🥷';
+    let rankDesc = '第一次逛屋台就很有架式呢！再多練習就能成為神射手！';
+    if (state.score >= 3200) {
+      rankTitle = '傳說・花火影武者 🎆';
+      rankDesc = '百發百中的神技！整個花火大會的屋台老闆都為你鼓掌！';
+    } else if (state.score >= 2000) {
+      rankTitle = '屋台神射手・達人 🏆';
+      rankDesc = '太厲害了！手裏劍與飛鏢在你手中宛如流星般精準！';
+    } else if (state.score >= 1000) {
+      rankTitle = '夏祭熟練玩家 🏮';
+      rankDesc = '手感相當不錯！成功帶走了好多可愛的祭典紀念品！';
+    }
+
+    document.getElementById('end-rank-title').textContent = rankTitle;
+    document.getElementById('end-rank-desc').textContent = rankDesc;
+
+    // 根據分數與連擊發放可愛祭典景品
+    const prizes = [{ icon: '🍎', name: '亮晶晶蘋果糖' }];
+    if (state.score >= 500) prizes.push({ icon: '🍧', name: '草莓宇治刨冰' });
+    if (state.score >= 1100) prizes.push({ icon: '🦊', name: '祭典小狐狸面具' });
+    if (state.maxCombo >= 5) prizes.push({ icon: '🎐', name: '江戶玻璃風鈴' });
+    if (state.score >= 2000) prizes.push({ icon: '🐱', name: '開運黃金招財貓' });
+    if (state.score >= 3000) prizes.push({ icon: '🏅', name: '花火大會特等賞' });
+
+    const prizeList = document.getElementById('prize-list');
+    prizeList.innerHTML = '';
+    prizes.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'prize-card';
+      card.style.animationDelay = `${i * 0.1}s`;
+      card.innerHTML = `<span style="font-size:26px;">${p.icon}</span><span style="font-size:11px;font-weight:700;margin-top:3px;">${p.name}</span>`;
+      prizeList.appendChild(card);
+    });
+
+    // 施放慶祝煙火
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => launchFirework(
+        state.width * (0.2 + Math.random() * 0.6),
+        state.height * (0.15 + Math.random() * 0.25)
+      ), i * 220);
+    }
+
+    document.getElementById('end-overlay').classList.remove('hidden');
+  }
+
+  function updateHUD() {
+    document.getElementById('hud-score').textContent = state.score;
+    const limitLabel = document.getElementById('hud-limit-label');
+    const limitVal = document.getElementById('hud-limit');
+
+    if (state.mode === 'timed') {
+      limitLabel.textContent = '剩餘時間';
+      limitVal.textContent = `${Math.ceil(state.timeLeft)}s`;
+      limitVal.style.color = state.timeLeft <= 10 ? '#ff595e' : '#ffffff';
+    } else {
+      limitLabel.textContent = '剩餘手裏劍';
+      limitVal.textContent = `${state.ammoLeft} 枚`;
+      limitVal.style.color = state.ammoLeft <= 3 ? '#ff595e' : '#ffffff';
+    }
+
+    const comboBadge = document.getElementById('combo-badge');
+    const comboVal = document.getElementById('hud-combo');
+    comboVal.textContent = `${state.combo}x`;
+    comboBadge.style.opacity = state.combo > 1 ? '1' : '0.45';
+    comboVal.style.color = state.combo >= 5 ? '#ffbe0b' : '#ffffff';
+  }
+
+  // ==========================================
+  // 5. 屋台幾何座標計算 (響應式佈局)
+  // ==========================================
+  function getStallBounds() {
+    const marginX = Math.max(24, state.width * 0.08);
+    const left = marginX;
+    const right = state.width - marginX;
+    const top = Math.max(82, state.height * 0.16);
+    const bottom = state.height - Math.max(78, state.height * 0.13);
+    const width = right - left;
+    const height = bottom - top;
+
+    // 三層木架高度
+    const shelves = [
+      top + height * 0.30,
+      top + height * 0.58,
+      top + height * 0.86
+    ];
+
+    return { left, right, top, bottom, width, height, shelves };
+  }
+
+  // ==========================================
+  // 6. 標靶生成與投擲物邏輯
+  // ==========================================
+  function pickTargetType() {
+    const totalWeight = TARGET_TYPES.reduce((sum, t) => sum + t.weight, 0);
+    let r = Math.random() * totalWeight;
+    for (const t of TARGET_TYPES) {
+      if (r < t.weight) return t;
+      r -= t.weight;
+    }
+    return TARGET_TYPES[0];
+  }
+
+  function spawnTarget(row, customX = null) {
+    const stall = getStallBounds();
+    const spec = pickTargetType();
+    const dir = row % 2 === 0 ? 1 : -1;
+    const baseSpeed = (68 + row * 24) * (spec.isBonus ? 1.45 : 1);
+    const scale = Math.min(1, Math.max(0.74, state.width / 820));
+    const radius = spec.radius * scale;
+
+    const startX = customX !== null
+      ? customX
+      : (dir === 1 ? stall.left - radius - 10 : stall.right + radius + 10);
+
+    state.targets.push({
+      ...spec,
+      row,
+      x: startX,
+      baseY: stall.shelves[row] - radius + 2,
+      y: stall.shelves[row] - radius + 2,
+      vx: baseSpeed * dir,
+      radius,
+      bobPhase: Math.random() * Math.PI * 2,
+      hitAnim: 0, // > 0 代表被擊倒動畫中
+      knockVx: 0,
+      knockVy: 0,
+      rotation: 0
+    });
+  }
+
+  function throwWeapon(targetX, targetY) {
+    if (!state.isPlaying) return;
+    if (state.mode === 'ammo' && state.ammoLeft <= 0) return;
+
+    const weaponSpec = WEAPONS[state.weapon];
+    state.shotsFired++;
+    if (state.mode === 'ammo') {
+      state.ammoLeft--;
+    }
+
+    state.recoil = 1;
+    audio.playThrow(state.weapon);
+
+    // 從畫面下方中央微偏處投出，帶有透視縮放感
+    const startX = state.width * 0.5 + (targetX - state.width * 0.5) * 0.25;
+    const startY = state.height - 30;
+
+    state.projectiles.push({
+      weapon: weaponSpec,
+      startX,
+      startY,
+      targetX,
+      targetY,
+      x: startX,
+      y: startY,
+      elapsed: 0,
+      duration: weaponSpec.flightTime,
+      angle: 0,
+      trail: []
+    });
+
+    updateHUD();
+  }
+
+  function resolveImpact(proj) {
+    const stall = getStallBounds();
+    const hitR = proj.weapon.hitRadius;
+    let hitTarget = null;
+
+    // 優先檢查是否命中標靶 (由下排往前排判定，符合視覺遮擋)
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const t = state.targets[i];
+      if (t.hitAnim > 0) continue;
+      const dx = proj.targetX - t.x;
+      const dy = proj.targetY - t.y;
+      if (Math.hypot(dx, dy) <= t.radius + hitR * 0.65) {
+        hitTarget = t;
+        break;
+      }
+    }
+
+    if (hitTarget) {
+      hitTarget.hitAnim = 0.01;
+      hitTarget.knockVx = (proj.targetX - hitTarget.x) * -3 + (Math.random() - 0.5) * 140;
+      hitTarget.knockVy = -260;
+
+      if (hitTarget.isHazard) {
+        // 擊中搗蛋小幽靈
+        state.combo = 0;
+        state.score = Math.max(0, state.score + hitTarget.points);
+        state.screenShake = 8;
+        audio.playGhost();
+        addPopup(hitTarget.x, hitTarget.y - 20, `${hitTarget.points} 👻 斷連擊!`, '#b8c0ff');
+        spawnBurst(hitTarget.x, hitTarget.y, '#9d4edd', 16);
+      } else {
+        // 命中可愛祭典獎品
+        state.shotsHit++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+        const multiplier = 1 + Math.min(state.combo - 1, 8) * 0.15;
+        const gained = Math.round(hitTarget.points * multiplier);
+        state.score += gained;
+
+        if (hitTarget.isBonus) {
+          if (state.mode === 'timed') {
+            state.timeLeft = Math.min(60, state.timeLeft + 4);
+          } else {
+            state.ammoLeft += 2;
+          }
+          launchFirework(hitTarget.x, Math.max(80, hitTarget.y - 120));
+        }
+
+        audio.playHit(state.combo, hitTarget.isBonus);
+        const comboText = state.combo > 1 ? ` (${state.combo}連擊!)` : '';
+        addPopup(
+          hitTarget.x,
+          hitTarget.y - 24,
+          `+${gained}${comboText}`,
+          hitTarget.isBonus ? '#ffbe0b' : '#ffd166'
+        );
+        addPopup(hitTarget.x, hitTarget.y - 46, hitTarget.phrase, '#ffffff', 13);
+        spawnBurst(hitTarget.x, hitTarget.y, hitTarget.isBonus ? '#ffbe0b' : '#ff595e', 22);
+      }
+    } else {
+      // 未命中標靶：若落在屋台木板範圍內則釘在木板上
+      state.combo = 0;
+      audio.playWoodThud();
+      if (
+        proj.targetX >= stall.left &&
+        proj.targetX <= stall.right &&
+        proj.targetY >= stall.top &&
+        proj.targetY <= stall.bottom
+      ) {
+        state.stuckWeapons.push({
+          weapon: proj.weapon,
+          x: proj.targetX,
+          y: proj.targetY,
+          angle: proj.angle,
+          alpha: 1
+        });
+        if (state.stuckWeapons.length > 14) {
+          state.stuckWeapons.shift();
+        }
+        spawnBurst(proj.targetX, proj.targetY, '#ddb892', 7);
+      }
+    }
+
+    updateHUD();
+
+    // 忍者精準模式：檢查是否所有手裏劍都已投擲完畢
+    if (state.mode === 'ammo' && state.ammoLeft <= 0 && state.projectiles.length === 0) {
+      setTimeout(() => {
+        if (state.isPlaying) endGame();
+      }, 450);
+    }
+  }
+
+  function addPopup(x, y, text, color = '#ffbe0b', size = 18) {
+    state.popups.push({
+      x,
+      y,
+      text,
+      color,
+      size,
+      life: 1.0
+    });
+  }
+
+  function spawnBurst(x, y, color, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 70 + Math.random() * 170;
+      state.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        size: 3 + Math.random() * 4,
+        color,
+        life: 0.65 + Math.random() * 0.3
+      });
+    }
+  }
+
+  function launchFirework(x, y) {
+    const palettes = [
+      ['#ff595e', '#ffca3a', '#ffffff'],
+      ['#ff758f', '#ffccd5', '#ffb703'],
+      ['#4cc9f0', '#4895ef', '#f72585'],
+      ['#80ed99', '#ffbe0b', '#ffffff']
+    ];
+    const palette = palettes[Math.floor(Math.random() * palettes.length)];
+    const count = 42;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count;
+      const speed = 55 + Math.random() * 115;
+      state.fireworks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        color: palette[i % palette.length],
+        life: 1.1 + Math.random() * 0.4,
+        maxLife: 1.4
+      });
+    }
+    if (state.isPlaying) audio.playFirework();
+  }
+
+  // ==========================================
+  // 7. 遊戲主迴圈更新 (Update)
+  // ==========================================
+  function update(dt) {
+    // 螢幕微震衰減
+    if (state.screenShake > 0) {
+      state.screenShake = Math.max(0, state.screenShake - dt * 35);
+    }
+    if (state.recoil > 0) {
+      state.recoil = Math.max(0, state.recoil - dt * 5);
+    }
+
+    // 背景自動施放花火
+    state.fireworkTimer -= dt;
+    if (state.fireworkTimer <= 0) {
+      launchFirework(
+        state.width * (0.12 + Math.random() * 0.76),
+        state.height * (0.08 + Math.random() * 0.22)
+      );
+      state.fireworkTimer = 1.6 + Math.random() * 1.8;
+    }
+
+    // 更新螢火蟲
+    for (const f of state.fireflies) {
+      f.phase += dt * 3;
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      if (f.x < 0) f.x = state.width;
+      if (f.x > state.width) f.x = 0;
+      if (f.y < 0) f.y = state.height * 0.65;
+      if (f.y > state.height * 0.65) f.y = 0;
+    }
+
+    // 更新煙火粒子
+    for (let i = state.fireworks.length - 1; i >= 0; i--) {
+      const fw = state.fireworks[i];
+      fw.x += fw.vx * dt;
+      fw.y += fw.vy * dt;
+      fw.vy += 45 * dt; // 煙火緩慢下墜重力
+      fw.vx *= 0.97;
+      fw.vy *= 0.97;
+      fw.life -= dt;
+      if (fw.life <= 0) state.fireworks.splice(i, 1);
+    }
+
+    // 更新一般特效粒子
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 320 * dt;
+      p.life -= dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    // 更新漂浮文字
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 42 * dt;
+      pop.life -= dt * 1.1;
+      if (pop.life <= 0) state.popups.splice(i, 1);
+    }
+
+    // 釘在木板上的武器淡出
+    for (let i = state.stuckWeapons.length - 1; i >= 0; i--) {
+      const sw = state.stuckWeapons[i];
+      sw.alpha -= dt * 0.14;
+      if (sw.alpha <= 0) state.stuckWeapons.splice(i, 1);
+    }
+
+    if (!state.isPlaying) return;
+
+    // 限時模式倒數
+    if (state.mode === 'timed') {
+      state.timeLeft -= dt;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        updateHUD();
+        endGame();
+        return;
+      }
+      updateHUD();
+    }
+
+    // 三層木架定期生成可愛標靶
+    const stall = getStallBounds();
+    for (let row = 0; row < 3; row++) {
+      state.spawnTimers[row] -= dt;
+      const countInRow = state.targets.filter(t => t.row === row && t.hitAnim === 0).length;
+      if (state.spawnTimers[row] <= 0 && countInRow < 4) {
+        spawnTarget(row);
+        state.spawnTimers[row] = 1.25 + Math.random() * 1.1;
+      }
+    }
+
+    // 更新標靶移動與被擊倒動畫
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const t = state.targets[i];
+      if (t.hitAnim > 0) {
+        t.hitAnim += dt * 2.5;
+        t.x += t.knockVx * dt;
+        t.y += t.knockVy * dt;
+        t.knockVy += 750 * dt;
+        t.rotation += 10 * dt;
+        if (t.hitAnim > 1.2) {
+          state.targets.splice(i, 1);
+        }
+      } else {
+        t.x += t.vx * dt;
+        t.bobPhase += dt * 5;
+        t.y = t.baseY + Math.sin(t.bobPhase) * 3.5;
+
+        if (
+          (t.vx > 0 && t.x > stall.right + t.radius + 30) ||
+          (t.vx < 0 && t.x < stall.left - t.radius - 30)
+        ) {
+          state.targets.splice(i, 1);
+        }
+      }
+    }
+
+    // 更新飛行中的手裏劍/飛鏢
+    for (let i = state.projectiles.length - 1; i >= 0; i--) {
+      const p = state.projectiles[i];
+      p.elapsed += dt;
+      const progress = Math.min(1, p.elapsed / p.duration);
+      // 拋物線弧度 + 線性推進
+      const arcHeight = Math.sin(progress * Math.PI) * 55;
+      p.x = p.startX + (p.targetX - p.startX) * progress;
+      p.y = p.startY + (p.targetY - p.startY) * progress - arcHeight;
+      p.angle += p.weapon.spinSpeed * dt;
+
+      p.trail.push({ x: p.x, y: p.y, progress });
+      if (p.trail.length > 8) p.trail.shift();
+
+      if (progress >= 1) {
+        state.projectiles.splice(i, 1);
+        resolveImpact(p);
+      }
+    }
+  }
+
+  // ==========================================
+  // 8. 精緻日式祭典美術繪製 (Render)
+  // ==========================================
+  function drawBackground() {
+    // 夏夜深藍漸層夜空
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, state.height);
+    skyGrad.addColorStop(0, '#070b1e');
+    skyGrad.addColorStop(0.55, '#131d47');
+    skyGrad.addColorStop(1, '#231942');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, state.width, state.height);
+
+    // 柔和滿月光暈
+    const moonX = state.width * 0.82;
+    const moonY = state.height * 0.14;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 95);
+    moonGlow.addColorStop(0, 'rgba(255, 248, 220, 0.95)');
+    moonGlow.addColorStop(0.3, 'rgba(255, 225, 130, 0.35)');
+    moonGlow.addColorStop(1, 'rgba(255, 225, 130, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 95, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 綻放的花火粒子
+    for (const fw of state.fireworks) {
+      const alpha = Math.max(0, fw.life / fw.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = fw.color;
+      ctx.shadowColor = fw.color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(fw.x, fw.y, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 螢火蟲微光
+    for (const f of state.fireflies) {
+      const alpha = 0.35 + Math.sin(f.phase) * 0.35;
+      ctx.fillStyle = `rgba(217, 237, 146, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 遠景神社鳥居與山丘剪影
+    ctx.fillStyle = '#090e24';
+    ctx.beginPath();
+    ctx.moveTo(0, state.height);
+    ctx.quadraticCurveTo(state.width * 0.25, state.height * 0.68, state.width * 0.55, state.height * 0.78);
+    ctx.quadraticCurveTo(state.width * 0.82, state.height * 0.65, state.width, state.height * 0.76);
+    ctx.lineTo(state.width, state.height);
+    ctx.fill();
+  }
+
+  function drawStall() {
+    const s = getStallBounds();
+
+    // 屋台背板（深色木紋質感）
+    const boardGrad = ctx.createLinearGradient(0, s.top, 0, s.bottom);
+    boardGrad.addColorStop(0, '#3d1e0d');
+    boardGrad.addColorStop(0.5, '#592c14');
+    boardGrad.addColorStop(1, '#331709');
+    ctx.fillStyle = boardGrad;
+    ctx.beginPath();
+    ctx.roundRect(s.left - 10, s.top - 12, s.width + 20, s.height + 24, 16);
+    ctx.fill();
+
+    // 木板垂直拼縫線條
+    ctx.strokeStyle = 'rgba(20, 8, 2, 0.45)';
+    ctx.lineWidth = 2;
+    const plankCount = 10;
+    for (let i = 1; i < plankCount; i++) {
+      const px = s.left + (s.width / plankCount) * i;
+      ctx.beginPath();
+      ctx.moveTo(px, s.top);
+      ctx.lineTo(px, s.bottom);
+      ctx.stroke();
+    }
+
+    // 屋台外框木柱
+    ctx.strokeStyle = '#8c4a27';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(s.left - 8, s.top - 10, s.width + 16, s.height + 20);
+
+    // 三層展示木架
+    for (const shelfY of s.shelves) {
+      const shelfGrad = ctx.createLinearGradient(0, shelfY, 0, shelfY + 14);
+      shelfGrad.addColorStop(0, '#d48c46');
+      shelfGrad.addColorStop(0.4, '#a65c26');
+      shelfGrad.addColorStop(1, '#5e2f0d');
+      ctx.fillStyle = shelfGrad;
+      ctx.fillRect(s.left, shelfY, s.width, 13);
+
+      // 木架高光邊緣
+      ctx.fillStyle = 'rgba(255, 224, 178, 0.4)';
+      ctx.fillRect(s.left, shelfY, s.width, 2);
+    }
+
+    // 屋台頂部紅白相間祭典暖簾 (Noren)
+    const curtainCount = Math.max(6, Math.floor(s.width / 68));
+    const curtainW = (s.width + 24) / curtainCount;
+    const curtainH = Math.min(44, state.height * 0.068);
+    const curtainTop = s.top - 22;
+
+    for (let i = 0; i < curtainCount; i++) {
+      const cx = s.left - 12 + i * curtainW;
+      ctx.fillStyle = i % 2 === 0 ? '#e63946' : '#fff8eb';
+      ctx.beginPath();
+      ctx.roundRect(cx + 1, curtainTop, curtainW - 2, curtainH, [4, 4, 14, 14]);
+      ctx.fill();
+
+      // 暖簾上的可愛圓紋「祭」「忍」
+      if (i % 2 === 0) {
+        ctx.fillStyle = '#fff8eb';
+        ctx.beginPath();
+        ctx.arc(cx + curtainW * 0.5, curtainTop + curtainH * 0.52, curtainH * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d62828';
+        ctx.font = `900 ${Math.floor(curtainH * 0.36)}px "Zen Maru Gothic", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(i % 4 === 0 ? '祭' : '忍', cx + curtainW * 0.5, curtainTop + curtainH * 0.54);
+      }
+    }
+
+    // 左右兩側發光日式紅燈籠 (Chōchin)
+    const lanternPositions = [
+      { x: s.left - 4, y: s.top + 56, char: '祭' },
+      { x: s.right + 4, y: s.top + 56, char: '忍' }
+    ];
+    const sway = Math.sin(performance.now() * 0.0025) * 0.07;
+
+    for (const l of lanternPositions) {
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      ctx.rotate(sway);
+
+      // 燈籠暖光暈
+      const glow = ctx.createRadialGradient(0, 22, 4, 0, 22, 54);
+      glow.addColorStop(0, 'rgba(255, 190, 11, 0.55)');
+      glow.addColorStop(1, 'rgba(255, 100, 50, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 22, 54, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 燈籠本體
+      const lGrad = ctx.createRadialGradient(-5, 18, 3, 0, 22, 26);
+      lGrad.addColorStop(0, '#ffba08');
+      lGrad.addColorStop(0.55, '#e85d04');
+      lGrad.addColorStop(1, '#9d0208');
+      ctx.fillStyle = lGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 22, 18, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 上下黑木蓋
+      ctx.fillStyle = '#2b1105';
+      ctx.fillRect(-11, -3, 22, 5);
+      ctx.fillRect(-11, 43, 22, 5);
+
+      // 燈籠文字
+      ctx.fillStyle = '#fff8eb';
+      ctx.font = '900 17px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(l.char, 0, 23);
+      ctx.restore();
+    }
+  }
+
+  // 繪製可愛手繪風日式標靶
+  function drawTarget(t) {
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.rotate(t.rotation);
+    if (t.hitAnim > 0) {
+      ctx.globalAlpha = Math.max(0, 1 - t.hitAnim * 0.8);
+    }
+
+    const r = t.radius;
+
+    // 底部木頭底座
+    ctx.fillStyle = '#deb887';
+    ctx.beginPath();
+    ctx.roundRect(-r * 0.65, r * 0.72, r * 1.3, r * 0.28, 4);
+    ctx.fill();
+
+    if (t.type === 'daruma') {
+      // 幸運紅達摩
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffbe0b';
+      ctx.stroke();
+
+      // 臉部米白區
+      ctx.fillStyle = '#fff8eb';
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.14, r * 0.58, r * 0.44, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 粗眉毛與大眼睛
+      ctx.strokeStyle = '#2b1105';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.34, -r * 0.32);
+      ctx.lineTo(-r * 0.1, -r * 0.25);
+      ctx.moveTo(r * 0.34, -r * 0.32);
+      ctx.lineTo(r * 0.1, -r * 0.25);
+      ctx.stroke();
+
+      ctx.fillStyle = '#2b1105';
+      ctx.beginPath();
+      ctx.arc(-r * 0.2, -r * 0.12, r * 0.11, 0, Math.PI * 2);
+      ctx.arc(r * 0.2, -r * 0.12, r * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 胸口金色「福」字簡化紋
+      ctx.fillStyle = '#ffbe0b';
+      ctx.font = `900 ${Math.floor(r * 0.45)}px "Zen Maru Gothic", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('福', 0, r * 0.45);
+
+    } else if (t.type === 'neko') {
+      // 招財福貓
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, r * 0.05, r * 0.84, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 貓耳朵
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.72, -r * 0.35);
+      ctx.lineTo(-r * 0.58, -r * 0.92);
+      ctx.lineTo(-r * 0.18, -r * 0.65);
+      ctx.moveTo(r * 0.72, -r * 0.35);
+      ctx.lineTo(r * 0.58, -r * 0.92);
+      ctx.lineTo(r * 0.18, -r * 0.65);
+      ctx.fill();
+
+      // 粉色耳內
+      ctx.fillStyle = '#ff8fa3';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.62, -r * 0.42);
+      ctx.lineTo(-r * 0.54, -r * 0.78);
+      ctx.lineTo(-r * 0.28, -r * 0.6);
+      ctx.moveTo(r * 0.62, -r * 0.42);
+      ctx.lineTo(r * 0.54, -r * 0.78);
+      ctx.lineTo(r * 0.28, -r * 0.6);
+      ctx.fill();
+
+      // 彎彎笑眼與腮紅
+      ctx.strokeStyle = '#2b1105';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(-r * 0.26, -r * 0.08, r * 0.12, Math.PI, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(r * 0.26, -r * 0.08, r * 0.12, Math.PI, 0);
+      ctx.stroke();
+
+      // 紅項圈與金鈴鐺
+      ctx.strokeStyle = '#e63946';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, r * 0.42);
+      ctx.lineTo(r * 0.55, r * 0.42);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffbe0b';
+      ctx.beginPath();
+      ctx.arc(0, r * 0.48, r * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (t.type === 'kitsune') {
+      // 稻荷狐狸面具
+      ctx.fillStyle = '#fffdf9';
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.85);
+      ctx.quadraticCurveTo(-r * 0.88, r * 0.25, -r * 0.68, -r * 0.45);
+      ctx.lineTo(-r * 0.48, -r * 0.96);
+      ctx.lineTo(-r * 0.15, -r * 0.62);
+      ctx.lineTo(r * 0.15, -r * 0.62);
+      ctx.lineTo(r * 0.48, -r * 0.96);
+      ctx.lineTo(r * 0.68, -r * 0.45);
+      ctx.quadraticCurveTo(r * 0.88, r * 0.25, 0, r * 0.85);
+      ctx.fill();
+
+      // 紅色神社花紋
+      ctx.strokeStyle = '#e63946';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.42, -r * 0.05);
+      ctx.lineTo(-r * 0.16, r * 0.05);
+      ctx.moveTo(r * 0.42, -r * 0.05);
+      ctx.lineTo(r * 0.16, r * 0.05);
+      ctx.moveTo(-r * 0.52, r * 0.22);
+      ctx.quadraticCurveTo(-r * 0.3, r * 0.35, -r * 0.2, r * 0.25);
+      ctx.moveTo(r * 0.52, r * 0.22);
+      ctx.quadraticCurveTo(r * 0.3, r * 0.35, r * 0.2, r * 0.25);
+      ctx.stroke();
+
+      // 額頭紅寶珠
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.34, r * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (t.type === 'taiyaki') {
+      // 可愛香脆鯛魚燒
+      ctx.fillStyle = '#e09f3e';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.08, 0, r * 0.72, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 魚尾巴
+      ctx.beginPath();
+      ctx.moveTo(r * 0.5, 0);
+      ctx.lineTo(r * 0.92, -r * 0.38);
+      ctx.lineTo(r * 0.84, 0);
+      ctx.lineTo(r * 0.92, r * 0.38);
+      ctx.closePath();
+      ctx.fill();
+
+      // 魚鱗格紋與圓眼睛
+      ctx.strokeStyle = '#9e2a2b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-r * 0.38, -r * 0.1, r * 0.09, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.25, -0.7, 0.7);
+      ctx.stroke();
+
+    } else if (t.type === 'tanuki') {
+      // 黃金幸運狸貓 (+獎勵)
+      const goldGrad = ctx.createRadialGradient(-r * 0.2, -r * 0.2, 4, 0, 0, r);
+      goldGrad.addColorStop(0, '#fff3b0');
+      goldGrad.addColorStop(0.5, '#ffbe0b');
+      goldGrad.addColorStop(1, '#fb8500');
+      ctx.fillStyle = goldGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0.05 * r, r * 0.88, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // 狸貓黑眼圈
+      ctx.fillStyle = '#582f0e';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.26, -r * 0.06, r * 0.22, r * 0.16, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.26, -r * 0.06, r * 0.22, r * 0.16, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 亮晶晶眼睛
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-r * 0.24, -r * 0.06, r * 0.07, 0, Math.PI * 2);
+      ctx.arc(r * 0.24, -r * 0.06, r * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 頭頂綠葉
+      ctx.fillStyle = '#52b788';
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.84, r * 0.26, r * 0.12, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (t.type === 'ghost') {
+      // 搗蛋小幽靈 (Obake)
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.94)';
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.12, r * 0.68, Math.PI, 0);
+      ctx.lineTo(r * 0.68, r * 0.62);
+      ctx.lineTo(r * 0.34, r * 0.42);
+      ctx.lineTo(0, r * 0.65);
+      ctx.lineTo(-r * 0.34, r * 0.42);
+      ctx.lineTo(-r * 0.68, r * 0.62);
+      ctx.closePath();
+      ctx.fill();
+
+      // 吐舌頭調皮表情
+      ctx.fillStyle = '#3c096c';
+      ctx.beginPath();
+      ctx.arc(-r * 0.22, -r * 0.14, r * 0.09, 0, Math.PI * 2);
+      ctx.arc(r * 0.22, -r * 0.14, r * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath();
+      ctx.arc(0, r * 0.15, r * 0.14, 0, Math.PI);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // 繪製手裏劍與祭典飛鏢
+  function drawWeaponShape(weapon, x, y, scale, angle, alpha = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.rotate(angle);
+    ctx.globalAlpha = alpha;
+
+    if (weapon.id === 'shuriken') {
+      // 四方忍者手裏劍
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI / 2) * i;
+        ctx.lineTo(Math.cos(a) * 24, Math.sin(a) * 24);
+        ctx.lineTo(Math.cos(a + Math.PI / 4) * 7, Math.sin(a + Math.PI / 4) * 7);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 中心紅圈孔
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (weapon.id === 'dart') {
+      // 祭典彩色羽翼飛鏢
+      ctx.fillStyle = '#ff006e';
+      ctx.beginPath();
+      ctx.moveTo(-22, 0);
+      ctx.lineTo(-32, -10);
+      ctx.lineTo(-14, -4);
+      ctx.lineTo(-14, 4);
+      ctx.lineTo(-32, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // 金色鏢身與銀針頭
+      ctx.fillStyle = '#ffbe0b';
+      ctx.beginPath();
+      ctx.roundRect(-16, -3.5, 24, 7, 3);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(8, -2);
+      ctx.lineTo(24, 0);
+      ctx.lineTo(8, 2);
+      ctx.closePath();
+      ctx.fill();
+
+    } else if (weapon.id === 'pinwheel') {
+      // 八方風車手裏劍
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i;
+        ctx.fillStyle = i % 2 === 0 ? '#3a86ff' : '#ffbe0b';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * 26, Math.sin(a) * 26);
+        ctx.lineTo(Math.cos(a + 0.38) * 11, Math.sin(a + 0.38) * 11);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // 繪製可愛準星與前景待發手裏劍
+  function drawReticleAndForeWeapon() {
+    if (!state.isPlaying) return;
+
+    const px = state.pointer.x;
+    const py = state.pointer.y;
+    const weapon = WEAPONS[state.weapon];
+
+    // 準星外環
+    ctx.save();
+    ctx.translate(px, py);
+    const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.08;
+    ctx.scale(pulse, pulse);
+
+    ctx.strokeStyle = 'rgba(255, 209, 102, 0.88)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, weapon.hitRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ff595e';
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 底部手持預備武器（隨滑鼠微微傾斜）
+    const handX = state.width * 0.5 + (px - state.width * 0.5) * 0.22;
+    const handY = state.height - 68 + state.recoil * 26;
+    const aimAngle = Math.atan2(py - handY, px - handX);
+    drawWeaponShape(weapon, handX, handY, 1.35, aimAngle, 0.95);
+  }
+
+  function render() {
+    ctx.save();
+    if (state.screenShake > 0) {
+      const sx = (Math.random() - 0.5) * state.screenShake;
+      const sy = (Math.random() - 0.5) * state.screenShake;
+      ctx.translate(sx, sy);
+    }
+
+    drawBackground();
+    drawStall();
+
+    // 釘在木板上的武器
+    for (const sw of state.stuckWeapons) {
+      drawWeaponShape(sw.weapon, sw.x, sw.y, 0.62, sw.angle, sw.alpha);
+    }
+
+    // 繪製所有標靶
+    for (const t of state.targets) {
+      drawTarget(t);
+    }
+
+    // 繪製飛行中的投擲物與光軌
+    for (const p of state.projectiles) {
+      const progress = p.elapsed / p.duration;
+      const scale = 1.4 - progress * 0.72; // 由近到遠透視縮小
+
+      if (p.trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = p.weapon.trailColor;
+        ctx.lineWidth = 5 * scale;
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        p.trail.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawWeaponShape(p.weapon, p.x, p.y, scale, p.angle, 1);
+    }
+
+    // 命中火花與彩帶粒子
+    for (const pt of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 漂浮得分文字
+    for (const pop of state.popups) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+      ctx.font = `900 ${pop.size}px "Zen Maru Gothic", "Noto Sans TC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#2b1105';
+      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.restore();
+    }
+
+    drawReticleAndForeWeapon();
+    ctx.restore();
+  }
+
+  // ==========================================
+  // 9. 動畫主迴圈與互動事件監聽
+  // ==========================================
+  function loop(timestamp) {
+    if (!state.lastTime) state.lastTime = timestamp;
+    const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+    state.lastTime = timestamp;
+
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function updatePointerFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    state.pointer.x = clientX - rect.left;
+    state.pointer.y = clientY - rect.top;
+    state.pointer.active = true;
+  }
+
+  canvas.addEventListener('mousemove', updatePointerFromEvent);
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    updatePointerFromEvent(e);
+    throwWeapon(state.pointer.x, state.pointer.y);
+  });
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    updatePointerFromEvent(e);
+    throwWeapon(state.pointer.x, state.pointer.y);
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    updatePointerFromEvent(e);
+  }, { passive: false });
+
+  // 武器切換按鈕
+  document.querySelectorAll('.weapon-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.weapon-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.weapon = btn.dataset.weapon;
+      audio.playWoodThud();
+    });
+  });
+
+  // 模式啟動與控制按鈕
+  document.getElementById('btn-start-timed').addEventListener('click', () => startGame('timed'));
+  document.getElementById('btn-start-ammo').addEventListener('click', () => startGame('ammo'));
+  document.getElementById('btn-replay').addEventListener('click', () => startGame(state.mode));
+  document.getElementById('btn-back-menu').addEventListener('click', () => {
+    document.getElementById('end-overlay').classList.add('hidden');
+    document.getElementById('start-overlay').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-home').addEventListener('click', () => {
+    state.isPlaying = false;
+    document.getElementById('end-overlay').classList.add('hidden');
+    document.getElementById('start-overlay').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    const isMuted = audio.toggleMute();
+    e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+  });
+
+  // 啟動遊戲渲染
+  window.onload = () => {
+    resizeCanvas();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>

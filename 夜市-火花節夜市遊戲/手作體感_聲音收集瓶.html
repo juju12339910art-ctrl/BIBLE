@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星夜夏祭・音の小瓶與神社占卜</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --indigo-night: #0b132b;
+      --indigo-mid: #1c2541;
+      --lantern-red: #e63946;
+      --lantern-warm: #ffb703;
+      --washi-cream: #fbf7f0;
+      --washi-border: #e2d5c1;
+      --gold-foil: #d4af37;
+      --bamboo-green: #588157;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+      background-color: var(--indigo-night);
+      color: #f8f5ee;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* Washi Paper Texture */
+    .washi-card {
+      background-color: var(--washi-cream);
+      background-image:
+        radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(160, 140, 110, 0.06) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #2b2118;
+      border: 2px solid var(--washi-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(226, 213, 193, 0.5);
+    }
+
+    /* Lantern Sway Animation */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .lantern-sway {
+      transform-origin: top center;
+      animation: lanternSway 4.2s ease-in-out infinite;
+    }
+    .lantern-sway-delayed {
+      transform-origin: top center;
+      animation: lanternSway 4.8s ease-in-out 1.4s infinite;
+    }
+
+    /* Floating Sound Orb */
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.06); }
+    }
+    .sound-orb {
+      animation: orbFloat 3.5s ease-in-out infinite;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+    }
+    .sound-orb:hover {
+      transform: scale(1.16) !important;
+      filter: brightness(1.2);
+    }
+    .sound-orb:active {
+      transform: scale(0.94) !important;
+    }
+
+    /* Omikuji Box Shake Animation */
+    @keyframes boxShake {
+      0% { transform: rotate(0deg) translateY(0); }
+      15% { transform: rotate(-14deg) translateY(-12px); }
+      30% { transform: rotate(13deg) translateY(-18px); }
+      45% { transform: rotate(-11deg) translateY(-8px); }
+      60% { transform: rotate(10deg) translateY(-15px); }
+      75% { transform: rotate(-6deg) translateY(-4px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+    .shaking-box {
+      animation: boxShake 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Water Ripple & Ink Reveal */
+    @keyframes waterRipple {
+      0% { transform: scale(0.3); opacity: 0.85; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .ripple-ring {
+      animation: waterRipple 2.4s ease-out infinite;
+    }
+
+    /* Bottle Liquid Wave */
+    @keyframes bottleGlow {
+      0%, 100% { opacity: 0.75; transform: translateY(0px); }
+      50% { opacity: 1; transform: translateY(-2px); }
+    }
+    .bottle-active-glow {
+      animation: bottleGlow 2s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(11, 19, 43, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 183, 3, 0.45);
+      border-radius: 999px;
+    }
+
+    /* Vertical Japanese Text */
+    .vertical-jp {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col justify-between min-h-screen selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- Background Fireworks & Fireflies Canvas -->
+  <canvas id="nightSkyCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Ambient Landscape Silhouette Layer -->
+  <div class="fixed inset-x-0 bottom-0 pointer-events-none z-0 overflow-hidden opacity-90">
+    <svg viewBox="0 0 1440 320" class="w-full h-44 sm:h-64 md:h-72 preserve-3d" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hillGrad1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#131e3a" />
+          <stop offset="100%" stop-color="#080d1e" />
+        </linearGradient>
+        <linearGradient id="hillGrad2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0d152a" />
+          <stop offset="100%" stop-color="#050814" />
+        </linearGradient>
+      </defs>
+      <!-- Distant mountains -->
+      <path fill="url(#hillGrad1)" d="M0,190 Q240,110 520,175 T1060,150 T1440,180 L1440,320 L0,320 Z" />
+      <!-- Shrine Torii Silhouette on Hill -->
+      <g transform="translate(220, 92) scale(0.65)" fill="#090f20">
+        <path d="M-10,10 Q60,22 130,10 L134,20 Q60,32 -14,20 Z" />
+        <rect x="6" y="34" width="108" height="8" rx="2" />
+        <rect x="22" y="18" width="11" height="85" />
+        <rect x="87" y="18" width="11" height="85" />
+        <rect x="55" y="18" width="10" height="18" />
+      </g>
+      <!-- Foreground Forest & Riverbank -->
+      <path fill="url(#hillGrad2)" d="M0,235 Q360,200 720,245 T1440,220 L1440,320 L0,320 Z" />
+    </svg>
+  </div>
+
+  <!-- Welcome / Audio Enable Splash Overlay -->
+  <div id="startOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070c1d]/90 backdrop-blur-md transition-opacity duration-700">
+    <div class="washi-card relative max-w-md w-full rounded-3xl p-6 sm:p-8 text-center border-2 border-amber-400/70 shadow-2xl">
+      <!-- Decorative Corner Lanterns -->
+      <div class="flex justify-center mb-3">
+        <div class="w-16 h-16 rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center shadow-inner">
+          <span class="text-3xl">🏮</span>
+        </div>
+      </div>
+      <p class="text-xs tracking-[0.25em] text-amber-800 font-semibold mb-1">夏夜奇幻祭典物語</p>
+      <h1 class="font-serif-jp text-2xl sm:text-3xl font-bold text-stone-900 mb-3">
+        星夜夏祭・音の小瓶
+      </h1>
+      <p class="text-sm text-stone-700 leading-relaxed mb-5">
+        夏夜微風輕拂神社的風鈴，遠方傳來咚咚太鼓與煙火聲。<br/>
+        提著玻璃小瓶採集祭典裡的聲響，再到神社屋台求一支屬於今夜的幸運籤吧！
+      </p>
+
+      <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3 mb-6 text-xs text-stone-600 flex items-center justify-center gap-2">
+        <span>🎧</span>
+        <span>建議開啟聲音，體驗即時合成的夏夜環境音</span>
+      </div>
+
+      <button id="enterFestivalBtn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-bold text-base shadow-lg shadow-rose-900/30 transform transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+        <span>✨ 踏入夏夜祭典（開啟音效）</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Header & Hanging Lanterns -->
+  <header class="relative z-20 pt-2 pb-1 px-3 sm:px-6">
+    <!-- Hanging Festival Lantern String -->
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5 bg-slate-900/70 backdrop-blur-md border border-amber-400/30 rounded-2xl px-3.5 py-2 shadow-lg">
+        <span class="text-2xl lantern-sway inline-block">🏮</span>
+        <div>
+          <h1 class="font-serif-jp text-sm sm:text-lg font-bold text-amber-200 tracking-wide leading-tight">
+            星夜夏祭・音の小瓶
+          </h1>
+          <p class="text-[11px] text-slate-300 hidden sm:block">點擊夜空可施放專屬花火</p>
+        </div>
+      </div>
+
+      <!-- Center Decorative Lanterns (Desktop) -->
+      <div class="hidden md:flex items-start gap-6 -mt-3 pointer-events-none">
+        <div class="lantern-sway flex flex-col items-center">
+          <div class="w-0.5 h-3 bg-amber-300/60"></div>
+          <div class="w-8 h-10 rounded-full bg-gradient-to-b from-red-500 to-amber-500 border border-amber-200/60 shadow-[0_0_15px_rgba(255,183,3,0.6)] flex items-center justify-center text-[10px] font-bold text-amber-100">祭</div>
+        </div>
+        <div class="lantern-sway-delayed flex flex-col items-center">
+          <div class="w-0.5 h-4 bg-amber-300/60"></div>
+          <div class="w-8 h-10 rounded-full bg-gradient-to-b from-amber-100 to-amber-300 border border-red-400/60 shadow-[0_0_15px_rgba(255,220,130,0.6)] flex items-center justify-center text-[10px] font-bold text-red-700">夏</div>
+        </div>
+        <div class="lantern-sway flex flex-col items-center">
+          <div class="w-0.5 h-3 bg-amber-300/60"></div>
+          <div class="w-8 h-10 rounded-full bg-gradient-to-b from-red-500 to-amber-500 border border-amber-200/60 shadow-[0_0_15px_rgba(255,183,3,0.6)] flex items-center justify-center text-[10px] font-bold text-amber-100">縁</div>
+        </div>
+      </div>
+
+      <!-- Navigation & Audio Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Firework Burst Button -->
+        <button id="launchFireworkBtn" title="施放花火" class="p-2.5 sm:px-3.5 sm:py-2 rounded-2xl bg-indigo-900/75 hover:bg-indigo-800/90 border border-indigo-400/30 text-amber-200 text-xs sm:text-sm font-medium backdrop-blur-md transition active:scale-95 flex items-center gap-1.5 shadow-lg cursor-pointer">
+          <span>🎆</span>
+          <span class="hidden sm:inline">施放花火</span>
+        </button>
+
+        <!-- Mute/Unmute Toggle -->
+        <button id="audioToggleBtn" title="切換音效" class="p-2.5 rounded-2xl bg-slate-900/75 hover:bg-slate-800 border border-amber-400/30 text-amber-200 backdrop-blur-md transition active:scale-95 shadow-lg cursor-pointer">
+          <span id="audioIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Mode Switch Tabs -->
+    <nav class="max-w-xl mx-auto mt-3 grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-950/75 backdrop-blur-md border border-amber-300/25 shadow-xl">
+      <button id="tabSoundBtn" onclick="switchScene('sound')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md cursor-pointer">
+        <span>🫙</span>
+        <span>夏夜聲音採集・音の小瓶</span>
+      </button>
+      <button id="tabFortuneBtn" onclick="switchScene('fortune')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-amber-100/80 hover:text-white hover:bg-white/10 cursor-pointer">
+        <span>⛩️</span>
+        <span>神社與屋台・幸運占卜</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Interactive Stage -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 flex flex-col justify-center">
+
+    <!-- =========================================================
+         SCENE 1: 夏夜聲音採集瓶 (音の小瓶)
+    ========================================================== -->
+    <section id="sceneSound" class="w-full transition-all duration-300">
+      <!-- Guidance Banner -->
+      <div class="max-w-2xl mx-auto text-center mb-3 sm:mb-4">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/75 border border-amber-300/30 backdrop-blur-md text-xs sm:text-sm text-amber-100 shadow">
+          <span>✨ 點擊祭典各處發光的「音之光球」，將夏夜聲響裝進玻璃小瓶吧！</span>
+          <span id="collectionBadge" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold border border-amber-400/40">0 / 6</span>
+        </div>
+      </div>
+
+      <!-- Interactive Festival Map / Sound Spots Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        <!-- Spot cards are dynamically rendered by JS -->
+        <div id="soundSpotsContainer" class="contents"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 2: 神社與屋台的「幸運籤與占卜」系列
+    ========================================================== -->
+    <section id="sceneFortune" class="hidden w-full transition-all duration-300">
+      <!-- Sub-navigation for the 3 Fortune Experiences -->
+      <div class="flex flex-wrap justify-center gap-2 mb-4">
+        <button onclick="switchFortuneTab('omikuji')" id="subTabOmikuji" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-rose-600 text-white border border-rose-300/50 shadow-lg transition cursor-pointer">
+          🎋 神社搖籤筒
+        </button>
+        <button onclick="switchFortuneTab('mizu')" id="subTabMizu" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-900/75 text-amber-100 border border-amber-300/25 hover:bg-slate-800 transition cursor-pointer">
+          💧 手水舍・水占卜
+        </button>
+        <button onclick="switchFortuneTab('yoyo')" id="subTabYoyo" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-900/75 text-amber-100 border border-amber-300/25 hover:bg-slate-800 transition cursor-pointer">
+          🎈 屋台・釣水球占卜
+        </button>
+      </div>
+
+      <!-- 2A. 神社搖籤筒 (Shrine Omikuji Box) -->
+      <div id="fortuneOmikuji" class="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <!-- Left: Interactive Wooden Omikuji Box -->
+        <div class="md:col-span-5 bg-slate-900/75 backdrop-blur-md border border-amber-400/30 rounded-3xl p-5 flex flex-col items-center text-center shadow-xl">
+          <span class="text-xs tracking-widest text-amber-300 mb-1">星夜八幡宮・御神籤</span>
+          <h2 class="font-serif-jp text-lg font-bold text-white mb-3">誠心搖動六角籤筒</h2>
+
+          <!-- SVG Hexagonal Wooden Omikuji Box -->
+          <div id="omikujiBoxWrapper" onclick="shakeOmikujiBox()" class="relative w-36 h-48 flex items-center justify-center cursor-pointer group my-1">
+            <!-- Emerging Wooden Stick -->
+            <div id="omikujiStick" class="absolute top-3 w-3 h-16 bg-amber-200 border border-amber-700 rounded-t-sm flex items-center justify-center transition-all duration-500 opacity-0 translate-y-6">
+              <span id="stickNumberText" class="text-[9px] font-bold text-red-800 vertical-jp">七</span>
+            </div>
+            <!-- Wooden Cylinder SVG -->
+            <svg viewBox="0 0 120 160" class="w-32 h-44 drop-shadow-[0_10px_15px_rgba(0,0,0,0.6)] group-hover:scale-105 transition-transform">
+              <defs>
+                <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#8c5832" />
+                  <stop offset="35%" stop-color="#b87a4b" />
+                  <stop offset="70%" stop-color="#9e6238" />
+                  <stop offset="100%" stop-color="#6e4121" />
+                </linearGradient>
+              </defs>
+              <!-- Hexagonal Body -->
+              <polygon points="30,28 90,28 102,42 102,138 90,150 30,150 18,138 18,42" fill="url(#woodGrad)" stroke="#4a2b13" stroke-width="2.5"/>
+              <!-- Top Rim & Hole -->
+              <ellipse cx="60" cy="28" rx="34" ry="8" fill="#5c3619" stroke="#3b200c" stroke-width="2"/>
+              <circle cx="60" cy="28" r="5" fill="#1f1005"/>
+              <!-- White Label Strip -->
+              <rect x="46" y="48" width="28" height="82" rx="3" fill="#fbf7f0" stroke="#d4af37" stroke-width="1.5"/>
+              <text x="60" y="72" text-anchor="middle" fill="#2b2118" font-size="13" font-family="Noto Serif TC" font-weight="bold">お</text>
+              <text x="60" y="90" text-anchor="middle" fill="#2b2118" font-size="13" font-family="Noto Serif TC" font-weight="bold">み</text>
+              <text x="60" y="108" text-anchor="middle" fill="#2b2118" font-size="13" font-family="Noto Serif TC" font-weight="bold">く</text>
+              <text x="60" y="124" text-anchor="middle" fill="#2b2118" font-size="13" font-family="Noto Serif TC" font-weight="bold">じ</text>
+            </svg>
+          </div>
+
+          <button onclick="shakeOmikujiBox()" class="mt-3 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-stone-950 font-bold text-sm shadow-md active:scale-95 transition cursor-pointer">
+            🎋 搖動籤筒求籤
+          </button>
+
+          <!-- Shrine Tying Rack Counter -->
+          <div class="mt-3 pt-2.5 border-t border-white/10 w-full flex items-center justify-between text-xs text-slate-300">
+            <span>⛩️ 神社結籤架已繫：</span>
+            <span id="tiedRackCount" class="font-bold text-amber-300">12 枚祈願籤</span>
+          </div>
+        </div>
+
+        <!-- Right: Washi Fortune Paper Result -->
+        <div class="md:col-span-7">
+          <div id="omikujiPaperCard" class="washi-card rounded-3xl p-5 sm:p-6 relative overflow-hidden transition-all">
+            <div class="border-2 border-red-800/40 rounded-2xl p-4 sm:p-5 relative">
+              <!-- Top Red Stamp & Rank -->
+              <div class="flex items-center justify-between border-b-2 border-red-800/30 pb-3 mb-3">
+                <div>
+                  <span class="text-xs text-stone-500 block">星夜八幡宮 奉納</span>
+                  <span id="omikujiNumberLabel" class="font-serif-jp text-sm font-bold text-stone-700">第七番・夏夜之章</span>
+                </div>
+                <div class="px-4 py-1.5 rounded-xl bg-red-700 text-amber-50 font-serif-jp text-2xl sm:text-3xl font-bold tracking-widest shadow">
+                  <span id="omikujiRank">大吉</span>
+                </div>
+              </div>
+
+              <!-- Poetic Verse -->
+              <div class="bg-amber-100/60 rounded-xl p-3 mb-3 border border-amber-300/60">
+                <p id="omikujiPoemJp" class="font-serif-jp text-xs sm:text-sm text-red-900 font-semibold mb-1">
+                  「星河映夜空，風鈴喚清夢；心誠願自成，良緣隨燈至。」
+                </p>
+                <p id="omikujiPoemDesc" class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                  今夜的星光與花火正為你祝福！心中盼望的小小願望，將如同順風升空的煙火般燦爛綻放。
+                </p>
+              </div>
+
+              <!-- Lucky Details Grid -->
+              <div class="grid grid-cols-2 gap-2.5 text-xs mb-4">
+                <div class="bg-white/75 p-2.5 rounded-xl border border-stone-200">
+                  <span class="text-stone-500 block">🍡 開運屋台美食</span>
+                  <span id="omikujiFood" class="font-bold text-stone-800 text-sm">醬油烤糰子 & 彈珠汽水</span>
+                </div>
+                <div class="bg-white/75 p-2.5 rounded-xl border border-stone-200">
+                  <span class="text-stone-500 block">🎨 今夜幸運色</span>
+                  <span id="omikujiColor" class="font-bold text-stone-800 text-sm">琥珀燈籠金</span>
+                </div>
+              </div>
+
+              <!-- Actions: Keep or Tie to Rack -->
+              <div class="flex flex-wrap gap-2">
+                <button id="tieFortuneBtn" onclick="tieFortuneToRack()" class="flex-1 py-2 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs font-bold transition active:scale-95 cursor-pointer">
+                  🎀 將籤詩繫在神社結籤架（化吉祈願）
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B. 手水舍・水占卜 (Mizu-Omikuji) -->
+      <div id="fortuneMizu" class="hidden max-w-2xl mx-auto">
+        <div class="bg-slate-900/80 backdrop-blur-md border border-cyan-400/30 rounded-3xl p-5 sm:p-7 text-center shadow-2xl">
+          <span class="text-xs tracking-widest text-cyan-300">清泉湧動・水占齋庭</span>
+          <h2 class="font-serif-jp text-xl sm:text-2xl font-bold text-white mt-1 mb-2">手水舍・水占卜</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mb-5">
+            將空白的和紙籤輕輕放入清涼的神社泉水中，隱藏的墨字與夏日圖紋便會緩緩浮現⋯⋯
+          </p>
+
+          <!-- Sacred Water Basin Interactive Area -->
+          <div id="waterBasin" onclick="dipMizuPaper()" class="relative mx-auto w-full max-w-md h-64 rounded-3xl bg-gradient-to-b from-cyan-950 via-teal-950 to-slate-950 border-4 border-stone-600 shadow-inner overflow-hidden flex items-center justify-center cursor-pointer group">
+            <!-- Bamboo Water Spout (Kakei) -->
+            <div class="absolute top-3 left-4 flex items-center pointer-events-none">
+              <div class="w-16 h-4 bg-gradient-to-r from-emerald-800 to-emerald-600 rounded-r-full border border-emerald-950 shadow"></div>
+              <div class="w-2 h-16 bg-cyan-300/40 rounded-full ml-0.5 animate-pulse"></div>
+            </div>
+
+            <!-- Animated Ripples -->
+            <div id="waterRipples" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-500">
+              <div class="w-28 h-28 rounded-full border-2 border-cyan-300/50 ripple-ring"></div>
+              <div class="w-28 h-28 rounded-full border border-cyan-200/40 ripple-ring" style="animation-delay: 0.8s;"></div>
+            </div>
+
+            <!-- Floating Washi Paper Slip -->
+            <div id="mizuPaperSlip" class="washi-card w-56 sm:w-64 h-44 rounded-xl p-4 flex flex-col items-center justify-center transition-all duration-1000 shadow-lg">
+              <div id="mizuBlankPrompt" class="text-center">
+                <span class="text-2xl block mb-1">📜</span>
+                <span class="font-serif-jp text-sm font-bold text-stone-600">空白水占和紙</span>
+                <span class="block text-xs text-cyan-700 mt-1 font-medium">點擊將和紙浸入泉水</span>
+              </div>
+
+              <!-- Hidden Ink Content Revealed on Wet -->
+              <div id="mizuRevealedContent" class="hidden opacity-0 transition-opacity duration-1000 text-center">
+                <span id="mizuIcon" class="text-2xl block mb-1">🎐</span>
+                <div id="mizuRank" class="font-serif-jp text-xl font-bold text-cyan-900 mb-1">水鏡大吉</div>
+                <p id="mizuMessage" class="text-xs text-stone-700 leading-relaxed">
+                  如夏夜溪水般澄澈透明，煩惱隨波流逝，意想不到的好消息正順流而來。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="resetMizuPaper()" class="mt-4 px-5 py-2 rounded-2xl bg-cyan-700/80 hover:bg-cyan-600 text-white text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer">
+            💧 換一張新的空白水占和紙
+          </button>
+        </div>
+      </div>
+
+      <!-- 2C. 屋台・釣水球占卜 (Yo-Yo Tsuri Fortune) -->
+      <div id="fortuneYoyo" class="hidden max-w-2xl mx-auto">
+        <div class="bg-slate-900/80 backdrop-blur-md border border-pink-400/30 rounded-3xl p-5 sm:p-6 text-center shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="text-left">
+              <span class="text-xs text-pink-300 font-bold">屋台遊藝・水ヨーヨー釣り</span>
+              <h2 class="font-serif-jp text-lg sm:text-xl font-bold text-white">彩色水球占卜</h2>
+            </div>
+            <!-- Paper Hook Durability Gauge -->
+            <div class="bg-slate-950/80 border border-pink-300/30 rounded-2xl px-3.5 py-1.5 text-xs flex items-center gap-2">
+              <span class="text-pink-200">紙鉤（こより）韌度：</span>
+              <div class="w-20 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="hookStrengthBar" class="h-full bg-gradient-to-r from-pink-400 to-amber-300 transition-all duration-300" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-300 mb-3">
+            點擊水池中漂浮的彩色水球輕輕勾起！小心紙鉤泡水太久會斷掉喔（隨時可更換新紙鉤）。
+          </p>
+
+          <!-- Water Pool with Floating Yo-Yo Balloons -->
+          <div id="yoyoPool" class="relative w-full h-60 rounded-3xl bg-gradient-to-b from-sky-900/90 to-blue-950 border-4 border-amber-700/70 overflow-hidden shadow-inner">
+            <!-- Balloons rendered dynamically -->
+          </div>
+
+          <!-- Caught Yo-Yo Fortune Banner & Reset Button -->
+          <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div id="yoyoResultBox" class="flex-1 w-full washi-card rounded-2xl px-4 py-2.5 text-left text-xs sm:text-sm">
+              <span class="font-bold text-pink-700">🎈 尚未釣起水球：</span>
+              <span class="text-stone-700">挑一顆喜歡顏色的水球試試手氣吧！</span>
+            </div>
+            <button onclick="resetYoyoGame()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-pink-600 hover:bg-pink-500 text-white text-xs sm:text-sm font-bold shadow transition active:scale-95 cursor-pointer shrink-0">
+              🪝 換新紙鉤 / 補滿水球
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       BOTTOM SHELF: 我的音の小瓶收藏架 (Sound Collector Bottles)
+  ========================================================== -->
+  <footer class="relative z-20 mt-2 px-3 sm:px-6 pb-3 pt-2">
+    <div class="max-w-6xl mx-auto bg-slate-950/85 backdrop-blur-xl border border-amber-400/30 rounded-3xl p-3 sm:p-4 shadow-[0_-8px_30px_rgba(0,0,0,0.6)]">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+        <div class="flex items-center gap-2">
+          <span class="text-base sm:text-lg">🫙</span>
+          <h3 class="font-serif-jp text-xs sm:text-sm font-bold text-amber-200">
+            我的「音の小瓶」木架
+          </h3>
+          <span class="text-[11px] text-slate-400 hidden md:inline">
+            （可同時打開多個瓶蓋，自由疊加混音專屬夏夜 ASMR）
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="stopAllBottles()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] border border-white/10 transition cursor-pointer">
+            蓋上全部瓶蓋
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Glass Apothecary Bottles Shelf -->
+      <div id="bottleShelfGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast / Message Box (Replaces alert) -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div class="px-5 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-400/60 text-amber-100 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md flex items-center gap-2">
+      <span id="toastIcon">✨</span>
+      <span id="toastText">已將聲音收進小瓶中！</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. DATA DEFINITIONS: 6 夏夜環境音 (音の小瓶) & 神社占卜內容
+     * ============================================================================
+     */
+    const SOUND_ITEMS = [
+      {
+        id: 'taiko',
+        name: '遠處的太鼓聲',
+        jpTag: '遠太鼓',
+        spot: '祭典中央櫓台',
+        icon: '🥁',
+        color: '#f97316', // warm orange
+        glow: 'rgba(249, 115, 22, 0.55)',
+        desc: '隔著夜風傳來的低沉太鼓節奏，咚、咚、咔——讓人心跳跟著祭典一起雀躍。'
+      },
+      {
+        id: 'furin',
+        name: '玻璃風鈴聲',
+        jpTag: '江戸風鈴',
+        spot: '神社風鈴迴廊',
+        icon: '🎐',
+        color: '#38bdf8', // sky crystal blue
+        glow: 'rgba(56, 189, 248, 0.55)',
+        desc: '懸掛在屋簷下的透明江戶風鈴，微風拂過時發出清脆剔透的鈴響。'
+      },
+      {
+        id: 'geta',
+        name: '木屐石板路喀喀聲',
+        jpTag: '下駄の音',
+        spot: '參道石階小徑',
+        icon: '🩴',
+        color: '#fbbf24', // amber gold
+        glow: 'rgba(251, 191, 36, 0.55)',
+        desc: '穿著浴衣漫步在古老石板路上，木屐敲擊出「カラン、コロン」的悠閒節拍。'
+      },
+      {
+        id: 'hanabi_spark',
+        name: '線香花火滋滋聲',
+        jpTag: '線香花火',
+        spot: '河岸納涼木棧',
+        icon: '🎇',
+        color: '#fb7185', // rose pink
+        glow: 'rgba(251, 113, 133, 0.55)',
+        desc: '指尖燃起的金色小火球，細碎而溫柔的滋滋火花聲，是夏夜最親密的耳語。'
+      },
+      {
+        id: 'firework_boom',
+        name: '煙火升空低頻震動',
+        jpTag: '大輪花火',
+        spot: '星夜觀火河堤',
+        icon: '🎆',
+        color: '#c084fc', // violet purple
+        glow: 'rgba(192, 132, 252, 0.55)',
+        desc: '咻——劃破夜空的尖哨聲後，隨之而來震撼胸口的低頻綻放與滿天星雨。'
+      },
+      {
+        id: 'crickets',
+        name: '夏夜鈴蟲與溪水聲',
+        jpTag: '鈴虫と清流',
+        spot: '神社後山螢火林',
+        icon: '🦗',
+        color: '#34d399', // emerald green
+        glow: 'rgba(52, 211, 153, 0.55)',
+        desc: '螢火蟲飛舞的林間小溪旁，清涼流水伴隨著秋鈴蟲宛如銀鈴般的吟唱。'
+      }
+    ];
+
+    const OMIKUJI_DATA = [
+      {
+        rank: '大吉',
+        num: '第一番・星河之章',
+        jp: '「星河映夜空，風鈴喚清夢；心誠願自成，良緣隨燈至。」',
+        desc: '今夜的星光與花火正為你祝福！心中盼望的小小願望，將如同順風升空的煙火般燦爛綻放。',
+        food: '醬油烤糰子 & 彈珠汽水',
+        color: '琥珀燈籠金'
+      },
+      {
+        rank: '中吉',
+        num: '第七番・夏風之章',
+        jp: '「微風拂竹葉，清泉照月明；步履穩向前，喜訊不請自來。」',
+        desc: '保持輕鬆愉快的步調享受當下，不經意的小善意會在近期為你帶來溫暖回報。',
+        food: '草莓煉乳刨冰',
+        color: '琉璃風鈴藍'
+      },
+      {
+        rank: '小吉',
+        num: '第十二番・螢火之章',
+        jp: '「林間點點光，雖微亦照路；靜待花開時，自有芬芳處。」',
+        desc: '適合與好友分享快樂的夜晚！把注意力放在身邊微小的幸福，好運正在悄悄累積。',
+        food: '章魚燒 & 蘋果糖',
+        color: '螢火嫩葉綠'
+      },
+      {
+        rank: '吉',
+        num: '第十九番・祭典之章',
+        jp: '「太鼓震夏夜，笑語滿長街；初心常相伴，萬事皆順遂。」',
+        desc: '只要勇敢跨出第一步，原本猶豫不決的事情將會迎刃而解，大膽去嘗試吧！',
+        food: '日式炒麵 & 烤玉米',
+        color: '朱紅鳥居赤'
+      },
+      {
+        rank: '末吉',
+        num: '第二十四番・曉月之章',
+        jp: '「雲遮半輪月，風過自清朗；繫籤祈好運，轉角遇晴光。」',
+        desc: '先放慢腳步深呼吸，聽聽夏夜的蟲鳴與風鈴聲。把這張籤繫在神社結籤架上，讓神明為你轉運吧！',
+        food: '抹茶紅豆鯛魚燒',
+        color: '和紙月白色'
+      }
+    ];
+
+    const MIZU_FORTUNES = [
+      { icon: '🎐', rank: '水鏡大吉', msg: '如夏夜溪水般澄澈透明，煩惱隨波流逝，意想不到的好消息正順流而來。' },
+      { icon: '🌙', rank: '月影中吉', msg: '水中倒映著滿月的光輝，人際與感情運勢柔和上升，適合向重要的人傳達心意。' },
+      { icon: '🍀', rank: '清流小吉', msg: '細水長流最為珍貴，近期在學習或創作上會有靈光一閃的美好收穫！' },
+      { icon: '✨', rank: '星泉吉兆', msg: '泉水洗去疲憊，接下來的日子將充滿活力與好運，記得多給自己一點獎勵。' }
+    ];
+
+    const YOYO_BALLOONS = [
+      { id: 1, color: '#fb7185', stripe: '#fff1f2', label: '櫻花紅水球', luck: '戀愛與人緣運 UP！今晚容易遇見投緣的人事物。', x: 18, y: 28 },
+      { id: 2, color: '#38bdf8', stripe: '#f0f9ff', label: '蘇打藍水球', luck: '靈感與學業運 UP！思緒如彈珠汽水般清爽透徹。', x: 46, y: 52 },
+      { id: 3, color: '#fbbf24', stripe: '#fefce8', label: '柚子金水球', luck: '財運與小確幸 UP！說不定會抽中意想不到的小禮物。', x: 74, y: 30 },
+      { id: 4, color: '#a78bfa', stripe: '#f5f3ff', label: '紫陽花水球', luck: '藝術與直覺運 UP！相信你的第一直覺準沒錯。', x: 30, y: 65 },
+      { id: 5, color: '#34d399', stripe: '#ecfdf5', label: '抹茶綠水球', luck: '健康與療癒運 UP！好好放鬆身心，能量即將滿格。', x: 64, y: 62 }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. STATE MANAGEMENT
+     * ============================================================================
+     */
+    const state = {
+      audioEnabled: false,
+      collectedSounds: new Set(),
+      playingSounds: new Set(),
+      tiedCount: 12,
+      hookStrength: 100,
+      mizuWet: false,
+      finaleTriggered: false
+    };
+
+    /**
+     * ============================================================================
+     * 3. WEB AUDIO API PROCEDURAL SUMMER FESTIVAL SOUND ENGINE
+     * ============================================================================
+     */
+    class FestivalAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.loops = {}; // Active interval/node handles per soundId
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.85;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setMute(muted) {
+        if (!this.masterGain) return;
+        this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.85, this.ctx.currentTime, 0.05);
+      }
+
+      // Helper: Create White/Pink Noise Buffer
+      createNoiseBuffer(duration = 2) {
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buffer;
+      }
+
+      // One-shot UI / Interaction Sound Effects
+      playSparkleChime() {
+        if (!this.ctx || !state.audioEnabled) return;
+        const now = this.ctx.currentTime;
+        const freqs = [880, 1174.66, 1318.5, 1760];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.45);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.5);
+        });
+      }
+
+      playWoodRattle() {
+        if (!this.ctx || !state.audioEnabled) return;
+        const now = this.ctx.currentTime;
+        for (let i = 0; i < 6; i++) {
+          const t = now + i * 0.1;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280 + Math.random() * 140, t);
+          osc.frequency.exponentialRampToValueAtTime(110, t + 0.06);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.08);
+        }
+      }
+
+      playWaterSplash() {
+        if (!this.ctx || !state.audioEnabled) return;
+        const now = this.ctx.currentTime;
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.createNoiseBuffer(0.8);
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.exponentialRampToValueAtTime(1200, now + 0.35);
+        filter.Q.value = 3;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        noise.start(now);
+      }
+
+      playFireworkSingle(withWhistle = true) {
+        if (!this.ctx || !state.audioEnabled) return;
+        const now = this.ctx.currentTime;
+        let delay = 0;
+
+        if (withWhistle) {
+          delay = 0.45;
+          const whistle = this.ctx.createOscillator();
+          const wGain = this.ctx.createGain();
+          whistle.type = 'sine';
+          whistle.frequency.setValueAtTime(520, now);
+          whistle.frequency.exponentialRampToValueAtTime(1950, now + 0.42);
+          wGain.gain.setValueAtTime(0.04, now);
+          wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+          whistle.connect(wGain);
+          wGain.connect(this.masterGain);
+          whistle.start(now);
+          whistle.stop(now + 0.45);
+        }
+
+        // Deep Sub-Bass Boom
+        const boomTime = now + delay;
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(115, boomTime);
+        sub.frequency.exponentialRampToValueAtTime(32, boomTime + 0.85);
+        subGain.gain.setValueAtTime(0.45, boomTime);
+        subGain.gain.exponentialRampToValueAtTime(0.001, boomTime + 0.95);
+        sub.connect(subGain);
+        subGain.connect(this.masterGain);
+        sub.start(boomTime);
+        sub.stop(boomTime + 1.0);
+
+        // Crackle Burst
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.createNoiseBuffer(1.2);
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, boomTime);
+        filter.frequency.exponentialRampToValueAtTime(220, boomTime + 1.1);
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.32, boomTime);
+        nGain.gain.exponentialRampToValueAtTime(0.001, boomTime + 1.15);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.masterGain);
+        noise.start(boomTime);
+      }
+
+      // ========================================================================
+      // CONTINUOUS AMBIENT LOOPS FOR THE 6 SOUND BOTTLES
+      // ========================================================================
+      startSoundLoop(id) {
+        this.init();
+        if (this.loops[id]) return;
+
+        if (id === 'taiko') {
+          const triggerBeat = (accent = false) => {
+            if (!this.ctx || !state.audioEnabled) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(accent ? 98 : 82, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+            gain.gain.setValueAtTime(accent ? 0.42 : 0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.6);
+          };
+          let step = 0;
+          triggerBeat(true);
+          const interval = setInterval(() => {
+            // Traditional matsuri rhythm: DON . DON . DON-DON . KA
+            const pattern = [1, 0, 0.7, 0, 1, 0.8, 0, 0.5];
+            if (pattern[step % pattern.length] > 0) {
+              triggerBeat(pattern[step % pattern.length] === 1);
+            }
+            step++;
+          }, 420);
+          this.loops[id] = { stop: () => clearInterval(interval) };
+        }
+
+        else if (id === 'furin') {
+          const ringChime = () => {
+            if (!this.ctx || !state.audioEnabled) return;
+            const now = this.ctx.currentTime;
+            const baseFreqs = [1567.98, 2093.0, 2349.32, 2637.02];
+            const f1 = baseFreqs[Math.floor(Math.random() * baseFreqs.length)];
+            const f2 = f1 * 1.498; // Glass harmonic overtone
+
+            [f1, f2].forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.05, now + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+              osc.connect(gain);
+              gain.connect(this.masterGain);
+              osc.start(now);
+              osc.stop(now + 1.9);
+            });
+          };
+          ringChime();
+          const interval = setInterval(() => {
+            if (Math.random() > 0.25) ringChime();
+          }, 1600);
+          this.loops[id] = { stop: () => clearInterval(interval) };
+        }
+
+        else if (id === 'geta') {
+          let leftFoot = true;
+          const stepWood = () => {
+            if (!this.ctx || !state.audioEnabled) return;
+            const now = this.ctx.currentTime;
+            // Double-tap "ka-ran" / "ko-ron" characteristic of two-toothed wooden geta
+            [0, 0.075].forEach((offset, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              const basePitch = leftFoot ? 540 : 490;
+              osc.frequency.setValueAtTime(basePitch + i * 75, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(190, now + offset + 0.045);
+              gain.gain.setValueAtTime(i === 0 ? 0.18 : 0.12, now + offset);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.055);
+              osc.connect(gain);
+              gain.connect(this.masterGain);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.06);
+            });
+            leftFoot = !leftFoot;
+          };
+          stepWood();
+          const interval = setInterval(stepWood, 680);
+          this.loops[id] = { stop: () => clearInterval(interval) };
+        }
+
+        else if (id === 'hanabi_spark') {
+          // Continuous gentle crackling sparks
+          const spark = () => {
+            if (!this.ctx || !state.audioEnabled) return;
+            const now = this.ctx.currentTime;
+            const burstCount = 3 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < burstCount; i++) {
+              const t = now + Math.random() * 0.25;
+              const noise = this.ctx.createBufferSource();
+              noise.buffer = this.createNoiseBuffer(0.04);
+              const filter = this.ctx.createBiquadFilter();
+              filter.type = 'highpass';
+              filter.frequency.value = 2600 + Math.random() * 2000;
+              const gain = this.ctx.createGain();
+              gain.gain.setValueAtTime(0.08 + Math.random() * 0.07, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+              noise.connect(filter);
+              filter.connect(gain);
+              gain.connect(this.masterGain);
+              noise.start(t);
+            }
+          };
+          spark();
+          const interval = setInterval(spark, 240);
+          this.loops[id] = { stop: () => clearInterval(interval) };
+        }
+
+        else if (id === 'firework_boom') {
+          this.playFireworkSingle(true);
+          spawnFireworkVisual();
+          const interval = setInterval(() => {
+            this.playFireworkSingle(true);
+            spawnFireworkVisual();
+          }, 3400);
+          this.loops[id] = { stop: () => clearInterval(interval) };
+        }
+
+        else if (id === 'crickets') {
+          // Gentle brook noise + Suzumushi bell cricket trills
+          const brookSource = this.ctx.createBufferSource();
+          brookSource.buffer = this.createNoiseBuffer(4);
+          brookSource.loop = true;
+          const brookFilter = this.ctx.createBiquadFilter();
+          brookFilter.type = 'bandpass';
+          brookFilter.frequency.value = 480;
+          brookFilter.Q.value = 1.2;
+          const brookGain = this.ctx.createGain();
+          brookGain.gain.value = 0.065;
+          brookSource.connect(brookFilter);
+          brookFilter.connect(brookGain);
+          brookGain.connect(this.masterGain);
+          brookSource.start();
+
+          // Suzumushi bell cricket trill ("ri-i-i-i-n")
+          const chirpInterval = setInterval(() => {
+            if (!this.ctx || !state.audioEnabled) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            const mainGain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.value = 4150;
+            lfo.frequency.value = 28; // Rapid bell-cricket pulse
+            lfoGain.gain.value = 0.035;
+
+            mainGain.gain.setValueAtTime(0.001, now);
+            mainGain.gain.linearRampToValueAtTime(0.045, now + 0.15);
+            mainGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+
+            lfo.connect(lfoGain);
+            lfoGain.connect(mainGain.gain);
+            osc.connect(mainGain);
+            mainGain.connect(this.masterGain);
+
+            osc.start(now);
+            lfo.start(now);
+            osc.stop(now + 1.15);
+            lfo.stop(now + 1.15);
+          }, 2100);
+
+          this.loops[id] = {
+            stop: () => {
+              clearInterval(chirpInterval);
+              try { brookSource.stop(); } catch (e) {}
+            }
+          };
+        }
+      }
+
+      stopSoundLoop(id) {
+        if (this.loops[id]) {
+          this.loops[id].stop();
+          delete this.loops[id];
+        }
+      }
+
+      stopAll() {
+        Object.keys(this.loops).forEach(id => this.stopSoundLoop(id));
+      }
+    }
+
+    const audioEngine = new FestivalAudioEngine();
+
+    /**
+     * ============================================================================
+     * 4. UI RENDERING & INTERACTION LOGIC
+     * ============================================================================
+     */
+    function showToast(msg, icon = '✨') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-2');
+      }, 2600);
+    }
+
+    // Enter Festival Splash
+    document.getElementById('enterFestivalBtn').addEventListener('click', () => {
+      state.audioEnabled = true;
+      audioEngine.init();
+      audioEngine.playSparkleChime();
+      spawnFireworkVisual();
+      audioEngine.playFireworkSingle(true);
+
+      const overlay = document.getElementById('startOverlay');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => overlay.remove(), 700);
+    });
+
+    // Audio Mute Toggle
+    document.getElementById('audioToggleBtn').addEventListener('click', () => {
+      state.audioEnabled = !state.audioEnabled;
+      audioEngine.init();
+      audioEngine.setMute(!state.audioEnabled);
+      document.getElementById('audioIcon').textContent = state.audioEnabled ? '🔊' : '🔇';
+      showToast(state.audioEnabled ? '已開啟祭典音效' : '已切換為靜音模式', state.audioEnabled ? '🔊' : '🔇');
+    });
+
+    // Manual Firework Launch Button
+    document.getElementById('launchFireworkBtn').addEventListener('click', () => {
+      spawnFireworkVisual();
+      audioEngine.playFireworkSingle(true);
+    });
+
+    // Main Scene Switcher
+    function switchScene(scene) {
+      const sceneSound = document.getElementById('sceneSound');
+      const sceneFortune = document.getElementById('sceneFortune');
+      const tabSound = document.getElementById('tabSoundBtn');
+      const tabFortune = document.getElementById('tabFortuneBtn');
+
+      if (scene === 'sound') {
+        sceneSound.classList.remove('hidden');
+        sceneFortune.classList.add('hidden');
+        tabSound.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md cursor-pointer';
+        tabFortune.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-amber-100/80 hover:text-white hover:bg-white/10 cursor-pointer';
+      } else {
+        sceneSound.classList.add('hidden');
+        sceneFortune.classList.remove('hidden');
+        tabFortune.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-md cursor-pointer';
+        tabSound.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 text-amber-100/80 hover:text-white hover:bg-white/10 cursor-pointer';
+      }
+    }
+
+    // Render Sound Collection Spots
+    function renderSoundSpots() {
+      const container = document.getElementById('soundSpotsContainer');
+      container.innerHTML = SOUND_ITEMS.map((item, idx) => {
+        const isCollected = state.collectedSounds.has(item.id);
+        const isPlaying = state.playingSounds.has(item.id);
+        return `
+          <div onclick="captureSound('${item.id}')"
+               class="group relative bg-slate-900/75 hover:bg-slate-900/90 backdrop-blur-md border ${isCollected ? 'border-amber-400/50' : 'border-white/15'} rounded-3xl p-4 sm:p-5 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-xl flex flex-col justify-between">
+            
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 mb-1.5">
+                  📍 ${item.spot}
+                </span>
+                <h3 class="font-serif-jp text-base sm:text-lg font-bold text-white group-hover:text-amber-200 transition-colors">
+                  ${item.name}
+                </h3>
+              </div>
+
+              <!-- Glowing Floating Sound Orb -->
+              <div class="sound-orb relative w-14 h-14 rounded-full flex items-center justify-center shrink-0"
+                   style="background: radial-gradient(circle at 30% 30%, #ffffff, ${item.color}); box-shadow: 0 0 22px ${item.glow}; animation-delay: ${idx * 0.4}s;">
+                <span class="text-2xl drop-shadow">${item.icon}</span>
+                ${isPlaying ? '<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-900 animate-ping"></span>' : ''}
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed my-3">
+              ${item.desc}
+            </p>
+
+            <div class="flex items-center justify-between pt-2.5 border-t border-white/10 text-xs">
+              <span class="font-bold ${isCollected ? 'text-amber-300' : 'text-cyan-300'}">
+                ${isCollected ? '✨ 已裝入音の小瓶' : '🫙 點擊採集此聲音'}
+              </span>
+              <span class="text-slate-400 group-hover:text-white transition">
+                ${isPlaying ? '♪ 聆聽中...' : '試聽並採集 →'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Capture Sound into Glass Bottle
+    function captureSound(id) {
+      const item = SOUND_ITEMS.find(s => s.id === id);
+      if (!item) return;
+
+      const firstTime = !state.collectedSounds.has(id);
+      state.collectedSounds.add(id);
+
+      // Automatically uncork & play this bottle so the user hears it immediately
+      state.playingSounds.add(id);
+      audioEngine.startSoundLoop(id);
+      if (firstTime) {
+        audioEngine.playSparkleChime();
+        showToast(`成功採集「${item.name}」並裝入玻璃小瓶！`, item.icon);
+      } else {
+        showToast(`打開了「${item.jpTag}」小瓶的軟木塞`, item.icon);
+      }
+
+      document.getElementById('collectionBadge').textContent = `${state.collectedSounds.size} / ${SOUND_ITEMS.length}`;
+
+      // Check 6/6 Completion Grand Finale!
+      if (state.collectedSounds.size === SOUND_ITEMS.length && !state.finaleTriggered) {
+        state.finaleTriggered = true;
+        setTimeout(() => {
+          showToast('🎆 集滿 6 個夏夜音の小瓶！特別施放黃金大輪花火！', '🎆');
+          for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+              spawnFireworkVisual(true);
+              audioEngine.playFireworkSingle(i % 2 === 0);
+            }, i * 450);
+          }
+        }, 700);
+      }
+
+      renderSoundSpots();
+      renderBottleShelf();
+    }
+
+    // Render Bottom Apothecary Bottle Shelf
+    function renderBottleShelf() {
+      const shelf = document.getElementById('bottleShelfGrid');
+      shelf.innerHTML = SOUND_ITEMS.map(item => {
+        const collected = state.collectedSounds.has(item.id);
+        const playing = state.playingSounds.has(item.id);
+
+        return `
+          <button onclick="toggleBottle('${item.id}')"
+                  class="relative rounded-2xl p-2 sm:p-2.5 border transition-all flex flex-col items-center text-center cursor-pointer
+                  ${collected
+                    ? (playing
+                        ? 'bg-amber-500/20 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)] -translate-y-1'
+                        : 'bg-slate-900/90 border-white/20 hover:border-amber-300/60')
+                    : 'bg-slate-950/50 border-dashed border-white/15 opacity-60 hover:opacity-85'}">
+            
+            <!-- Cork & Glass Bottle SVG -->
+            <div class="relative w-11 h-14 sm:w-12 sm:h-16 flex items-center justify-center">
+              <svg viewBox="0 0 60 80" class="w-full h-full overflow-visible">
+                <!-- Cork Stopper (Floats up when uncorked/playing!) -->
+                <g style="transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); transform: ${playing ? 'translate(8px, -9px) rotate(18deg)' : 'translate(0, 0)'};">
+                  <rect x="23" y="4" width="14" height="9" rx="2" fill="#c68b59" stroke="#7c4d25" stroke-width="1.2"/>
+                </g>
+                <!-- Glass Bottle Outline -->
+                <path d="M22,12 L38,12 L38,20 C46,24 50,32 50,44 L50,66 C50,72 45,75 30,75 C15,75 10,72 10,66 L10,44 C10,32 14,24 22,20 Z"
+                      fill="rgba(255,255,255,0.08)" stroke="${collected ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.25)'}" stroke-width="2"/>
+                
+                ${collected ? `
+                  <!-- Glowing Sound Essence Inside -->
+                  <path d="M13,44 C13,34 17,28 24,25 L36,25 C43,28 47,34 47,44 L47,65 C47,69 43,72 30,72 C17,72 13,69 13,65 Z"
+                        fill="${item.color}" fill-opacity="${playing ? '0.68' : '0.38'}" class="${playing ? 'bottle-active-glow' : ''}"/>
+                  <!-- Washi Paper Tag tied to Bottle Neck -->
+                  <rect x="33" y="26" width="16" height="22" rx="2" fill="#fbf7f0" stroke="#d4af37" stroke-width="1" transform="rotate(-8 33 26)"/>
+                ` : ''}
+              </svg>
+              <span class="absolute bottom-2 text-base sm:text-lg ${collected ? '' : 'grayscale opacity-40'}">
+                ${collected ? item.icon : '❓'}
+              </span>
+            </div>
+
+            <!-- Label -->
+            <span class="font-serif-jp text-[11px] sm:text-xs font-bold mt-1 truncate w-full ${collected ? 'text-amber-100' : 'text-slate-500'}">
+              ${collected ? item.jpTag : '未採集'}
+            </span>
+            <span class="text-[10px] ${playing ? 'text-emerald-300 font-bold' : 'text-slate-400'}">
+              ${collected ? (playing ? '● 播放中' : '點擊開蓋') : '空玻璃瓶'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Toggle Uncork / Cork Bottle
+    function toggleBottle(id) {
+      const item = SOUND_ITEMS.find(s => s.id === id);
+      if (!state.collectedSounds.has(id)) {
+        showToast(`這還是個空瓶子，請先在上方祭典場景點擊採集「${item.name}」喔！`, '🫙');
+        return;
+      }
+
+      if (state.playingSounds.has(id)) {
+        state.playingSounds.delete(id);
+        audioEngine.stopSoundLoop(id);
+      } else {
+        state.playingSounds.add(id);
+        audioEngine.startSoundLoop(id);
+      }
+      renderSoundSpots();
+      renderBottleShelf();
+    }
+
+    function stopAllBottles() {
+      state.playingSounds.clear();
+      audioEngine.stopAll();
+      renderSoundSpots();
+      renderBottleShelf();
+      showToast('已蓋上所有音の小瓶的軟木塞', '🫙');
+    }
+
+    /**
+     * ============================================================================
+     * 5. SHRINE & YATAI FORTUNE EXPERIENCES (占卜系列)
+     * ============================================================================
+     */
+    function switchFortuneTab(sub) {
+      ['omikuji', 'mizu', 'yoyo'].forEach(key => {
+        const panel = document.getElementById('fortune' + key.charAt(0).toUpperCase() + key.slice(1));
+        const btn = document.getElementById('subTab' + key.charAt(0).toUpperCase() + key.slice(1));
+        if (key === sub) {
+          panel.classList.remove('hidden');
+          btn.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-rose-600 text-white border border-rose-300/50 shadow-lg transition cursor-pointer';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-900/75 text-amber-100 border border-amber-300/25 hover:bg-slate-800 transition cursor-pointer';
+        }
+      });
+      if (sub === 'yoyo') renderYoyoPool();
+    }
+
+    // 5A. Shake Omikuji Box
+    let isShaking = false;
+    function shakeOmikujiBox() {
+      if (isShaking) return;
+      isShaking = true;
+
+      const box = document.getElementById('omikujiBoxWrapper');
+      const stick = document.getElementById('omikujiStick');
+      stick.classList.add('opacity-0', 'translate-y-6');
+      box.classList.remove('shaking-box');
+      void box.offsetWidth; // trigger reflow
+      box.classList.add('shaking-box');
+
+      audioEngine.playWoodRattle();
+
+      setTimeout(() => {
+        const picked = OMIKUJI_DATA[Math.floor(Math.random() * OMIKUJI_DATA.length)];
+        const jpNums = ['一', '三', '七', '九', '十二', '十五', '十九', '廿四'];
+        document.getElementById('stickNumberText').textContent = jpNums[Math.floor(Math.random() * jpNums.length)];
+        stick.classList.remove('opacity-0', 'translate-y-6');
+
+        document.getElementById('omikujiNumberLabel').textContent = picked.num;
+        document.getElementById('omikujiRank').textContent = picked.rank;
+        document.getElementById('omikujiPoemJp').textContent = picked.jp;
+        document.getElementById('omikujiPoemDesc').textContent = picked.desc;
+        document.getElementById('omikujiFood').textContent = picked.food;
+        document.getElementById('omikujiColor').textContent = picked.color;
+
+        const tieBtn = document.getElementById('tieFortuneBtn');
+        tieBtn.disabled = false;
+        tieBtn.textContent = '🎀 將籤詩繫在神社結籤架（化吉祈願）';
+        tieBtn.classList.remove('opacity-50');
+
+        audioEngine.playSparkleChime();
+        if (picked.rank === '大吉') spawnFireworkVisual(true);
+        isShaking = false;
+      }, 780);
+    }
+
+    function tieFortuneToRack() {
+      const tieBtn = document.getElementById('tieFortuneBtn');
+      if (tieBtn.disabled) return;
+      tieBtn.disabled = true;
+      tieBtn.textContent = '✨ 已繫上神社結籤架，祈願達成！';
+      tieBtn.classList.add('opacity-50');
+      state.tiedCount++;
+      document.getElementById('tiedRackCount').textContent = `${state.tiedCount} 枚祈願籤`;
+      audioEngine.playSparkleChime();
+      showToast('已將籤詩輕輕繫在神社的結籤架上，神明會守護你的願望！', '⛩️');
+    }
+
+    // 5B. Mizu-Omikuji (Water Fortune)
+    function dipMizuPaper() {
+      if (state.mizuWet) return;
+      state.mizuWet = true;
+
+      audioEngine.playWaterSplash();
+      const ripples = document.getElementById('waterRipples');
+      const slip = document.getElementById('mizuPaperSlip');
+      const blank = document.getElementById('mizuBlankPrompt');
+      const revealed = document.getElementById('mizuRevealedContent');
+
+      const f = MIZU_FORTUNES[Math.floor(Math.random() * MIZU_FORTUNES.length)];
+      document.getElementById('mizuIcon').textContent = f.icon;
+      document.getElementById('mizuRank').textContent = f.rank;
+      document.getElementById('mizuMessage').textContent = f.msg;
+
+      ripples.classList.remove('opacity-0');
+      slip.style.backgroundColor = '#e0f2fe';
+      slip.style.borderColor = '#38bdf8';
+
+      setTimeout(() => {
+        blank.classList.add('hidden');
+        revealed.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          revealed.classList.remove('opacity-0');
+        });
+        audioEngine.playSparkleChime();
+      }, 650);
+    }
+
+    function resetMizuPaper() {
+      state.mizuWet = false;
+      const ripples = document.getElementById('waterRipples');
+      const slip = document.getElementById('mizuPaperSlip');
+      const blank = document.getElementById('mizuBlankPrompt');
+      const revealed = document.getElementById('mizuRevealedContent');
+
+      ripples.classList.add('opacity-0');
+      slip.style.backgroundColor = '';
+      slip.style.borderColor = '';
+      revealed.classList.add('opacity-0', 'hidden');
+      blank.classList.remove('hidden');
+    }
+
+    // 5C. Yo-Yo Tsuri (Water Balloon Fishing)
+    let caughtBalloons = new Set();
+    function renderYoyoPool() {
+      const pool = document.getElementById('yoyoPool');
+      pool.innerHTML = YOYO_BALLOONS.map((b, idx) => {
+        const isCaught = caughtBalloons.has(b.id);
+        return `
+          <button onclick="catchYoyo(${b.id})"
+                  style="left: ${b.x}%; top: ${b.y}%; animation-delay: ${idx * 0.5}s;"
+                  class="sound-orb absolute -translate-x-1/2 -translate-y-1/2 w-14 h-16 sm:w-16 sm:h-18 flex flex-col items-center justify-center cursor-pointer transition-all ${isCaught ? 'scale-0 opacity-0 pointer-events-none' : ''}">
+            <!-- Rubber Loop -->
+            <div class="w-4 h-3 rounded-full border-2 border-white/80 -mb-1"></div>
+            <!-- Water Balloon Body -->
+            <div class="w-12 h-13 sm:w-14 sm:h-15 rounded-full shadow-lg relative overflow-hidden border border-white/40 flex items-center justify-center"
+                 style="background: radial-gradient(circle at 30% 28%, #ffffff 4%, ${b.color} 55%);">
+              <!-- Decorative Japanese Wave Stripe -->
+              <div class="w-full h-2 opacity-75 rotate-12" style="background: ${b.stripe};"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function catchYoyo(id) {
+      if (state.hookStrength <= 0) {
+        showToast('紙鉤已經濕透斷掉囉！請點擊「換新紙鉤」繼續釣水球～', '🪝');
+        return;
+      }
+
+      const balloon = YOYO_BALLOONS.find(b => b.id === id);
+      if (!balloon) return;
+
+      audioEngine.playWaterSplash();
+      // Paper hook weakens each try
+      const wear = 28 + Math.floor(Math.random() * 20);
+      state.hookStrength = Math.max(0, state.hookStrength - wear);
+      document.getElementById('hookStrengthBar').style.width = `${state.hookStrength}%`;
+
+      if (state.hookStrength === 0) {
+        document.getElementById('yoyoResultBox').innerHTML = `
+          <span class="font-bold text-rose-700">💦 哎呀，紙鉤泡水斷掉了！</span>
+          <span class="text-stone-700">差一點就釣起「${balloon.label}」了，換一根新紙鉤再試一次吧！</span>
+        `;
+        return;
+      }
+
+      caughtBalloons.add(id);
+      renderYoyoPool();
+      audioEngine.playSparkleChime();
+      document.getElementById('yoyoResultBox').innerHTML = `
+        <span class="font-bold text-pink-700">🎈 釣起了【${balloon.label}】：</span>
+        <span class="text-stone-800">${balloon.luck}</span>
+      `;
+    }
+
+    function resetYoyoGame() {
+      state.hookStrength = 100;
+      caughtBalloons.clear();
+      document.getElementById('hookStrengthBar').style.width = '100%';
+      document.getElementById('yoyoResultBox').innerHTML = `
+        <span class="font-bold text-pink-700">🪝 已換上全新乾燥紙鉤：</span>
+        <span class="text-stone-700">水池裡補滿了彩色水球，快來挑一顆吧！</span>
+      `;
+      renderYoyoPool();
+    }
+
+    /**
+     * ============================================================================
+     * 6. INTERACTIVE FIREWORKS & FIREFLIES CANVAS ENGINE
+     * ============================================================================
+     */
+    const canvas = document.getElementById('nightSkyCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0, height = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Twinkling Stars
+    const stars = Array.from({ length: 95 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.72,
+      r: Math.random() * 1.6 + 0.4,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    // Drifting Fireflies
+    const fireflies = Array.from({ length: 24 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: window.innerHeight * (0.55 + Math.random() * 0.4),
+      vx: (Math.random() - 0.5) * 0.6,
+      vy: (Math.random() - 0.5) * 0.4,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    // Firework Particles
+    const fireworks = [];
+    const FIREWORK_PALETTES = [
+      ['#ffb703', '#fb8500', '#fff3b0'], // Gold Chrysanthemum
+      ['#ff4d6d', '#ff8fa3', '#fff0f3'], // Sakura Rose
+      ['#38bdf8', '#818cf8', '#e0f2fe'], // Indigo Starlight
+      ['#34d399', '#a7f3d0', '#fef08a']  // Emerald & Gold
+    ];
+
+    function spawnFireworkVisual(isGrand = false, customX = null, customY = null) {
+      const cx = customX ?? (width * (0.18 + Math.random() * 0.64));
+      const cy = customY ?? (height * (0.14 + Math.random() * 0.32));
+      const palette = isGrand
+        ? ['#ffd166', '#ffb703', '#ffffff']
+        : FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+      const count = isGrand ? 95 : 58;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
+        const speed = (isGrand ? 3.2 : 2.1) + Math.random() * (isGrand ? 3.4 : 2.5);
+        fireworks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.01,
+          color: palette[i % palette.length],
+          size: isGrand ? 2.6 : 2.0
+        });
+      }
+    }
+
+    // Click anywhere on sky background to launch a firework at cursor
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button') || e.target.closest('.washi-card') || e.target.closest('#waterBasin') || e.target.closest('#omikujiBoxWrapper')) {
+        return;
+      }
+      if (e.clientY < window.innerHeight * 0.65) {
+        spawnFireworkVisual(false, e.clientX, e.clientY);
+        audioEngine.playFireworkSingle(false);
+      }
+    });
+
+    function animateSky(time) {
+      // Deep Indigo Summer Night Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      skyGrad.addColorStop(0, '#060a18');
+      skyGrad.addColorStop(0.55, '#0f1b3d');
+      skyGrad.addColorStop(1, '#1a274c');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw Twinkling Stars
+      stars.forEach(s => {
+        const alpha = 0.35 + 0.55 * Math.sin(time * 0.002 + s.phase);
+        ctx.fillStyle = `rgba(255, 250, 230, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw & Update Fireflies
+      fireflies.forEach(f => {
+        f.x += f.vx + Math.sin(time * 0.001 + f.phase) * 0.25;
+        f.y += f.vy + Math.cos(time * 0.0012 + f.phase) * 0.2;
+        if (f.x < 0) f.x = width;
+        if (f.x > width) f.x = 0;
+
+        const glow = 0.35 + 0.65 * Math.sin(time * 0.004 + f.phase);
+        ctx.save();
+        ctx.fillStyle = `rgba(190, 242, 100, ${glow})`;
+        ctx.shadowColor = '#bef264';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Draw & Update Fireworks
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const p = fireworks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045; // gravity droop
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fireworks.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animateSky);
+    }
+
+    // Initialize App on Load
+    window.onload = function () {
+      renderSoundSpots();
+      renderBottleShelf();
+      renderYoyoPool();
+      requestAnimationFrame(animateSky);
+    };
+  </script>
+</body>
+</html>

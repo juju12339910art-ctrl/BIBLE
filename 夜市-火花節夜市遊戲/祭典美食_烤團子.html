@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>團扇扇風控火（うちわ扇ぎ）｜日本花火節夜市</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b132b;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      touch-action: none;
+    }
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #090d24 0%, #151e42 42%, #291d36 72%, #3a2328 100%);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .festival-card {
+      background: rgba(255, 249, 240, 0.95);
+      border: 4px solid #d94e34;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 3px #f6d399;
+      border-radius: 28px;
+    }
+    .btn-festival {
+      background: linear-gradient(180deg, #ff6b4a 0%, #d9381e 100%);
+      border: 3px solid #fff3d6;
+      box-shadow: 0 5px 0 #8f1d0c, 0 8px 16px rgba(0,0,0,0.3);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-festival:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #8f1d0c, 0 3px 8px rgba(0,0,0,0.3);
+    }
+    .btn-sub {
+      background: linear-gradient(180deg, #ffd166 0%, #f4a261 100%);
+      border: 3px solid #fff8eb;
+      box-shadow: 0 4px 0 #b5651d, 0 6px 12px rgba(0,0,0,0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-sub:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #b5651d;
+    }
+    .fan-option {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .fan-option.selected {
+      transform: scale(1.08);
+      border-color: #e63946;
+      background-color: #fff0d9;
+      box-shadow: 0 6px 16px rgba(230, 57, 70, 0.35);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    .hud-pill {
+      background: rgba(24, 18, 36, 0.78);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 214, 145, 0.55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <!-- 主遊戲畫布 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 頂部狀態列 (遊戲進行中顯示) -->
+    <div id="hud-top" class="hidden absolute top-0 left-0 right-0 z-20 p-2 sm:p-4 pointer-events-none flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2 max-w-4xl mx-auto w-full">
+        <!-- 左側：分數與連擊 -->
+        <div class="hud-pill rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-3 text-amber-50">
+          <div>
+            <div class="text-[10px] sm:text-xs text-amber-300 font-bold tracking-wider">祭典得分</div>
+            <div id="hud-score" class="text-lg sm:text-2xl font-black text-amber-100 leading-none">0</div>
+          </div>
+          <div id="combo-badge" class="hidden bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs sm:text-sm font-black px-2.5 py-1 rounded-full shadow">
+            <span id="hud-combo">0</span> 連擊!
+          </div>
+        </div>
+
+        <!-- 中央：剩餘時間 -->
+        <div class="hud-pill rounded-2xl px-4 py-1.5 sm:px-5 sm:py-2 text-center">
+          <div class="text-[10px] sm:text-xs text-rose-300 font-bold">剩餘時間</div>
+          <div id="hud-time" class="text-xl sm:text-3xl font-black text-white leading-none tabular-nums">60</div>
+        </div>
+
+        <!-- 右側：音效切換與暫停/重來 -->
+        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+          <button id="btn-sound" title="切換音效" class="hud-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-amber-200 hover:bg-amber-900/50 active:scale-95 transition">
+            <span id="sound-icon" class="text-lg">🔊</span>
+          </button>
+          <button id="btn-quick-restart" title="重新開始" class="hud-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-amber-200 hover:bg-amber-900/50 active:scale-95 transition">
+            <span class="text-lg">🔄</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 體感溫度條 (祭典暑氣) -->
+      <div class="max-w-md mx-auto w-full hud-pill rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1">
+          <span id="heat-label" class="text-sky-200 flex items-center gap-1">
+            <span>🎐</span> <span>體感暑氣（上方扇風納涼）</span>
+          </span>
+          <span id="heat-status" class="text-emerald-300 font-black">涼爽舒適</span>
+        </div>
+        <div class="w-full h-3 sm:h-3.5 bg-slate-900/90 rounded-full overflow-hidden p-0.5 border border-amber-200/30 relative">
+          <div id="heat-bar" class="h-full rounded-full transition-all duration-100 bg-gradient-to-r from-sky-400 via-amber-400 to-rose-600" style="width: 25%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 快捷扇風模式切換按鈕 (行動裝置與滑鼠輔助) -->
+    <div id="hud-bottom-controls" class="hidden absolute bottom-3 left-0 right-0 z-20 pointer-events-none px-3">
+      <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+        <div class="hud-pill rounded-full px-3 py-1 text-[11px] sm:text-xs text-amber-100/90 font-bold">
+          💡 點擊或左右揮動團扇：<span class="text-sky-300">上方納涼</span> ／ <span class="text-orange-300">下方煽火</span>
+        </div>
+        <div class="pointer-events-auto flex items-center gap-1.5">
+          <button id="btn-fan-cool" class="bg-sky-600/90 hover:bg-sky-500 text-white text-xs sm:text-sm font-black px-3 py-2 rounded-full border-2 border-sky-200 shadow-lg active:scale-95 transition">
+            🎐 扇涼風
+          </button>
+          <button id="btn-fan-fire" class="bg-orange-600/90 hover:bg-orange-500 text-white text-xs sm:text-sm font-black px-3 py-2 rounded-full border-2 border-amber-200 shadow-lg active:scale-95 transition">
+            🔥 煽炭火
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 開始畫面 Modal -->
+    <div id="start-screen" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+      <div class="festival-card max-w-lg w-full p-5 sm:p-7 text-center relative overflow-hidden">
+        <!-- 裝飾燈籠角標 -->
+        <div class="flex justify-center items-center gap-2 mb-1">
+          <span class="inline-block px-3 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-black border border-rose-300">
+            🎆 夏季花火大會特別攤位
+          </span>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-black text-rose-700 tracking-tight mb-1 drop-shadow-sm">
+          團扇扇風控火
+        </h1>
+        <p class="text-sm sm:text-base font-bold text-amber-800 mb-4">
+          〜 うちわ扇ぎ・醬油團子與仙貝炭火燒 〜
+        </p>
+
+        <!-- 玩法說明卡片 -->
+        <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-3.5 sm:p-4 text-left space-y-2.5 mb-4 text-xs sm:text-sm text-stone-700">
+          <div class="flex items-start gap-2.5">
+            <span class="text-xl leading-none mt-0.5">🔥</span>
+            <div>
+              <span class="font-black text-orange-700">下方烤爐區揮扇（煽旺炭火）：</span>
+              維持炭火在<span class="font-bold text-amber-700 underline decoration-amber-400">黃金適中區間</span>，才能把醬油團子與仙貝烤得香脆美味！火太旺會烤焦喔！
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="text-xl leading-none mt-0.5">🎐</span>
+            <div>
+              <span class="font-black text-sky-700">上方納涼區揮扇（吹散暑氣）：</span>
+              夏夜烤爐旁好熱！記得對著上方揮動團扇降溫，若<span class="font-bold text-rose-600">暑氣飆滿中暑</span>會頭暈眼花、動作變慢！
+            </div>
+          </div>
+        </div>
+
+        <!-- 選擇團扇花色 -->
+        <div class="mb-5">
+          <div class="text-xs sm:text-sm font-black text-stone-700 mb-2">✨ 挑選你的專屬和風團扇 ✨</div>
+          <div class="grid grid-cols-3 gap-2.5" id="fan-selector">
+            <button type="button" data-fan="goldfish" class="fan-option selected cursor-pointer rounded-2xl border-2 border-amber-300 bg-white p-2.5 flex flex-col items-center gap-1">
+              <div class="w-12 h-12 flex items-center justify-center">
+                <!-- 金魚團扇預覽 SVG -->
+                <svg viewBox="0 0 64 64" class="w-11 h-11">
+                  <path d="M32 6 C14 6 8 20 10 34 C12 44 22 48 32 48 C42 48 52 44 54 34 C56 20 50 6 32 6 Z" fill="#e0f7fa" stroke="#d94e34" stroke-width="2.5"/>
+                  <circle cx="26" cy="24" r="5" fill="#ff595e"/>
+                  <path d="M21 24 L15 20 L17 24 L15 28 Z" fill="#ff595e"/>
+                  <circle cx="39" cy="31" r="4" fill="#ff924c"/>
+                  <path d="M43 31 L48 28 L46 31 L48 34 Z" fill="#ff924c"/>
+                  <path d="M16 16 Q32 12 48 16" fill="none" stroke="#4dd0e1" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <rect x="30" y="47" width="4" height="13" rx="2" fill="#8d5524"/>
+                </svg>
+              </div>
+              <span class="text-xs font-black text-stone-800">琉璃金魚</span>
+            </button>
+
+            <button type="button" data-fan="hanabi" class="fan-option cursor-pointer rounded-2xl border-2 border-amber-300 bg-white p-2.5 flex flex-col items-center gap-1">
+              <div class="w-12 h-12 flex items-center justify-center">
+                <!-- 花火團扇預覽 SVG -->
+                <svg viewBox="0 0 64 64" class="w-11 h-11">
+                  <path d="M32 6 C14 6 8 20 10 34 C12 44 22 48 32 48 C42 48 52 44 54 34 C56 20 50 6 32 6 Z" fill="#1d2d50" stroke="#f4a261" stroke-width="2.5"/>
+                  <g stroke="#ffd166" stroke-width="2" stroke-linecap="round">
+                    <line x1="32" y1="26" x2="32" y2="15"/>
+                    <line x1="32" y1="26" x2="41" y2="19"/>
+                    <line x1="32" y1="26" x2="42" y2="29"/>
+                    <line x1="32" y1="26" x2="36" y2="36"/>
+                    <line x1="32" y1="26" x2="23" y2="34"/>
+                    <line x1="32" y1="26" x2="22" y2="23"/>
+                  </g>
+                  <circle cx="32" cy="26" r="2.5" fill="#ff6b6b"/>
+                  <rect x="30" y="47" width="4" height="13" rx="2" fill="#8d5524"/>
+                </svg>
+              </div>
+              <span class="text-xs font-black text-stone-800">夜空花火</span>
+            </button>
+
+            <button type="button" data-fan="neko" class="fan-option cursor-pointer rounded-2xl border-2 border-amber-300 bg-white p-2.5 flex flex-col items-center gap-1">
+              <div class="w-12 h-12 flex items-center justify-center">
+                <!-- 貓爪團扇預覽 SVG -->
+                <svg viewBox="0 0 64 64" class="w-11 h-11">
+                  <path d="M32 6 C14 6 8 20 10 34 C12 44 22 48 32 48 C42 48 52 44 54 34 C56 20 50 6 32 6 Z" fill="#fff0f3" stroke="#ff758f" stroke-width="2.5"/>
+                  <ellipse cx="32" cy="31" rx="7" ry="5.5" fill="#ff8fa3"/>
+                  <circle cx="23" cy="22" r="3" fill="#ff8fa3"/>
+                  <circle cx="29" cy="18" r="3" fill="#ff8fa3"/>
+                  <circle cx="35" cy="18" r="3" fill="#ff8fa3"/>
+                  <circle cx="41" cy="22" r="3" fill="#ff8fa3"/>
+                  <rect x="30" y="47" width="4" height="13" rx="2" fill="#8d5524"/>
+                </svg>
+              </div>
+              <span class="text-xs font-black text-stone-800">招福貓爪</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 開始按鈕 -->
+        <button id="btn-start" class="btn-festival w-full py-3.5 sm:py-4 rounded-2xl text-white font-black text-lg sm:text-xl tracking-wider cursor-pointer">
+          🏮 開始祭典擺攤！
+        </button>
+      </div>
+    </div>
+
+    <!-- 結算畫面 Modal -->
+    <div id="gameover-screen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+      <div class="festival-card max-w-md w-full p-6 sm:p-7 text-center">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black border border-amber-300 mb-2">
+          🎆 花火大會圓滿落幕
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-rose-700 mb-1">今日攤位成績單</h2>
+
+        <!-- 獲得稱號 -->
+        <div class="my-3 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-100 via-orange-100 to-amber-100 border-2 border-amber-300">
+          <div class="text-xs font-bold text-amber-700">獲得祭典稱號</div>
+          <div id="result-title" class="text-xl sm:text-2xl font-black text-rose-600 mt-0.5">🔥 傳說炭火職人</div>
+        </div>
+
+        <!-- 數據統計卡片群 (非表格) -->
+        <div class="grid grid-cols-2 gap-2.5 my-4 text-left">
+          <div class="bg-white/90 border-2 border-amber-200 rounded-2xl p-3">
+            <div class="text-xs font-bold text-stone-500">最終祭典得分</div>
+            <div id="result-score" class="text-2xl font-black text-orange-600">0</div>
+          </div>
+          <div class="bg-white/90 border-2 border-amber-200 rounded-2xl p-3">
+            <div class="text-xs font-bold text-stone-500">最高美味連擊</div>
+            <div id="result-max-combo" class="text-2xl font-black text-rose-600">0</div>
+          </div>
+          <div class="bg-white/90 border-2 border-amber-200 rounded-2xl p-3">
+            <div class="text-xs font-bold text-stone-500">完美烤製份數</div>
+            <div id="result-perfect" class="text-xl font-black text-amber-700">0 份</div>
+          </div>
+          <div class="bg-white/90 border-2 border-amber-200 rounded-2xl p-3">
+            <div class="text-xs font-bold text-stone-500">中暑頭暈次數</div>
+            <div id="result-dizzy" class="text-xl font-black text-sky-700">0 次</div>
+          </div>
+        </div>
+
+        <p id="result-comment" class="text-xs sm:text-sm font-bold text-stone-600 mb-5 leading-relaxed">
+          炭火控制得恰到好處，連路過的浴衣少女都忍不住買了兩串團子！
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="btn-restart" class="btn-festival flex-1 py-3.5 rounded-2xl text-white font-black text-base sm:text-lg cursor-pointer">
+            🔥 再挑戰一次
+          </button>
+          <button id="btn-change-fan" class="btn-sub py-3 px-4 rounded-2xl text-amber-950 font-black text-sm sm:text-base cursor-pointer">
+            🎐 換把團扇
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 團扇扇風控火（うちわ扇ぎ）
+     * 單一 HTML 完整遊戲程式
+     * 包含：Web Audio API 合成音效、響應式 Canvas 繪圖、煙火粒子系統、雙區揮扇物理判定
+     */
+
+    // ==========================================
+    // 1. Web Audio API 療癒音效合成器
+    // ==========================================
+    class FestivalAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.lastSizzleTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      // 團扇揮動「呼呼」風聲
+      playFanWhoosh(isCoolZone = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const duration = 0.22;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(isCoolZone ? 520 : 340, now);
+        filter.frequency.exponentialRampToValueAtTime(isCoolZone ? 880 : 180, now + duration);
+        filter.Q.value = 2.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        noise.start(now);
+        noise.stop(now + duration);
+      }
+
+      // 炭火劈啪爆裂聲
+      playCharcoalCrackle() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140 + Math.random() * 120, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.06);
+
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      // 刷甜醬油的「滋滋」聲
+      playSauceSizzle() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastSizzleTime < 0.25) return;
+        this.lastSizzleTime = now;
+
+        const duration = 0.35;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 2400;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // 烤好完成「叮咚！」清脆和風鈴聲
+      playSuccessChime(combo = 1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const pitchBoost = Math.min(combo * 18, 220);
+        const freqs = [587.33 + pitchBoost, 880 + pitchBoost]; // D5 -> A5
+
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.09);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.linearRampToValueAtTime(0.22, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.42);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.45);
+        });
+      }
+
+      // 烤焦或中暑提示音
+      playBurnOrDizzy() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.32);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+
+      // 煙火綻放低沉澎湃聲
+      playFireworkBoom() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const duration = 0.55;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(260, now);
+        filter.frequency.exponentialRampToValueAtTime(65, now + duration);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+    }
+
+    // ==========================================
+    // 2. 遊戲主狀態與設定
+    // ==========================================
+    const audio = new FestivalAudio();
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const GAME_DURATION = 60;
+
+    const state = {
+      phase: 'start', // 'start' | 'playing' | 'gameover'
+      fanStyle: 'goldfish', // 'goldfish' | 'hanabi' | 'neko'
+      timeLeft: GAME_DURATION,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      perfectCount: 0,
+      burnCount: 0,
+      dizzyCount: 0,
+
+      // 炭火溫度 (0 ~ 100)
+      // 黃金區間: 45 ~ 75
+      fireTemp: 55,
+      fireGoldenMin: 45,
+      fireGoldenMax: 75,
+
+      // 體感暑氣 (0 ~ 100)
+      bodyHeat: 25,
+      isDizzy: false,
+      dizzyTimer: 0,
+
+      // 烤網上正在烤的食材 (2個位置，可同時烤團子與仙貝！)
+      slots: [],
+
+      // 已裝盤展示的小碟子動畫
+      servedPlates: [],
+
+      // 團扇位置與揮動物理
+      pointer: {
+        x: 0,
+        y: 0,
+        lastX: 0,
+        lastY: 0,
+        isDown: false,
+        angle: -0.25,
+        targetAngle: -0.25,
+        swingCooldown: 0,
+        activeZone: 'fire' // 'cool' | 'fire'
+      },
+
+      // 視覺粒子與漂浮文字
+      fireworks: [],
+      embers: [],
+      windGusts: [],
+      floatingTexts: [],
+      smokeParticles: [],
+
+      lastFrameTime: 0,
+      fireworkTimer: 0
+    };
+
+    // 食材種類定義
+    const FOOD_TYPES = {
+      dango: {
+        id: 'dango',
+        name: '醬油團子',
+        cookSpeed: 19, // 每秒增加熟度
+        baseScore: 120
+      },
+      senbei: {
+        id: 'senbei',
+        name: '炭烤仙貝',
+        cookSpeed: 22,
+        baseScore: 100
+      }
+    };
+
+    // 初始化烤網上的食材槽位
+    function createFoodItem(slotIndex, forceType = null) {
+      const typeKey = forceType || (Math.random() < 0.55 ? 'dango' : 'senbei');
+      return {
+        slotIndex,
+        type: typeKey,
+        name: FOOD_TYPES[typeKey].name,
+        cookProgress: 0, // 0 ~ 100 (75~95 為黃金美味熟度, >=100 烤焦)
+        burnTimer: 0,
+        flipAnim: 0,
+        glazeAnim: 0, // 刷醬油閃亮動畫
+        state: 'cooking' // 'cooking' | 'glazing' | 'burned'
+      };
+    }
+
+    function resetGame() {
+      state.phase = 'playing';
+      state.timeLeft = GAME_DURATION;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.perfectCount = 0;
+      state.burnCount = 0;
+      state.dizzyCount = 0;
+
+      state.fireTemp = 56;
+      state.bodyHeat = 22;
+      state.isDizzy = false;
+      state.dizzyTimer = 0;
+
+      state.slots = [
+        createFoodItem(0, 'dango'),
+        createFoodItem(1, 'senbei')
+      ];
+      state.servedPlates = [];
+      state.embers = [];
+      state.windGusts = [];
+      state.floatingTexts = [];
+      state.smokeParticles = [];
+
+      updateHUD();
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('gameover-screen').classList.add('hidden');
+      document.getElementById('hud-top').classList.remove('hidden');
+      document.getElementById('hud-bottom-controls').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 3. 畫布尺寸自適應與座標計算
+    // ==========================================
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (state.pointer.x === 0 && state.pointer.y === 0) {
+        state.pointer.x = width * 0.72;
+        state.pointer.y = height * 0.65;
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // 取得關鍵版面區域座標 (響應式適配手機與桌面)
+    function getLayoutMetrics() {
+      const isMobile = width < 640;
+      const horizonY = height * 0.46; // 上方納涼夜空區 與 下方攤位烤爐區的分界
+      const counterTopY = height * 0.56;
+      const grillCenterX = width * 0.5;
+      const grillCenterY = isMobile ? height * 0.71 : height * 0.72;
+      const grillWidth = Math.min(width * 0.76, 360);
+      const grillHeight = isMobile ? 115 : 135;
+
+      return {
+        isMobile,
+        horizonY,
+        counterTopY,
+        grillCenterX,
+        grillCenterY,
+        grillWidth,
+        grillHeight
+      };
+    }
+
+    // ==========================================
+    // 4. 揮扇互動邏輯 (支援滑鼠移動揮扇、點擊與觸控)
+    // ==========================================
+    function triggerFanSwing(x, y, forceZone = null) {
+      if (state.phase !== 'playing') return;
+
+      const layout = getLayoutMetrics();
+      const zone = forceZone || (y < layout.horizonY ? 'cool' : 'fire');
+      state.pointer.activeZone = zone;
+
+      // 團扇揮動動畫角度
+      state.pointer.targetAngle = state.pointer.angle > 0 ? -0.65 : 0.55;
+
+      // 若處於中暑狀態，扇風效率減半
+      const efficiency = state.isDizzy ? 0.45 : 1.0;
+
+      if (zone === 'cool') {
+        // 納涼降溫！
+        audio.playFanWhoosh(true);
+        const coolAmount = 11.5 * efficiency;
+        state.bodyHeat = Math.max(0, state.bodyHeat - coolAmount);
+
+        spawnWindGust(x, y, 'cool');
+        if (Math.random() < 0.45) {
+          addFloatingText(x, y - 18, state.isDizzy ? '頭暈無力...' : '涼風徐徐 -暑氣', '#7dd3fc');
+        }
+      } else {
+        // 煽旺炭火！
+        audio.playFanWhoosh(false);
+        const heatBoost = 11.0 * efficiency;
+        state.fireTemp = Math.min(100, state.fireTemp + heatBoost);
+
+        // 煽火時也會稍微感受到一點熱氣
+        state.bodyHeat = Math.min(100, state.bodyHeat + 1.4);
+
+        spawnWindGust(layout.grillCenterX + (Math.random() - 0.5) * 80, layout.grillCenterY - 20, 'fire');
+        spawnEmbers(layout.grillCenterX, layout.grillCenterY, Math.floor(8 * efficiency));
+
+        if (Math.random() < 0.4) {
+          audio.playCharcoalCrackle();
+        }
+      }
+    }
+
+    function spawnWindGust(x, y, type) {
+      for (let i = 0; i < 3; i++) {
+        state.windGusts.push({
+          x: x + (Math.random() - 0.5) * 50,
+          y: y + (Math.random() - 0.5) * 30,
+          vx: type === 'fire' ? (Math.random() - 0.5) * 40 : (Math.random() - 0.5) * 90,
+          vy: type === 'fire' ? -45 - Math.random() * 40 : -20 - Math.random() * 30,
+          life: 1.0,
+          type
+        });
+      }
+    }
+
+    function spawnEmbers(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        state.embers.push({
+          x: x + (Math.random() - 0.5) * 140,
+          y: y + (Math.random() - 0.5) * 25,
+          vx: (Math.random() - 0.5) * 95,
+          vy: -70 - Math.random() * 110,
+          size: 2 + Math.random() * 3.2,
+          life: 1.0,
+          color: Math.random() < 0.5 ? '#ffbe0b' : '#fb5607'
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = '#fff') {
+      state.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 1.0,
+        vy: -42
+      });
+    }
+
+    // 指標事件監聽
+    function handlePointerDown(clientX, clientY) {
+      state.pointer.isDown = true;
+      state.pointer.x = clientX;
+      state.pointer.y = clientY;
+      state.pointer.lastX = clientX;
+      state.pointer.lastY = clientY;
+
+      if (state.phase === 'playing') {
+        audio.init();
+        triggerFanSwing(clientX, clientY);
+        state.pointer.swingCooldown = 0.14;
+      }
+    }
+
+    function handlePointerMove(clientX, clientY) {
+      const dx = clientX - state.pointer.lastX;
+      const dy = clientY - state.pointer.lastY;
+      const dist = Math.hypot(dx, dy);
+
+      state.pointer.x = clientX;
+      state.pointer.y = clientY;
+
+      if (state.phase === 'playing' && state.pointer.swingCooldown <= 0) {
+        // 滑鼠快速移動或手指滑動超過一定距離即自動觸發揮扇
+        const threshold = state.pointer.isDown ? 28 : 42;
+        if (dist > threshold) {
+          triggerFanSwing(clientX, clientY);
+          state.pointer.swingCooldown = 0.15;
+          state.pointer.lastX = clientX;
+          state.pointer.lastY = clientY;
+        }
+      }
+    }
+
+    function handlePointerUp() {
+      state.pointer.isDown = false;
+    }
+
+    canvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        const t = e.touches[0];
+        handlePointerDown(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        const t = e.touches[0];
+        handlePointerMove(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', handlePointerUp);
+
+    // 底部快捷扇風按鈕
+    document.getElementById('btn-fan-cool').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const layout = getLayoutMetrics();
+      state.pointer.x = width * 0.5;
+      state.pointer.y = layout.horizonY * 0.55;
+      triggerFanSwing(state.pointer.x, state.pointer.y, 'cool');
+    });
+
+    document.getElementById('btn-fan-fire').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const layout = getLayoutMetrics();
+      state.pointer.x = layout.grillCenterX + 70;
+      state.pointer.y = layout.grillCenterY - 25;
+      triggerFanSwing(state.pointer.x, state.pointer.y, 'fire');
+    });
+
+    // ==========================================
+    // 5. 煙火粒子特效
+    // ==========================================
+    function launchFirework() {
+      const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#ff99c8', '#f72585', '#4cc9f0'];
+      const mainColor = colors[Math.floor(Math.random() * colors.length)];
+      const subColor = colors[Math.floor(Math.random() * colors.length)];
+      const cx = width * (0.15 + Math.random() * 0.7);
+      const cy = height * (0.12 + Math.random() * 0.24);
+      const particles = [];
+      const count = 34 + Math.floor(Math.random() * 18);
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.1;
+        const speed = 45 + Math.random() * 75;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: i % 2 === 0 ? mainColor : subColor,
+          size: 2 + Math.random() * 2
+        });
+      }
+
+      state.fireworks.push({
+        particles,
+        life: 1.0
+      });
+
+      if (state.phase === 'playing') {
+        audio.playFireworkBoom();
+      }
+    }
+
+    // ==========================================
+    // 6. 遊戲邏輯更新 Loop
+    // ==========================================
+    function update(dt) {
+      // 背景煙火定時施放 (開始畫面與遊戲中皆有)
+      state.fireworkTimer -= dt;
+      if (state.fireworkTimer <= 0) {
+        launchFirework();
+        state.fireworkTimer = state.phase === 'playing' ? (2.2 + Math.random() * 2.5) : (1.6 + Math.random() * 1.8);
+      }
+
+      // 更新煙火粒子
+      for (let i = state.fireworks.length - 1; i >= 0; i--) {
+        const fw = state.fireworks[i];
+        fw.life -= dt * 0.72;
+        fw.particles.forEach(p => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 32 * dt; // 重力微下墜
+          p.vx *= 0.98;
+          p.vy *= 0.98;
+        });
+        if (fw.life <= 0) {
+          state.fireworks.splice(i, 1);
+        }
+      }
+
+      // 團扇擺動回彈
+      state.pointer.angle += (state.pointer.targetAngle - state.pointer.angle) * Math.min(1, dt * 16);
+      state.pointer.targetAngle += (-0.2 - state.pointer.targetAngle) * Math.min(1, dt * 6);
+      if (state.pointer.swingCooldown > 0) {
+        state.pointer.swingCooldown -= dt;
+      }
+
+      // 更新風壓線條
+      for (let i = state.windGusts.length - 1; i >= 0; i--) {
+        const w = state.windGusts[i];
+        w.x += w.vx * dt;
+        w.y += w.vy * dt;
+        w.life -= dt * 2.4;
+        if (w.life <= 0) state.windGusts.splice(i, 1);
+      }
+
+      // 更新火星
+      for (let i = state.embers.length - 1; i >= 0; i--) {
+        const e = state.embers[i];
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        e.vy += 45 * dt;
+        e.life -= dt * 1.5;
+        if (e.life <= 0) state.embers.splice(i, 1);
+      }
+
+      // 更新煙霧
+      for (let i = state.smokeParticles.length - 1; i >= 0; i--) {
+        const s = state.smokeParticles[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.size += 12 * dt;
+        s.life -= dt * 0.9;
+        if (s.life <= 0) state.smokeParticles.splice(i, 1);
+      }
+
+      // 更新漂浮文字
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.life -= dt * 1.05;
+        if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+      }
+
+      // 更新已裝盤小碟子
+      for (let i = state.servedPlates.length - 1; i >= 0; i--) {
+        const plate = state.servedPlates[i];
+        plate.life -= dt * 0.65;
+        plate.y -= 18 * dt;
+        if (plate.life <= 0) state.servedPlates.splice(i, 1);
+      }
+
+      if (state.phase !== 'playing') return;
+
+      // 1. 倒數計時
+      state.timeLeft -= dt;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        endGame();
+        return;
+      }
+
+      // 2. 炭火自然降溫
+      state.fireTemp = Math.max(5, state.fireTemp - 6.8 * dt);
+
+      // 偶爾冒出自然火星或煙霧
+      const layout = getLayoutMetrics();
+      if (state.fireTemp > 42 && Math.random() < dt * 4) {
+        spawnEmbers(layout.grillCenterX, layout.grillCenterY, 1);
+      }
+      if (state.fireTemp > 78 && Math.random() < dt * 8) {
+        state.smokeParticles.push({
+          x: layout.grillCenterX + (Math.random() - 0.5) * 120,
+          y: layout.grillCenterY - 25,
+          vx: (Math.random() - 0.5) * 20,
+          vy: -35 - Math.random() * 25,
+          size: 8,
+          life: 1.0,
+          dark: state.fireTemp > 86
+        });
+      }
+
+      // 3. 體感暑氣上升與中暑判定
+      if (state.isDizzy) {
+        state.dizzyTimer -= dt;
+        state.bodyHeat = Math.max(45, state.bodyHeat - 14 * dt);
+        if (state.dizzyTimer <= 0) {
+          state.isDizzy = false;
+          addFloatingText(width * 0.5, height * 0.35, '恢復精神了！', '#6ee7b7');
+        }
+      } else {
+        // 炭火越旺，站在旁邊越熱
+        const heatGain = 4.6 + (state.fireTemp / 100) * 3.8;
+        state.bodyHeat = Math.min(100, state.bodyHeat + heatGain * dt);
+        if (state.bodyHeat >= 100) {
+          state.isDizzy = true;
+          state.dizzyTimer = 3.2;
+          state.dizzyCount++;
+          audio.playBurnOrDizzy();
+          addFloatingText(width * 0.5, height * 0.32, '😵 太熱中暑頭暈了！快扇涼風！', '#fda4af');
+        }
+      }
+
+      // 4. 更新烤網上的食材烤製狀態
+      const isGoldenFire = state.fireTemp >= state.fireGoldenMin && state.fireTemp <= state.fireGoldenMax;
+      const isOverFire = state.fireTemp > state.fireGoldenMax;
+
+      state.slots.forEach((item, idx) => {
+        const slotX = layout.grillCenterX + (idx === 0 ? -layout.grillWidth * 0.23 : layout.grillWidth * 0.23);
+        const slotY = layout.grillCenterY - 22;
+
+        if (item.state === 'cooking') {
+          const baseSpeed = FOOD_TYPES[item.type].cookSpeed;
+          if (isGoldenFire) {
+            // 黃金火候穩定烤熟！
+            item.cookProgress += baseSpeed * dt;
+            // 自動翻面小動畫
+            if (Math.floor(item.cookProgress / 35) !== Math.floor((item.cookProgress - baseSpeed * dt) / 35)) {
+              item.flipAnim = 1.0;
+            }
+          } else if (isOverFire) {
+            // 火太旺，急速烤焦！
+            const overFactor = 1.5 + ((state.fireTemp - state.fireGoldenMax) / 25) * 1.8;
+            item.cookProgress += baseSpeed * overFactor * dt;
+          } else {
+            // 火太弱，幾乎烤不熟
+            item.cookProgress += baseSpeed * 0.16 * dt;
+          }
+
+          if (item.flipAnim > 0) {
+            item.flipAnim = Math.max(0, item.flipAnim - dt * 3.5);
+          }
+
+          // 達到完美熟度 (76 ~ 96) 且在黃金火候下，自動完成刷醬油裝盤！
+          // 若火太旺衝過 100 則直接烤焦
+          if (item.cookProgress >= 100) {
+            // 烤焦了！
+            item.state = 'burned';
+            item.burnTimer = 0.85;
+            state.combo = 0;
+            state.burnCount++;
+            audio.playBurnOrDizzy();
+            addFloatingText(slotX, slotY - 30, '黑炭烤焦了... 連擊中斷', '#cbd5e1');
+          } else if (item.cookProgress >= 78 && !isOverFire) {
+            // 完美烤好！進入刷醬油動畫
+            item.state = 'glazing';
+            item.glazeAnim = 0.55;
+            audio.playSauceSizzle();
+
+            state.combo++;
+            if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+            state.perfectCount++;
+
+            const comboBonus = Math.min(state.combo - 1, 10) * 25;
+            const gained = FOOD_TYPES[item.type].baseScore + comboBonus;
+            state.score += gained;
+
+            audio.playSuccessChime(state.combo);
+            addFloatingText(slotX, slotY - 35, `✨ 完美${item.name} +${gained}`, '#fde047');
+
+            // 產生裝盤小碟子飛出動畫
+            state.servedPlates.push({
+              x: slotX,
+              y: slotY,
+              type: item.type,
+              life: 1.0
+            });
+          }
+        } else if (item.state === 'glazing') {
+          item.glazeAnim -= dt;
+          if (item.glazeAnim <= 0) {
+            // 補上新的生食材
+            state.slots[idx] = createFoodItem(idx);
+          }
+        } else if (item.state === 'burned') {
+          item.burnTimer -= dt;
+          if (item.burnTimer <= 0) {
+            state.slots[idx] = createFoodItem(idx);
+          }
+        }
+      });
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.score.toLocaleString();
+      document.getElementById('hud-time').textContent = Math.ceil(state.timeLeft);
+
+      const comboBadge = document.getElementById('combo-badge');
+      if (state.combo >= 2) {
+        comboBadge.classList.remove('hidden');
+        document.getElementById('hud-combo').textContent = state.combo;
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+
+      const heatBar = document.getElementById('heat-bar');
+      const heatStatus = document.getElementById('heat-status');
+      heatBar.style.width = `${Math.round(state.bodyHeat)}%`;
+
+      if (state.isDizzy) {
+        heatStatus.textContent = '😵 中暑頭暈中！';
+        heatStatus.className = 'text-rose-400 font-black animate-pulse';
+      } else if (state.bodyHeat >= 75) {
+        heatStatus.textContent = '💦 好熱！快扇風';
+        heatStatus.className = 'text-amber-300 font-black';
+      } else if (state.bodyHeat >= 45) {
+        heatStatus.textContent = '☀️ 微溫流汗';
+        heatStatus.className = 'text-yellow-200 font-bold';
+      } else {
+        heatStatus.textContent = '🎐 涼爽舒適';
+        heatStatus.className = 'text-emerald-300 font-black';
+      }
+    }
+
+    function endGame() {
+      state.phase = 'gameover';
+      document.getElementById('hud-top').classList.add('hidden');
+      document.getElementById('hud-bottom-controls').classList.add('hidden');
+      document.getElementById('gameover-screen').classList.remove('hidden');
+
+      document.getElementById('result-score').textContent = state.score.toLocaleString();
+      document.getElementById('result-max-combo').textContent = `${state.maxCombo} 連擊`;
+      document.getElementById('result-perfect').textContent = `${state.perfectCount} 份`;
+      document.getElementById('result-dizzy').textContent = `${state.dizzyCount} 次`;
+
+      // 依據表現頒發祭典稱號
+      let title = '🍡 夜市見習小幫手';
+      let comment = '第一次在花火大會顧炭火已經很棒囉！試著抓準扇風節奏吧！';
+
+      if (state.score >= 2200 && state.dizzyCount === 0) {
+        title = '👑 花火祭典・神級炭火職人';
+        comment = '爐火純青的控火神技與從容納涼的姿態，全場攤位都向你致敬！';
+      } else if (state.score >= 1500) {
+        title = '🔥 黃金醬油團子大師';
+        comment = '炭火溫度掌握得恰到好處，烤出來的團子與仙貝香氣傳遍整條夜市街！';
+      } else if (state.dizzyCount === 0 && state.perfectCount >= 5) {
+        title = '🎐 祭典優雅納涼達人';
+        comment = '完全沒有中暑！在炎炎夏夜裡一邊乘涼一邊穩定出餐，真是太厲害了！';
+      } else if (state.perfectCount >= 4) {
+        title = '🏮 活力滿滿夜市攤主';
+        comment = '努力揮舞團扇的模樣超有祭典精神！下次注意別讓炭火太旺或自己中暑喔！';
+      }
+
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-comment').textContent = comment;
+
+      // 慶祝煙火
+      launchFirework();
+      setTimeout(launchFirework, 350);
+    }
+
+    // ==========================================
+    // 7. 精緻和風插畫繪製系統
+    // ==========================================
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawBackground(time) {
+      const layout = getLayoutMetrics();
+
+      // 1. 夜空漸層
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, layout.counterTopY);
+      skyGrad.addColorStop(0, '#090d24');
+      skyGrad.addColorStop(0.55, '#19234f');
+      skyGrad.addColorStop(1, '#3b243b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, layout.counterTopY);
+
+      // 2. 閃爍星星
+      ctx.fillStyle = 'rgba(255, 248, 220, 0.75)';
+      for (let i = 0; i < 28; i++) {
+        const sx = ((i * 197) % 100) * 0.01 * width;
+        const sy = ((i * 89) % 42) * 0.01 * height;
+        const twinkle = 1 + Math.sin(time * 2.5 + i) * 0.6;
+        ctx.beginPath();
+        ctx.arc(sx, sy, twinkle, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. 遠處神社鳥居與屋頂剪影
+      const silhouetteY = layout.counterTopY - 12;
+      ctx.fillStyle = '#121631';
+      // 遠山
+      ctx.beginPath();
+      ctx.moveTo(0, silhouetteY);
+      ctx.quadraticCurveTo(width * 0.25, silhouetteY - 65, width * 0.55, silhouetteY - 25);
+      ctx.quadraticCurveTo(width * 0.8, silhouetteY - 75, width, silhouetteY - 15);
+      ctx.lineTo(width, layout.counterTopY);
+      ctx.lineTo(0, layout.counterTopY);
+      ctx.fill();
+
+      // 遠處小鳥居剪影
+      const toriiX = width * 0.22;
+      const toriiY = silhouetteY - 28;
+      ctx.fillStyle = '#241835';
+      ctx.fillRect(toriiX - 18, toriiY, 4, 30);
+      ctx.fillRect(toriiX + 14, toriiY, 4, 30);
+      ctx.fillRect(toriiX - 24, toriiY - 2, 48, 4);
+      ctx.fillRect(toriiX - 20, toriiY + 6, 40, 3);
+
+      // 4. 繪製夜空煙火
+      state.fireworks.forEach(fw => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fw.life);
+        fw.particles.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      });
+
+      // 5. 納涼區與煽火區視覺提示分界線 (柔和微光)
+      if (state.phase === 'playing') {
+        const zoneGrad = ctx.createLinearGradient(0, layout.horizonY - 24, 0, layout.horizonY + 24);
+        zoneGrad.addColorStop(0, 'rgba(125, 211, 252, 0)');
+        zoneGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.16)');
+        zoneGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = zoneGrad;
+        ctx.fillRect(0, layout.horizonY - 24, width, 48);
+
+        // 納涼區提示小標籤
+        ctx.save();
+        ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.65)';
+        ctx.textAlign = 'left';
+        ctx.fillText('▲ 納涼區（對上方扇風降溫）', 14, layout.horizonY - 8);
+        ctx.fillStyle = 'rgba(253, 186, 116, 0.75)';
+        ctx.fillText('▼ 烤爐區（對下方扇風控火）', 14, layout.horizonY + 16);
+        ctx.restore();
+      }
+
+      // 6. 攤位木柱與暖簾 (布簾)
+      drawStallRoofAndNoren(time);
+
+      // 7. 木質攤位桌面
+      const tableGrad = ctx.createLinearGradient(0, layout.counterTopY, 0, height);
+      tableGrad.addColorStop(0, '#8d5524');
+      tableGrad.addColorStop(0.12, '#6f3e18');
+      tableGrad.addColorStop(1, '#3d1f0a');
+      ctx.fillStyle = tableGrad;
+      ctx.fillRect(0, layout.counterTopY, width, height - layout.counterTopY);
+
+      // 桌面木紋高光邊緣
+      ctx.fillStyle = '#b06c34';
+      ctx.fillRect(0, layout.counterTopY, width, 7);
+    }
+
+    function drawStallRoofAndNoren(time) {
+      // 兩側木柱
+      const postW = Math.min(24, width * 0.04);
+      ctx.fillStyle = '#4a2511';
+      ctx.fillRect(0, 0, postW, height);
+      ctx.fillRect(width - postW, 0, postW, height);
+
+      // 屋簷橫樑
+      const beamY = height * 0.14;
+      ctx.fillStyle = '#3b1c0c';
+      ctx.fillRect(0, beamY, width, 16);
+
+      // 和風布簾 (暖簾)
+      const norenCount = width < 520 ? 3 : 5;
+      const totalNorenW = Math.min(width - postW * 2 - 20, 620);
+      const startX = (width - totalNorenW) * 0.5;
+      const gap = 6;
+      const pieceW = (totalNorenW - gap * (norenCount - 1)) / norenCount;
+      const pieceH = Math.min(54, height * 0.085);
+      const chars = norenCount === 3 ? ['團', '子', '燒'] : ['炭', '火', '團', '子', '燒'];
+
+      for (let i = 0; i < norenCount; i++) {
+        const nx = startX + i * (pieceW + gap);
+        const sway = Math.sin(time * 2.2 + i * 0.7) * 2.5;
+
+        ctx.save();
+        ctx.translate(nx + pieceW * 0.5, beamY + 14);
+        ctx.rotate(sway * 0.012);
+
+        // 布簾本體 (深靛藍與茜紅色交錯)
+        ctx.fillStyle = i % 2 === 0 ? '#b91c1c' : '#1e3a8a';
+        drawRoundRect(-pieceW * 0.5, 0, pieceW, pieceH, 6);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 布簾白圓圈與字樣
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath();
+        ctx.arc(0, pieceH * 0.5, Math.min(pieceW, pieceH) * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1c1917';
+        ctx.font = `900 ${Math.floor(Math.min(pieceW, pieceH) * 0.42)}px "Zen Maru Gothic", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(chars[i], 0, pieceH * 0.5 + 1);
+
+        ctx.restore();
+      }
+
+      // 兩側紅白祭典燈籠 (提灯)
+      const lanternPositions = [postW + 26, width - postW - 26];
+      lanternPositions.forEach((lx, idx) => {
+        const ly = beamY + 46 + Math.sin(time * 2.6 + idx * 2) * 3;
+        ctx.save();
+        ctx.translate(lx, ly);
+
+        // 燈籠光暈
+        const glow = ctx.createRadialGradient(0, 0, 5, 0, 0, 44);
+        glow.addColorStop(0, 'rgba(255, 214, 102, 0.55)');
+        glow.addColorStop(1, 'rgba(255, 140, 66, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 燈籠身體
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 白色條紋
+        ctx.fillStyle = '#fffbeb';
+        ctx.fillRect(-15, -7, 30, 14);
+
+        // 上下黑蓋
+        ctx.fillStyle = '#1c1917';
+        ctx.fillRect(-10, -26, 20, 4);
+        ctx.fillRect(-10, 22, 20, 4);
+
+        // 「祭」字
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = '900 12px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('祭', 0, 0.5);
+
+        ctx.restore();
+      });
+    }
+
+    // 繪製日式七輪炭火烤爐、火候溫度計、醬油罐與烤網食材
+    function drawGrillAndFoods(time) {
+      const layout = getLayoutMetrics();
+      const gx = layout.grillCenterX;
+      const gy = layout.grillCenterY;
+      const gw = layout.grillWidth;
+      const gh = layout.grillHeight;
+
+      // 1. 桌上的甜醬油壺與刷子 (左側小道具)
+      const potX = Math.max(42, gx - gw * 0.5 - 46);
+      const potY = gy + 18;
+      ctx.save();
+      ctx.translate(potX, potY);
+      // 陶壺
+      ctx.fillStyle = '#292524';
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 20, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-14, 2, 28, 10);
+      ctx.fillStyle = '#fffbeb';
+      ctx.font = 'bold 9px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('秘傳醬油', 0, 10);
+      // 刷子柄
+      ctx.strokeStyle = '#d6a36c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(4, -6);
+      ctx.lineTo(16, -28);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 裝盤小碟子飛出展示 (右側)
+      state.servedPlates.forEach(plate => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, plate.life * 1.4);
+        ctx.translate(plate.x + 85, plate.y - 35);
+        // 小白盤
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.ellipse(0, 8, 28, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // 迷你完成品圖示
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(plate.type === 'dango' ? '🍡' : '🍘', 0, 4);
+        ctx.restore();
+      });
+
+      // 3. 日式七輪烤爐本體 (梯形陶土烤爐)
+      ctx.save();
+      // 烤爐陰影
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(gx, gy + gh * 0.58, gw * 0.48, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 爐身外殼 (溫暖米黃和風陶土色)
+      const bodyGrad = ctx.createLinearGradient(gx - gw * 0.5, gy, gx + gw * 0.5, gy);
+      bodyGrad.addColorStop(0, '#d6c7b2');
+      bodyGrad.addColorStop(0.5, '#f5ebe0');
+      bodyGrad.addColorStop(1, '#bfa88e');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(gx - gw * 0.48, gy - gh * 0.15);
+      ctx.lineTo(gx + gw * 0.48, gy - gh * 0.15);
+      ctx.lineTo(gx + gw * 0.38, gy + gh * 0.55);
+      ctx.lineTo(gx - gw * 0.38, gy + gh * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#785a46';
+      ctx.stroke();
+
+      // 烤爐上的和風花紋腰帶與通風口
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(gx - gw * 0.41, gy + gh * 0.12, gw * 0.82, 10);
+
+      // 通風小門 (透出炭火紅光)
+      const glowIntensity = Math.min(1, state.fireTemp / 85);
+      ctx.fillStyle = '#292524';
+      drawRoundRect(gx - 24, gy + gh * 0.28, 48, 22, 5);
+      ctx.fill();
+      ctx.fillStyle = `rgba(255, 90, 20, ${0.25 + glowIntensity * 0.75})`;
+      drawRoundRect(gx - 20, gy + gh * 0.31, 40, 16, 3);
+      ctx.fill();
+
+      // 4. 爐口炭火發光層
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.ellipse(gx, gy - gh * 0.15, gw * 0.47, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 炭塊與火光
+      const fireColor = state.fireTemp > 75
+        ? 'rgba(255, 69, 0, 0.92)'
+        : state.fireTemp >= 45
+          ? 'rgba(255, 140, 25, 0.85)'
+          : 'rgba(180, 60, 30, 0.4)';
+
+      const fireGlow = ctx.createRadialGradient(gx, gy - gh * 0.15, 8, gx, gy - gh * 0.15, gw * 0.45);
+      fireGlow.addColorStop(0, fireColor);
+      fireGlow.addColorStop(1, 'rgba(255, 80, 0, 0)');
+      ctx.fillStyle = fireGlow;
+      ctx.beginPath();
+      ctx.ellipse(gx, gy - gh * 0.15, gw * 0.45, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 繪製幾塊可愛炭火
+      for (let c = -3; c <= 3; c++) {
+        const cx = gx + c * (gw * 0.11);
+        const cy = gy - gh * 0.15 + (c % 2) * 3;
+        ctx.fillStyle = state.fireTemp > 40 ? '#ea580c' : '#44403c';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 14, 7, (c * 0.2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. 金屬烤網
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(gx, gy - gh * 0.18, gw * 0.49, 25, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 烤網格線
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+      for (let i = -4; i <= 4; i++) {
+        const lineX = gx + i * (gw * 0.095);
+        ctx.beginPath();
+        ctx.moveTo(lineX, gy - gh * 0.18 - 18);
+        ctx.lineTo(lineX, gy - gh * 0.18 + 18);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 6. 繪製烤網上的食材 (醬油團子 / 仙貝)
+      state.slots.forEach((item, idx) => {
+        const slotX = gx + (idx === 0 ? -gw * 0.22 : gw * 0.22);
+        const slotY = gy - gh * 0.22;
+        drawFoodOnGrill(item, slotX, slotY, time);
+      });
+
+      // 7. 繪製炭火「火候溫度計」儀表板 (位於烤爐下方)
+      drawFireGauge(gx, gy + gh * 0.68, Math.min(gw * 0.92, 320));
+    }
+
+    function drawFoodOnGrill(item, x, y, time) {
+      ctx.save();
+      const bounce = item.flipAnim > 0 ? Math.sin(item.flipAnim * Math.PI) * -18 : Math.sin(time * 4 + item.slotIndex) * 1.5;
+      ctx.translate(x, y + bounce);
+
+      // 計算烤色變化 (0: 生白 -> 78: 金黃焦香 -> 100: 黑炭)
+      const p = Math.min(100, item.cookProgress);
+      let mainColor = '#fffbeb';
+      let grillMarkAlpha = 0;
+
+      if (item.state === 'burned' || p >= 100) {
+        mainColor = '#292524';
+        grillMarkAlpha = 0.9;
+      } else if (item.state === 'glazing') {
+        mainColor = '#b45309'; // 刷上閃亮甜醬油的琥珀色
+        grillMarkAlpha = 0.6;
+      } else if (p < 40) {
+        mainColor = item.type === 'dango' ? '#fffbeb' : '#fef3c7';
+        grillMarkAlpha = (p / 40) * 0.25;
+      } else {
+        // 漸變到金黃焦香
+        const t = (p - 40) / 40;
+        mainColor = item.type === 'dango'
+          ? `rgb(${Math.round(255 - t * 35)}, ${Math.round(248 - t * 65)}, ${Math.round(220 - t * 115)})`
+          : `rgb(${Math.round(254 - t * 40)}, ${Math.round(240 - t * 75)}, ${Math.round(190 - t * 110)})`;
+        grillMarkAlpha = 0.25 + t * 0.45;
+      }
+
+      if (item.type === 'dango') {
+        // 繪製竹籤與三顆白玉團子
+        ctx.strokeStyle = '#d6a36c';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-42, 16);
+        ctx.lineTo(42, -16);
+        ctx.stroke();
+
+        const offsets = [-18, 0, 18];
+        offsets.forEach((off) => {
+          const dx = off;
+          const dy = -off * 0.38;
+
+          ctx.fillStyle = mainColor;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 13, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = item.state === 'burned' ? '#0c0a09' : '#d97706';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          // 烤網焦痕
+          if (grillMarkAlpha > 0.05) {
+            ctx.strokeStyle = `rgba(120, 53, 15, ${grillMarkAlpha})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(dx - 6, dy - 3);
+            ctx.lineTo(dx + 6, dy + 3);
+            ctx.stroke();
+          }
+
+          // 刷醬油光澤特效
+          if (item.state === 'glazing') {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.beginPath();
+            ctx.ellipse(dx - 4, dy - 5, 4, 2.2, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      } else {
+        // 繪製圓形仙貝與海苔片
+        ctx.fillStyle = mainColor;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 27, 21, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = item.state === 'burned' ? '#0c0a09' : '#b45309';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // 仙貝表面紋理與焦痕
+        if (grillMarkAlpha > 0.05) {
+          ctx.strokeStyle = `rgba(120, 53, 15, ${grillMarkAlpha})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-14, -5);
+          ctx.lineTo(14, -5);
+          ctx.moveTo(-16, 4);
+          ctx.lineTo(16, 4);
+          ctx.stroke();
+        }
+
+        // 海苔片
+        ctx.fillStyle = item.state === 'burned' ? '#1c1917' : '#14532d';
+        drawRoundRect(-9, -4, 18, 22, 3);
+        ctx.fill();
+
+        if (item.state === 'glazing') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.beginPath();
+          ctx.ellipse(-9, -8, 6, 3, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 食材上方的熟度進度條
+      const barW = 64;
+      const barH = 8;
+      const barY = -34;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      drawRoundRect(-barW * 0.5, barY, barW, barH, 4);
+      ctx.fill();
+
+      let progColor = '#38bdf8'; // 生
+      if (item.state === 'burned' || p >= 100) progColor = '#64748b';
+      else if (p >= 75) progColor = '#facc15'; // 黃金即將完成
+      else if (p >= 40) progColor = '#4ade80'; // 美味累積中
+
+      ctx.fillStyle = progColor;
+      drawRoundRect(-barW * 0.5 + 1.5, barY + 1.5, Math.max(0, (barW - 3) * (p / 100)), barH - 3, 3);
+      ctx.fill();
+
+      // 狀態小文字
+      ctx.font = '900 11px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fffbeb';
+      const label = item.state === 'glazing'
+        ? '✨刷醬油！'
+        : item.state === 'burned'
+          ? '💀烤焦了'
+          : `${item.name} ${Math.min(100, Math.round(p))}%`;
+      ctx.fillText(label, 0, barY - 5);
+
+      ctx.restore();
+    }
+
+    function drawFireGauge(cx, cy, gaugeW) {
+      const gaugeH = 16;
+      const x = cx - gaugeW * 0.5;
+      const y = cy;
+
+      ctx.save();
+      // 外框背景
+      ctx.fillStyle = 'rgba(20, 14, 28, 0.88)';
+      drawRoundRect(x - 4, y - 4, gaugeW + 8, gaugeH + 8, 12);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 三段區間底色：過冷(藍) / 黃金適中(金綠) / 過旺(紅)
+      const coldW = gaugeW * (state.fireGoldenMin / 100);
+      const goldenW = gaugeW * ((state.fireGoldenMax - state.fireGoldenMin) / 100);
+      const hotW = gaugeW - coldW - goldenW;
+
+      ctx.fillStyle = '#0284c7';
+      drawRoundRect(x, y, coldW, gaugeH, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(x + coldW, y, goldenW, gaugeH);
+
+      ctx.fillStyle = '#dc2626';
+      drawRoundRect(x + coldW + goldenW, y, hotW, gaugeH, 6);
+      ctx.fill();
+
+      // 黃金區間發光框
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x + coldW, y - 1, goldenW, gaugeH + 2);
+
+      // 當前火候指針
+      const pointerX = x + (state.fireTemp / 100) * gaugeW;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(pointerX, y - 6);
+      ctx.lineTo(pointerX - 7, y - 15);
+      ctx.lineTo(pointerX + 7, y - 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#1c1917';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 火候狀態文字說明
+      let statusText = '🔥 黃金適中火候！（美味烤製中）';
+      let statusColor = '#fde047';
+      if (state.fireTemp < state.fireGoldenMin) {
+        statusText = '❄️ 炭火太弱！（快對下方揮扇煽火）';
+        statusColor = '#7dd3fc';
+      } else if (state.fireTemp > state.fireGoldenMax) {
+        statusText = '💥 火力過旺會烤焦！（快去上方納涼降溫）';
+        statusColor = '#fca5a5';
+      }
+
+      ctx.font = '900 12px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = statusColor;
+      ctx.fillText(statusText, cx, y + gaugeH + 18);
+
+      ctx.restore();
+    }
+
+    // 繪製粒子效果 (風壓、火星、煙霧、漂浮文字)
+    function drawParticles() {
+      // 風壓氣流
+      state.windGusts.forEach(w => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, w.life * 0.75);
+        ctx.strokeStyle = w.type === 'cool' ? '#bae6fd' : '#fed7aa';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(w.x - 16, w.y);
+        ctx.quadraticCurveTo(w.x, w.y - 8, w.x + 18, w.y + 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 炭火火星
+      state.embers.forEach(e => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, e.life);
+        ctx.fillStyle = e.color;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 煙霧
+      state.smokeParticles.forEach(s => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, s.life * 0.45);
+        ctx.fillStyle = s.dark ? '#334155' : '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 漂浮得分/提示文字
+      state.floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.3);
+        ctx.font = '900 16px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    // 繪製玩家手上的精緻和風團扇 (うちわ)
+    function drawUchiwaFan(time) {
+      if (state.phase !== 'playing') return;
+
+      const fx = state.pointer.x;
+      const fy = state.pointer.y;
+
+      ctx.save();
+      ctx.translate(fx, fy);
+
+      // 若中暑則團扇微微晃動
+      const dizzyWobble = state.isDizzy ? Math.sin(time * 18) * 0.15 : 0;
+      ctx.rotate(state.pointer.angle + dizzyWobble);
+
+      // 竹製扇柄
+      ctx.fillStyle = '#9a5b25';
+      drawRoundRect(-4, 28, 8, 36, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#5c3310';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 團扇扇面外框形狀
+      ctx.beginPath();
+      ctx.moveTo(0, -48);
+      ctx.bezierCurveTo(-44, -48, -52, -10, -42, 16);
+      ctx.bezierCurveTo(-34, 32, -14, 34, 0, 34);
+      ctx.bezierCurveTo(14, 34, 34, 32, 42, 16);
+      ctx.bezierCurveTo(52, -10, 44, -48, 0, -48);
+      ctx.closePath();
+
+      if (state.fanStyle === 'goldfish') {
+        // 琉璃金魚款
+        ctx.fillStyle = '#e0f7fa';
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#d94e34';
+        ctx.stroke();
+
+        // 水波紋
+        ctx.strokeStyle = '#4dd0e1';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, -8, 26, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+
+        // 紅金魚
+        ctx.fillStyle = '#ff595e';
+        ctx.beginPath();
+        ctx.ellipse(-10, -12, 8, 5.5, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-17, -10);
+        ctx.lineTo(-25, -15);
+        ctx.lineTo(-22, -7);
+        ctx.closePath();
+        ctx.fill();
+
+        // 橙金魚
+        ctx.fillStyle = '#ff924c';
+        ctx.beginPath();
+        ctx.ellipse(12, 2, 7, 4.8, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(18, 4);
+        ctx.lineTo(25, 1);
+        ctx.lineTo(23, 8);
+        ctx.closePath();
+        ctx.fill();
+
+      } else if (state.fanStyle === 'hanabi') {
+        // 夜空花火款
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.stroke();
+
+        // 金色花火放射線
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.2;
+        for (let i = 0; i < 10; i++) {
+          const ang = (Math.PI * 2 * i) / 10;
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(Math.cos(ang) * 24, -10 + Math.sin(ang) * 24);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(0, -10, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+      } else {
+        // 招福貓爪款
+        ctx.fillStyle = '#fff1f2';
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#fb7185';
+        ctx.stroke();
+
+        // 粉色肉球
+        ctx.fillStyle = '#fda4af';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 13, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const toes = [
+          { x: -16, y: -14 },
+          { x: -6, y: -22 },
+          { x: 6, y: -22 },
+          { x: 16, y: -14 }
+        ];
+        toes.forEach(t => {
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 竹骨放射細紋
+      ctx.strokeStyle = 'rgba(146, 64, 14, 0.25)';
+      ctx.lineWidth = 1.2;
+      for (let r = -2; r <= 2; r++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 32);
+        ctx.lineTo(r * 14, -22);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 8. 主動畫迴圈
+    // ==========================================
+    function gameLoop(timestamp) {
+      if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - state.lastFrameTime) / 1000);
+      state.lastFrameTime = timestamp;
+      const time = timestamp / 1000;
+
+      update(dt);
+
+      ctx.clearRect(0, 0, width, height);
+      drawBackground(time);
+      drawGrillAndFoods(time);
+      drawParticles();
+      drawUchiwaFan(time);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ==========================================
+    // 9. UI 事件綁定與啟動
+    // ==========================================
+    document.querySelectorAll('#fan-selector .fan-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#fan-selector .fan-option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.fanStyle = btn.getAttribute('data-fan');
+        audio.init();
+        audio.playFanWhoosh(true);
+      });
+    });
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+      audio.init();
+      audio.playSuccessChime(1);
+      resetGame();
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      audio.init();
+      audio.playSuccessChime(1);
+      resetGame();
+    });
+
+    document.getElementById('btn-quick-restart').addEventListener('click', () => {
+      audio.init();
+      resetGame();
+    });
+
+    document.getElementById('btn-change-fan').addEventListener('click', () => {
+      state.phase = 'start';
+      document.getElementById('gameover-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const enabled = audio.toggle();
+      document.getElementById('sound-icon').textContent = enabled ? '🔊' : '🔇';
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      launchFirework();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>

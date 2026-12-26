@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>線香花火對決：夏夜緣側物語</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --night-top: #040814;
+            --night-mid: #0a142d;
+            --night-bot: #0f2142;
+            --gold-spark: #ffcf56;
+            --ember-core: #fff6d6;
+            --crimson-lantern: #d93829;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--night-top);
+            font-family: 'Noto Serif TC', serif;
+            color: #f4efe6;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .ui-layer {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .interactive {
+            pointer-events: auto;
+        }
+
+        /* 和紙質感半透明卡片 */
+        .washi-panel {
+            background: rgba(11, 20, 42, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 224, 150, 0.22);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(255, 207, 86, 0.05);
+        }
+
+        /* 燈籠微光按鈕 */
+        .btn-lantern {
+            background: linear-gradient(135deg, #c93628 0%, #8f1d14 100%);
+            border: 1px solid rgba(255, 215, 130, 0.5);
+            box-shadow: 0 4px 18px rgba(217, 56, 41, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .btn-lantern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(255, 120, 60, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+            filter: brightness(1.08);
+        }
+        .btn-lantern:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .btn-indigo {
+            background: rgba(24, 42, 82, 0.75);
+            border: 1px solid rgba(165, 195, 255, 0.3);
+            transition: all 0.2s ease;
+        }
+        .btn-indigo:hover, .btn-indigo.active {
+            background: rgba(45, 78, 145, 0.9);
+            border-color: #ffcf56;
+            box-shadow: 0 0 15px rgba(255, 207, 86, 0.35);
+        }
+
+        /* 呼吸穩度指示條發光 */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.75; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.04); }
+        }
+        .animate-ember {
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+
+        /* 階段徽章過渡 */
+        .stage-badge {
+            transition: all 0.5s ease;
+        }
+
+        /* 手機與觸控操作區 */
+        .touch-zone {
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .touch-zone:active {
+            background: rgba(255, 207, 86, 0.12);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 主畫布：夜空、遠景、火花物理、水面波光 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 介面層 -->
+    <div class="ui-layer p-3 sm:p-5">
+        
+        <!-- 頂部狀態列：風向指示、音效控制、模式標題 -->
+        <header class="flex items-start justify-between gap-2 w-full max-w-5xl mx-auto">
+            <!-- 左側：夏夜微風風向儀 -->
+            <div class="washi-panel rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-3">
+                <div class="text-xs sm:text-sm text-amber-200/80 tracking-widest">夏夜微風</div>
+                <div class="flex items-center gap-2">
+                    <span id="windArrow" class="inline-block text-lg sm:text-xl text-sky-300 transition-transform duration-300">🍃</span>
+                    <div class="w-16 sm:w-24 h-2 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/70 relative">
+                        <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-500/60 z-10"></div>
+                        <div id="windBar" class="h-full bg-gradient-to-r from-sky-400 to-teal-200 transition-all duration-150" style="width: 0%; margin-left: 50%;"></div>
+                    </div>
+            <!-- 右側：功能按鈕（遊戲說明、重選模式、音效開關） -->
+            <div class="flex items-center gap-2 interactive">
+                <button id="btnHelpTop" class="washi-panel hover:border-amber-300/60 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-200 flex items-center gap-1 transition" title="查看遊戲說明">
+                    <span>📜</span>
+                    <span class="hidden sm:inline">說明</span>
+                </button>
+                <button id="btnMenuTop" class="hidden washi-panel hover:border-amber-300/60 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-100/90 transition">
+                    切換模式
+                </button>
+                <button id="btnAudio" class="washi-panel hover:border-amber-300/60 rounded-xl p-2 sm:px-3 sm:py-2 text-xs sm:text-sm text-amber-100 flex items-center gap-1.5 transition" title="切換夏夜環境音效">
+                    <span id="audioIcon">🔇</span>
+                    <span class="hidden sm:inline" id="audioText">音效：關</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 遊戲中 HUD：左右玩家（或單人）的階段、秒數與呼吸穩度條 -->
+        <div id="hudContainer" class="hidden w-full max-w-5xl mx-auto my-auto flex flex-col justify-between h-full py-2 sm:py-4">
+            
+            <!-- 雙方狀態卡片列 -->
+            <div id="playersHudRow" class="grid grid-cols-2 gap-3 sm:gap-8 w-full mt-1">
+                <!-- 玩家 1 (左側) -->
+                <div id="p1Card" class="washi-panel rounded-2xl p-3 sm:p-4 border-l-4 border-l-amber-400 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                        <span id="p1Name" class="text-xs sm:text-sm font-bold text-amber-200 tracking-wider">壹・玩家（左）</span>
+                        <span id="p1Timer" class="font-mono text-base sm:text-xl font-bold text-white">0.0<span class="text-xs font-normal text-amber-200/70 ml-0.5">秒</span></span>
+                    </div>
+                    <!-- 當前四階段顯示 -->
+                    <div class="flex items-center justify-between bg-slate-950/60 rounded-xl px-2.5 py-1.5 mb-2 border border-amber-500/20">
+                        <div>
+                            <span id="p1StageName" class="stage-badge text-sm sm:text-base font-bold text-amber-300">準備點燃</span>
+                            <span id="p1StageSub" class="text-[11px] sm:text-xs text-slate-300 ml-1.5 hidden sm:inline">靜待火種</span>
+                        </div>
+                        <div class="flex gap-1" id="p1StageDots">
+                            <span class="w-2 h-2 rounded-full bg-slate-700" title="牡丹"></span>
+                            <span class="w-2 h-2 rounded-full bg-slate-700" title="松葉"></span>
+                            <span class="w-2 h-2 rounded-full bg-slate-700" title="柳"></span>
+                            <span class="w-2 h-2 rounded-full bg-slate-700" title="散菊"></span>
+                        </div>
+                    </div>
+                    <!-- 呼吸與手部穩度指示條 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] text-slate-300">
+                            <span>火玉晃動危險度</span>
+                            <span id="p1BreathHint" class="text-amber-200/90">輕點調息</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-700/80">
+                            <div id="p1InstabilityBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 10%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 玩家 2 / AI 對手 (右側) -->
+                <div id="p2Card" class="washi-panel rounded-2xl p-3 sm:p-4 border-r-4 border-r-sky-400 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                        <span id="p2Name" class="text-xs sm:text-sm font-bold text-sky-200 tracking-wider">貳・浴衣少女 AI</span>
+                        <span id="p2Timer" class="font-mono text-base sm:text-xl font-bold text-white">0.0<span class="text-xs font-normal text-sky-200/70 ml-0.5">秒</span></span>
+                    </div>
+                    <!-- 當前四階段顯示 -->
+                    <div class="flex items-center justify-between bg-slate-950/60 rounded-xl px-2.5 py-1.5 mb-2 border border-sky-500/20">
+                        <div>
+                            <span id="p2StageName" class="stage-badge text-sm sm:text-base font-bold text-sky-300">準備點燃</span>
+                            <span id="p2StageSub" class="text-[11px] sm:text-xs text-slate-300 ml-1.5 hidden sm:inline">靜待火種</span>
+                        </div>
+                        <div class="flex gap-1" id="p2StageDots">
+                            <span class="w-2 h-2 rounded-full bg-slate-700" title="牡丹"></span>
+                            <span class="w-2 h-2 rounded-full bg-slate-700" title="松葉"></span>
+                            <span class="w-2 h-2 rounded-full bg-slate-700" title="柳"></span>
+                            <span class="w-2 h-2 rounded-full bg-slate-700" title="散菊"></span>
+                        </div>
+                    </div>
+                    <!-- 呼吸與手部穩度指示條 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] text-slate-300">
+                            <span>火玉晃動危險度</span>
+                            <span id="p2BreathHint" class="text-sky-200/90">凝神屏息</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-700/80">
+                            <div id="p2InstabilityBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 10%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中央點燃提示浮標 -->
+            <div id="ignitePrompt" class="hidden interactive mx-auto my-auto text-center">
+                <div class="washi-panel rounded-3xl px-6 py-5 sm:px-8 sm:py-6 border border-amber-300/40 animate-ember cursor-pointer" id="igniteBox">
+                    <div class="text-3xl sm:text-4xl mb-2">🕯️</div>
+                    <h3 class="text-lg sm:text-xl font-bold text-amber-200 tracking-widest mb-1">點擊或滑過燭火點燃</h3>
+                    <p class="text-xs sm:text-sm text-slate-300">點燃紙撚末端，開啟夏夜四階段花火物語</p>
+                </div>
+            </div>
+
+            <!-- 底部觸控與按鍵提示區 -->
+            <div id="controlsArea" class="grid grid-cols-2 gap-3 sm:gap-8 w-full mt-auto interactive">
+                <button id="btnTapP1" class="touch-zone washi-panel rounded-2xl py-3.5 sm:py-4 px-3 text-center border border-amber-400/30 active:border-amber-300 flex flex-col items-center justify-center">
+                    <span class="text-sm sm:text-base font-bold text-amber-200 tracking-wider">🌬️ 輕點調息穩住</span>
+                    <span class="text-[11px] text-slate-300/85 mt-0.5" id="p1KeyHint">點擊左側 / 按 [空白鍵] 或 [A]</span>
+                </button>
+                <button id="btnTapP2" class="touch-zone washi-panel rounded-2xl py-3.5 sm:py-4 px-3 text-center border border-sky-400/30 active:border-sky-300 flex flex-col items-center justify-center">
+                    <span class="text-sm sm:text-base font-bold text-sky-200 tracking-wider" id="p2BtnTitle">🤖 AI 對手凝神中</span>
+                    <span class="text-[11px] text-slate-300/85 mt-0.5" id="p2KeyHint">自動對抗微風與重力</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 開始選單畫面 -->
+        <div id="startModal" class="interactive my-auto mx-auto w-full max-w-xl washi-panel rounded-3xl p-6 sm:p-8 text-center border border-amber-300/30">
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs tracking-widest mb-3">
+                日本夏日納涼・傳統紙撚花火
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-orange-400 tracking-widest mb-2">
+                線香花火對決
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5 max-w-md mx-auto">
+                在夏夜微風中點燃細小的線香花火，屏息凝神抵消陣風與手顫，<br class="hidden sm:inline">
+                見證火玉從「<span class="text-amber-300">牡丹</span>・<span class="text-amber-300">松葉</span>・<span class="text-amber-300">柳</span>・<span class="text-amber-300">散菊</span>」四階段的短暫美學。
+            </p>
+
+            <!-- 四階段圖鑑小卡 -->
+            <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5 mb-6 text-left">
+                <div class="bg-slate-950/65 rounded-xl p-2 sm:p-2.5 border border-amber-400/20">
+                    <div class="text-xs sm:text-sm font-bold text-amber-300">一・牡丹</div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 leading-tight">火玉膨脹，噴出圓潤橘金火花</div>
+                </div>
+                <div class="bg-slate-950/65 rounded-xl p-2 sm:p-2.5 border border-amber-400/20">
+                    <div class="text-xs sm:text-sm font-bold text-yellow-300">二・松葉</div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 leading-tight">高溫劇烈四射，如銳利松針</div>
+                </div>
+                <div class="bg-slate-950/65 rounded-xl p-2 sm:p-2.5 border border-amber-400/20">
+                    <div class="text-xs sm:text-sm font-bold text-orange-300">三・柳</div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 leading-tight">火球沉重下垂，最易手抖滴落</div>
+                </div>
+                <div class="bg-slate-950/65 rounded-xl p-2 sm:p-2.5 border border-amber-400/20">
+                    <div class="text-xs sm:text-sm font-bold text-rose-200">四・散菊</div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 leading-tight">餘燼星點綻放，迎來靜謐終章</div>
+                </div>
+            </div>
+
+            <!-- 模式選擇按鈕 -->
+            <div class="space-y-2.5 mb-5">
+                <div class="text-xs text-amber-200/80 tracking-widest mb-1">選擇納涼對決方式</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button data-mode="ai" class="mode-btn btn-indigo active rounded-2xl p-3 text-center">
+                        <div class="text-sm font-bold text-amber-200">👘 緣側對決 AI</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">與浴衣少女比拼誰燃得更久</div>
+                    </button>
+                    <button data-mode="2p" class="mode-btn btn-indigo rounded-2xl p-3 text-center">
+                        <div class="text-sm font-bold text-sky-200">🏮 雙人同螢幕</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">左右分割觸控 / [A] 與 [L] 鍵</div>
+                    </button>
+                    <button data-mode="solo" class="mode-btn btn-indigo rounded-2xl p-3 text-center">
+                        <div class="text-sm font-bold text-emerald-200">🎐 個人靜心挑戰</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">獨自聆聽夏夜蟲鳴與火花</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 玩法小訣竅 -->
+            <div class="bg-slate-950/50 rounded-xl px-3.5 py-2.5 mb-5 text-[11px] sm:text-xs text-slate-300/90 border border-slate-700/60">
+                💡 <span class="text-amber-200 font-semibold">調息訣竅：</span>陣風吹來或進入「柳」階段時火玉會劇烈搖晃，請<span class="text-amber-200">有節奏地輕點</span>穩住呼吸；連續狂點反而會因呼吸急促而手抖掉落！
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="btnStartGame" class="btn-lantern w-full sm:w-auto px-10 py-3.5 rounded-2xl text-base sm:text-lg font-bold text-amber-50 tracking-widest">
+                    點燃夏夜花火
+                </button>
+                <button id="btnOpenHelp" class="btn-indigo w-full sm:w-auto px-6 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-amber-200 tracking-wider flex items-center justify-center gap-1.5">
+                    <span>📜</span>
+                    <span>遊戲說明</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 遊戲說明彈窗 (夏夜緣側和紙卷軸風格) -->
+        <div id="helpModal" class="hidden interactive fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm">
+            <div class="washi-panel w-full max-w-2xl max-h-[88vh] rounded-3xl border border-amber-300/40 flex flex-col overflow-hidden shadow-2xl">
+                <!-- 彈窗頂部標題列 -->
+                <div class="px-5 py-4 sm:px-7 sm:py-5 border-b border-amber-200/15 flex items-center justify-between bg-slate-950/40">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl sm:text-2xl">🏮</span>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black text-amber-200 tracking-widest">夏夜線香花火・遊玩指南</h2>
+                            <p class="text-[11px] text-slate-400">屏息凝神，留住指尖最燦爛的瞬間</p>
+                        </div>
+                    </div>
+                    <button id="btnCloseHelpX" class="w-8 h-8 rounded-full bg-slate-900/80 hover:bg-amber-500/20 border border-amber-200/20 text-amber-200 flex items-center justify-center transition" title="關閉說明">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- 彈窗可捲動內容區 -->
+                <div class="p-5 sm:p-7 overflow-y-auto space-y-5 text-left text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    
+                    <!-- 1. 遊戲目標 -->
+                    <section class="bg-slate-950/55 rounded-2xl p-4 border border-amber-400/20">
+                        <h3 class="text-sm sm:text-base font-bold text-amber-300 mb-1.5 flex items-center gap-2">
+                            <span>🎯</span><span>遊戲目標</span>
+                        </h3>
+                        <p class="text-slate-300">
+                            在夏夜緣側點燃線香花火，透過穩定的呼吸微調對抗重力與微風，比拚誰的火玉維持最久不掉落進水盆，完整見證花火從初燃到散菊的短暫美學。
+                        </p>
+                    </section>
+
+                    <!-- 2. 操作方式與節奏訣竅 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <section class="bg-slate-950/55 rounded-2xl p-4 border border-sky-400/20">
+                            <h3 class="text-sm sm:text-base font-bold text-sky-300 mb-2 flex items-center gap-2">
+                                <span>🖐️</span><span>操作方式</span>
+                            </h3>
+                            <ul class="space-y-2 text-slate-300">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-amber-300 mt-0.5">•</span>
+                                    <span><strong class="text-amber-200">單人 / 對決 AI：</strong>點擊畫面任一處或按 <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-amber-200 border border-slate-600 text-[11px]">空白鍵 Space</kbd> 進行「輕微調息」，將偏離中心的火玉拉回穩定狀態。</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-sky-300 mt-0.5">•</span>
+                                    <span><strong class="text-sky-200">雙人同樂：</strong>左側玩家點擊左半邊螢幕或按 <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-amber-200 border border-slate-600 text-[11px]">A</kbd> 鍵；右側玩家點擊右半邊螢幕或按 <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-sky-200 border border-slate-600 text-[11px]">L</kbd> 鍵。</span>
+                                </li>
+                            </ul>
+                        </section>
+
+                        <section class="bg-slate-950/55 rounded-2xl p-4 border border-rose-400/20">
+                            <h3 class="text-sm sm:text-base font-bold text-rose-300 mb-2 flex items-center gap-2">
+                                <span>🌬️</span><span>呼吸節奏與夏夜微風</span>
+                            </h3>
+                            <ul class="space-y-2 text-slate-300">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-amber-300 mt-0.5">•</span>
+                                    <span><strong class="text-amber-200">呼吸節奏訣竅：</strong>每次調息都有冷卻節奏（觀察火玉周圍的<span class="text-amber-200">金色光環提示</span>），切勿連續狂點，否則會因「呼吸急促」導致手部劇烈晃動、火球加速墜落。</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-teal-300 mt-0.5">•</span>
+                                    <span><strong class="text-teal-200">夏夜微風與陣風：</strong>留意畫面上方的風向儀，當陣風吹起時紙撚會大幅擺動，需順勢微調平衡。</span>
+                                </li>
+                            </ul>
+                        </section>
+                    </div>
+
+                    <!-- 3. 線香花火四階段變化 -->
+                    <section class="bg-slate-950/55 rounded-2xl p-4 border border-amber-400/20">
+                        <h3 class="text-sm sm:text-base font-bold text-amber-300 mb-2.5 flex items-center gap-2">
+                            <span>✨</span><span>線香花火四階段變化</span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="bg-slate-900/75 rounded-xl p-3 border border-amber-500/20">
+                                <div class="font-bold text-amber-300 mb-0.5">1. 牡丹（ぼたん）</div>
+                                <p class="text-xs text-slate-300">剛點燃時火玉逐漸凝聚，火花圓潤溫暖。</p>
+                            </div>
+                            <div class="bg-slate-900/75 rounded-xl p-3 border border-yellow-500/20">
+                                <div class="font-bold text-yellow-300 mb-0.5">2. 松葉（まつば）</div>
+                                <p class="text-xs text-slate-300">火勢最旺，噴射出筆直銳利的金黃色針狀火花。</p>
+                            </div>
+                            <div class="bg-slate-900/75 rounded-xl p-3 border border-orange-500/20">
+                                <div class="font-bold text-orange-300 mb-0.5">3. 柳（やなぎ）</div>
+                                <p class="text-xs text-slate-300">火花化為垂柳般向下飄落，此時火玉最沉重、最考驗平衡感。</p>
+                            </div>
+                            <div class="bg-slate-900/75 rounded-xl p-3 border border-rose-400/20">
+                                <div class="font-bold text-rose-200 mb-0.5">4. 散菊（ちりぎく）</div>
+                                <p class="text-xs text-slate-300">臨近終點的微弱星火，如夜空中綻放的小菊花。</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 彈窗底部確認按鈕 -->
+                <div class="px-5 py-3.5 sm:px-7 sm:py-4 border-t border-amber-200/15 bg-slate-950/50 flex justify-center">
+                    <button id="btnCloseHelp" class="btn-lantern px-9 py-2.5 rounded-2xl text-sm sm:text-base font-bold text-amber-50 tracking-widest">
+                        我知道了
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 結算畫面 -->
+        <div id="resultModal" class="hidden interactive my-auto mx-auto w-full max-w-lg washi-panel rounded-3xl p-6 sm:p-8 text-center border border-amber-300/40">
+            <div id="resultBadge" class="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs tracking-widest mb-2">
+                勝負已分・餘燼落水
+            </div>
+            <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-amber-200 tracking-wider mb-4">
+                玩家 獲得勝利！
+            </h2>
+
+            <!-- 雙方成績對比 -->
+            <div id="resultScoresGrid" class="grid grid-cols-2 gap-3 mb-5">
+                <div class="bg-slate-950/70 rounded-2xl p-3.5 border border-amber-400/25">
+                    <div id="resP1Label" class="text-xs text-amber-200/80 mb-1">壹・玩家</div>
+                    <div id="resP1Time" class="text-2xl font-mono font-bold text-white mb-1">18.4 秒</div>
+                    <div id="resP1Stage" class="text-xs font-semibold text-amber-300">最高階段：散菊</div>
+                    <div id="resP1Reason" class="text-[11px] text-slate-400 mt-1">燃燒殆盡・完美謝幕</div>
+                </div>
+                <div id="resP2Box" class="bg-slate-950/70 rounded-2xl p-3.5 border border-sky-400/25">
+                    <div id="resP2Label" class="text-xs text-sky-200/80 mb-1">貳・浴衣少女 AI</div>
+                    <div id="resP2Time" class="text-2xl font-mono font-bold text-white mb-1">15.2 秒</div>
+                    <div id="resP2Stage" class="text-xs font-semibold text-sky-300">最高階段：柳</div>
+                    <div id="resP2Reason" class="text-[11px] text-slate-400 mt-1">火玉過重墜入水中</div>
+                </div>
+            </div>
+
+            <!-- 日式夏夜俳句評語 -->
+            <div class="bg-gradient-to-b from-slate-900/80 to-slate-950/90 rounded-2xl p-4 mb-6 border border-amber-200/20 relative">
+                <div class="text-[11px] text-amber-300/70 tracking-widest mb-1.5">—— 夏夜緣側俳句 ——</div>
+                <p id="haikuText" class="text-sm sm:text-base text-amber-100 font-medium leading-relaxed tracking-wider">
+                    「指尖微風起，牡丹松葉柳垂絲，散菊落清池。」
+                </p>
+                <p id="haikuComment" class="text-xs text-slate-400 mt-2">
+                    屏息之間留住了整場夏夜的璀璨，令人屏息的絕佳手感。
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="btnPlayAgain" class="btn-lantern px-8 py-3 rounded-2xl text-base font-bold text-amber-50 tracking-widest">
+                    🔥 再點一支
+                </button>
+                <button id="btnBackMenu" class="btn-indigo px-6 py-3 rounded-2xl text-sm font-medium text-slate-200">
+                    返回模式選擇
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * 夏夜納涼音效合成器 (Web Audio API - 無外部音檔依賴)
+     * 合成：夏夜微風、線香花火滋滋聲、火花清脆爆裂聲、水滴入水「滋——」聲、遠處風鈴
+     * ============================================================================
+     */
+    class SummerSoundEngine {
+        constructor() {
+            this.ctx = null;
+            this.enabled = false;
+            this.windGain = null;
+            this.windFilter = null;
+            this.sizzleGain = null;
+            this.sizzleFilter = null;
+            this.chimeTimer = null;
+        }
+
+        init() {
+            if (this.ctx) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+
+            // 建立粉紅/白噪音緩衝區
+            const bufferSize = this.ctx.sampleRate * 3;
+            const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                b0 = 0.99886 * b0 + white * 0.0555179;
+                b1 = 0.99332 * b1 + white * 0.0750759;
+                b2 = 0.96900 * b2 + white * 0.1538520;
+                b3 = 0.86650 * b3 + white * 0.3104856;
+                b4 = 0.55000 * b4 + white * 0.5329522;
+                b5 = -0.7616 * b5 - white * 0.0168980;
+                data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+                b6 = white * 0.115926;
+            }
+
+            // 1. 夏夜微風聲軌 (低通濾波噪音)
+            const windSource = this.ctx.createBufferSource();
+            windSource.buffer = noiseBuffer;
+            windSource.loop = true;
+            this.windFilter = this.ctx.createBiquadFilter();
+            this.windFilter.type = 'bandpass';
+            this.windFilter.frequency.value = 320;
+            this.windFilter.Q.value = 2.5;
+            this.windGain = this.ctx.createGain();
+            this.windGain.gain.value = 0.0;
+            windSource.connect(this.windFilter);
+            this.windFilter.connect(this.windGain);
+            this.windGain.connect(this.ctx.destination);
+            windSource.start();
+
+            // 2. 線香花火持續滋滋燃燒底噪 (高通濾波)
+            const sizzleSource = this.ctx.createBufferSource();
+            sizzleSource.buffer = noiseBuffer;
+            sizzleSource.loop = true;
+            this.sizzleFilter = this.ctx.createBiquadFilter();
+            this.sizzleFilter.type = 'highpass';
+            this.sizzleFilter.frequency.value = 3800;
+            this.sizzleGain = this.ctx.createGain();
+            this.sizzleGain.gain.value = 0.0;
+            sizzleSource.connect(this.sizzleFilter);
+            this.sizzleFilter.connect(this.sizzleGain);
+            this.sizzleGain.connect(this.ctx.destination);
+            sizzleSource.start();
+        }
+
+        toggle() {
+            if (!this.ctx) {
+                this.init();
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+            this.enabled = !this.enabled;
+            if (!this.enabled && this.ctx) {
+                this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+                this.sizzleGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+            }
+            return this.enabled;
+        }
+
+        // 動態更新風聲與燃燒聲強度
+        updateAmbient(windStrength, activeIntensity) {
+            if (!this.enabled || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            // 風聲隨陣風變化
+            const targetWindVol = 0.04 + Math.min(0.18, Math.abs(windStrength) * 0.16);
+            const targetWindFreq = 260 + Math.abs(windStrength) * 380;
+            this.windGain.gain.setTargetAtTime(targetWindVol, now, 0.15);
+            this.windFilter.frequency.setTargetAtTime(targetWindFreq, now, 0.15);
+
+            // 花火滋滋聲隨燃燒階段變化
+            const targetSizzle = activeIntensity > 0 ? (0.03 + activeIntensity * 0.09) : 0;
+            this.sizzleGain.gain.setTargetAtTime(targetSizzle, now, 0.1);
+
+            // 偶爾響起遠處玻璃風鈴聲
+            if (Math.random() < 0.0025) {
+                this.playWindChime();
+            }
+        }
+
+        // 清脆火花爆裂聲 (啪滋！)
+        playCrackle(intensity = 1.0) {
+            if (!this.enabled || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const baseFreq = 1800 + Math.random() * 2800;
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
+
+            gain.gain.setValueAtTime(0.06 * intensity, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.04);
+        }
+
+        // 點燃火柴/蠟燭聲
+        playIgnite() {
+            if (!this.enabled || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(120, now + 0.18);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.22);
+        }
+
+        // 調息輕點柔和提示音
+        playBreathTap(isOverTap = false) {
+            if (!this.enabled || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isOverTap ? 210 : 520, now);
+            osc.frequency.exponentialRampToValueAtTime(isOverTap ? 140 : 680, now + 0.09);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.11);
+        }
+
+        // 火玉掉落水面「滋——」熄滅聲
+        playWaterDrop() {
+            if (!this.enabled || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            // 水滴撲通低音
+            const dropOsc = this.ctx.createOscillator();
+            const dropGain = this.ctx.createGain();
+            dropOsc.type = 'sine';
+            dropOsc.frequency.setValueAtTime(280, now);
+            dropOsc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+            dropGain.gain.setValueAtTime(0.22, now);
+            dropGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            dropOsc.connect(dropGain);
+            dropGain.connect(this.ctx.destination);
+            dropOsc.start(now);
+            dropOsc.stop(now + 0.18);
+
+            // 高溫火球遇水蒸發「滋——」聲
+            const bufferSize = this.ctx.sampleRate * 0.65;
+            const buf = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) d[i] = Math.random() * 2 - 1;
+
+            const steam = this.ctx.createBufferSource();
+            steam.buffer = buf;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(3200, now);
+            filter.frequency.exponentialRampToValueAtTime(900, now + 0.6);
+
+            const steamGain = this.ctx.createGain();
+            steamGain.gain.setValueAtTime(0.25, now);
+            steamGain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+
+            steam.connect(filter);
+            filter.connect(steamGain);
+            steamGain.connect(this.ctx.destination);
+            steam.start(now);
+        }
+
+        // 遠處江戶風鈴清響
+        playWindChime() {
+            if (!this.enabled || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const freqs = [2637, 3136, 3520];
+            const f = freqs[Math.floor(Math.random() * freqs.length)];
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.025, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.45);
+        }
+    }
+
+    /**
+     * ============================================================================
+     * 線香花火四階段定義與物理參數
+     * ============================================================================
+     */
+    const HANABI_STAGES = [
+        {
+            id: 0,
+            name: '牡丹（ぼたん）',
+            shortName: '牡丹',
+            sub: '火玉初凝・圓潤橘金',
+            startTime: 0,
+            endTime: 4.5,
+            sparkRate: 14,
+            sparkSpeed: 120,
+            sparkLife: 0.35,
+            gravity: 60,
+            instabilityMult: 0.75,
+            ballRadiusBase: 5.5,
+            audioIntensity: 0.45
+        },
+        {
+            id: 1,
+            name: '松葉（まつば）',
+            shortName: '松葉',
+            sub: '高溫四射・銳利松針',
+            startTime: 4.5,
+            endTime: 10.5,
+            sparkRate: 48,
+            sparkSpeed: 290,
+            sparkLife: 0.42,
+            gravity: 95,
+            instabilityMult: 1.25,
+            ballRadiusBase: 7.2,
+            audioIntensity: 1.0
+        },
+        {
+            id: 2,
+            name: '柳（やなぎ）',
+            shortName: '柳',
+            sub: '垂絲搖曳・沉重易落',
+            startTime: 10.5,
+            endTime: 16.5,
+            sparkRate: 26,
+            sparkSpeed: 165,
+            sparkLife: 0.68,
+            gravity: 260,
+            instabilityMult: 1.65,
+            ballRadiusBase: 8.4,
+            audioIntensity: 0.65
+        },
+        {
+            id: 3,
+            name: '散菊（ちりぎく）',
+            shortName: '散菊',
+            sub: '餘燼星點・靜謐終章',
+            startTime: 16.5,
+            endTime: 22.0,
+            sparkRate: 9,
+            sparkSpeed: 95,
+            sparkLife: 0.48,
+            gravity: 130,
+            instabilityMult: 1.15,
+            ballRadiusBase: 4.6,
+            audioIntensity: 0.25
+        }
+    ];
+
+    /**
+     * ============================================================================
+     * 粒子系統：火花、二段分叉松葉、散菊星花、螢火蟲、水面漣漪、蒸氣煙霧
+     * ============================================================================
+     */
+    class SparkParticle {
+        constructor(x, y, vx, vy, life, stageId, isSubBranch = false) {
+            this.x = x;
+            this.y = y;
+            this.vx = vx;
+            this.vy = vy;
+            this.life = life;
+            this.maxLife = life;
+            this.stageId = stageId;
+            this.isSubBranch = isSubBranch;
+            this.hasBranched = false;
+            this.prevX = x;
+            this.prevY = y;
+        }
+
+        update(dt, windX, gravity, newSparks) {
+            this.prevX = this.x;
+            this.prevY = this.y;
+            this.life -= dt;
+
+            // 受重力與夏夜微風影響
+            this.vy += gravity * dt;
+            this.vx += windX * 65 * dt;
+            // 空氣阻力
+            this.vx *= (1 - 1.6 * dt);
+            this.vy *= (1 - 1.1 * dt);
+
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+
+            // 松葉與散菊階段的二次微小爆裂分叉（線香花火最迷人的物理細節）
+            if (!this.isSubBranch && !this.hasBranched && this.life < this.maxLife * 0.45) {
+                if ((this.stageId === 1 && Math.random() < 0.28) || (this.stageId === 3 && Math.random() < 0.55)) {
+                    this.hasBranched = true;
+                    const branches = this.stageId === 3 ? 4 : 2;
+                    for (let i = 0; i < branches; i++) {
+                        const ang = (Math.PI * 2 * i) / branches + Math.random() * 0.8;
+                        const spd = 45 + Math.random() * 65;
+                        newSparks.push(new SparkParticle(
+                            this.x, this.y,
+                            this.vx * 0.4 + Math.cos(ang) * spd,
+                            this.vy * 0.4 + Math.sin(ang) * spd,
+                            0.18 + Math.random() * 0.14,
+                            this.stageId,
+                            true
+                        ));
+                    }
+                }
+            }
+        }
+
+        draw(ctx) {
+            const ratio = Math.max(0, this.life / this.maxLife);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+
+            if (this.stageId === 0) {
+                // 牡丹：圓潤柔和的橘金色光暈
+                ctx.strokeStyle = `rgba(255, 190, 95, ${ratio * 0.9})`;
+                ctx.lineWidth = 2.4 * ratio;
+                ctx.beginPath();
+                ctx.moveTo(this.prevX, this.prevY);
+                ctx.lineTo(this.x, this.y);
+                ctx.stroke();
+
+                ctx.fillStyle = `rgba(255, 240, 180, ${ratio})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.0 * ratio, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (this.stageId === 1) {
+                // 松葉：筆直銳利、亮白轉金黃的放射狀針芒
+                ctx.strokeStyle = ratio > 0.6
+                    ? `rgba(255, 250, 210, ${ratio})`
+                    : `rgba(255, 185, 60, ${ratio * 0.95})`;
+                ctx.lineWidth = this.isSubBranch ? 1.1 : 1.7 * ratio;
+                ctx.beginPath();
+                ctx.moveTo(this.prevX, this.prevY);
+                ctx.lineTo(this.x, this.y);
+                ctx.stroke();
+            } else if (this.stageId === 2) {
+                // 柳：細長優雅、向下垂墜的琥珀金色弧線
+                ctx.strokeStyle = `rgba(255, 165, 65, ${ratio * 0.88})`;
+                ctx.lineWidth = 1.5 * ratio;
+                ctx.beginPath();
+                ctx.moveTo(this.prevX, this.prevY);
+                ctx.lineTo(this.x, this.y);
+                ctx.stroke();
+            } else {
+                // 散菊：如小菊花瓣般短促閃爍的淡金星點
+                const twinkle = Math.sin(ratio * Math.PI);
+                ctx.fillStyle = `rgba(255, 232, 165, ${twinkle})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, (this.isSubBranch ? 1.8 : 2.5) * twinkle, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+    }
+
+    /**
+     * ============================================================================
+     * 單支線香花火實體與物理模擬 (支援玩家與 AI)
+     * ============================================================================
+     */
+    class SenkoSparkler {
+        constructor(id, name, isAI, xRatio) {
+            this.id = id;
+            this.name = name;
+            this.isAI = isAI;
+            this.xRatio = xRatio; // 畫面水平比例位置
+
+            this.reset();
+        }
+
+        reset() {
+            this.state = 'ready'; // ready | burning | dropped | finished
+            this.burnTime = 0;
+            this.maxStageReached = 0;
+            this.endReason = '';
+
+            // 物理擺動角度與角速度 (模擬紙撚末端懸掛火玉的單擺與晃動)
+            this.angle = 0;
+            this.angVel = 0;
+            // 不穩定度 (0 ~ 100)，達到 100 時火玉脫落墜入水中
+            this.instability = 8;
+
+            // 調息冷卻與連點懲罰紀錄
+            this.lastTapTime = -10;
+            this.rapidTapCount = 0;
+            this.breathFeedback = '靜待點燃';
+            this.breathFeedbackTimer = 0;
+
+            // 掉落中的火球物理座標
+            this.fallingBall = null;
+
+            // AI 決策計時器
+            this.aiNextReaction = 0.3;
+        }
+
+        ignite() {
+            if (this.state !== 'ready') return;
+            this.state = 'burning';
+            this.burnTime = 0.01;
+            this.instability = 10;
+            this.breathFeedback = '火種已燃';
+            this.breathFeedbackTimer = 1.2;
+        }
+
+        getCurrentStage() {
+            for (let i = HANABI_STAGES.length - 1; i >= 0; i--) {
+                if (this.burnTime >= HANABI_STAGES[i].startTime) {
+                    return HANABI_STAGES[i];
+                }
+            }
+            return HANABI_STAGES[0];
+        }
+
+        // 玩家或 AI 執行「輕點調息穩住」
+        steadyBreath(currentTime, soundEngine) {
+            if (this.state !== 'burning') return;
+
+            const deltaTap = currentTime - this.lastTapTime;
+            this.lastTapTime = currentTime;
+
+            // 判斷是否連點過快（呼吸急促反效果）
+            if (deltaTap < 0.24) {
+                this.rapidTapCount++;
+            } else {
+                this.rapidTapCount = Math.max(0, this.rapidTapCount - 1);
+            }
+
+            if (this.rapidTapCount >= 2) {
+                // 呼吸急促手抖！增加晃動
+                this.instability = Math.min(100, this.instability + 11);
+                this.angVel += (Math.random() - 0.5) * 3.8;
+                this.breathFeedback = '呼吸急促・手抖！';
+                this.breathFeedbackTimer = 0.9;
+                if (!this.isAI && soundEngine) soundEngine.playBreathTap(true);
+            } else {
+                // 完美節奏調息：大幅降低晃動並將紙撚拉回垂直重心
+                const recovery = deltaTap > 0.45 ? 19 : 13;
+                this.instability = Math.max(2, this.instability - recovery);
+                this.angVel *= 0.25;
+                this.angle *= 0.45;
+                this.breathFeedback = deltaTap > 0.45 ? '凝神調息・穩！' : '輕撫穩住';
+                this.breathFeedbackTimer = 0.8;
+                if (!this.isAI && soundEngine) soundEngine.playBreathTap(false);
+            }
+        }
+
+        update(dt, globalTime, windForce, waterY, canvasW, canvasH, sparksArray, ripplesArray, soundEngine) {
+            if (this.breathFeedbackTimer > 0) {
+                this.breathFeedbackTimer -= dt;
+            }
+
+            // 計算手持紙撚頂端位置
+            const handX = canvasW * this.xRatio;
+            const handY = canvasH * 0.22;
+            const paperLen = Math.min(155, canvasH * 0.23);
+
+            // 若火玉正在掉落中
+            if (this.state === 'dropped' && this.fallingBall) {
+                this.fallingBall.vy += 680 * dt;
+                this.fallingBall.x += this.fallingBall.vx * dt;
+                this.fallingBall.y += this.fallingBall.vy * dt;
+
+                // 掉落途中仍會噴出少量火花
+                if (Math.random() < 0.5) {
+                    sparksArray.push(new SparkParticle(
+                        this.fallingBall.x, this.fallingBall.y,
+                        (Math.random() - 0.5) * 60, -30 - Math.random() * 40,
+                        0.25, 2, true
+                    ));
+                }
+
+                // 觸及水面！
+                if (this.fallingBall.y >= waterY) {
+                    ripplesArray.push({
+                        x: this.fallingBall.x,
+                        y: waterY,
+                        radius: 4,
+                        maxRadius: 85,
+                        alpha: 0.95
+                    });
+                    if (soundEngine) soundEngine.playWaterDrop();
+                    this.fallingBall = null;
+                }
+                return;
+            }
+
+            if (this.state !== 'burning') return;
+
+            this.burnTime += dt;
+            const stage = this.getCurrentStage();
+            if (stage.id > this.maxStageReached) {
+                this.maxStageReached = stage.id;
+            }
+
+            // 檢查是否燃燒至散菊終點（成功燃盡！）
+            const totalDuration = HANABI_STAGES[HANABI_STAGES.length - 1].endTime;
+            if (this.burnTime >= totalDuration) {
+                this.burnTime = totalDuration;
+                this.state = 'finished';
+                this.endReason = '燃燒殆盡・完美謝幕';
+                // 最後消逝時留下一縷輕煙漣漪
+                return;
+            }
+
+            // AI 對手行為邏輯：模擬人類屏息節奏，偶爾在強風或柳階段失誤
+            if (this.isAI) {
+                this.aiNextReaction -= dt;
+                if (this.aiNextReaction <= 0) {
+                    const panicThreshold = stage.id === 2 ? 42 : 34;
+                    if (this.instability > panicThreshold || Math.abs(this.angle) > 0.16) {
+                        this.steadyBreath(globalTime, null);
+                        // 柳階段或強風時 AI 偶爾反應不及
+                        this.aiNextReaction = (stage.id === 2 ? 0.55 : 0.45) + Math.random() * 0.48;
+                    } else {
+                        this.aiNextReaction = 0.25 + Math.random() * 0.25;
+                    }
+                }
+            }
+
+            // 物理搖擺計算：陣風力矩 + 自然微顫 + 回復力
+            const tremor = Math.sin(globalTime * 11 + this.id * 3) * 0.65 + (Math.random() - 0.5) * 1.1;
+            const windTorque = windForce * 4.2 * stage.instabilityMult;
+            const springRestore = -this.angle * 9.5;
+            const damping = -this.angVel * 2.8;
+
+            this.angVel += (windTorque + tremor * stage.instabilityMult + springRestore + damping) * dt;
+            this.angle += this.angVel * dt;
+
+            // 計算不穩定度累積：受風勢、擺動幅度、以及當前階段重量風險影響
+            const swingStress = Math.abs(this.angle) * 48 + Math.abs(this.angVel) * 14;
+            const windStress = Math.abs(windForce) * 14;
+            const passiveGrowth = (4.8 + swingStress + windStress) * stage.instabilityMult;
+
+            this.instability = Math.min(100, Math.max(0, this.instability + passiveGrowth * dt));
+
+            // 隨燃燒時間，火藥段略微向上縮短
+            const burnProgress = this.burnTime / totalDuration;
+            const currentPaperLen = paperLen * (1 - burnProgress * 0.14);
+            const tipX = handX + Math.sin(this.angle) * currentPaperLen;
+            const tipY = handY + Math.cos(this.angle) * currentPaperLen;
+
+            // 生成對應四階段的火花粒子
+            const spawnCount = stage.sparkRate * dt;
+            const whole = Math.floor(spawnCount);
+            const frac = spawnCount - whole;
+            const count = whole + (Math.random() < frac ? 1 : 0);
+
+            for (let i = 0; i < count; i++) {
+                let angle;
+                if (stage.id === 2) {
+                    // 柳階段：火花傾向向下與兩側斜下方垂墜
+                    angle = Math.PI * 0.5 + (Math.random() - 0.5) * 1.9;
+                } else {
+                    // 牡丹、松葉、散菊：全方向放射
+                    angle = Math.random() * Math.PI * 2;
+                }
+                const speed = stage.sparkSpeed * (0.45 + Math.random() * 0.75);
+                const vx = Math.cos(angle) * speed + this.angVel * 35;
+                const vy = Math.sin(angle) * speed;
+                const life = stage.sparkLife * (0.7 + Math.random() * 0.55);
+
+                sparksArray.push(new SparkParticle(tipX, tipY, vx, vy, life, stage.id, false));
+            }
+
+            // 伴隨火花偶爾發出清脆「啪滋」爆裂聲
+            if (count > 0 && Math.random() < (stage.id === 1 ? 0.25 : 0.08)) {
+                if (soundEngine) soundEngine.playCrackle(stage.audioIntensity);
+            }
+
+            // 判定火玉是否因過重或晃動過劇而墜落水中！
+            if (this.instability >= 100) {
+                this.state = 'dropped';
+                this.endReason = stage.id === 2 ? '柳枝垂重・火玉落水' : '陣風晃動・火玉落水';
+                this.fallingBall = {
+                    x: tipX,
+                    y: tipY,
+                    vx: this.angVel * 45 + windForce * 30,
+                    vy: 40,
+                    radius: stage.ballRadiusBase
+                };
+            }
+        }
+
+        draw(ctx, globalTime, canvasW, canvasH, isSingleMode) {
+            const handX = canvasW * this.xRatio;
+            const handY = canvasH * 0.22;
+            const paperLen = Math.min(155, canvasH * 0.23);
+            const totalDuration = HANABI_STAGES[HANABI_STAGES.length - 1].endTime;
+            const burnProgress = Math.min(1, this.burnTime / totalDuration);
+            const currentPaperLen = paperLen * (1 - burnProgress * 0.14);
+
+            const tipX = handX + Math.sin(this.angle) * currentPaperLen;
+            const tipY = handY + Math.cos(this.angle) * currentPaperLen;
+
+            ctx.save();
+
+            // 1. 繪製上方伸出的指尖剪影（增添緣側納涼臨場感）
+            ctx.strokeStyle = 'rgba(255, 220, 175, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(handX - 28, handY - 45);
+            ctx.quadraticCurveTo(handX - 6, handY - 12, handX, handY);
+            ctx.stroke();
+
+            // 2. 繪製扭轉的日式和紙紙撚（コヨリ）
+            ctx.beginPath();
+            ctx.moveTo(handX, handY);
+            const segments = 12;
+            for (let i = 1; i <= segments; i++) {
+                const t = i / segments;
+                // 紙撚微微彎曲的弧度
+                const bend = Math.sin(t * Math.PI) * (this.angle * 18);
+                const px = handX + Math.sin(this.angle) * (currentPaperLen * t) + bend;
+                const py = handY + Math.cos(this.angle) * (currentPaperLen * t);
+                ctx.lineTo(px, py);
+            }
+            // 紙撚顏色：上半部淡紫/靛藍和紙，下半部火藥段呈暖紅和紙色
+            const paperGrad = ctx.createLinearGradient(handX, handY, tipX, tipY);
+            paperGrad.addColorStop(0, '#c8d2eb');
+            paperGrad.addColorStop(0.55, '#e8c49a');
+            paperGrad.addColorStop(1, this.state === 'burning' ? '#ff7b47' : '#d96b52');
+            ctx.strokeStyle = paperGrad;
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // 3. 若已燃燒，繪製焦黑捲曲的殘紙痕跡
+            if (burnProgress > 0.05) {
+                ctx.strokeStyle = 'rgba(40, 35, 45, 0.85)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(tipX, tipY);
+                ctx.lineTo(tipX + Math.sin(this.angle + 0.3) * 10, tipY + 12);
+                ctx.stroke();
+            }
+
+            // 4. 繪製燃燒中的熾熱火玉（火球）
+            if (this.state === 'burning') {
+                const stage = this.getCurrentStage();
+                // 脈動呼吸感半徑
+                const pulse = Math.sin(globalTime * 16) * 0.7;
+                // 柳階段火玉最沉重膨大
+                const dangerSwell = (this.instability / 100) * 2.2;
+                const radius = stage.ballRadiusBase + pulse + dangerSwell;
+
+                // 外層暖橘光暈
+                const glow = ctx.createRadialGradient(tipX, tipY, 0.5, tipX, tipY, radius * 5.2);
+                glow.addColorStop(0, 'rgba(255, 250, 220, 0.95)');
+                glow.addColorStop(0.25, 'rgba(255, 175, 55, 0.65)');
+                glow.addColorStop(0.6, 'rgba(255, 90, 25, 0.2)');
+                glow.addColorStop(1, 'rgba(255, 60, 0, 0)');
+
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(tipX, tipY, radius * 5.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 熾熱熔融火玉核心（受重力微微拉長成水滴狀）
+                const stretchY = 1 + (this.instability / 100) * 0.45 + (stage.id === 2 ? 0.25 : 0);
+                ctx.save();
+                ctx.translate(tipX, tipY);
+                ctx.scale(1, stretchY);
+                ctx.fillStyle = '#fffbe8';
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 調息呼吸冷卻節奏：火玉周圍的金色光環提示（ready 時亮起柔和金環，冷卻中收斂）
+                const timeSinceTap = globalTime - this.lastTapTime;
+                const cooldownReady = timeSinceTap >= 0.45;
+                if (cooldownReady) {
+                    const ringPulse = 0.45 + 0.35 * Math.sin(globalTime * 8);
+                    ctx.strokeStyle = `rgba(255, 224, 130, ${ringPulse})`;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(tipX, tipY, radius + 11 + Math.sin(globalTime * 6) * 1.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    // 冷卻收縮進度弧線
+                    const progress = Math.min(1, timeSinceTap / 0.45);
+                    ctx.strokeStyle = 'rgba(255, 207, 86, 0.28)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(tipX, tipY, radius + 6 + progress * 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+                    ctx.stroke();
+                }
+
+                // 若危險度超過 70%，在火玉周圍顯示微弱紅色警示波紋
+                if (this.instability > 70) {
+                    const warnAlpha = 0.25 + 0.35 * Math.sin(globalTime * 18);
+                    ctx.strokeStyle = `rgba(255, 80, 80, ${warnAlpha})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(tipX, tipY, radius + 16, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // 調息反饋文字浮標
+                if (this.breathFeedbackTimer > 0) {
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.font = '600 13px "Noto Serif TC", serif';
+                    ctx.textAlign = 'center';
+                    const isWarn = this.breathFeedback.includes('急促');
+                    ctx.fillStyle = isWarn
+                        ? `rgba(255, 115, 115, ${Math.min(1, this.breathFeedbackTimer * 1.5)})`
+                        : `rgba(255, 232, 155, ${Math.min(1, this.breathFeedbackTimer * 1.5)})`;
+                    ctx.fillText(this.breathFeedback, tipX, tipY - radius - 22);
+                }
+            } else if (this.state === 'ready') {
+                // 尚未點燃時，紙撚末端顯示火藥小包
+                ctx.fillStyle = '#e86f52';
+                ctx.beginPath();
+                ctx.arc(tipX, tipY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (this.state === 'dropped' && this.fallingBall) {
+                // 繪製掉落中的火球
+                ctx.globalCompositeOperation = 'lighter';
+                const fb = this.fallingBall;
+                const fallGlow = ctx.createRadialGradient(fb.x, fb.y, 1, fb.x, fb.y, fb.radius * 3.5);
+                fallGlow.addColorStop(0, 'rgba(255, 240, 200, 0.95)');
+                fallGlow.addColorStop(0.5, 'rgba(255, 120, 40, 0.5)');
+                fallGlow.addColorStop(1, 'rgba(255, 60, 0, 0)');
+                ctx.fillStyle = fallGlow;
+                ctx.beginPath();
+                ctx.arc(fb.x, fb.y, fb.radius * 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+    }
+
+    /**
+     * ============================================================================
+     * 主遊戲控制器：管理場景繪製、微風物理、玩家互動與對決結算
+     * ============================================================================
+     */
+    class SenkoGameApp {
+        constructor() {
+            this.canvas = document.getElementById('gameCanvas');
+            this.ctx = this.canvas.getContext('2d');
+            this.sound = new SummerSoundEngine();
+
+            this.mode = 'ai'; // 'ai' | '2p' | 'solo'
+            this.phase = 'menu'; // 'menu' | 'ignite' | 'playing' | 'result'
+            this.isPaused = false;
+            this.globalTime = 0;
+            this.lastFrameTime = performance.now();
+
+            // 夏夜微風系統
+            this.windForce = 0;
+            this.targetWind = 0;
+            this.windChangeTimer = 1.5;
+
+            // 粒子與水面漣漪陣列
+            this.sparks = [];
+            this.ripples = [];
+            this.fireflies = [];
+            this.stars = [];
+
+            // 參賽花火實體
+            this.sparklers = [];
+
+            this.resize();
+            this.initScenery();
+            this.bindEvents();
+
+            requestAnimationFrame((t) => this.loop(t));
+        }
+
+        resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.width = window.innerWidth;
+            this.height = window.innerHeight;
+            this.canvas.width = this.width * dpr;
+            this.canvas.height = this.height * dpr;
+            this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            this.waterY = this.height * 0.84;
+        }
+
+        initScenery() {
+            // 星空背景
+            this.stars = Array.from({ length: 65 }, () => ({
+                x: Math.random(),
+                y: Math.random() * 0.65,
+                r: 0.6 + Math.random() * 1.4,
+                phase: Math.random() * Math.PI * 2,
+                speed: 1 + Math.random() * 2
+            }));
+
+            // 夏夜螢火蟲
+            this.fireflies = Array.from({ length: 18 }, () => ({
+                x: Math.random() * this.width,
+                y: this.height * (0.45 + Math.random() * 0.35),
+                vx: (Math.random() - 0.5) * 18,
+                vy: (Math.random() - 0.5) * 10,
+                phase: Math.random() * Math.PI * 2,
+                size: 1.5 + Math.random() * 1.8
+            }));
+        }
+
+        bindEvents() {
+            window.addEventListener('resize', () => this.resize());
+
+            // 音效開關
+            const btnAudio = document.getElementById('btnAudio');
+            btnAudio.addEventListener('click', () => {
+                const isOn = this.sound.toggle();
+                document.getElementById('audioIcon').textContent = isOn ? '🔊' : '🔇';
+                document.getElementById('audioText').textContent = isOn ? '音效：開' : '音效：關';
+            });
+
+            // 遊戲說明彈窗開啟與關閉（遊戲中開啟會自動暫停）
+            const openHelp = () => {
+                this.isPaused = true;
+                document.getElementById('helpModal').classList.remove('hidden');
+            };
+            const closeHelp = () => {
+                this.isPaused = false;
+                this.lastFrameTime = performance.now();
+                document.getElementById('helpModal').classList.add('hidden');
+            };
+            document.getElementById('btnOpenHelp').addEventListener('click', openHelp);
+            document.getElementById('btnHelpTop').addEventListener('click', openHelp);
+            document.getElementById('btnCloseHelp').addEventListener('click', closeHelp);
+            document.getElementById('btnCloseHelpX').addEventListener('click', closeHelp);
+            document.getElementById('helpModal').addEventListener('click', (e) => {
+                if (e.target.id === 'helpModal') closeHelp();
+            });
+
+            // 模式選擇按鈕
+            document.querySelectorAll('.mode-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    this.mode = btn.dataset.mode;
+                });
+            });
+
+            // 開始遊戲與重新開始
+            document.getElementById('btnStartGame').addEventListener('click', () => this.prepareMatch());
+            document.getElementById('btnPlayAgain').addEventListener('click', () => this.prepareMatch());
+
+            // 返回主選單
+            const backToMenu = () => {
+                this.phase = 'menu';
+                this.sparklers = [];
+                this.sparks = [];
+                document.getElementById('hudContainer').classList.add('hidden');
+                document.getElementById('resultModal').classList.add('hidden');
+                document.getElementById('btnMenuTop').classList.add('hidden');
+                document.getElementById('startModal').classList.remove('hidden');
+            };
+            document.getElementById('btnBackMenu').addEventListener('click', backToMenu);
+            document.getElementById('btnMenuTop').addEventListener('click', backToMenu);
+
+            // 點燃燭火提示點擊
+            document.getElementById('igniteBox').addEventListener('click', () => this.igniteAll());
+
+            // 底部觸控按鈕
+            document.getElementById('btnTapP1').addEventListener('pointerdown', (e) => {
+                e.stopPropagation();
+                if (this.phase === 'ignite') this.igniteAll();
+                else if (this.phase === 'playing' && this.sparklers[0]) {
+                    this.sparklers[0].steadyBreath(this.globalTime, this.sound);
+                }
+            });
+
+            document.getElementById('btnTapP2').addEventListener('pointerdown', (e) => {
+                e.stopPropagation();
+                if (this.phase === 'ignite') this.igniteAll();
+                else if (this.phase === 'playing' && this.mode === '2p' && this.sparklers[1]) {
+                    this.sparklers[1].steadyBreath(this.globalTime, this.sound);
+                }
+            });
+
+            // 畫布點擊（單人/AI 模式點任一處調息；雙人模式依左右半邊判斷）
+            this.canvas.addEventListener('pointerdown', (e) => {
+                if (this.isPaused) return;
+                if (this.phase === 'ignite') {
+                    this.igniteAll();
+                    return;
+                }
+                if (this.phase !== 'playing') return;
+
+                if (this.mode === '2p') {
+                    if (e.clientX < this.width * 0.5) {
+                        this.sparklers[0]?.steadyBreath(this.globalTime, this.sound);
+                    } else {
+                        this.sparklers[1]?.steadyBreath(this.globalTime, this.sound);
+                    }
+                } else {
+                    this.sparklers[0]?.steadyBreath(this.globalTime, this.sound);
+                }
+            });
+
+            // 鍵盤支援：空白鍵 / A 控制 P1，L / 右方向鍵 控制 P2，ESC 關閉說明
+            window.addEventListener('keydown', (e) => {
+                if (e.repeat) return;
+                if (e.code === 'Escape' && this.isPaused) {
+                    closeHelp();
+                    return;
+                }
+                if (this.isPaused) return;
+                if (e.code === 'Space' || e.code === 'KeyA') {
+                    e.preventDefault();
+                    if (this.phase === 'ignite') {
+                        this.igniteAll();
+                    } else if (this.phase === 'playing') {
+                        this.sparklers[0]?.steadyBreath(this.globalTime, this.sound);
+                    }
+                } else if ((e.code === 'KeyL' || e.code === 'ArrowRight') && this.mode === '2p') {
+                    e.preventDefault();
+                    if (this.phase === 'ignite') {
+                        this.igniteAll();
+                    } else if (this.phase === 'playing') {
+                        this.sparklers[1]?.steadyBreath(this.globalTime, this.sound);
+                    }
+                }
+            });
+        }
+
+        prepareMatch() {
+            this.phase = 'ignite';
+            this.sparks = [];
+            this.ripples = [];
+            this.windForce = 0;
+            this.targetWind = 0;
+
+            document.getElementById('startModal').classList.add('hidden');
+            document.getElementById('resultModal').classList.add('hidden');
+            document.getElementById('hudContainer').classList.remove('hidden');
+            document.getElementById('btnMenuTop').classList.remove('hidden');
+            document.getElementById('ignitePrompt').classList.remove('hidden');
+
+            const p2Card = document.getElementById('p2Card');
+            const btnTapP2 = document.getElementById('btnTapP2');
+            const playersHudRow = document.getElementById('playersHudRow');
+            const controlsArea = document.getElementById('controlsArea');
+
+            if (this.mode === 'solo') {
+                this.sparklers = [new SenkoSparkler(0, '壹・納涼客', false, 0.5)];
+                p2Card.classList.add('hidden');
+                btnTapP2.classList.add('hidden');
+                playersHudRow.classList.remove('grid-cols-2');
+                playersHudRow.classList.add('grid-cols-1', 'max-w-md', 'mx-auto');
+                controlsArea.classList.remove('grid-cols-2');
+                controlsArea.classList.add('grid-cols-1', 'max-w-md', 'mx-auto');
+                document.getElementById('p1Name').textContent = '靜心納涼・個人挑戰';
+                document.getElementById('p1KeyHint').textContent = '點擊畫面任一處 / 按 [空白鍵]';
+            } else {
+                p2Card.classList.remove('hidden');
+                btnTapP2.classList.remove('hidden');
+                playersHudRow.classList.add('grid-cols-2');
+                playersHudRow.classList.remove('grid-cols-1', 'max-w-md', 'mx-auto');
+                controlsArea.classList.add('grid-cols-2');
+                controlsArea.classList.remove('grid-cols-1', 'max-w-md', 'mx-auto');
+
+                if (this.mode === 'ai') {
+                    this.sparklers = [
+                        new SenkoSparkler(0, '壹・玩家', false, 0.3),
+                        new SenkoSparkler(1, '貳・浴衣少女 AI', true, 0.7)
+                    ];
+                    document.getElementById('p1Name').textContent = '壹・玩家（左）';
+                    document.getElementById('p2Name').textContent = '貳・浴衣少女 AI';
+                    document.getElementById('p1KeyHint').textContent = '點擊畫面 / 按 [空白鍵] 或 [A]';
+                    document.getElementById('p2BtnTitle').textContent = '🤖 AI 對手凝神中';
+                    document.getElementById('p2KeyHint').textContent = '自動對抗微風與重力';
+                } else {
+                    this.sparklers = [
+                        new SenkoSparkler(0, '壹・左側玩家', false, 0.28),
+                        new SenkoSparkler(1, '貳・右側玩家', false, 0.72)
+                    ];
+                    document.getElementById('p1Name').textContent = '壹・左側玩家';
+                    document.getElementById('p2Name').textContent = '貳・右側玩家';
+                    document.getElementById('p1KeyHint').textContent = '點擊左側 / 按 [A] 鍵';
+                    document.getElementById('p2BtnTitle').textContent = '🌬️ 輕點調息穩住';
+                    document.getElementById('p2KeyHint').textContent = '點擊右側 / 按 [L] 鍵';
+                }
+            }
+
+            this.updateHUD();
+        }
+
+        igniteAll() {
+            if (this.phase !== 'ignite') return;
+            this.phase = 'playing';
+            document.getElementById('ignitePrompt').classList.add('hidden');
+            this.sound.playIgnite();
+            this.sparklers.forEach((s) => s.ignite());
+        }
+
+        updateWind(dt) {
+            this.windChangeTimer -= dt;
+            if (this.windChangeTimer <= 0) {
+                // 隨機產生一陣夏夜微風或偶發強陣風
+                const gust = Math.random() < 0.35 ? (Math.random() * 2 - 1) * 1.15 : (Math.random() * 2 - 1) * 0.55;
+                this.targetWind = gust;
+                this.windChangeTimer = 1.6 + Math.random() * 2.4;
+            }
+            this.windForce += (this.targetWind - this.windForce) * dt * 1.8;
+
+            // 更新頂部風向儀 UI
+            const arrow = document.getElementById('windArrow');
+            const bar = document.getElementById('windBar');
+            const pct = Math.min(50, Math.abs(this.windForce) * 42);
+            if (this.windForce >= 0) {
+                bar.style.marginLeft = '50%';
+                bar.style.width = `${pct}%`;
+                arrow.style.transform = `scaleX(1) rotate(${this.windForce * 18}deg)`;
+            } else {
+                bar.style.marginLeft = `${50 - pct}%`;
+                bar.style.width = `${pct}%`;
+                arrow.style.transform = `scaleX(-1) rotate(${-this.windForce * 18}deg)`;
+            }
+        }
+
+        updateHUD() {
+            this.sparklers.forEach((s, idx) => {
+                const prefix = idx === 0 ? 'p1' : 'p2';
+                document.getElementById(`${prefix}Timer`).innerHTML = `${s.burnTime.toFixed(1)}<span class="text-xs font-normal opacity-75 ml-0.5">秒</span>`;
+
+                const stage = s.getCurrentStage();
+                const stageNameEl = document.getElementById(`${prefix}StageName`);
+                const stageSubEl = document.getElementById(`${prefix}StageSub`);
+
+                if (s.state === 'ready') {
+                    stageNameEl.textContent = '準備點燃';
+                    stageSubEl.textContent = '靜待火種';
+                } else if (s.state === 'burning') {
+                    stageNameEl.textContent = stage.name;
+                    stageSubEl.textContent = stage.sub;
+                } else if (s.state === 'dropped') {
+                    stageNameEl.textContent = '火玉落水';
+                    stageSubEl.textContent = s.endReason;
+                } else if (s.state === 'finished') {
+                    stageNameEl.textContent = '完美燃盡';
+                    stageSubEl.textContent = s.endReason;
+                }
+
+                // 四階段圓點亮燈
+                const dots = document.getElementById(`${prefix}StageDots`).children;
+                for (let d = 0; d < 4; d++) {
+                    if (s.state !== 'ready' && d <= stage.id) {
+                        dots[d].className = 'w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_6px_#ffcf56]';
+                    } else {
+                        dots[d].className = 'w-2 h-2 rounded-full bg-slate-700';
+                    }
+                }
+
+                // 晃動危險度進度條
+                const bar = document.getElementById(`${prefix}InstabilityBar`);
+                bar.style.width = `${Math.min(100, Math.max(4, s.instability))}%`;
+
+                const hintEl = document.getElementById(`${prefix}BreathHint`);
+                if (s.state === 'dropped' || s.state === 'finished') {
+                    hintEl.textContent = '已熄滅';
+                } else if (s.instability > 72) {
+                    hintEl.textContent = '危急！穩住呼吸';
+                } else {
+                    hintEl.textContent = idx === 1 && this.mode === 'ai' ? '凝神屏息' : '輕點調息';
+                }
+            });
+        }
+
+        checkMatchEnd() {
+            if (this.phase !== 'playing') return;
+            const allEnded = this.sparklers.every(
+                (s) => (s.state === 'dropped' && !s.fallingBall) || s.state === 'finished'
+            );
+            if (!allEnded) return;
+
+            this.phase = 'result';
+            setTimeout(() => this.showResultModal(), 450);
+        }
+
+        showResultModal() {
+            const modal = document.getElementById('resultModal');
+            modal.classList.remove('hidden');
+
+            const p1 = this.sparklers[0];
+            const p2 = this.sparklers[1];
+
+            document.getElementById('resP1Label').textContent = p1.name;
+            document.getElementById('resP1Time').textContent = `${p1.burnTime.toFixed(2)} 秒`;
+            document.getElementById('resP1Stage').textContent = `最高階段：${HANABI_STAGES[p1.maxStageReached].shortName}`;
+            document.getElementById('resP1Reason').textContent = p1.endReason || '夏夜微光';
+
+            const resP2Box = document.getElementById('resP2Box');
+            const scoresGrid = document.getElementById('resultScoresGrid');
+
+            if (this.mode === 'solo') {
+                resP2Box.classList.add('hidden');
+                scoresGrid.classList.remove('grid-cols-2');
+                scoresGrid.classList.add('grid-cols-1', 'max-w-xs', 'mx-auto');
+                document.getElementById('resultBadge').textContent = '夏夜獨酌・靜心紀錄';
+                document.getElementById('resultTitle').textContent =
+                    p1.state === 'finished' ? '見證了完整散菊終章！' : `燃燒持續 ${p1.burnTime.toFixed(1)} 秒`;
+            } else {
+                resP2Box.classList.remove('hidden');
+                scoresGrid.classList.add('grid-cols-2');
+                scoresGrid.classList.remove('grid-cols-1', 'max-w-xs', 'mx-auto');
+
+                document.getElementById('resP2Label').textContent = p2.name;
+                document.getElementById('resP2Time').textContent = `${p2.burnTime.toFixed(2)} 秒`;
+                document.getElementById('resP2Stage').textContent = `最高階段：${HANABI_STAGES[p2.maxStageReached].shortName}`;
+                document.getElementById('resP2Reason').textContent = p2.endReason || '夏夜微光';
+
+                const diff = p1.burnTime - p2.burnTime;
+                document.getElementById('resultBadge').textContent = '勝負已分・餘燼落水';
+                if (Math.abs(diff) < 0.08) {
+                    document.getElementById('resultTitle').textContent = '難分軒輊・平分秋色！';
+                } else if (diff > 0) {
+                    document.getElementById('resultTitle').textContent = `${p1.name} 獲得勝利！`;
+                } else {
+                    document.getElementById('resultTitle').textContent = `${p2.name} 獲得勝利！`;
+                }
+            }
+
+            // 依據最高階段給予對應夏夜俳句
+            const bestStage = Math.max(p1.maxStageReached, p2 ? p2.maxStageReached : 0);
+            const haikus = [
+                {
+                    verse: '「初火方凝露，微風輕拂牡丹落，夏夜意猶長。」',
+                    note: '火玉尚未完全凝聚便受風吹落，試著放慢點擊節奏穩住重心。'
+                },
+                {
+                    verse: '「金針破夜空，松葉璀璨映笑顏，風起星火墜。」',
+                    note: '已進入最燦爛的松葉階段！留意陣風來襲時的微調時機。'
+                },
+                {
+                    verse: '「垂柳搖金絲，屏息凝神留餘溫，清池泛微光。」',
+                    note: '柳階段的火玉最為沉重，能撐到此處已展現過人的定力！'
+                },
+                {
+                    verse: '「指尖微風起，牡丹松葉柳垂絲，散菊落清池。」',
+                    note: '完整見證了線香花火一生四階段的極致美學，令人讚嘆！'
+                }
+            ];
+            document.getElementById('haikuText').textContent = haikus[bestStage].verse;
+            document.getElementById('haikuComment').textContent = haikus[bestStage].note;
+        }
+
+        drawBackground() {
+            const ctx = this.ctx;
+            const w = this.width;
+            const h = this.height;
+
+            // 1. 夏夜漸層天空
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, this.waterY);
+            skyGrad.addColorStop(0, '#040814');
+            skyGrad.addColorStop(0.55, '#0a142d');
+            skyGrad.addColorStop(1, '#11254a');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, this.waterY);
+
+            // 2. 閃爍星辰
+            this.stars.forEach((st) => {
+                const alpha = 0.25 + 0.45 * Math.sin(this.globalTime * st.speed + st.phase);
+                ctx.fillStyle = `rgba(225, 238, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 3. 遠方夏夜神社與山巒剪影
+            ctx.fillStyle = '#060d1f';
+            ctx.beginPath();
+            ctx.moveTo(0, this.waterY);
+            ctx.lineTo(0, this.waterY - h * 0.14);
+            ctx.quadraticCurveTo(w * 0.25, this.waterY - h * 0.22, w * 0.52, this.waterY - h * 0.12);
+            ctx.quadraticCurveTo(w * 0.78, this.waterY - h * 0.2, w, this.waterY - h * 0.11);
+            ctx.lineTo(w, this.waterY);
+            ctx.closePath();
+            ctx.fill();
+
+            // 4. 納涼水盆 / 清池水面
+            const waterGrad = ctx.createLinearGradient(0, this.waterY, 0, h);
+            waterGrad.addColorStop(0, '#081730');
+            waterGrad.addColorStop(1, '#030812');
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(0, this.waterY, w, h - this.waterY);
+
+            // 水面微光水平線
+            ctx.strokeStyle = 'rgba(145, 190, 255, 0.18)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, this.waterY);
+            ctx.lineTo(w, this.waterY);
+            ctx.stroke();
+
+            // 5. 飄浮的夏夜螢火蟲
+            this.fireflies.forEach((ff) => {
+                ff.x += (ff.vx + this.windForce * 14) * 0.016;
+                ff.y += ff.vy * 0.016 + Math.sin(this.globalTime * 2 + ff.phase) * 0.18;
+                if (ff.x < -20) ff.x = w + 20;
+                if (ff.x > w + 20) ff.x = -20;
+
+                const glow = 0.25 + 0.65 * Math.max(0, Math.sin(this.globalTime * 2.4 + ff.phase));
+                ctx.fillStyle = `rgba(195, 255, 120, ${glow})`;
+                ctx.beginPath();
+                ctx.arc(ff.x, ff.y, ff.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        loop(now) {
+            const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
+            this.lastFrameTime = now;
+
+            if (this.isPaused) {
+                requestAnimationFrame((t) => this.loop(t));
+                return;
+            }
+
+            this.globalTime += dt;
+
+            // 更新夏夜微風
+            this.updateWind(dt);
+
+            // 繪製背景夜空與水面
+            this.drawBackground();
+
+            // 更新並繪製線香花火
+            let maxAudioIntensity = 0;
+            this.sparklers.forEach((s) => {
+                s.update(
+                    dt,
+                    this.globalTime,
+                    this.windForce,
+                    this.waterY,
+                    this.width,
+                    this.height,
+                    this.sparks,
+                    this.ripples,
+                    this.sound
+                );
+                s.draw(this.ctx, this.globalTime, this.width, this.height, this.mode === 'solo');
+                if (s.state === 'burning') {
+                    maxAudioIntensity = Math.max(maxAudioIntensity, s.getCurrentStage().audioIntensity);
+                }
+            });
+
+            // 更新環境音效
+            this.sound.updateAmbient(this.windForce, maxAudioIntensity);
+
+            // 更新與繪製火花粒子（含二次分叉）
+            const newSubSparks = [];
+            for (let i = this.sparks.length - 1; i >= 0; i--) {
+                const sp = this.sparks[i];
+                const stageGravity = HANABI_STAGES[sp.stageId]?.gravity || 110;
+                sp.update(dt, this.windForce, stageGravity, newSubSparks);
+                if (sp.life <= 0 || sp.y >= this.waterY) {
+                    this.sparks.splice(i, 1);
+                } else {
+                    sp.draw(this.ctx);
+                }
+            }
+            if (newSubSparks.length > 0) {
+                this.sparks.push(...newSubSparks);
+            }
+
+            // 繪製火玉落水漣漪
+            for (let i = this.ripples.length - 1; i >= 0; i--) {
+                const rp = this.ripples[i];
+                rp.radius += 55 * dt;
+                rp.alpha -= 0.75 * dt;
+                if (rp.alpha <= 0) {
+                    this.ripples.splice(i, 1);
+                } else {
+                    this.ctx.save();
+                    this.ctx.strokeStyle = `rgba(180, 225, 255, ${rp.alpha})`;
+                    this.ctx.lineWidth = 1.6;
+                    this.ctx.beginPath();
+                    this.ctx.ellipse(rp.x, rp.y, rp.radius, rp.radius * 0.28, 0, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                    this.ctx.restore();
+                }
+            }
+
+            if (this.phase === 'playing') {
+                this.updateHUD();
+                this.checkMatchEnd();
+            }
+
+            requestAnimationFrame((t) => this.loop(t));
+        }
+    }
+
+    // 視窗載入完成後啟動遊戲
+    window.onload = function () {
+        window.senkoApp = new SenkoGameApp();
+    };
+    </script>
+</body>
+</html>

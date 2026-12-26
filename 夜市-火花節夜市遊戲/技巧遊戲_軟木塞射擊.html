@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>夏日煙花祭：可愛祭典射擊屋台</title>
+    <!-- 引入 Google Fonts 圓體字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --night-top: #090b22;
+            --night-mid: #191a4a;
+            --night-bot: #37235c;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        body {
+            font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--night-top) 0%, var(--night-mid) 55%, var(--night-bot) 100%);
+            height: 100dvh;
+            width: 100vw;
+            color: #3b2314;
+        }
+
+        /* 遊戲主畫布與背景煙花畫布 */
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        /* 屋台暖簾條紋 */
+        .noren-curtain {
+            background: repeating-linear-gradient(
+                90deg,
+                #d63024 0px,
+                #d63024 64px,
+                #fff8eb 64px,
+                #fff8eb 68px
+            );
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 燈籠搖曳動畫 */
+        @keyframes lanternSway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .lantern {
+            transform-origin: top center;
+            animation: lanternSway 3.1s ease-in-out infinite;
+        }
+        .lantern:nth-child(even) {
+            animation-delay: -1.55s;
+        }
+
+        /* 木質面板 */
+        .wood-panel {
+            background: linear-gradient(180deg, #e6b87d 0%, #c8874b 100%);
+            border: 3px solid #693614;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        /* 彈出動畫 */
+        @keyframes popIn {
+            0% { transform: scale(0.5) translateY(18px); opacity: 0; }
+            75% { transform: scale(1.05) translateY(-2px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 屏幕微震動效果 (擊中回饋) */
+        @keyframes hitShake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-3px, 2px); }
+            50% { transform: translate(3px, -2px); }
+            75% { transform: translate(-2px, -1px); }
+        }
+        .shake-screen {
+            animation: hitShake 0.16s ease-in-out;
+        }
+
+        /* 模式按鈕選中 */
+        .mode-btn.selected {
+            border-color: #e11d48;
+            background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between">
+
+    <!-- 頂部祭典暖簾與資訊欄 -->
+    <header class="relative z-20 w-full pointer-events-none">
+        <div class="w-full h-11 sm:h-12 noren-curtain flex items-center justify-between px-2.5 sm:px-6 border-b-4 border-[#631c13]">
+            <!-- 左側燈籠 -->
+            <div class="flex items-center space-x-2">
+                <div class="lantern w-7 h-9 sm:w-8 sm:h-10 bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 rounded-full border-2 border-red-900 flex items-center justify-center shadow-[0_0_15px_rgba(255,140,0,0.9)]">
+                    <span class="text-white font-black text-xs sm:text-sm drop-shadow">射</span>
+                </div>
+                <div class="hidden sm:flex lantern w-8 h-10 bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 rounded-full border-2 border-red-900 items-center justify-center shadow-[0_0_15px_rgba(255,140,0,0.9)]">
+                    <span class="text-white font-black text-xs drop-shadow">的</span>
+                </div>
+            </div>
+
+            <!-- 中央計分與彈藥/時間 HUD -->
+            <div class="pointer-events-auto flex items-center space-x-2 sm:space-x-3.5 bg-[#361808]/95 text-amber-100 px-3 sm:px-5 py-1 rounded-full border-2 border-amber-400 shadow-lg">
+                <!-- 分數 -->
+                <div class="flex items-center space-x-1" title="目前得分">
+                    <span class="text-yellow-400 text-sm sm:text-base">🪙</span>
+                    <span id="hud-score" class="font-black text-sm sm:text-lg text-yellow-300">0</span>
+                </div>
+                <div class="h-4 w-[1px] bg-amber-600"></div>
+                <!-- 剩餘子彈或時間 -->
+                <div class="flex items-center space-x-1" title="剩餘子彈 / 時間">
+                    <span id="hud-resource-icon" class="text-amber-300 text-sm sm:text-base">🧨</span>
+                    <span id="hud-resource" class="font-black text-sm sm:text-lg text-white">15發</span>
+                </div>
+                <div class="h-4 w-[1px] bg-amber-600"></div>
+                <!-- 風向指示 -->
+                <div class="flex items-center space-x-1" title="屋台微風風向">
+                    <span class="text-sky-300 text-xs sm:text-sm">🍃</span>
+                    <span id="hud-wind" class="font-extrabold text-xs sm:text-sm text-sky-200">無風</span>
+                </div>
+                <!-- 連擊徽章 -->
+                <div id="hud-combo-badge" class="hidden items-center bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[11px] sm:text-xs font-black px-2 py-0.5 rounded-full animate-bounce">
+                    <span id="hud-combo-text">2連擊!</span>
+                </div>
+            </div>
+
+            <!-- 右側功能鈕 (戰利品圖鑑 + 音效開關) -->
+            <div class="pointer-events-auto flex items-center space-x-1.5 sm:space-x-2">
+                <button id="open-dex-btn" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-amber-100 hover:bg-white border-2 border-amber-800 font-extrabold text-xs sm:text-sm text-amber-950 shadow active:scale-90 transition flex items-center space-x-1" title="查看收集到的祭典獎品">
+                    <span>🎁</span>
+                    <span class="hidden sm:inline">戰利品</span>
+                    <span id="dex-count-badge" class="bg-rose-600 text-white text-[10px] px-1.5 rounded-full">0/11</span>
+                </button>
+                <button id="sound-toggle-btn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-100 hover:bg-white border-2 border-amber-800 flex items-center justify-center text-base sm:text-lg shadow active:scale-90 transition" title="切換音效與音樂">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- 特殊道具狀態提示條 (三連發 / 穩風加持) -->
+        <div id="buff-bar" class="hidden w-full flex justify-center mt-1.5">
+            <div class="bg-gradient-to-r from-amber-500 via-rose-500 to-amber-500 text-white font-black text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-yellow-200 shadow-lg animate-pulse">
+                <span id="buff-text">🔥 三連發散彈加持中！</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 全螢幕互動 Canvas (夜空煙花 + 屋台獎品架 + 物理軟木塞射擊) -->
+    <main id="canvas-wrapper" class="fixed inset-0 z-10 w-full h-full">
+        <canvas id="game-canvas"></canvas>
+    </main>
+
+    <!-- 底部簡易操作提示 (手機與桌機通用) -->
+    <footer class="relative z-20 pointer-events-none w-full pb-2 px-3 flex justify-between items-end text-[11px] sm:text-xs font-bold text-amber-100/90">
+        <div class="bg-black/45 backdrop-blur-xs px-2.5 py-1 rounded-full border border-white/15">
+            🎯 移動滑鼠或手指瞄準・點擊畫面 / 空白鍵發射軟木塞
+        </div>
+        <div id="stage-badge" class="bg-rose-900/75 px-2.5 py-1 rounded-full border border-rose-400/40 text-amber-200">
+            目標：1500 分
+        </div>
+    </footer>
+
+    <!-- 開始遊戲 Modal -->
+    <div id="start-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="wood-panel max-w-md w-full rounded-3xl p-5 sm:p-6 text-center relative pop-in">
+            <div class="flex justify-center items-center space-x-3 mb-1">
+                <span class="text-3xl animate-bounce">🏮</span>
+                <span class="text-4xl">🔫</span>
+                <span class="text-3xl animate-bounce" style="animation-delay: 0.2s;">🎆</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-rose-800 tracking-tight mb-1">
+                夏日煙花祭・可愛祭典射擊
+            </h1>
+            <p class="text-xs sm:text-sm font-bold text-amber-950 mb-3">
+                用軟木塞玩具槍擊落木架上的可愛祭典獎品，綻放璀璨煙花！
+            </p>
+
+            <!-- 最高分紀錄 -->
+            <div class="bg-amber-900/15 rounded-2xl py-1.5 px-4 mb-3 inline-flex items-center space-x-2 border border-amber-800/30">
+                <span>🏆</span>
+                <span class="text-xs sm:text-sm font-extrabold text-amber-950">歷史最高分：<span id="high-score-display" class="text-rose-700">0</span> 分</span>
+            </div>
+
+            <!-- 模式選擇 -->
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <button data-mode="classic" class="mode-btn selected bg-amber-50 border-2 border-amber-700 rounded-2xl p-2.5 text-center transition cursor-pointer">
+                    <div class="text-lg">🧨 經典15發</div>
+                    <div class="text-[11px] font-bold text-amber-900">精準瞄準・擊落補給靶</div>
+                </button>
+                <button data-mode="arcade" class="mode-btn bg-amber-50 border-2 border-amber-700 rounded-2xl p-2.5 text-center transition cursor-pointer">
+                    <div class="text-lg">⏱️ 60秒狂歡</div>
+                    <div class="text-[11px] font-bold text-amber-900">無限子彈・連擊爽快連射</div>
+                </button>
+            </div>
+
+            <!-- 玩法與獎品說明 -->
+            <div class="bg-amber-50/95 rounded-2xl p-3 text-left text-xs space-y-1.5 border-2 border-amber-700/40 mb-4 shadow-inner">
+                <div>🎯 <b>物理擊落：</b>重型獎品（如達摩、招財貓）需擊中重心或連續射擊將其推落木架！</div>
+                <div>✨ <b>特殊獎品：</b>擊中移動的 <b>金魚燈籠、黃金招財貓、祭典柴犬</b> 可獲得高分、追加子彈或 <b>三連發散彈</b>！</div>
+                <div>🍃 <b>微風系統：</b>留意上方風向標，高連擊時會自動開啟無風穩定瞄準。</div>
+            </div>
+
+            <button id="start-game-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-black text-lg sm:text-xl shadow-lg border-2 border-amber-200 active:scale-95 transition cursor-pointer">
+                🏮 拿起軟木塞槍・開始挑戰！
+            </button>
+        </div>
+    </div>
+
+    <!-- 戰利品展示櫃 Modal -->
+    <div id="dex-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="wood-panel max-w-lg w-full rounded-3xl p-5 text-center pop-in">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-xl sm:text-2xl font-black text-rose-800">🎁 祭典戰利品展示櫃</h2>
+                <button id="close-dex-btn" class="w-8 h-8 rounded-full bg-amber-200 hover:bg-amber-100 border-2 border-amber-800 font-black text-amber-950">✕</button>
+            </div>
+            <p class="text-xs font-bold text-amber-900 mb-3">在射擊遊戲中擊落的獎品都會永久收藏在這裡喔！</p>
+            <div id="dex-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[55vh] overflow-y-auto p-1">
+                <!-- 動態渲染獎品圖鑑 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 結算畫面 Modal -->
+    <div id="gameover-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="wood-panel max-w-md w-full rounded-3xl p-6 text-center pop-in">
+            <div class="text-4xl mb-1">🎆🏮🎆</div>
+            <h2 id="gameover-title" class="text-2xl sm:text-3xl font-black text-rose-800 mb-1">射擊挑戰結束！</h2>
+            <p id="rank-title" class="text-sm font-extrabold text-amber-900 mb-2">屋台神射手</p>
+
+            <div id="star-rating" class="flex justify-center space-x-2 text-3xl sm:text-4xl my-2">
+                ⭐⭐⭐
+            </div>
+
+            <div class="bg-amber-50/95 rounded-2xl p-3.5 space-y-2 border-2 border-amber-700/40 mb-4 text-sm font-bold text-amber-950">
+                <div class="flex justify-between">
+                    <span>💰 本局總得分：</span>
+                    <span id="final-score" class="text-rose-700 font-black text-lg">0 分</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>🎁 擊落獎品數：</span>
+                    <span id="final-hits">0 個</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>🔥 最高連擊數：</span>
+                    <span id="final-max-combo">0 連擊</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="gameover-dex-btn" class="py-3 rounded-2xl bg-amber-200 hover:bg-amber-100 text-amber-950 font-black text-base shadow border-2 border-amber-800 active:scale-95 transition cursor-pointer">
+                    🎁 查看戰利品
+                </button>
+                <button id="restart-game-btn" class="py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-black text-base shadow-lg border-2 border-amber-200 active:scale-95 transition cursor-pointer">
+                    🔄 再玩一局！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. Web Audio API 祭典音效與旋律合成器
+         * ============================================================================
+         */
+        class ShatekiAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.bgmInterval = null;
+                this.noteIdx = 0;
+                // 輕快祭典五聲音階旋律
+                this.melody = [
+                    659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25, 0,
+                    880.00, 987.77, 1174.66, 987.77, 880.00, 783.99, 659.25, 0,
+                    587.33, 659.25, 783.99, 659.25, 587.33, 493.88, 440.00, 0,
+                    587.33, 783.99, 659.25, 587.33, 659.25, 0, 659.25, 0
+                ];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                if (this.muted) {
+                    this.stopBGM();
+                } else if (game.isPlaying) {
+                    this.startBGM();
+                }
+                return this.muted;
+            }
+
+            startBGM() {
+                if (this.muted || this.bgmInterval) return;
+                this.init();
+                this.noteIdx = 0;
+                this.bgmInterval = setInterval(() => {
+                    if (this.muted || !game.isPlaying) return;
+                    const freq = this.melody[this.noteIdx % this.melody.length];
+                    if (freq > 0) {
+                        this.playTone(freq, 'triangle', 0.15, 0.04);
+                    }
+                    if (this.noteIdx % 4 === 0) {
+                        this.playTaiko();
+                    }
+                    this.noteIdx++;
+                }, 250);
+            }
+
+            stopBGM() {
+                if (this.bgmInterval) {
+                    clearInterval(this.bgmInterval);
+                    this.bgmInterval = null;
+                }
+            }
+
+            playTone(freq, type = 'sine', duration = 0.15, vol = 0.1) {
+                if (this.muted || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+
+            playTaiko() {
+                if (this.muted || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(135, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(48, this.ctx.currentTime + 0.18);
+                gain.gain.setValueAtTime(0.085, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.18);
+            }
+
+            // 軟木塞玩具槍「啵！」清脆發射音
+            playCorkPop() {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(260, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(920, this.ctx.currentTime + 0.085);
+                gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.09);
+            }
+
+            // 擊中木頭或獎品「叩！」反彈聲
+            playHitKnock() {
+                if (this.muted) return;
+                this.init();
+                this.playTone(320, 'triangle', 0.09, 0.14);
+                setTimeout(() => this.playTone(210, 'sine', 0.1, 0.12), 40);
+            }
+
+            // 獎品掉落得分歡快和弦
+            playPrizeDrop(isRare = false) {
+                if (this.muted) return;
+                this.init();
+                const notes = isRare
+                    ? [523.25, 659.25, 783.99, 1046.50, 1318.51]
+                    : [523.25, 659.25, 783.99];
+                notes.forEach((f, idx) => {
+                    setTimeout(() => this.playTone(f, 'triangle', 0.2, 0.13), idx * 55);
+                });
+            }
+
+            // 煙花綻放爆破聲
+            playFireworkBoom() {
+                if (this.muted || !this.ctx) return;
+                const bufferSize = this.ctx.sampleRate * 0.42;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.11));
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 360;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.42);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start();
+            }
+        }
+
+        const audio = new ShatekiAudio();
+
+        /**
+         * ============================================================================
+         * 2. 祭典獎品資料庫與手繪 Canvas 圖形渲染器
+         * ============================================================================
+         */
+        const PRIZE_CATALOG = [
+            // 基礎獎品 (重量輕，1發即倒)
+            { id: 'ramune',   name: '波子汽水瓶', tier: 'basic', points: 100, weight: 1, w: 34, h: 58, desc: '冰涼透心的經典彈珠汽水！' },
+            { id: 'pinwheel', name: '祭典風車',   tier: 'basic', points: 120, weight: 1, w: 44, h: 58, desc: '隨夏夜微風旋轉的彩虹風車。' },
+            { id: 'uchiwa',   name: '花火團扇',   tier: 'basic', points: 120, weight: 1, w: 44, h: 56, desc: '印有煙花圖案的納涼竹團扇。' },
+            { id: 'candy',    name: '金平糖禮盒', tier: 'basic', points: 150, weight: 1, w: 46, h: 46, desc: '裝滿彩色星星糖果的復古小盒。' },
+
+            // 中階獎品 (稍有重量，打中上半部可直接推倒，打中底座需2發)
+            { id: 'dango',    name: '三色糰子娃', tier: 'mid',   points: 220, weight: 1.4, w: 38, h: 60, desc: '粉白綠三色軟糯糰子吉祥物。' },
+            { id: 'foxmask',  name: '祭典狐狸面具', tier: 'mid', points: 260, weight: 1.5, w: 48, h: 54, desc: '神社祭典最受歡迎的白狐面具。' },
+            { id: 'daruma',   name: '開運紅達摩', tier: 'mid',   points: 300, weight: 1.8, w: 48, h: 52, desc: '圓滾滾的不倒翁，瞄準上方更容易推倒！' },
+            { id: 'maneki',   name: '白瓷招財貓', tier: 'mid',   points: 350, weight: 1.8, w: 48, h: 58, desc: '舉起右手招來好運與金幣的可愛貓咪。' },
+
+            // 稀有移動獎品 (左右移動 + 特殊獎勵)
+            { id: 'ammo_target', name: '追加子彈靶', tier: 'rare', points: 200, weight: 1, w: 48, h: 52, special: 'ammo', desc: '擊中立刻補充 +3 發軟木塞子彈！' },
+            { id: 'goldfish',    name: '琉金魚燈籠', tier: 'rare', points: 450, weight: 1, w: 54, h: 50, special: 'spread', desc: '擊中解鎖「三連發散彈」模式 8 秒！' },
+            { id: 'shiba_doll',  name: '祭典柴犬王', tier: 'rare', points: 600, weight: 1.5, w: 54, h: 62, special: 'jackpot', desc: '戴著祭典頭巾的超稀有豆柴玩偶，觸發豪華連環煙花！' }
+        ];
+
+        // 載入玩家已收集的獎品 ID
+        let unlockedPrizes = new Set(JSON.parse(localStorage.getItem('shateki_unlocked_prizes') || '[]'));
+
+        function saveUnlockedPrize(id) {
+            if (!unlockedPrizes.has(id)) {
+                unlockedPrizes.add(id);
+                localStorage.setItem('shateki_unlocked_prizes', JSON.stringify(Array.from(unlockedPrizes)));
+                updateDexBadge();
+            }
+        }
+
+        function updateDexBadge() {
+            document.getElementById('dex-count-badge').textContent = `${unlockedPrizes.size}/${PRIZE_CATALOG.length}`;
+        }
+        updateDexBadge();
+
+        /**
+         * 在 Canvas 上繪製精緻可愛的各類祭典獎品
+         */
+        function drawPrizeGraphic(ctx, id, w, h, time = 0) {
+            ctx.save();
+            const hw = w / 2;
+            const hh = h / 2;
+
+            switch (id) {
+                case 'ramune': {
+                    // 波子汽水玻璃瓶
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.strokeStyle = '#0369a1';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(-hw + 4, -hh + 16, w - 8, h - 18, 6);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 瓶頸與瓶蓋
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.fillRect(-7, -hh + 4, 14, 14);
+                    ctx.strokeRect(-7, -hh + 4, 14, 14);
+                    ctx.fillStyle = '#2563eb';
+                    ctx.fillRect(-9, -hh, 18, 5);
+                    // 玻璃彈珠
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.beginPath();
+                    ctx.arc(0, -hh + 16, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    // 標籤
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(-hw + 6, -4, w - 12, 16);
+                    ctx.fillStyle = '#e11d48';
+                    ctx.font = 'bold 9px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('ラムネ', 0, 7);
+                    break;
+                }
+                case 'pinwheel': {
+                    // 竹棒
+                    ctx.fillStyle = '#d97706';
+                    ctx.fillRect(-2, -4, 4, hh + 4);
+                    // 旋轉葉片
+                    ctx.save();
+                    ctx.translate(0, -8);
+                    ctx.rotate(time * 2.5);
+                    const colors = ['#fb7185', '#facc15', '#4ade80', '#38bdf8'];
+                    for (let i = 0; i < 4; i++) {
+                        ctx.rotate(Math.PI / 2);
+                        ctx.fillStyle = colors[i];
+                        ctx.strokeStyle = '#3b2314';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.quadraticCurveTo(16, -14, 18, 2);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                    break;
+                }
+                case 'uchiwa': {
+                    // 扇柄
+                    ctx.fillStyle = '#b45309';
+                    ctx.fillRect(-2.5, 8, 5, hh - 8);
+                    // 圓形扇面
+                    ctx.fillStyle = '#1e1b4b';
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(0, -6, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 扇面小煙花圖案
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 1.5;
+                    for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -6);
+                        ctx.lineTo(Math.cos(a) * 12, -6 + Math.sin(a) * 12);
+                        ctx.stroke();
+                    }
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(0, -6, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                }
+                case 'candy': {
+                    // 糖果禮盒
+                    ctx.fillStyle = '#fda4af';
+                    ctx.strokeStyle = '#881337';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(-hw + 2, -hh + 4, w - 4, h - 6, 8);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 緞帶
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(-4, -hh + 4, 8, h - 6);
+                    ctx.fillRect(-hw + 2, -2, w - 4, 8);
+                    // 蝴蝶結
+                    ctx.beginPath();
+                    ctx.arc(-6, -hh + 4, 5, 0, Math.PI * 2);
+                    ctx.arc(6, -hh + 4, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    break;
+                }
+                case 'dango': {
+                    // 竹籤
+                    ctx.fillStyle = '#b45309';
+                    ctx.fillRect(-2, -hh, 4, h);
+                    const dangoColors = ['#f9a8d4', '#ffffff', '#86efac'];
+                    dangoColors.forEach((col, i) => {
+                        const y = -15 + i * 15;
+                        ctx.fillStyle = col;
+                        ctx.strokeStyle = '#4a2c18';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(0, y, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        // 第一顆畫可愛表情
+                        if (i === 0) {
+                            ctx.fillStyle = '#23140b';
+                            ctx.beginPath();
+                            ctx.arc(-3.5, y - 1, 1.5, 0, Math.PI * 2);
+                            ctx.arc(3.5, y - 1, 1.5, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+                    break;
+                }
+                case 'foxmask': {
+                    // 狐狸面具
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#3b2314';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(-18, -22);
+                    ctx.lineTo(-8, -8);
+                    ctx.lineTo(8, -8);
+                    ctx.lineTo(18, -22);
+                    ctx.lineTo(20, 4);
+                    ctx.quadraticCurveTo(0, 26, 0, 26);
+                    ctx.quadraticCurveTo(0, 26, -20, 4);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    // 紅色花紋與耳朵內側
+                    ctx.fillStyle = '#e11d48';
+                    ctx.beginPath();
+                    ctx.moveTo(-16, -18);
+                    ctx.lineTo(-10, -10);
+                    ctx.lineTo(-15, -8);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(16, -18);
+                    ctx.lineTo(10, -10);
+                    ctx.lineTo(15, -8);
+                    ctx.fill();
+                    // 彎月眼睛
+                    ctx.strokeStyle = '#1e1b4b';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.arc(-8, 2, 4, Math.PI, 0);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(8, 2, 4, Math.PI, 0);
+                    ctx.stroke();
+                    // 紅鼻子
+                    ctx.fillStyle = '#e11d48';
+                    ctx.beginPath();
+                    ctx.arc(0, 12, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                }
+                case 'daruma': {
+                    // 紅達摩不倒翁
+                    ctx.fillStyle = '#dc2626';
+                    ctx.strokeStyle = '#450a0a';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 2, 21, 23, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 臉部區域
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -4, 14, 11, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // 粗眉毛與大眼睛
+                    ctx.fillStyle = '#1c1917';
+                    ctx.fillRect(-10, -10, 7, 2.5);
+                    ctx.fillRect(3, -10, 7, 2.5);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-6, -4, 4, 0, Math.PI * 2);
+                    ctx.arc(6, -4, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(-6, -4, 2, 0, Math.PI * 2);
+                    ctx.arc(6, -4, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // 腹部金色福字紋
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('福', 0, 17);
+                    break;
+                }
+                case 'maneki': {
+                    // 招財貓
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#3b2314';
+                    ctx.lineWidth = 2;
+                    // 身體與頭
+                    ctx.beginPath();
+                    ctx.ellipse(0, 8, 17, 18, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(0, -10, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 耳朵
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.moveTo(-13, -18); ctx.lineTo(-15, -28); ctx.lineTo(-5, -22); ctx.fill(); ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(13, -18); ctx.lineTo(15, -28); ctx.lineTo(5, -22); ctx.fill(); ctx.stroke();
+                    // 招財右手
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.ellipse(17, -6, 5, 9, -0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 金幣小判
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 11, 7, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 笑眼
+                    ctx.strokeStyle = '#23140b';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(-5, -10, 3, Math.PI, 0);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(5, -10, 3, Math.PI, 0);
+                    ctx.stroke();
+                    break;
+                }
+                case 'ammo_target': {
+                    // 追加子彈靶 (紅白箭靶 + 軟木塞圖示)
+                    ctx.fillStyle = '#e11d48';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 21, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // +3 標籤
+                    ctx.fillStyle = '#fef08a';
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(-16, 12, 32, 14, 5);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#b91c1c';
+                    ctx.font = '900 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('+3發', 0, 22);
+                    break;
+                }
+                case 'goldfish': {
+                    // 琉金魚燈籠 (發光可愛金魚)
+                    ctx.fillStyle = '#fb7185';
+                    ctx.strokeStyle = '#881337';
+                    ctx.lineWidth = 2;
+                    // 尾鰭
+                    ctx.beginPath();
+                    ctx.moveTo(12, 0);
+                    ctx.quadraticCurveTo(26, -14, 24, 0);
+                    ctx.quadraticCurveTo(26, 14, 12, 0);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 圓滾身體
+                    ctx.beginPath();
+                    ctx.ellipse(-2, 0, 17, 14, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 大眼睛
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(-10, -3, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(-11, -3, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // 散彈標示
+                    ctx.fillStyle = '#fde047';
+                    ctx.font = 'bold 9px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('三連發', -2, 22);
+                    break;
+                }
+                case 'shiba_doll': {
+                    // 祭典柴犬玩偶 (戴祭典豆絞頭巾)
+                    ctx.fillStyle = '#e09f5a';
+                    ctx.strokeStyle = '#3b2314';
+                    ctx.lineWidth = 2;
+                    // 身體 (藍法被)
+                    ctx.fillStyle = '#1d4ed8';
+                    ctx.beginPath();
+                    ctx.roundRect(-15, 2, 30, 24, 6);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 頭部
+                    ctx.fillStyle = '#e09f5a';
+                    ctx.beginPath();
+                    ctx.arc(0, -10, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // 耳朵
+                    ctx.beginPath();
+                    ctx.moveTo(-13, -20); ctx.lineTo(-16, -30); ctx.lineTo(-5, -24); ctx.fill(); ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(13, -20); ctx.lineTo(16, -30); ctx.lineTo(5, -24); ctx.fill(); ctx.stroke();
+                    // 祭典白藍頭巾
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(-15, -18, 30, 5);
+                    ctx.strokeRect(-15, -18, 30, 5);
+                    // 臉部白毛與微笑
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -6, 11, 8, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#23140b';
+                    ctx.beginPath();
+                    ctx.arc(-5, -10, 2, 0, Math.PI * 2);
+                    ctx.arc(5, -10, 2, 0, Math.PI * 2);
+                    ctx.arc(0, -7, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                }
+            }
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 3. 遊戲核心引擎 (Canvas 物理、煙花粒子、三層屋台、軟木塞槍)
+         * ============================================================================
+         */
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+
+        const game = {
+            width: window.innerWidth,
+            height: window.innerHeight,
+            isPlaying: false,
+            mode: 'classic', // 'classic' (15發子彈) | 'arcade' (60秒限時)
+            score: 0,
+            highScore: parseInt(localStorage.getItem('shateki_high_score') || '0', 10),
+            ammo: 15,
+            timeLeft: 60,
+            combo: 0,
+            maxCombo: 0,
+            totalHits: 0,
+            wind: 0, // -1.5 ~ +1.5
+            spreadBuffTimer: 0, // 三連發剩餘秒數
+            aimX: window.innerWidth / 2,
+            aimY: window.innerHeight * 0.45,
+            gunRecoil: 0,
+            shelves: [],
+            prizes: [],
+            corks: [],
+            fallingPrizes: [],
+            fireworks: [],
+            rockets: [],
+            floatingTexts: [],
+            lastTime: 0,
+            windTimer: 0,
+            secTimer: 0
+        };
+
+        document.getElementById('high-score-display').textContent = game.highScore;
+
+        function resizeCanvas() {
+            game.width = window.innerWidth;
+            game.height = window.innerHeight;
+            canvas.width = game.width;
+            canvas.height = game.height;
+            computeShelvesLayout();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        /**
+         * 計算三層木製獎品架的響應式座標
+         */
+        function computeShelvesLayout() {
+            const boothWidth = Math.min(game.width * 0.92, 760);
+            const boothX = (game.width - boothWidth) / 2;
+            const topY = Math.max(85, game.height * 0.17);
+            const bottomY = game.height * 0.68;
+            const gapY = (bottomY - topY) / 2.25;
+
+            game.booth = {
+                x: boothX,
+                w: boothWidth,
+                top: topY - 35,
+                bottom: bottomY + 35
+            };
+
+            const oldShelves = game.shelves;
+            game.shelves = [
+                { level: 0, y: topY,            x: boothX + 22, w: boothWidth - 44, isMovingTrack: true },
+                { level: 1, y: topY + gapY,     x: boothX + 22, w: boothWidth - 44, isMovingTrack: false },
+                { level: 2, y: topY + gapY * 2, x: boothX + 22, w: boothWidth - 44, isMovingTrack: false }
+            ];
+
+            // 若遊戲中視窗縮放，更新獎品 Y 座標
+            if (oldShelves.length === 3 && game.prizes.length > 0) {
+                game.prizes.forEach(p => {
+                    const shelf = game.shelves[p.shelfIndex];
+                    if (shelf) {
+                        p.y = shelf.y - p.h / 2;
+                        p.x = Math.max(shelf.x + 25, Math.min(shelf.x + shelf.w - 25, p.x));
+                    }
+                });
+            }
+        }
+
+        /**
+         * 生成三層屋台獎品
+         */
+        function populateShelves() {
+            game.prizes = [];
+            computeShelvesLayout();
+
+            const colsPerShelf = game.width < 520 ? 4 : 5;
+
+            game.shelves.forEach((shelf, sIdx) => {
+                const stepX = shelf.w / (colsPerShelf + 0.4);
+                for (let c = 0; c < colsPerShelf; c++) {
+                    let pool;
+                    if (sIdx === 0) {
+                        // 上層：稀有獎品與中階獎品混合 (會左右巡航移動)
+                        pool = PRIZE_CATALOG.filter(p => p.tier === 'rare' || p.id === 'maneki' || p.id === 'daruma');
+                    } else if (sIdx === 1) {
+                        // 中層：中階與基礎獎品
+                        pool = PRIZE_CATALOG.filter(p => p.tier === 'mid' || p.id === 'ammo_target');
+                    } else {
+                        // 下層：基礎獎品與追加子彈靶
+                        pool = PRIZE_CATALOG.filter(p => p.tier === 'basic' || p.id === 'ammo_target');
+                    }
+
+                    const template = pool[Math.floor(Math.random() * pool.length)];
+                    const px = shelf.x + stepX * (c + 0.7);
+                    spawnPrizeOnShelf(template, sIdx, px);
+                }
+            });
+        }
+
+        function spawnPrizeOnShelf(template, shelfIndex, x) {
+            const shelf = game.shelves[shelfIndex];
+            game.prizes.push({
+                uid: Math.random(),
+                template,
+                shelfIndex,
+                x,
+                y: shelf.y - template.h / 2,
+                w: template.w,
+                h: template.h,
+                tiltAngle: 0,      // 傾斜角度 (超過一定角度即掉落)
+                tiltVel: 0,
+                vx: shelf.isMovingTrack ? (shelfIndex === 0 ? 55 : -45) : 0,
+                hitFlash: 0
+            });
+        }
+
+        /**
+         * 煙花施放函式
+         */
+        const FIREWORK_COLORS = [
+            ['#ff5e7e', '#ffbe0b', '#ffffff'],
+            ['#00f5d4', '#00bbf9', '#fee440'],
+            ['#ff99c8', '#fcf6bd', '#d0f4de'],
+            ['#ff7b00', '#ffea00', '#ff006e']
+        ];
+
+        function launchFirework(targetX, targetY, isGrand = false) {
+            const sx = targetX ?? (Math.random() * game.width * 0.8 + game.width * 0.1);
+            const ty = targetY ?? (Math.random() * game.height * 0.25 + 60);
+            game.rockets.push({
+                x: sx,
+                y: game.height * 0.55,
+                targetY: ty,
+                speed: isGrand ? 520 : 400,
+                isGrand
+            });
+        }
+
+        function explodeFirework(x, y, isGrand) {
+            if (isGrand) audio.playFireworkBoom();
+            const palette = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+            const count = isGrand ? 75 : 36;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 / count) * i + Math.random() * 0.15;
+                const speed = (Math.random() * 140 + 70) * (isGrand ? 1.4 : 1);
+                game.fireworks.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.8 + 0.75,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    size: isGrand ? Math.random() * 3 + 1.8 : Math.random() * 2.2 + 1.2
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color = '#fde047', scale = 1) {
+            game.floatingTexts.push({
+                x, y, text, color, scale,
+                alpha: 1,
+                vy: -65
+            });
+        }
+
+        /**
+         * 發射軟木塞子彈
+         */
+        function shootCork() {
+            if (!game.isPlaying) return;
+
+            if (game.mode === 'classic' && game.ammo <= 0) {
+                return;
+            }
+
+            if (game.mode === 'classic') {
+                game.ammo--;
+                updateHUD();
+            }
+
+            audio.playCorkPop();
+            game.gunRecoil = 14;
+
+            const gunX = game.aimX;
+            const gunY = game.height - 46;
+
+            // 計算發射角度 (三連發散彈時一次射出 3 發)
+            const angles = game.spreadBuffTimer > 0 ? [-0.14, 0, 0.14] : [0];
+
+            angles.forEach(offsetAngle => {
+                const dx = game.aimX - gunX;
+                const dy = game.aimY - gunY;
+                const baseAngle = Math.atan2(dy, dx) + offsetAngle;
+                const speed = 1150;
+
+                game.corks.push({
+                    x: gunX,
+                    y: gunY - 24,
+                    targetY: game.aimY,
+                    vx: Math.cos(baseAngle) * speed,
+                    vy: Math.sin(baseAngle) * speed,
+                    radius: 9,
+                    rotation: 0,
+                    bounced: false,
+                    alpha: 1
+                });
+            });
+
+            // 經典模式子彈耗盡檢查 (延遲 0.9 秒等待飛行中的子彈結算)
+            if (game.mode === 'classic' && game.ammo === 0) {
+                setTimeout(() => {
+                    if (game.isPlaying && game.mode === 'classic' && game.ammo <= 0 && game.corks.length === 0) {
+                        endGame();
+                    }
+                }, 950);
+            }
+        }
+
+        /**
+         * 更新與繪製主迴圈
+         */
+        function gameLoop(timestamp) {
+            if (!game.lastTime) game.lastTime = timestamp;
+            const dt = Math.min((timestamp - game.lastTime) / 1000, 0.05);
+            game.lastTime = timestamp;
+
+            update(dt, timestamp / 1000);
+            render(timestamp / 1000);
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function update(dt, elapsed) {
+            // 1. 更新背景煙花火箭與粒子
+            for (let i = game.rockets.length - 1; i >= 0; i--) {
+                const r = game.rockets[i];
+                r.y -= r.speed * dt;
+                if (r.y <= r.targetY) {
+                    explodeFirework(r.x, r.y, r.isGrand);
+                    game.rockets.splice(i, 1);
+                }
+            }
+            for (let i = game.fireworks.length - 1; i >= 0; i--) {
+                const p = game.fireworks[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 90 * dt;
+                p.vx *= 0.98;
+                p.alpha -= p.decay * dt;
+                if (p.alpha <= 0) game.fireworks.splice(i, 1);
+            }
+            if (Math.random() < 0.025) {
+                launchFirework(null, null, false);
+            }
+
+            // 2. 更新浮動文字
+            for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = game.floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= 0.95 * dt;
+                if (ft.alpha <= 0) game.floatingTexts.splice(i, 1);
+            }
+
+            // 槍枝後座力回復
+            if (game.gunRecoil > 0) {
+                game.gunRecoil = Math.max(0, game.gunRecoil - 65 * dt);
+            }
+
+            if (!game.isPlaying) return;
+
+            // 3. 遊戲計時器與風向變化
+            game.secTimer += dt;
+            if (game.secTimer >= 1) {
+                game.secTimer -= 1;
+                if (game.mode === 'arcade') {
+                    game.timeLeft--;
+                    if (game.timeLeft <= 0) {
+                        game.timeLeft = 0;
+                        updateHUD();
+                        endGame();
+                        return;
+                    }
+                    updateHUD();
+                }
+
+                // 三連發倒數
+                if (game.spreadBuffTimer > 0) {
+                    game.spreadBuffTimer--;
+                    const buffBar = document.getElementById('buff-bar');
+                    if (game.spreadBuffTimer > 0) {
+                        buffBar.classList.remove('hidden');
+                        document.getElementById('buff-text').textContent = `🔥 三連發散彈加持中 (${game.spreadBuffTimer}s)`;
+                    } else {
+                        buffBar.classList.add('hidden');
+                    }
+                }
+            }
+
+            // 每 6 秒變化微風風向 (高連擊 3 以上時風力自動歸零穩定)
+            game.windTimer += dt;
+            if (game.windTimer >= 6) {
+                game.windTimer = 0;
+                if (game.combo >= 3) {
+                    game.wind = 0;
+                } else {
+                    const windOptions = [-1.4, -0.8, 0, 0, 0.8, 1.4];
+                    game.wind = windOptions[Math.floor(Math.random() * windOptions.length)];
+                }
+                updateHUD();
+            }
+
+            // 4. 更新木架上的獎品 (移動軌與傾倒物理回復)
+            for (let i = game.prizes.length - 1; i >= 0; i--) {
+                const p = game.prizes[i];
+                const shelf = game.shelves[p.shelfIndex];
+
+                if (p.hitFlash > 0) p.hitFlash -= dt * 4;
+
+                // 上層移動軌道巡航
+                if (p.vx !== 0 && shelf) {
+                    p.x += p.vx * dt;
+                    if (p.x < shelf.x + 28) {
+                        p.x = shelf.x + 28;
+                        p.vx = Math.abs(p.vx);
+                    } else if (p.x > shelf.x + shelf.w - 28) {
+                        p.x = shelf.x + shelf.w - 28;
+                        p.vx = -Math.abs(p.vx);
+                    }
+                }
+
+                // 物理傾斜與重心判定
+                if (p.tiltAngle !== 0 || p.tiltVel !== 0) {
+                    p.tiltAngle += p.tiltVel * dt;
+                    // 若傾斜超過 0.52 弧度 (約30度)，失去重心翻落木架！
+                    if (Math.abs(p.tiltAngle) >= 0.52) {
+                        knockDownPrize(i);
+                        continue;
+                    } else {
+                        // 重力彈回站穩 (模擬不倒翁與重物搖晃)
+                        p.tiltVel -= p.tiltAngle * 18 * dt;
+                        p.tiltVel *= 0.92;
+                        if (Math.abs(p.tiltAngle) < 0.02 && Math.abs(p.tiltVel) < 0.05) {
+                            p.tiltAngle = 0;
+                            p.tiltVel = 0;
+                        }
+                    }
+                }
+            }
+
+            // 5. 更新飛行中的軟木塞子彈與碰撞檢測
+            for (let i = game.corks.length - 1; i >= 0; i--) {
+                const c = game.corks[i];
+
+                if (!c.bounced) {
+                    // 受微風側吹影響
+                    c.vx += game.wind * 180 * dt;
+                    c.x += c.vx * dt;
+                    c.y += c.vy * dt;
+                    c.rotation += 12 * dt;
+
+                    // 檢查是否到達瞄準深度並碰撞獎品
+                    if (c.y <= c.targetY + 18) {
+                        let hitAny = false;
+                        for (let j = game.prizes.length - 1; j >= 0; j--) {
+                            const p = game.prizes[j];
+                            const hitW = p.w * 0.65 + c.radius;
+                            const hitH = p.h * 0.62 + c.radius;
+                            if (Math.abs(c.x - p.x) <= hitW && Math.abs(c.y - p.y) <= hitH) {
+                                hitAny = true;
+                                handleCorkHitPrize(c, p, j);
+                                break;
+                            }
+                        }
+
+                        // 軟木塞回彈物理
+                        c.bounced = true;
+                        c.vx = (Math.random() - 0.5) * 260;
+                        c.vy = -140;
+
+                        if (!hitAny) {
+                            // 沒打中任何獎品，連擊歸零
+                            if (game.combo > 0) {
+                                game.combo = 0;
+                                updateHUD();
+                            }
+                            audio.playHitKnock();
+                            addFloatingText(c.x, c.y - 10, '惜敗！差一點點', '#cbd5e1', 0.85);
+                        }
+                    }
+                } else {
+                    // 回彈後受重力下墜消失
+                    c.vy += 680 * dt;
+                    c.x += c.vx * dt;
+                    c.y += c.vy * dt;
+                    c.rotation += 18 * dt;
+                    c.alpha -= 1.6 * dt;
+                    if (c.alpha <= 0 || c.y > game.height) {
+                        game.corks.splice(i, 1);
+                        // 若經典模式子彈為 0 且場上無子彈則結束
+                        if (game.mode === 'classic' && game.ammo <= 0 && game.corks.length === 0) {
+                            setTimeout(() => {
+                                if (game.isPlaying && game.mode === 'classic' && game.ammo <= 0 && game.corks.length === 0) {
+                                    endGame();
+                                }
+                            }, 350);
+                        }
+                    }
+                }
+            }
+
+            // 6. 更新被擊落翻滾的獎品動畫
+            for (let i = game.fallingPrizes.length - 1; i >= 0; i--) {
+                const fp = game.fallingPrizes[i];
+                fp.vy += 820 * dt;
+                fp.x += fp.vx * dt;
+                fp.y += fp.vy * dt;
+                fp.angle += fp.vAngle * dt;
+                fp.alpha -= 0.85 * dt;
+                if (fp.alpha <= 0 || fp.y > game.height) {
+                    game.fallingPrizes.splice(i, 1);
+                }
+            }
+        }
+
+        /**
+         * 處理軟木塞擊中獎品的物理力矩
+         */
+        function handleCorkHitPrize(cork, prize, prizeIndex) {
+            audio.playHitKnock();
+            prize.hitFlash = 1;
+
+            // 計算擊中點相對於獎品垂直中心的位置 (打中上半部力矩更大，更容易翻倒！)
+            const hitHeightRatio = (prize.y - cork.y) / (prize.h * 0.5); // +1為頂部, -1為底部
+            const leverage = 1 + Math.max(0, hitHeightRatio) * 0.85;
+            const impactForce = (4.8 * leverage) / prize.template.weight;
+
+            const pushDir = (cork.x >= prize.x) ? -1 : 1;
+            prize.tiltVel += pushDir * impactForce;
+
+            // 若力道足夠直接傾倒，否則顯示「晃動！再補一槍！」
+            if (Math.abs(prize.tiltVel) >= 3.2 || prize.template.weight <= 1) {
+                knockDownPrize(prizeIndex);
+            } else {
+                addFloatingText(prize.x, prize.y - 25, '搖晃中！再補一發！', '#fde047', 0.9);
+            }
+        }
+
+        /**
+         * 獎品成功擊落木架：得分、特效、道具與自動補貨
+         */
+        function knockDownPrize(prizeIndex) {
+            const prize = game.prizes[prizeIndex];
+            if (!prize) return;
+
+            const t = prize.template;
+            const isRare = t.tier === 'rare';
+
+            // 螢幕微震動回饋
+            canvasWrapper.classList.remove('shake-screen');
+            void canvasWrapper.offsetWidth;
+            canvasWrapper.classList.add('shake-screen');
+
+            // 連擊計算
+            game.combo++;
+            if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+            game.totalHits++;
+
+            // 連擊 3 以上自動穩風
+            if (game.combo >= 3 && game.wind !== 0) {
+                game.wind = 0;
+            }
+
+            const comboBonus = (game.combo - 1) * 35;
+            const earned = t.points + comboBonus;
+            game.score += earned;
+
+            // 特殊獎品獎勵效果
+            if (t.special === 'ammo') {
+                if (game.mode === 'classic') {
+                    game.ammo += 3;
+                    addFloatingText(prize.x, prize.y - 45, '🧨 子彈 +3 發！', '#86efac', 1.15);
+                } else {
+                    game.timeLeft += 5;
+                    addFloatingText(prize.x, prize.y - 45, '⏱️ 時間 +5 秒！', '#86efac', 1.15);
+                }
+            } else if (t.special === 'spread') {
+                game.spreadBuffTimer = 8;
+                const buffBar = document.getElementById('buff-bar');
+                buffBar.classList.remove('hidden');
+                document.getElementById('buff-text').textContent = `🔥 三連發散彈加持中 (8s)`;
+                addFloatingText(prize.x, prize.y - 45, '🔥 三連發散彈解鎖！', '#f472b6', 1.15);
+            } else if (t.special === 'jackpot') {
+                launchFirework(prize.x - 90, 120, true);
+                launchFirework(prize.x + 90, 110, true);
+                addFloatingText(prize.x, prize.y - 45, '👑 柴犬大獎！雙倍煙花！', '#fde047', 1.2);
+            }
+
+            audio.playPrizeDrop(isRare || game.combo >= 3);
+            launchFirework(prize.x, 140, isRare || game.combo >= 2);
+            addFloatingText(prize.x, prize.y - 18, `✨ ${t.name} +${earned}`, '#fde047', 1.05);
+
+            // 加入戰利品展示櫃圖鑑
+            saveUnlockedPrize(t.id);
+
+            // 轉入掉落翻滾動畫陣列
+            game.fallingPrizes.push({
+                id: t.id,
+                x: prize.x,
+                y: prize.y,
+                w: prize.w,
+                h: prize.h,
+                vx: (Math.random() - 0.5) * 160,
+                vy: -130,
+                angle: prize.tiltAngle,
+                vAngle: (Math.random() > 0.5 ? 1 : -1) * 7.5,
+                alpha: 1
+            });
+
+            const shelfIdx = prize.shelfIndex;
+            const oldX = prize.x;
+            game.prizes.splice(prizeIndex, 1);
+            updateHUD();
+
+            // 1.8 秒後在該層補上新獎品，保持屋台熱鬧
+            setTimeout(() => {
+                if (!game.isPlaying) return;
+                const pool = shelfIdx === 0
+                    ? PRIZE_CATALOG.filter(p => p.tier === 'rare' || p.tier === 'mid')
+                    : PRIZE_CATALOG.filter(p => p.tier !== 'rare' || p.id === 'ammo_target');
+                const nextTemplate = pool[Math.floor(Math.random() * pool.length)];
+                spawnPrizeOnShelf(nextTemplate, shelfIdx, oldX);
+            }, 1800);
+        }
+
+        /**
+         * ============================================================================
+         * 4. Canvas 畫面渲染 (夜空、煙花、神社剪影、屋台木架、獎品、準星與玩具槍)
+         * ============================================================================
+         */
+        function render(elapsed) {
+            ctx.clearRect(0, 0, game.width, game.height);
+
+            // 1. 繪製夜空微閃星星
+            ctx.fillStyle = 'rgba(255, 255, 235, 0.5)';
+            for (let i = 0; i < 24; i++) {
+                const sx = (i * 193) % game.width;
+                const sy = (i * 83) % (game.height * 0.42);
+                const r = (Math.sin(elapsed * 2 + i) + 1.5) * 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. 繪製升空煙花火箭與綻放粒子
+            game.rockets.forEach(r => {
+                ctx.fillStyle = '#ffd166';
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            game.fireworks.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 3. 繪製遠方神社鳥居與山丘剪影
+            drawShrineSilhouette();
+
+            // 4. 繪製屋台木質背板與三層獎品展示架
+            if (game.booth) {
+                drawBoothAndShelves();
+            }
+
+            // 5. 繪製木架上的所有可愛獎品
+            game.prizes.forEach(p => {
+                ctx.save();
+                // 底部站立陰影
+                ctx.fillStyle = 'rgba(0,0,0,0.28)';
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.y + p.h / 2, p.w * 0.42, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 繞著底部支點傾斜旋轉
+                ctx.translate(p.x, p.y + p.h / 2);
+                ctx.rotate(p.tiltAngle);
+                ctx.translate(0, -p.h / 2);
+
+                if (p.hitFlash > 0) {
+                    ctx.filter = 'brightness(1.4)';
+                }
+                drawPrizeGraphic(ctx, p.template.id, p.w, p.h, elapsed);
+                ctx.restore();
+            });
+
+            // 6. 繪製被擊落翻滾中的獎品
+            game.fallingPrizes.forEach(fp => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, fp.alpha);
+                ctx.translate(fp.x, fp.y);
+                ctx.rotate(fp.angle);
+                drawPrizeGraphic(ctx, fp.id, fp.w, fp.h, elapsed);
+                ctx.restore();
+            });
+
+            // 7. 繪製飛行中的軟木塞子彈
+            game.corks.forEach(c => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, c.alpha);
+                ctx.translate(c.x, c.y);
+                ctx.rotate(c.rotation);
+                // 梯形軟木塞外觀
+                ctx.fillStyle = '#d49a6a';
+                ctx.strokeStyle = '#5c3416';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-7, -9);
+                ctx.lineTo(7, -9);
+                ctx.lineTo(5, 9);
+                ctx.lineTo(-5, 9);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 8. 繪製前景屋台木櫃檯與可愛軟木塞玩具槍 + 準星
+            drawForegroundCounterAndGun();
+
+            // 9. 繪製浮動得分提示字
+            game.floatingTexts.forEach(ft => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.font = `900 ${Math.round(16 * ft.scale)}px "M PLUS Rounded 1c", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#3b1c0a';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+        }
+
+        function drawShrineSilhouette() {
+            const groundY = game.height * 0.72;
+            ctx.save();
+            ctx.fillStyle = '#111236';
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.quadraticCurveTo(game.width * 0.25, groundY - 45, game.width * 0.55, groundY - 15);
+            ctx.quadraticCurveTo(game.width * 0.8, groundY - 55, game.width, groundY - 10);
+            ctx.lineTo(game.width, game.height);
+            ctx.lineTo(0, game.height);
+            ctx.fill();
+
+            // 右側遠方小鳥居剪影
+            const tx = game.width * 0.86;
+            const ty = groundY - 38;
+            ctx.fillStyle = '#1b163b';
+            ctx.fillRect(tx - 16, ty, 4, 32);
+            ctx.fillRect(tx + 12, ty, 4, 32);
+            ctx.fillRect(tx - 22, ty - 2, 44, 4);
+            ctx.fillRect(tx - 18, ty + 7, 36, 3);
+            ctx.restore();
+        }
+
+        function drawBoothAndShelves() {
+            const b = game.booth;
+            ctx.save();
+
+            // 屋台木質後牆背板
+            const wallGrad = ctx.createLinearGradient(0, b.top, 0, b.bottom);
+            wallGrad.addColorStop(0, '#592d12');
+            wallGrad.addColorStop(1, '#361908');
+            ctx.fillStyle = wallGrad;
+            ctx.strokeStyle = '#240f04';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(b.x, b.top, b.w, b.bottom - b.top, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            // 紅色祭典布幕裝飾條
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillRect(b.x + 8, b.top + 6, b.w - 16, 12);
+
+            // 繪製三層木架層板
+            game.shelves.forEach(s => {
+                // 層板陰影
+                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.fillRect(s.x, s.y + 8, s.w, 8);
+
+                // 層板木頭主體
+                const plankGrad = ctx.createLinearGradient(0, s.y, 0, s.y + 12);
+                plankGrad.addColorStop(0, '#eab676');
+                plankGrad.addColorStop(1, '#a86228');
+                ctx.fillStyle = plankGrad;
+                ctx.strokeStyle = '#4a2309';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(s.x, s.y, s.w, 12, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // 上層移動軌道標示
+                if (s.isMovingTrack) {
+                    ctx.strokeStyle = '#fde047';
+                    ctx.setLineDash([6, 6]);
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(s.x + 12, s.y + 6);
+                    ctx.lineTo(s.x + s.w - 12, s.y + 6);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            });
+
+            ctx.restore();
+        }
+
+        function drawForegroundCounterAndGun() {
+            const counterY = game.height - 62;
+            ctx.save();
+
+            // 前景木櫃檯
+            const cGrad = ctx.createLinearGradient(0, counterY, 0, game.height);
+            cGrad.addColorStop(0, '#c67d3e');
+            cGrad.addColorStop(1, '#7a421d');
+            ctx.fillStyle = cGrad;
+            ctx.fillRect(0, counterY, game.width, 62);
+            ctx.fillStyle = '#52280c';
+            ctx.fillRect(0, counterY, game.width, 5);
+
+            // 瞄準準星 (帶風向偏移提示點)
+            if (game.isPlaying) {
+                const ax = game.aimX;
+                const ay = game.aimY;
+
+                ctx.strokeStyle = 'rgba(255, 240, 120, 0.85)';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(ax, ay, 18, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 十字準線
+                ctx.beginPath();
+                ctx.moveTo(ax - 24, ay); ctx.lineTo(ax - 10, ay);
+                ctx.moveTo(ax + 10, ay); ctx.lineTo(ax + 24, ay);
+                ctx.moveTo(ax, ay - 24); ctx.lineTo(ax, ay - 10);
+                ctx.moveTo(ax, ay + 10); ctx.lineTo(ax, ay + 24);
+                ctx.stroke();
+
+                // 中心紅點
+                ctx.fillStyle = '#ff4757';
+                ctx.beginPath();
+                ctx.arc(ax, ay, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 若有風向，顯示微風落點預測虛線圓
+                if (game.wind !== 0) {
+                    const predictedX = ax + game.wind * 26;
+                    ctx.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.arc(predictedX, ay, 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+
+            // 可愛木製軟木塞玩具槍 (第一人稱視角)
+            const gunX = game.aimX;
+            const gunY = game.height - 22 + game.gunRecoil;
+
+            ctx.translate(gunX, gunY);
+            // 槍身木紋
+            ctx.fillStyle = '#b45309';
+            ctx.strokeStyle = '#3b1c0a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-14, -56, 28, 68, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            // 金屬槍管與紅白祭典裝飾環
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(-9, -68, 18, 16);
+            ctx.strokeRect(-9, -68, 18, 16);
+
+            ctx.fillStyle = '#e11d48';
+            ctx.fillRect(-14, -46, 28, 7);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-14, -39, 28, 5);
+
+            // 槍口準備中的軟木塞
+            if (game.mode === 'arcade' || game.ammo > 0) {
+                ctx.fillStyle = '#e5a96b';
+                ctx.beginPath();
+                ctx.roundRect(-7, -75, 14, 9, 3);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 5. HUD 更新、遊戲流程控制與戰利品圖鑑
+         * ============================================================================
+         */
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = game.score;
+
+            const resIcon = document.getElementById('hud-resource-icon');
+            const resText = document.getElementById('hud-resource');
+            if (game.mode === 'classic') {
+                resIcon.textContent = '🧨';
+                resText.textContent = `${game.ammo}發`;
+            } else {
+                resIcon.textContent = '⏱️';
+                resText.textContent = `${game.timeLeft}s`;
+            }
+
+            const windEl = document.getElementById('hud-wind');
+            if (game.wind === 0) {
+                windEl.textContent = game.combo >= 3 ? '穩風✨' : '無風';
+                windEl.className = 'font-extrabold text-xs sm:text-sm text-emerald-300';
+            } else if (game.wind < 0) {
+                windEl.textContent = `⬅️左風`;
+                windEl.className = 'font-extrabold text-xs sm:text-sm text-sky-300';
+            } else {
+                windEl.textContent = `右風➡️`;
+                windEl.className = 'font-extrabold text-xs sm:text-sm text-sky-300';
+            }
+
+            const comboBadge = document.getElementById('hud-combo-badge');
+            if (game.combo >= 2) {
+                comboBadge.classList.remove('hidden');
+                comboBadge.classList.add('flex');
+                document.getElementById('hud-combo-text').textContent = `${game.combo}連擊!`;
+            } else {
+                comboBadge.classList.add('hidden');
+                comboBadge.classList.remove('flex');
+            }
+        }
+
+        function startGame() {
+            audio.init();
+            game.isPlaying = true;
+            game.score = 0;
+            game.ammo = 15;
+            game.timeLeft = 60;
+            game.combo = 0;
+            game.maxCombo = 0;
+            game.totalHits = 0;
+            game.wind = 0;
+            game.spreadBuffTimer = 0;
+            game.corks = [];
+            game.fallingPrizes = [];
+            game.floatingTexts = [];
+
+            document.getElementById('buff-bar').classList.add('hidden');
+            document.getElementById('start-modal').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.add('hidden');
+
+            document.getElementById('stage-badge').textContent =
+                game.mode === 'classic' ? '模式：經典15發挑戰' : '模式：60秒狂歡連射';
+
+            populateShelves();
+            updateHUD();
+            audio.startBGM();
+            launchFirework(game.width * 0.5, 130, true);
+        }
+
+        function endGame() {
+            if (!game.isPlaying) return;
+            game.isPlaying = false;
+            audio.stopBGM();
+            audio.playPrizeDrop(true);
+
+            // 結算慶祝三連煙花
+            launchFirework(game.width * 0.25, 130, true);
+            setTimeout(() => launchFirework(game.width * 0.5, 110, true), 250);
+            setTimeout(() => launchFirework(game.width * 0.75, 130, true), 500);
+
+            if (game.score > game.highScore) {
+                game.highScore = game.score;
+                localStorage.setItem('shateki_high_score', game.highScore.toString());
+                document.getElementById('high-score-display').textContent = game.highScore;
+            }
+
+            let stars = '⭐';
+            let title = '祭典射擊見習生 🍡';
+            if (game.score >= 2500) {
+                stars = '⭐⭐⭐';
+                title = '花火大會傳說神射手 👑';
+            } else if (game.score >= 1200) {
+                stars = '⭐⭐';
+                title = '屋台人氣射擊達人 🏮';
+            }
+
+            document.getElementById('star-rating').textContent = stars;
+            document.getElementById('rank-title').textContent = title;
+            document.getElementById('final-score').textContent = `${game.score} 分`;
+            document.getElementById('final-hits').textContent = `${game.totalHits} 個`;
+            document.getElementById('final-max-combo').textContent = `${game.maxCombo} 連擊`;
+
+            document.getElementById('gameover-modal').classList.remove('hidden');
+        }
+
+        /**
+         * 渲染戰利品展示櫃圖鑑
+         */
+        function renderDexModal() {
+            const grid = document.getElementById('dex-grid');
+            grid.innerHTML = '';
+
+            PRIZE_CATALOG.forEach(item => {
+                const isUnlocked = unlockedPrizes.has(item.id);
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-2 border-2 flex flex-col items-center justify-between ${
+                    isUnlocked
+                        ? 'bg-amber-50 border-amber-600 shadow-sm'
+                        : 'bg-stone-300/60 border-stone-400 opacity-75'
+                }`;
+
+                const miniCanvas = document.createElement('canvas');
+                miniCanvas.width = 64;
+                miniCanvas.height = 68;
+                const mCtx = miniCanvas.getContext('2d');
+                mCtx.translate(32, 34);
+                if (!isUnlocked) {
+                    mCtx.filter = 'brightness(0) opacity(0.35)';
+                }
+                drawPrizeGraphic(mCtx, item.id, item.w, item.h, 0);
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'text-xs font-black text-amber-950 mt-1';
+                nameEl.textContent = isUnlocked ? item.name : '？？？';
+
+                const ptsEl = document.createElement('div');
+                ptsEl.className = 'text-[10px] font-bold text-rose-700';
+                ptsEl.textContent = isUnlocked ? `${item.points} 分` : '尚未擊落';
+
+                card.appendChild(miniCanvas);
+                card.appendChild(nameEl);
+                card.appendChild(ptsEl);
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 6. 滑鼠、觸控與鍵盤事件監聽
+         * ============================================================================
+         */
+        function updateAimPosition(clientX, clientY) {
+            game.aimX = Math.max(30, Math.min(game.width - 30, clientX));
+            // 限制準星在屋台架子高度範圍內
+            const minY = game.booth ? game.booth.top + 10 : 80;
+            const maxY = game.booth ? game.booth.bottom - 10 : game.height * 0.72;
+            game.aimY = Math.max(minY, Math.min(maxY, clientY));
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            updateAimPosition(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            updateAimPosition(e.clientX, e.clientY);
+            shootCork();
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                const t = e.touches[0];
+                updateAimPosition(t.clientX, t.clientY);
+                shootCork();
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                const t = e.touches[0];
+                updateAimPosition(t.clientX, t.clientY);
+            }
+        }, { passive: true });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && game.isPlaying) {
+                e.preventDefault();
+                shootCork();
+            }
+        });
+
+        // 模式選擇按鈕
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                game.mode = btn.dataset.mode;
+                audio.playCorkPop();
+            });
+        });
+
+        // 開始 / 重新開始 / 圖鑑按鈕
+        document.getElementById('start-game-btn').addEventListener('click', startGame);
+        document.getElementById('restart-game-btn').addEventListener('click', startGame);
+
+        document.getElementById('open-dex-btn').addEventListener('click', () => {
+            renderDexModal();
+            document.getElementById('dex-modal').classList.remove('hidden');
+        });
+        document.getElementById('gameover-dex-btn').addEventListener('click', () => {
+            renderDexModal();
+            document.getElementById('dex-modal').classList.remove('hidden');
+        });
+        document.getElementById('close-dex-btn').addEventListener('click', () => {
+            document.getElementById('dex-modal').classList.add('hidden');
+        });
+
+        // 音效開關
+        const soundBtn = document.getElementById('sound-toggle-btn');
+        soundBtn.addEventListener('click', () => {
+            const isMuted = audio.toggleMute();
+            soundBtn.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        // 啟動遊戲畫面與煙花背景
+        window.onload = () => {
+            resizeCanvas();
+            populateShelves();
+            launchFirework(game.width * 0.5, 130, true);
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>

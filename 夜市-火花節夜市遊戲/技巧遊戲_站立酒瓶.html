@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本花火節夜市：立酒瓶／套瓶頸（輪っかで瓶起こし）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night-top: #090d24;
+      --night-mid: #161d47;
+      --night-bot: #2b2459;
+      --lantern-glow: #ffcf6e;
+      --wood-dark: #4a2a18;
+      --wood-light: #7c4829;
+      --washi-bg: #fbf5e6;
+      --vermilion: #d93829;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--night-top);
+      font-family: 'Zen Maru Gothic', sans-serif;
+      color: #fff8eb;
+      touch-action: none;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 和紙質感浮層 */
+    .washi-card {
+      background-color: #fbf5e6;
+      background-image: 
+        radial-gradient(rgba(217, 185, 138, 0.22) 1px, transparent 0),
+        radial-gradient(rgba(184, 143, 92, 0.14) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #3d2415;
+      border: 3px solid #8c5230;
+      box-shadow: 0 14px 36px rgba(5, 8, 25, 0.65), inset 0 0 0 2px #e6d3b1;
+    }
+
+    /* 燈籠微晃動畫 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    .lantern-sway {
+      transform-origin: top center;
+      animation: lanternSway 3.6s ease-in-out infinite;
+    }
+    .lantern-sway-delay {
+      transform-origin: top center;
+      animation: lanternSway 4.1s ease-in-out infinite 1.2s;
+    }
+
+    /* 屋台木質按鈕 */
+    .yatai-btn {
+      background: linear-gradient(180deg, #e85a3c 0%, #c42f21 100%);
+      border: 2px solid #ffdf9e;
+      box-shadow: 0 4px 0 #7a1810, 0 6px 14px rgba(0, 0, 0, 0.4);
+      color: #fffaf0;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .yatai-btn:hover {
+      filter: brightness(1.07);
+    }
+    .yatai-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7a1810, 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .yatai-btn-gold {
+      background: linear-gradient(180deg, #f6c453 0%, #d48c1c 100%);
+      border: 2px solid #fff3cc;
+      box-shadow: 0 4px 0 #7c4c08, 0 6px 14px rgba(0, 0, 0, 0.35);
+      color: #3b1e08;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .yatai-btn-gold:hover {
+      filter: brightness(1.06);
+    }
+    .yatai-btn-gold:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7c4c08;
+    }
+
+    /* 漢章朱印樣式 */
+    .hanko-stamp {
+      border: 2.5px solid #d93829;
+      color: #d93829;
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 900;
+      transform: rotate(-12deg);
+      box-shadow: inset 0 0 0 1px rgba(217, 56, 41, 0.35);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(140, 82, 48, 0.12);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(140, 82, 48, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="w-screen h-screen relative overflow-hidden">
+
+  <!-- 主遊戲互動畫布 -->
+  <canvas id="gameCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+  <!-- 頂部屋台燈籠與狀態列 -->
+  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none flex flex-col items-center">
+    <!-- 屋台暖簾與提燈裝飾條 -->
+    <div class="w-full max-w-5xl px-3 pt-2 flex items-center justify-between gap-2 pointer-events-auto">
+      
+      <!-- 左側：模式與計分牌 -->
+      <div class="flex items-center gap-2 sm:gap-3 bg-[#24130b]/85 backdrop-blur-md border-2 border-[#c88a4b] rounded-2xl px-3 py-1.5 shadow-lg">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span id="modeBadge" class="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[#d93829] text-amber-100 tracking-wider">祭典挑戰</span>
+            <span id="comboBadge" class="hidden text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-400 text-[#3d1e08]">2連勝！</span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span class="text-xs text-amber-200/80">得分</span>
+            <span id="scoreDisplay" class="text-lg sm:text-xl font-black text-amber-300 tracking-wide">0</span>
+          </div>
+        </div>
+
+        <div class="h-8 w-[1px] bg-amber-500/30"></div>
+
+        <!-- 剩餘竹環次數 (挑戰模式顯示) -->
+        <div id="ringsCounterBox" class="flex flex-col items-center">
+          <span class="text-[10px] sm:text-xs text-amber-200/80">剩餘竹環</span>
+          <div id="ringsIcons" class="flex items-center gap-1 mt-0.5 text-base sm:text-lg">
+            <span>⭕</span><span>⭕</span><span>⭕</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央：屋台看板標題 (桌面版顯示) -->
+      <div class="hidden md:flex flex-col items-center bg-gradient-to-b from-[#5e2c16] to-[#3b190b] border-2 border-[#f3be6b] rounded-2xl px-5 py-1.5 shadow-xl relative">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-300 text-sm">🏮</span>
+          <h1 class="font-serif-jp font-black text-lg tracking-widest text-[#fff3d6]">輪っかで瓶起こし</h1>
+          <span class="text-amber-300 text-sm">🏮</span>
+        </div>
+        <p class="text-[11px] text-amber-200/90 tracking-wider">夏夜花火祭典・立酒瓶屋台</p>
+      </div>
+
+      <!-- 右側：功能按鈕群 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnCollection" class="bg-[#2c170d]/90 hover:bg-[#472515] border-2 border-[#e0a35c] text-amber-100 rounded-xl px-2.5 py-2 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md transition active:scale-95" title="屋台酒瓶圖鑑">
+          <span>🍶</span>
+          <span class="hidden sm:inline">酒瓶圖鑑</span>
+          <span id="collectionCount" class="bg-amber-400 text-[#3b1c08] text-[11px] font-black px-1.5 rounded-full">0/6</span>
+        </button>
+
+        <button id="btnModeSwitch" class="bg-[#2c170d]/90 hover:bg-[#472515] border-2 border-[#e0a35c] text-amber-100 rounded-xl px-2.5 py-2 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md transition active:scale-95" title="切換遊戲模式">
+          <span>🎋</span>
+          <span id="btnModeText">職人練習</span>
+        </button>
+
+        <button id="btnCogToggle" class="bg-[#3d2212]/95 hover:bg-[#57311a] border-2 border-amber-300 text-amber-200 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1 shadow-md transition active:scale-95" title="顯示/隱藏重心物理輔助線">
+          <span>🎯</span>
+          <span class="hidden md:inline">重心輔助</span>
+        </button>
+
+        <button id="btnHelp" class="bg-[#2c170d]/90 hover:bg-[#472515] border-2 border-[#e0a35c] text-amber-100 rounded-xl p-2 text-xs sm:text-sm font-bold shadow-md transition active:scale-95" title="玩法說明">
+          <span>📜</span>
+        </button>
+
+        <button id="btnSound" class="bg-[#2c170d]/90 hover:bg-[#472515] border-2 border-[#e0a35c] text-amber-100 rounded-xl p-2 text-xs sm:text-sm font-bold shadow-md transition active:scale-95" title="音效開關">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 職人練習模式：快速選瓶列 -->
+    <div id="practiceBottleBar" class="hidden pointer-events-auto mt-2 bg-[#23120a]/85 backdrop-blur-md border border-[#d69a56] rounded-full px-3 py-1 flex items-center gap-1.5 shadow-lg max-w-[95vw] overflow-x-auto">
+      <span class="text-[11px] text-amber-200 font-bold whitespace-nowrap mr-1">練習瓶款：</span>
+      <div id="practiceBottleList" class="flex items-center gap-1"></div>
+    </div>
+  </header>
+
+  <!-- 當前挑戰酒瓶資訊卡 (左下角微浮層) -->
+  <div id="currentBottleCard" class="fixed bottom-3 left-3 z-10 pointer-events-none bg-[#23120a]/80 backdrop-blur-sm border border-[#c88a4b]/70 rounded-2xl px-3 py-2 max-w-[230px] sm:max-w-[260px] shadow-lg">
+    <div class="flex items-center justify-between gap-2">
+      <span id="bottleNameDisplay" class="font-serif-jp font-bold text-sm sm:text-base text-amber-200">彈珠汽水瓶</span>
+      <span id="bottleStarsDisplay" class="text-xs text-amber-400">★☆☆☆☆</span>
+    </div>
+    <p id="bottleDescDisplay" class="text-[11px] text-amber-100/80 mt-0.5 leading-snug">輕巧好上手的經典葫蘆瓶頸，適合暖身。</p>
+    <div class="mt-1.5 flex items-center gap-2 text-[11px] text-amber-300/90">
+      <span id="windDisplay">🍃 微風：平靜</span>
+    </div>
+  </div>
+
+  <!-- 手機／滑鼠操作提示浮標 (底部中央) -->
+  <div id="actionPrompt" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex flex-col items-center">
+    <div id="promptPill" class="bg-[#2a150b]/90 border-2 border-[#f4c069] text-[#fff6e0] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-xl tracking-wide whitespace-nowrap">
+      拖曳瞄準瓶頸，放開輕拋竹環！
+    </div>
+  </div>
+
+  <!-- 觸控／滑鼠專用「溫柔拉繩＋左右微調角度」控制區（僅在 Phase 2 拉起階段顯示） -->
+  <div id="pullControlArea" class="hidden fixed bottom-14 right-4 sm:right-8 z-20 flex flex-col items-center gap-1.5">
+    <div class="flex items-center gap-1.5 bg-[#241209]/85 border border-amber-400/60 rounded-full px-2.5 py-1 text-[11px] text-amber-200 font-bold shadow">
+      <span>◀ 左右拖曳微調拉角 ▶</span>
+    </div>
+    <button id="btnPullRope" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-[#f5b942] to-[#c97614] border-4 border-[#fff2cc] shadow-[0_8px_24px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center text-[#361905] active:scale-95 transition select-none">
+      <span class="text-2xl sm:text-3xl">🪢</span>
+      <span class="font-serif-jp font-black text-xs sm:text-sm mt-0.5">按住拉繩</span>
+      <span class="text-[10px] font-bold opacity-85">提前鬆繩抓重心</span>
+    </button>
+  </div>
+
+  <!-- 浮層 1：和風玩法說明書 -->
+  <div id="helpModal" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="washi-card rounded-3xl max-w-lg w-full p-5 sm:p-6 relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-[#d6b88d] pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏮</span>
+          <div>
+            <h2 class="font-serif-jp font-black text-xl sm:text-2xl text-[#8c271e]">超簡單 3 步驟・立酒瓶玩法</h2>
+            <p class="text-xs text-[#75492b]">不用背公式！跟著畫面顏色提示就能把酒瓶立起來</p>
+          </div>
+        </div>
+        <button id="closeHelpBtn" class="w-8 h-8 rounded-full bg-[#e6d3b1] hover:bg-[#d8be92] text-[#4a2a18] font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-3 text-sm leading-relaxed text-[#422616]">
+        <div class="bg-[#f3e6cc] rounded-2xl p-3.5 border border-[#dcc094] flex gap-3 items-center">
+          <div class="w-11 h-11 rounded-2xl bg-[#d93829] text-white font-black text-xl flex items-center justify-center shrink-0">🎯</div>
+          <div>
+            <h3 class="font-black text-[#8c271e] text-base">第 1 步：對準瓶口丟出竹環</h3>
+            <p class="text-xs sm:text-sm mt-0.5">在畫面上<strong>按住並拖曳</strong>圓圈，移到斜躺酒瓶的<strong>瓶口位置</strong>（準心會變綠色），接著<strong>放開手指/滑鼠</strong>就能套住瓶子！</p>
+          </div>
+        </div>
+
+        <div class="bg-[#f3e6cc] rounded-2xl p-3.5 border border-[#dcc094] flex gap-3 items-center">
+          <div class="w-11 h-11 rounded-2xl bg-[#d48c1c] text-white font-black text-xl flex items-center justify-center shrink-0">🪢</div>
+          <div>
+            <h3 class="font-black text-[#8c271e] text-base">第 2 步：按住畫面把瓶子拉起來</h3>
+            <p class="text-xs sm:text-sm mt-0.5">套中後，<strong>按住畫面任意處</strong>（或右下角黃色大按鈕／空白鍵），繩子就會拉緊，酒瓶會慢慢被拉起來。<br><span class="text-[#b54708] font-bold">※ 注意：上方拉繩條快衝到最右邊紅色區時，記得先放開喘口氣，不然繩圈會滑掉喔！</span></p>
+          </div>
+        </div>
+
+        <div class="bg-[#e6f4ea] rounded-2xl p-3.5 border-2 border-[#40c057] flex gap-3 items-center">
+          <div class="w-11 h-11 rounded-2xl bg-[#2e7d5b] text-white font-black text-xl flex items-center justify-center shrink-0">✨</div>
+          <div>
+            <h3 class="font-black text-[#1b5e20] text-base">第 3 步：瓶子立直「變綠色」就放手！</h3>
+            <p class="text-xs sm:text-sm mt-0.5">當瓶子快站直、進入<strong>綠色扇形區</strong>時，<strong>立刻放開手指</strong>！酒瓶就會穩穩「咚！」一聲站立成功啦！</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-center">
+        <button id="startPlayBtn" class="yatai-btn px-8 py-3 rounded-full font-serif-jp font-black text-base sm:text-lg tracking-wider">
+          我懂了，開始玩！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浮層 2：屋台酒瓶圖鑑（收藏系統） -->
+  <div id="collectionModal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="washi-card rounded-3xl max-w-2xl w-full p-5 sm:p-6 relative max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b-2 border-[#d6b88d] pb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🍶</span>
+          <div>
+            <h2 class="font-serif-jp font-black text-xl sm:text-2xl text-[#8c271e]">屋台懐かし瓶図鑑</h2>
+            <p class="text-xs text-[#75492b]">成功立起的玻璃瓶將蓋上職人朱印章（點擊已解鎖款式可直接練習）</p>
+          </div>
+        </div>
+        <button id="closeCollectionBtn" class="w-8 h-8 rounded-full bg-[#e6d3b1] hover:bg-[#d8be92] text-[#4a2a18] font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div id="collectionGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1">
+        <!-- 由 JS 動態生成 6 款酒瓶圖鑑卡片 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 浮層 3：祭典挑戰結算與戰績紀念卡 -->
+  <div id="gameOverModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="washi-card rounded-3xl max-w-md w-full p-5 sm:p-6 text-center relative">
+      <div class="inline-block px-3 py-1 rounded-full bg-[#d93829] text-amber-100 text-xs font-bold tracking-widest mb-2">
+        夏夜花火祭典・屋台戰績
+      </div>
+      <h2 id="resultTitle" class="font-serif-jp font-black text-2xl sm:text-3xl text-[#5c2212]">見事な手さばき！</h2>
+      <p id="resultSubtitle" class="text-xs sm:text-sm text-[#75492b] mt-1">繩圈竹環已全數用盡，感謝您的精湛演出！</p>
+
+      <div class="my-4 bg-[#f3e6cc] border-2 border-[#d6b88d] rounded-2xl p-4 flex justify-around items-center">
+        <div>
+          <div class="text-xs text-[#75492b] font-bold">最終得分</div>
+          <div id="finalScoreText" class="text-2xl sm:text-3xl font-black text-[#d93829] mt-0.5">0</div>
+        </div>
+        <div class="h-10 w-[1px] bg-[#d6b88d]"></div>
+        <div>
+          <div class="text-xs text-[#75492b] font-bold">最高連勝</div>
+          <div id="finalStreakText" class="text-2xl sm:text-3xl font-black text-[#b56c12] mt-0.5">0</div>
+        </div>
+        <div class="h-10 w-[1px] bg-[#d6b88d]"></div>
+        <div>
+          <div class="text-xs text-[#75492b] font-bold">圖鑑收集</div>
+          <div id="finalCollectionText" class="text-2xl sm:text-3xl font-black text-[#2b7352] mt-0.5">0/6</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center mt-4">
+        <button id="btnDownloadCard" class="yatai-btn-gold px-4 py-2.5 rounded-full font-bold text-sm flex items-center justify-center gap-1.5">
+          <span>🖼️</span>
+          <span>下載祭典紀念卡</span>
+        </button>
+        <button id="btnRestartGame" class="yatai-btn px-6 py-2.5 rounded-full font-serif-jp font-black text-sm flex items-center justify-center gap-1.5">
+          <span>🏮</span>
+          <span>再玩一局</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量訊息提示 Toast -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastText" class="bg-[#231109]/95 border border-amber-400 text-amber-100 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-xl"></div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 日本花火節夜市：立酒瓶／套瓶頸（輪っかで瓶起こし）
+ * 完整單一 HTML 互動遊戲腳本
+ * ============================================================================
+ */
+
+// ----------------------------------------------------------------------------
+// 1. Web Audio API 祭典音效合成引擎（免外部音檔、支援一鍵靜音）
+// ----------------------------------------------------------------------------
+class FestivalAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.lastCreakTime = 0;
+    this.lastWarnTime = 0;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioContext();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  // 拋出竹環的破風聲
+  playThrow() {
+    if (this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(540, now + 0.14);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.32);
+
+    gain.gain.setValueAtTime(0.01, now);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.35);
+  }
+
+  // 竹環套中玻璃瓶頸清脆的「叮鈴」碰撞聲
+  playClink() {
+    if (this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    const freqs = [1567.98, 2349.32, 3135.96]; // G6, D7, G7 玻璃泛音
+    freqs.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + i * 0.025);
+
+      gain.gain.setValueAtTime(0.001, now + i * 0.025);
+      gain.gain.linearRampToValueAtTime(0.14 / (i + 1), now + i * 0.025 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.025 + 0.45);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.025);
+      osc.stop(now + i * 0.025 + 0.48);
+    });
+  }
+
+  // 拉緊麻繩時細微的纖維張力摩擦聲
+  playRopeCreak(tensionRatio) {
+    if (this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    if (now - this.lastCreakTime < 0.12) return;
+    this.lastCreakTime = now;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    const baseFreq = 110 + tensionRatio * 180;
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.linearRampToValueAtTime(baseFreq + 28, now + 0.07);
+
+    // 簡單低通濾波模擬麻繩摩擦悶響
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(480 + tensionRatio * 600, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.045 + tensionRatio * 0.04, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+
+  // 張力過高時的警示木魚／小鈴鐺聲
+  playTensionWarning() {
+    if (this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    if (now - this.lastWarnTime < 0.24) return;
+    this.lastWarnTime = now;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(980, now);
+    osc.frequency.exponentialRampToValueAtTime(740, now + 0.09);
+
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
+  }
+
+  // 瓶內液體晃動時的細微水波聲
+  playLiquidSlosh(intensity = 0.5) {
+    if (this.muted || intensity < 0.25) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(280 + intensity * 140, now);
+    osc.frequency.exponentialRampToValueAtTime(460 + intensity * 180, now + 0.12);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(Math.min(0.06, intensity * 0.05), now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  // 滑脫或倒回失敗音效
+  playSlipFail() {
+    if (this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.35);
+
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.4);
+  }
+
+  // 瓶子穩穩立正時的「咚！」木台著地聲與和風歡呼和弦
+  playSuccessStand() {
+    if (this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+
+    // 1. 木台低沉著地「咚！」
+    const drumOsc = this.ctx.createOscillator();
+    const drumGain = this.ctx.createGain();
+    drumOsc.type = 'sine';
+    drumOsc.frequency.setValueAtTime(150, now);
+    drumOsc.frequency.exponentialRampToValueAtTime(52, now + 0.25);
+    drumGain.gain.setValueAtTime(0.32, now);
+    drumGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    drumOsc.connect(drumGain);
+    drumGain.connect(this.ctx.destination);
+    drumOsc.start(now);
+    drumOsc.stop(now + 0.3);
+
+    // 2. 日本祭典五聲音階歡慶和弦 (Yo-scale: D5, E5, G5, A5, D6)
+    const notes = [587.33, 659.25, 783.99, 880.00, 1174.66];
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + 0.08 + idx * 0.065;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.13, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.58);
+    });
+  }
+
+  // 遠處煙火綻放的「砰—沙沙」聲
+  playFireworkBoom() {
+    if (this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+
+    // 低頻悶響
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(95, now);
+    osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.5);
+
+    // 粉紅噪音模擬花火火花「沙沙」聲
+    const bufferSize = this.ctx.sampleRate * 0.65;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.22));
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400, now);
+
+    const nGain = this.ctx.createGain();
+    nGain.gain.setValueAtTime(0.08, now + 0.04);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(this.ctx.destination);
+    noise.start(now + 0.04);
+  }
+}
+
+const audio = new FestivalAudioEngine();
+
+// ----------------------------------------------------------------------------
+// 2. 六款懷舊日本祭典玻璃瓶資料庫（含重心高度、轉動慣量、液體晃動與支撐底面寬度）
+// ----------------------------------------------------------------------------
+const BOTTLE_CATALOG = [
+  {
+    id: 'ramune',
+    name: '彈珠汽水瓶',
+    jpName: 'ラムネ瓶',
+    stars: 1,
+    points: 100,
+    desc: '最輕巧的新手瓶！套中後按住拉繩，看到瓶子進綠色區立刻放手就成功。',
+    trivia: '瓶口內藏一顆玻璃彈珠，利用碳酸氣壓頂住瓶口密封，是日本夏夜祭典的靈魂飲品！',
+    glassColor: 'rgba(135, 224, 218, 0.55)',
+    glassHighlight: 'rgba(224, 255, 252, 0.85)',
+    liquidColor: 'rgba(92, 208, 214, 0.45)',
+    labelBg: '#fff8e7',
+    labelAccent: '#1c7ed6',
+    labelText: 'ラムネ',
+    shape: 'ramune',
+    weight: 0.85,
+    inertia: 0.92,         // 轉動慣量（越小角加速越靈敏）
+    cogRatio: 0.36,        // 重心高度比例（0 為瓶底，1 為瓶口）
+    liquidFill: 0.45,      // 瓶內液體量（影響液體慣性晃動）
+    sloshDamping: 4.2,
+    baseSpanDeg: 13.5,     // 底部支撐面容許平衡角度 (±度，即 76.5°~103.5°)
+    slipThreshold: 0.92,   // 張力滑脫上限
+    sweetMin: 0.28,
+    sweetMax: 0.78,
+    windSensitivity: 0.12
+  },
+  {
+    id: 'milk',
+    name: '復古牛奶瓶',
+    jpName: 'レトロ牛乳瓶',
+    stars: 2,
+    points: 150,
+    desc: '經典厚玻璃牛奶瓶，重心適中、底盤穩固，進入綠色區間後鬆繩即可穩穩站立！',
+    trivia: '泡完錢湯或逛完廟會後，單手叉腰喝下一瓶冰涼的厚玻璃瓶裝牛奶，是昭和時代的最高享受。',
+    glassColor: 'rgba(235, 244, 248, 0.58)',
+    glassHighlight: 'rgba(255, 255, 255, 0.92)',
+    liquidColor: 'rgba(255, 253, 245, 0.88)',
+    labelBg: '#d93829',
+    labelAccent: '#ffffff',
+    labelText: '特濃牛乳',
+    shape: 'milk',
+    weight: 0.96,
+    inertia: 1.05,
+    cogRatio: 0.43,
+    liquidFill: 0.55,
+    sloshDamping: 3.6,
+    baseSpanDeg: 12.0,
+    slipThreshold: 0.89,
+    sweetMin: 0.30,
+    sweetMax: 0.75,
+    windSensitivity: 0.20
+  },
+  {
+    id: 'mikan',
+    name: '橘子汽水玻璃瓶',
+    jpName: 'みかんサイダー',
+    stars: 3,
+    points: 200,
+    desc: '修長瓶身手感平順，接近 80° 時輕放拉繩，讓慣性順勢滑入平衡區。',
+    trivia: '採用和歌山溫州蜜柑果汁製成的懷舊地方汽水，瓶身貼著復古太陽花商標。',
+    glassColor: 'rgba(182, 232, 196, 0.52)',
+    glassHighlight: 'rgba(238, 255, 242, 0.85)',
+    liquidColor: 'rgba(255, 162, 46, 0.65)',
+    labelBg: '#fff3d1',
+    labelAccent: '#e8590c',
+    labelText: 'みかん水',
+    shape: 'soda',
+    weight: 1.05,
+    inertia: 1.18,
+    cogRatio: 0.42,
+    liquidFill: 0.48,
+    sloshDamping: 3.2,
+    baseSpanDeg: 11.0,
+    slipThreshold: 0.87,
+    sweetMin: 0.32,
+    sweetMax: 0.73,
+    windSensitivity: 0.28
+  },
+  {
+    id: 'isshobin',
+    name: '大瓶裝清酒瓶',
+    jpName: '一升瓶・祭典祝酒',
+    stars: 4,
+    points: 300,
+    desc: '沉穩有份量的一升瓶！啟動需要多按住一會兒蓄力，接近綠色區再鬆手煞車。',
+    trivia: '一升瓶高約 40 公分，是日本祭典奉納神明與慶功宴的主角，也是立酒瓶攤位公認的大魔王關卡。',
+    glassColor: 'rgba(92, 58, 33, 0.72)',
+    glassHighlight: 'rgba(214, 168, 122, 0.65)',
+    liquidColor: 'rgba(148, 96, 42, 0.55)',
+    labelBg: '#fbf5e6',
+    labelAccent: '#1e1b18',
+    labelText: '御神酒',
+    shape: 'sake',
+    weight: 1.26,
+    inertia: 1.45,
+    cogRatio: 0.46,
+    liquidFill: 0.50,
+    sloshDamping: 2.8,
+    baseSpanDeg: 9.8,
+    slipThreshold: 0.85,
+    sweetMin: 0.35,
+    sweetMax: 0.72,
+    windSensitivity: 0.35
+  },
+  {
+    id: 'umeshu',
+    name: '梅酒琥珀瓶',
+    jpName: '梅酒の琥珀瓶',
+    stars: 4,
+    points: 350,
+    desc: '圓潤琥珀瓶身，稍微注意不要拉太滿即可輕鬆控制重心。',
+    trivia: '琥珀色玻璃能阻隔紫外線，守護自家釀造青梅酒的芳醇香氣，瓶底還看得到飽滿青梅。',
+    glassColor: 'rgba(217, 130, 43, 0.62)',
+    glassHighlight: 'rgba(255, 224, 163, 0.85)',
+    liquidColor: 'rgba(196, 98, 22, 0.62)',
+    labelBg: '#2b1d14',
+    labelAccent: '#f5b942',
+    labelText: '紀州梅酒',
+    shape: 'round',
+    weight: 1.12,
+    inertia: 1.24,
+    cogRatio: 0.48,
+    liquidFill: 0.52,
+    sloshDamping: 2.6,
+    baseSpanDeg: 9.2,
+    slipThreshold: 0.82,
+    sweetMin: 0.32,
+    sweetMax: 0.69,
+    windSensitivity: 0.42
+  },
+  {
+    id: 'maneki',
+    name: '招財貓限定汽水瓶',
+    jpName: '招き猫サイダー',
+    stars: 5,
+    points: 500,
+    desc: '祭典特賞金箔瓶！輕柔點放控繩讓金色重心垂線落入綠色區間即可大功告成！',
+    trivia: '傳說在花火大會最後一發尺玉綻放前立起這支招財貓金瓶，整年都會好運連連！',
+    glassColor: 'rgba(245, 198, 66, 0.62)',
+    glassHighlight: 'rgba(255, 250, 214, 0.95)',
+    liquidColor: 'rgba(255, 215, 92, 0.58)',
+    labelBg: '#d93829',
+    labelAccent: '#ffd43b',
+    labelText: '招福開運',
+    shape: 'cat',
+    weight: 1.18,
+    inertia: 1.28,
+    cogRatio: 0.50,
+    liquidFill: 0.48,
+    sloshDamping: 2.5,
+    baseSpanDeg: 8.5,
+    slipThreshold: 0.80,
+    sweetMin: 0.32,
+    sweetMax: 0.68,
+    windSensitivity: 0.48
+  }
+];
+
+// ----------------------------------------------------------------------------
+// 3. 遊戲核心狀態與物理參數
+// ----------------------------------------------------------------------------
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let width = window.innerWidth;
+let height = window.innerHeight;
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+const state = {
+  mode: 'challenge', // 'challenge' | 'practice'
+  phase: 'AIM',      // 'AIM' | 'THROWING' | 'PULLING' | 'ROUND_RESULT' | 'GAME_OVER'
+  showCogGuide: true, // 是否顯示重心 G 與重力垂線物理輔助
+  score: 0,
+  streak: 0,
+  maxStreak: 0,
+  ringsLeft: 3,
+  currentBottleIndex: 0,
+  unlockedBottles: new Set(JSON.parse(localStorage.getItem('hanabi_unlocked_bottles') || '[]')),
+
+  // 瞄準與投擲參數
+  aimX: 0.5,         // 0 ~ 1 螢幕比例
+  aimY: 0.55,
+  isAimDragging: false,
+  throwProgress: 0,
+  throwStart: { x: 0, y: 0 },
+  throwTarget: { x: 0, y: 0 },
+  throwWillHit: false,
+  leverageBonus: 1.0, // 套環深度帶來的力臂倍率 (0.85 ~ 1.12)
+
+  // 拉起階段物理參數 (Phase 2: PULLING - 重心、力矩、液體晃動與拉繩角度)
+  isPullingInput: false,
+  pullHandOffsetX: 0,    // 手持拉繩水平偏移 (-1 ~ +1)，調整施力方向角度
+  activePointerX: null,
+  tension: 0.15,         // 0 ~ 1 麻繩張力
+  bottleAngle: 14,       // 角度 (度)：14° 為斜躺在木斜坡上，90° 為完全垂直站立
+  angularVelocity: 0,    // 角速度 (度/秒)
+  liquidSloshAngle: 0,   // 瓶內液體晃動偏移角 (度)
+  liquidSloshVel: 0,     // 液體晃動角速度
+  windForce: 0,          // 當前夜風干擾 (-1 ~ 1)
+  windTarget: 0,
+  windTimer: 0,
+  ropeSwayPhase: 0,
+  balanceHoldTime: 0,    // 重心停留在綠色平衡區且低速穩定的累積時間
+
+  // 視覺特效物件
+  fireworks: [],
+  sparks: [],
+  floatingTexts: [],
+  stars: [],
+  resultMessage: '',
+  resultSub: '',
+  resultSuccess: false,
+  resultTimer: 0
+};
+
+// 初始化夜空閃爍星斗
+function initStars() {
+  state.stars = [];
+  const count = Math.floor((width * height) / 11000);
+  for (let i = 0; i < count; i++) {
+    state.stars.push({
+      x: Math.random() * width,
+      y: Math.random() * (height * 0.58),
+      r: Math.random() * 1.6 + 0.5,
+      twinkleSpeed: Math.random() * 2.5 + 1,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function resizeCanvas() {
+  width = window.innerWidth;
+  height = window.innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  initStars();
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ----------------------------------------------------------------------------
+// 4. 花火系統（背景自動綻放 + 點擊夜空隨時施放）
+// ----------------------------------------------------------------------------
+const FIREWORK_PALETTES = [
+  ['#ff5964', '#ffbe0b', '#fff3b0'], // 紅金菊花
+  ['#38bdf8', '#818cf8', '#e0f2fe'], // 琉璃藍柳
+  ['#fb7185', '#f472b6', '#ffe4e6'], // 櫻花粉牡丹
+  ['#34d399', '#a7f3d0', '#fef08a'], // 翠綠金星
+  ['#fbbf24', '#f97316', '#fffbeb']  // 黃金尺玉
+];
+
+function launchFirework(targetX, targetY, playSound = false) {
+  const startX = targetX + (Math.random() - 0.5) * 90;
+  const startY = height * 0.68;
+  const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+  state.fireworks.push({
+    x: startX,
+    y: startY,
+    tx: targetX,
+    ty: targetY,
+    vx: (targetX - startX) / 0.75,
+    vy: (targetY - startY) / 0.75,
+    timer: 0,
+    duration: 0.75,
+    palette,
+    playSound
+  });
+}
+
+function explodeFirework(x, y, palette, playSound) {
+  if (playSound) audio.playFireworkBoom();
+  const count = 46 + Math.floor(Math.random() * 24);
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+    const speed = 55 + Math.random() * 115;
+    const color = palette[Math.floor(Math.random() * palette.length)];
+    state.sparks.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.55 + Math.random() * 0.35,
+      color,
+      size: Math.random() * 2.4 + 1.4
+    });
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 5. 遊戲流程與物理狀態切換
+// ----------------------------------------------------------------------------
+function getCurrentBottle() {
+  return BOTTLE_CATALOG[state.currentBottleIndex];
+}
+
+function getStageGeometry() {
+  // 屋台木桌與酒瓶座標計算（適應各種螢幕比例）
+  const tableTopY = height * 0.67;
+  const pivotX = width * 0.52;
+  const pivotY = tableTopY - 12;
+  const bottleHeight = Math.min(height * 0.27, width * 0.42, 210);
+  const bottleRadius = bottleHeight * 0.175;
+  const maxHandShift = Math.min(width * 0.28, 170);
+  const handX = width * 0.5 + state.pullHandOffsetX * maxHandShift;
+  const handY = height * 0.91;
+
+  // 計算當前瓶頸目標位置與重心 (CoG) 座標
+  const bottle = getCurrentBottle();
+  const rad = (state.bottleAngle * Math.PI) / 180;
+  // 0° 為向右平躺，90° 為向上垂直
+  const dirX = Math.cos(rad);
+  const dirY = -Math.sin(rad);
+  const neckDist = bottleHeight * (0.86 + (state.leverageBonus - 1) * 0.45);
+  const neckX = pivotX + dirX * neckDist;
+  const neckY = pivotY + dirY * neckDist;
+
+  // 重心 G 位置（受瓶內液體晃動影響產生微幅側移）
+  const sloshLateral = Math.sin((state.liquidSloshAngle * Math.PI) / 180) * bottleRadius * 0.38 * bottle.liquidFill;
+  const perpX = Math.sin(rad);
+  const perpY = Math.cos(rad);
+  const cogDist = bottleHeight * bottle.cogRatio;
+  const cogX = pivotX + dirX * cogDist + perpX * sloshLateral;
+  const cogY = pivotY + dirY * cogDist + perpY * sloshLateral;
+
+  return {
+    tableTopY,
+    pivotX,
+    pivotY,
+    bottleHeight,
+    bottleRadius,
+    handX,
+    handY,
+    neckX,
+    neckY,
+    cogX,
+    cogY,
+    dirX,
+    dirY
+  };
+}
+
+function resetRound(keepBottle = false) {
+  if (!keepBottle && state.mode === 'challenge') {
+    // 挑戰模式依照連勝漸進挑選瓶子，之後隨機輪替
+    if (state.streak < BOTTLE_CATALOG.length) {
+      state.currentBottleIndex = state.streak;
+    } else {
+      state.currentBottleIndex = Math.floor(Math.random() * BOTTLE_CATALOG.length);
+    }
+  }
+
+  const bottle = getCurrentBottle();
+  state.phase = 'AIM';
+  state.throwProgress = 0;
+  state.isPullingInput = false;
+  state.pullHandOffsetX = 0;
+  state.activePointerX = null;
+  state.tension = 0.12;
+  state.bottleAngle = 14; // 斜躺在木斜枕上的初始角度
+  state.angularVelocity = 0;
+  state.liquidSloshAngle = 0;
+  state.liquidSloshVel = 0;
+  state.balanceHoldTime = 0;
+  state.leverageBonus = 1.0;
+  state.windForce = 0;
+  state.windTarget = (Math.random() - 0.5) * 2 * bottle.windSensitivity;
+
+  // 預設準心稍微偏離瓶頸，鼓勵玩家微調瞄準
+  const geo = getStageGeometry();
+  state.aimX = Math.min(0.85, Math.max(0.15, (geo.neckX + (Math.random() - 0.5) * 90) / width));
+  state.aimY = Math.min(0.75, Math.max(0.32, (geo.neckY - 35 + (Math.random() - 0.5) * 50) / height));
+
+  updateHUD();
+}
+
+function throwRing() {
+  if (state.phase !== 'AIM') return;
+  audio.playThrow();
+
+  const geo = getStageGeometry();
+  const targetX = state.aimX * width;
+  const targetY = state.aimY * height;
+
+  // 判定是否會套中瓶頸（放大套環判定半徑，讓瞄準更親切好上手）
+  const dist = Math.hypot(targetX - geo.neckX, targetY - geo.neckY);
+  const hitRadius = Math.max(58, geo.bottleRadius * 2.2);
+  state.throwWillHit = dist <= hitRadius;
+
+  if (state.throwWillHit) {
+    // 越精準靠近瓶口凸緣，力臂越長 (最高 1.15x)；偏低也有穩定 0.94x
+    const precision = Math.max(0, 1 - dist / hitRadius);
+    state.leverageBonus = Number((0.94 + precision * 0.21).toFixed(2));
+  }
+
+  state.throwStart = { x: geo.handX, y: geo.handY };
+  state.throwTarget = state.throwWillHit
+    ? { x: geo.neckX, y: geo.neckY }
+    : { x: targetX, y: targetY };
+  state.throwProgress = 0;
+  state.phase = 'THROWING';
+  updateHUD();
+}
+
+function addFloatingText(text, x, y, color = '#ffe066', scale = 1) {
+  state.floatingTexts.push({
+    text,
+    x,
+    y,
+    vy: -42,
+    life: 1.3,
+    maxLife: 1.3,
+    color,
+    scale
+  });
+}
+
+function finishRound(success, title, subtitle) {
+  state.phase = 'ROUND_RESULT';
+  state.isPullingInput = false;
+  state.resultSuccess = success;
+  state.resultMessage = title;
+  state.resultSub = subtitle;
+  state.resultTimer = 1.9;
+
+  const bottle = getCurrentBottle();
+  const geo = getStageGeometry();
+
+  if (success) {
+    audio.playSuccessStand();
+    state.bottleAngle = 90;
+    state.angularVelocity = 0;
+    state.streak += 1;
+    state.maxStreak = Math.max(state.maxStreak, state.streak);
+
+    const comboBonus = (state.streak - 1) * 50;
+    const gained = bottle.points + comboBonus;
+    state.score += gained;
+
+    // 解鎖圖鑑並存檔
+    const isNew = !state.unlockedBottles.has(bottle.id);
+    state.unlockedBottles.add(bottle.id);
+    localStorage.setItem('hanabi_unlocked_bottles', JSON.stringify([...state.unlockedBottles]));
+
+    addFloatingText(`+${gained} 分！`, geo.pivotX, geo.pivotY - geo.bottleHeight - 25, '#ffd43b', 1.25);
+    if (isNew) {
+      showToast(`✨ 圖鑑解鎖：「${bottle.name}」已蓋上朱印章！`);
+    }
+
+    // 慶祝雙發花火
+    launchFirework(width * 0.3, height * 0.25, true);
+    setTimeout(() => launchFirework(width * 0.72, height * 0.22, false), 220);
+  } else {
+    audio.playSlipFail();
+    if (state.mode === 'challenge') {
+      state.streak = 0;
+      state.ringsLeft -= 1;
+    }
+  }
+
+  updateHUD();
+}
+
+// ----------------------------------------------------------------------------
+// 6. 物理與動畫主迴圈 (Delta Time)
+// ----------------------------------------------------------------------------
+let lastTime = performance.now();
+let autoFireworkTimer = 1.2;
+
+function update(dt) {
+  const bottle = getCurrentBottle();
+  const geo = getStageGeometry();
+
+  // 1. 背景自動施放花火
+  autoFireworkTimer -= dt;
+  if (autoFireworkTimer <= 0) {
+    autoFireworkTimer = 2.4 + Math.random() * 2.6;
+    launchFirework(width * (0.18 + Math.random() * 0.64), height * (0.15 + Math.random() * 0.28), false);
+  }
+
+  // 更新升空煙火
+  for (let i = state.fireworks.length - 1; i >= 0; i--) {
+    const fw = state.fireworks[i];
+    fw.timer += dt;
+    fw.x += fw.vx * dt;
+    fw.y += fw.vy * dt;
+    if (fw.timer >= fw.duration) {
+      explodeFirework(fw.tx, fw.ty, fw.palette, fw.playSound);
+      state.fireworks.splice(i, 1);
+    }
+  }
+
+  // 更新花火粒子
+  for (let i = state.sparks.length - 1; i >= 0; i--) {
+    const sp = state.sparks[i];
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    sp.vy += 48 * dt; // 微弱重力下墜
+    sp.vx *= 0.985;
+    sp.vy *= 0.985;
+    sp.life -= sp.decay * dt;
+    if (sp.life <= 0) {
+      state.sparks.splice(i, 1);
+    }
+  }
+
+  // 更新浮動得分文字
+  for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+    const ft = state.floatingTexts[i];
+    ft.y += ft.vy * dt;
+    ft.life -= dt;
+    if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+  }
+
+  // 2. 投擲階段 (THROWING)
+  if (state.phase === 'THROWING') {
+    state.throwProgress += dt * 2.35;
+    if (state.throwProgress >= 1) {
+      state.throwProgress = 1;
+      if (state.throwWillHit) {
+        audio.playClink();
+        state.phase = 'PULLING';
+        state.tension = 0.22;
+        state.angularVelocity = 0;
+        const levText = state.leverageBonus >= 1.05
+          ? `✨ 極佳力臂 (${state.leverageBonus}x)！溫柔抓重心！`
+          : state.leverageBonus >= 0.95
+            ? `套中瓶頸！力臂 ${state.leverageBonus}x`
+            : `套環偏低 (${state.leverageBonus}x)，需更細膩控力！`;
+        addFloatingText(levText, geo.neckX, geo.neckY - 28, '#69db7c', 1.02);
+        updateHUD();
+      } else {
+        addFloatingText('差一點點！', state.throwTarget.x, state.throwTarget.y - 20, '#ffa8a8', 1);
+        finishRound(false, 'おしい！差一點套中', '竹環擦過瓶頸，調整拋物線再試一次吧！');
+      }
+    }
+  }
+
+  // 3. 核心玩法：抓瓶子重心・力臂力矩・液體慣性與過衝平衡 (PULLING)
+  if (state.phase === 'PULLING') {
+    // 鍵盤左右微調拉繩角度 (A/D 或 Left/Right)
+    if (keysPressed.left) state.pullHandOffsetX = Math.max(-1, state.pullHandOffsetX - dt * 1.45);
+    if (keysPressed.right) state.pullHandOffsetX = Math.min(1, state.pullHandOffsetX + dt * 1.45);
+
+    // 夜風自然變化
+    state.windTimer += dt;
+    if (state.windTimer > 1.8) {
+      state.windTimer = 0;
+      state.windTarget = (Math.random() - 0.5) * 2 * bottle.windSensitivity;
+    }
+    state.windForce += (state.windTarget - state.windForce) * dt * 1.8;
+    state.ropeSwayPhase += dt * (4 + Math.abs(state.windForce) * 6);
+
+    // 麻繩張力變化：按住快速蓄力帶動瓶身，放開迅速卸力
+    const pullRate = 0.52 * (0.88 + bottle.weight * 0.14);
+    const relaxRate = 1.15;
+    if (state.isPullingInput) {
+      state.tension += pullRate * dt;
+      audio.playRopeCreak(state.tension);
+    } else {
+      state.tension -= relaxRate * dt;
+    }
+    state.tension = Math.max(0.02, Math.min(1.0, state.tension));
+
+    // 計算拉繩左右微調效率（不再因高低角度導致高處拉不動）
+    const anglePenalty = Math.abs(state.pullHandOffsetX) * 0.18;
+    const pullAlignment = Math.max(0.75, 1.08 - anglePenalty);
+
+    // 降低側向偏斜懲罰，避免輕易滑脫
+    const effectiveSlipLimit = Math.max(0.72, bottle.slipThreshold - anglePenalty * 0.25);
+
+    // 張力進入警戒區發出提示鈴
+    if (state.tension > effectiveSlipLimit - 0.08) {
+      audio.playTensionWarning();
+    }
+
+    // 判定滑脫（力道太猛，麻繩圈從光滑瓶頸滑出）
+    if (state.tension >= effectiveSlipLimit) {
+      addFloatingText('すっぽ抜け！瓶頸滑脫！', geo.neckX, geo.neckY - 25, '#ff6b6b', 1.15);
+      finishRound(false, 'すっぽ抜け！（繩圈滑脫）', '張力拉太滿了，接近紅色警戒線前要記得放開喔！');
+      return;
+    }
+
+    // --- 直覺且順暢的抬升物理 ---
+    // 1. 重心重力力矩（放開時自然往回倒，按住時輕鬆克服）
+    const rad = (state.bottleAngle * Math.PI) / 180;
+    const gravityTorque = Math.cos(rad) * 24 * bottle.weight;
+
+    // 2. 瓶內液體晃動動力學
+    const sloshTarget = Math.max(-18, Math.min(18, -state.angularVelocity * 0.28 + (90 - state.bottleAngle) * 0.14));
+    const sloshAccel = (sloshTarget - state.liquidSloshAngle) * 14 - state.liquidSloshVel * bottle.sloshDamping;
+    state.liquidSloshVel += sloshAccel * dt;
+    state.liquidSloshAngle += state.liquidSloshVel * dt;
+    if (Math.abs(state.liquidSloshVel) > 28 && Math.random() < 0.08) {
+      audio.playLiquidSlosh(Math.min(1, Math.abs(state.liquidSloshVel) / 60));
+    }
+    const sloshTorque = -state.liquidSloshAngle * 0.12 * bottle.liquidFill;
+
+    // 3. 夜風干擾力矩
+    const windTorque = (state.windForce * 2.4 - state.pullHandOffsetX * 3.0) * bottle.windSensitivity;
+
+    // 4. 麻繩有效抬升力矩（一按住就有明顯抬升力，保證瓶子順暢往上拉起）
+    const effectiveTension = Math.max(0, state.tension - 0.05);
+    const activeBoost = state.isPullingInput ? 22 : 0;
+    const pullTorque = (effectiveTension * 82 + activeBoost) * state.leverageBonus * pullAlignment;
+
+    // 合併角加速度與轉動慣量
+    const netTorque = pullTorque + sloshTorque + windTorque - gravityTorque;
+    const angularAccel = netTorque / bottle.inertia;
+    state.angularVelocity += angularAccel * dt;
+
+    // 瓶底接觸木墊的自然摩擦阻尼：進入綠色平衡區或放開時協助穩定
+    const inBalancePreview = Math.abs(90 - state.bottleAngle) <= bottle.baseSpanDeg;
+    const damping = inBalancePreview ? 0.03 : (state.isPullingInput ? 0.25 : 0.08);
+    state.angularVelocity *= Math.pow(damping, dt);
+    state.bottleAngle += state.angularVelocity * dt;
+
+    // 判定 1：重心過頂往後翻倒（放寬容許邊界至 baseSpanDeg + 7°）
+    const overTipLimit = 90 + bottle.baseSpanDeg + 7.0;
+    if (state.bottleAngle > overTipLimit) {
+      addFloatingText('重心過頂・往後翻倒！', geo.cogX - 30, geo.cogY - 30, '#ff8787', 1.12);
+      finishRound(false, '重心過頂・往後翻倒！', '進入綠色平衡區時提早放開拉繩，就能穩穩煞車囉！');
+      return;
+    }
+
+    // 判定 2：放手過早倒回木斜枕
+    if (state.bottleAngle < 13.5) {
+      state.bottleAngle = 14;
+      if (state.angularVelocity < -24) {
+        finishRound(false, '重心未過半・倒回斜坡！', '尚未將重心拉進綠色平衡區就鬆手，再多拉高一點吧！');
+        return;
+      }
+      state.angularVelocity = 0;
+    }
+
+    // 判定 3：變綠就放手！一進入綠色平衡區且放開手指，立刻鎖定立正成功
+    const angleDiff = Math.abs(90 - state.bottleAngle);
+    const isInBalanceZone = angleDiff <= bottle.baseSpanDeg;
+    if (isInBalanceZone && !state.isPullingInput) {
+      const perfectBonus = angleDiff <= 3.0 ? '（神技・零偏差正中心！）' : '';
+      finishRound(true, `見事！立瓶成功！${perfectBonus}`, `精準掌握「${bottle.name}」的平衡時機！`);
+      return;
+    }
+
+    updateWindUI();
+  }
+
+  // 4. 回合結算倒數 (ROUND_RESULT)
+  if (state.phase === 'ROUND_RESULT') {
+    // 若失敗且瓶子原本在半空中，讓它自然倒回 14°
+    if (!state.resultSuccess && state.bottleAngle > 14) {
+      state.bottleAngle = Math.max(14, state.bottleAngle - 110 * dt);
+    }
+
+    state.resultTimer -= dt;
+    if (state.resultTimer <= 0) {
+      if (state.mode === 'challenge' && state.ringsLeft <= 0) {
+        state.phase = 'GAME_OVER';
+        openGameOverModal();
+      } else {
+        resetRound(state.mode === 'practice');
+      }
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 7. 精緻和風插畫渲染引擎
+// ----------------------------------------------------------------------------
+function drawBackgroundAndFireworks() {
+  // 1. 夏夜漸層天空
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.72);
+  skyGrad.addColorStop(0, '#070b1e');
+  skyGrad.addColorStop(0.55, '#151c45');
+  skyGrad.addColorStop(1, '#2d2359');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // 2. 閃爍星斗
+  const nowSec = performance.now() / 1000;
+  state.stars.forEach(s => {
+    const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(nowSec * s.twinkleSpeed + s.phase));
+    ctx.fillStyle = `rgba(255, 248, 220, ${alpha.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 3. 滿月柔光
+  const moonX = width * 0.82;
+  const moonY = height * 0.17;
+  const moonGlow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 85);
+  moonGlow.addColorStop(0, 'rgba(255, 245, 200, 0.92)');
+  moonGlow.addColorStop(0.3, 'rgba(255, 232, 150, 0.3)');
+  moonGlow.addColorStop(1, 'rgba(255, 232, 150, 0)');
+  ctx.fillStyle = moonGlow;
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, 85, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fff8dc';
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 4. 花火升空尾跡與綻放火花
+  state.fireworks.forEach(fw => {
+    ctx.fillStyle = '#ffe066';
+    ctx.beginPath();
+    ctx.arc(fw.x, fw.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  state.sparks.forEach(sp => {
+    ctx.globalAlpha = Math.max(0, sp.life);
+    ctx.fillStyle = sp.color;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // 5. 遠山與神社鳥居剪影
+  const horizonY = height * 0.67;
+  ctx.fillStyle = '#111433';
+  ctx.beginPath();
+  ctx.moveTo(0, horizonY);
+  ctx.quadraticCurveTo(width * 0.25, horizonY - 55, width * 0.52, horizonY - 18);
+  ctx.quadraticCurveTo(width * 0.78, horizonY - 68, width, horizonY - 22);
+  ctx.lineTo(width, horizonY);
+  ctx.closePath();
+  ctx.fill();
+
+  // 遠處小鳥居剪影
+  const toriiX = width * 0.16;
+  const toriiY = horizonY - 36;
+  ctx.fillStyle = '#291528';
+  ctx.fillRect(toriiX - 18, toriiY - 24, 36, 4); // 笠木
+  ctx.fillRect(toriiX - 14, toriiY - 17, 28, 3); // 貫
+  ctx.fillRect(toriiX - 10, toriiY - 24, 3.5, 26); // 左柱
+  ctx.fillRect(toriiX + 6.5, toriiY - 24, 3.5, 26); // 右柱
+}
+
+function drawYataiBooth() {
+  const geo = getStageGeometry();
+  const tableY = geo.tableTopY;
+
+  // 1. 屋台左右木柱
+  const postWidth = Math.max(18, width * 0.025);
+  const leftPostX = Math.max(8, width * 0.04);
+  const rightPostX = width - leftPostX - postWidth;
+
+  const postGrad = ctx.createLinearGradient(0, 0, postWidth, 0);
+  postGrad.addColorStop(0, '#3b1e0e');
+  postGrad.addColorStop(0.5, '#5c3118');
+  postGrad.addColorStop(1, '#2b1408');
+
+  ctx.fillStyle = postGrad;
+  ctx.fillRect(leftPostX, 0, postWidth, tableY);
+  ctx.fillRect(rightPostX, 0, postWidth, tableY);
+
+  // 2. 屋台頂部暖黃提燈串 (兩側各掛兩盞發光紅白燈籠)
+  const lanternPositions = [
+    { x: leftPostX + postWidth + 32, y: 74, text: '祭' },
+    { x: rightPostX - 32, y: 74, text: '縁' }
+  ];
+  const nowSec = performance.now() / 1000;
+
+  lanternPositions.forEach((lp, idx) => {
+    const sway = Math.sin(nowSec * 2.2 + idx * 1.5) * 0.08;
+    ctx.save();
+    ctx.translate(lp.x, lp.y - 18);
+    ctx.rotate(sway);
+
+    // 燈籠光暈
+    const glow = ctx.createRadialGradient(0, 22, 4, 0, 22, 56);
+    glow.addColorStop(0, 'rgba(255, 212, 102, 0.55)');
+    glow.addColorStop(1, 'rgba(255, 169, 64, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 22, 56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 提燈主體
+    ctx.fillStyle = '#e03e2d';
+    ctx.beginPath();
+    ctx.ellipse(0, 22, 17, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 上下黑蓋
+    ctx.fillStyle = '#241209';
+    ctx.fillRect(-10, 0, 20, 4);
+    ctx.fillRect(-10, 41, 20, 4);
+
+    // 燈籠文字
+    ctx.fillStyle = '#fff5d6';
+    ctx.font = 'bold 14px "Noto Serif TC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(lp.text, 0, 23);
+
+    ctx.restore();
+  });
+
+  // 3. 屋台木質桌面與暖燈聚光
+  const tableGrad = ctx.createLinearGradient(0, tableY, 0, height);
+  tableGrad.addColorStop(0, '#8c5230');
+  tableGrad.addColorStop(0.14, '#6b3b20');
+  tableGrad.addColorStop(1, '#33190b');
+  ctx.fillStyle = tableGrad;
+  ctx.fillRect(0, tableY, width, height - tableY);
+
+  // 桌面邊緣高光木條
+  ctx.fillStyle = '#b37046';
+  ctx.fillRect(0, tableY, width, 6);
+
+  // 桌面中央和風紺色布墊（敷布）
+  const matW = Math.min(width * 0.72, 440);
+  const matH = 38;
+  const matX = width * 0.5 - matW * 0.5;
+  const matY = tableY - 6;
+
+  ctx.fillStyle = '#1e325c';
+  ctx.beginPath();
+  ctx.roundRect(matX, matY, matW, matH, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#f3c669';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 布墊上金線青海波紋裝飾
+  ctx.strokeStyle = 'rgba(243, 198, 105, 0.35)';
+  ctx.lineWidth = 1.2;
+  for (let wx = matX + 20; wx < matX + matW - 20; wx += 24) {
+    ctx.beginPath();
+    ctx.arc(wx, matY + matH - 6, 9, Math.PI, 0);
+    ctx.stroke();
+  }
+
+  // 右側木斜枕（讓酒瓶斜躺靠著的支撐木塊）
+  const wedgeX = geo.pivotX + geo.bottleHeight * 0.42;
+  const wedgeY = tableY - 4;
+  ctx.fillStyle = '#4a2612';
+  ctx.beginPath();
+  ctx.moveTo(wedgeX - 16, wedgeY);
+  ctx.lineTo(wedgeX + 18, wedgeY);
+  ctx.lineTo(wedgeX + 18, wedgeY - 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#9e623c';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+function drawGlassBottle() {
+  const bottle = getCurrentBottle();
+  const geo = getStageGeometry();
+  const h = geo.bottleHeight;
+  const r = geo.bottleRadius;
+
+  ctx.save();
+  ctx.translate(geo.pivotX, geo.pivotY);
+  // 角度轉換：90° 為垂直向上 (rotation = 0)，0° 為向右平躺 (rotation = +90°)
+  const rotRad = ((90 - state.bottleAngle) * Math.PI) / 180;
+  ctx.rotate(rotRad);
+
+  // 瓶底接觸陰影
+  ctx.fillStyle = 'rgba(10, 5, 2, 0.38)';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, r * 1.15, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 繪製玻璃瓶外輪廓路徑 (基準點 (0,0) 在瓶底中心，向上延伸至 -h)
+  const buildBottlePath = () => {
+    ctx.beginPath();
+    const neckR = r * 0.34;
+    const bodyTopY = -h * 0.56;
+    const neckTopY = -h;
+
+    // 瓶底
+    ctx.moveTo(-r * 0.92, 0);
+    ctx.lineTo(r * 0.92, 0);
+
+    if (bottle.shape === 'milk') {
+      // 復古牛奶瓶：寬肩短頸
+      ctx.quadraticCurveTo(r * 1.02, -h * 0.35, r * 0.95, -h * 0.62);
+      ctx.quadraticCurveTo(r * 0.85, -h * 0.82, r * 0.55, -h * 0.9);
+      ctx.lineTo(r * 0.58, neckTopY);
+      ctx.lineTo(-r * 0.58, neckTopY);
+      ctx.lineTo(-r * 0.55, -h * 0.9);
+      ctx.quadraticCurveTo(-r * 0.85, -h * 0.82, -r * 0.95, -h * 0.62);
+      ctx.quadraticCurveTo(-r * 1.02, -h * 0.35, -r * 0.92, 0);
+    } else if (bottle.shape === 'round') {
+      // 梅酒圓潤瓶
+      ctx.bezierCurveTo(r * 1.25, -h * 0.2, r * 1.2, -h * 0.58, r * 0.34, -h * 0.72);
+      ctx.lineTo(r * 0.32, neckTopY);
+      ctx.lineTo(-r * 0.32, neckTopY);
+      ctx.lineTo(-r * 0.34, -h * 0.72);
+      ctx.bezierCurveTo(-r * 1.2, -h * 0.58, -r * 1.25, -h * 0.2, -r * 0.92, 0);
+    } else {
+      // 經典汽水瓶 / 彈珠汽水 / 一升瓶 / 招財貓瓶
+      ctx.lineTo(r, -h * 0.52);
+      ctx.quadraticCurveTo(r, bodyTopY - 12, neckR * 1.15, -h * 0.72);
+      if (bottle.shape === 'ramune') {
+        // 葫蘆腰凹槽
+        ctx.quadraticCurveTo(neckR * 0.75, -h * 0.8, neckR * 1.15, -h * 0.88);
+      }
+      ctx.lineTo(neckR, neckTopY);
+      ctx.lineTo(-neckR, neckTopY);
+      if (bottle.shape === 'ramune') {
+        ctx.lineTo(-neckR * 1.15, -h * 0.88);
+        ctx.quadraticCurveTo(-neckR * 0.75, -h * 0.8, -neckR * 1.15, -h * 0.72);
+      } else {
+        ctx.lineTo(-neckR * 1.15, -h * 0.72);
+      }
+      ctx.quadraticCurveTo(-r, bodyTopY - 12, -r, -h * 0.52);
+      ctx.lineTo(-r * 0.92, 0);
+    }
+    ctx.closePath();
+  };
+
+  // 1. 瓶內飲料液體層（隨 liquidSloshAngle 產生動態波浪傾斜）
+  ctx.save();
+  buildBottlePath();
+  ctx.clip();
+  ctx.save();
+  const liquidCenterY = -h * (bottle.liquidFill * 0.5);
+  ctx.translate(0, liquidCenterY);
+  // 液面相對於瓶身產生反向傾角＋晃動角，模擬真實液體水平面慣性
+  const liquidTiltRad = (((90 - state.bottleAngle) * -0.75 + state.liquidSloshAngle) * Math.PI) / 180;
+  ctx.rotate(liquidTiltRad);
+  ctx.fillStyle = bottle.liquidColor;
+  ctx.fillRect(-r * 2.2, -h * (bottle.liquidFill * 0.52), r * 4.4, h * 1.3);
+  // 液面高光波紋線
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-r * 2.2, -h * (bottle.liquidFill * 0.52));
+  ctx.lineTo(r * 2.2, -h * (bottle.liquidFill * 0.52));
+  ctx.stroke();
+  ctx.restore();
+
+  // 如果是彈珠汽水，畫一顆晶瑩彈珠在葫蘆頸處
+  if (bottle.shape === 'ramune') {
+    ctx.fillStyle = 'rgba(210, 252, 255, 0.9)';
+    ctx.beginPath();
+    ctx.arc(0, -h * 0.8, r * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 2. 玻璃瓶身主體與邊框
+  buildBottlePath();
+  ctx.fillStyle = bottle.glassColor;
+  ctx.fill();
+  ctx.strokeStyle = bottle.glassHighlight;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // 3. 瓶口凸緣環（竹環套住的受力點）
+  const lipW = bottle.shape === 'milk' ? r * 0.64 : r * 0.42;
+  ctx.fillStyle = bottle.glassHighlight;
+  ctx.beginPath();
+  ctx.roundRect(-lipW, -h - 3, lipW * 2, 7, 3);
+  ctx.fill();
+
+  // 4. 復古和風酒標貼紙
+  const labelW = r * 1.48;
+  const labelH = h * 0.28;
+  const labelY = -h * 0.42;
+  ctx.fillStyle = bottle.labelBg;
+  ctx.beginPath();
+  ctx.roundRect(-labelW * 0.5, labelY, labelW, labelH, 4);
+  ctx.fill();
+  ctx.strokeStyle = bottle.labelAccent;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // 酒標直排日文字
+  ctx.fillStyle = bottle.labelAccent;
+  ctx.font = `900 ${Math.max(10, Math.floor(r * 0.34))}px "Noto Serif TC", serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(bottle.labelText, 0, labelY + labelH * 0.52);
+
+  // 5. 玻璃左側垂直高光反射線
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.64, -h * 0.12);
+  ctx.lineTo(-r * 0.64, -h * 0.48);
+  ctx.stroke();
+
+  ctx.restore();
+
+  // 6. 重心物理輔助視圖（重心 G 光點、垂直重力垂線、瓶底綠色安全平衡區）
+  if (state.showCogGuide && (state.phase === 'PULLING' || state.phase === 'AIM' || state.phase === 'ROUND_RESULT')) {
+    drawCenterOfGravityOverlay(geo, bottle);
+  }
+}
+
+function drawBambooRingAndRope() {
+  const geo = getStageGeometry();
+  const bottle = getCurrentBottle();
+  const ringRadius = Math.max(22, geo.bottleRadius * 0.85);
+
+  ctx.save();
+
+  if (state.phase === 'AIM') {
+    const targetX = state.aimX * width;
+    const targetY = state.aimY * height;
+
+    // 拋物線預測虛線
+    ctx.strokeStyle = 'rgba(255, 232, 133, 0.68)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 7]);
+    ctx.beginPath();
+    ctx.moveTo(geo.handX, geo.handY);
+    const ctrlX = (geo.handX + targetX) * 0.5;
+    const ctrlY = Math.min(geo.handY, targetY) - 110;
+    ctx.quadraticCurveTo(ctrlX, ctrlY, targetX, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 準心與力臂精度指示環（同步放大判定半徑，更容易套中）
+    const dist = Math.hypot(targetX - geo.neckX, targetY - geo.neckY);
+    const hitRadius = Math.max(58, geo.bottleRadius * 2.2);
+    const inRange = dist <= hitRadius;
+
+    // 在瓶口畫一個會呼吸閃爍的目標引導圈，讓人一眼看出「要丟這裡」
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+    ctx.strokeStyle = inRange ? 'rgba(105, 219, 124, 0.95)' : `rgba(255, 212, 59, ${0.45 + pulse * 0.45})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(geo.neckX, geo.neckY, 16 + pulse * 7, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = inRange ? '#69db7c' : '#ffe066';
+    ctx.font = 'bold 13px "Zen Maru Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(inRange ? '✔ 放開丟出！' : '▼ 拖曳準心對準瓶口', geo.neckX, geo.neckY - 26 - pulse * 3);
+
+    ctx.strokeStyle = inRange ? '#69db7c' : '#ffd43b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(targetX, targetY, ringRadius, ringRadius * 0.45, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 手持待機竹環
+    drawSingleRing(geo.handX, geo.handY - 12, ringRadius, 0);
+  } else if (state.phase === 'THROWING') {
+    const t = state.throwProgress;
+    const curX = state.throwStart.x + (state.throwTarget.x - state.throwStart.x) * t;
+    const arcLift = Math.sin(t * Math.PI) * 125;
+    const curY = state.throwStart.y + (state.throwTarget.y - state.throwStart.y) * t - arcLift;
+
+    // 飛行中拖曳麻繩
+    ctx.strokeStyle = '#d4a359';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(geo.handX, geo.handY);
+    ctx.quadraticCurveTo((geo.handX + curX) * 0.5, Math.max(geo.handY, curY) + 30, curX, curY);
+    ctx.stroke();
+
+    drawSingleRing(curX, curY, ringRadius * (1 - t * 0.15), t * Math.PI * 2);
+  } else if (state.phase === 'PULLING' || (state.phase === 'ROUND_RESULT' && state.resultSuccess)) {
+    const ringX = geo.neckX;
+    const ringY = geo.neckY;
+
+    // 根據張力計算麻繩下垂弧度（張力越大繩子越筆直緊繃）
+    const slack = Math.max(0, (1 - state.tension) * 75);
+    const sway = Math.sin(state.ropeSwayPhase) * (4 + Math.abs(state.windForce) * 14) * (1 - state.tension * 0.65);
+    const midX = (geo.handX + ringX) * 0.5 + sway;
+    const midY = (geo.handY + ringY) * 0.5 + slack;
+
+    // 麻繩外描邊與纖維主體
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = state.tension > bottle.slipThreshold - 0.1 ? '#ff6b6b' : '#5c3a18';
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(geo.handX, geo.handY);
+    ctx.quadraticCurveTo(midX, midY, ringX, ringY);
+    ctx.stroke();
+
+    ctx.strokeStyle = state.tension > bottle.slipThreshold - 0.1 ? '#ffc9c9' : '#e0b165';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(geo.handX, geo.handY);
+    ctx.quadraticCurveTo(midX, midY, ringX, ringY);
+    ctx.stroke();
+
+    // 套在瓶頸上的竹環
+    const tiltRad = ((90 - state.bottleAngle) * Math.PI) / 180;
+    drawSingleRing(ringX, ringY, ringRadius * 0.86, tiltRad);
+  }
+
+  // 底部操控手握麻繩結
+  ctx.fillStyle = '#d4a359';
+  ctx.strokeStyle = '#4a2a18';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(geo.handX, geo.handY, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawSingleRing(x, y, radius, rotationRad) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotationRad);
+
+  // 竹環外圈陰影
+  ctx.strokeStyle = '#5c3814';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, radius, radius * 0.42, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 竹青與金竹質感主環
+  ctx.strokeStyle = '#d8b467';
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, radius, radius * 0.42, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 竹節裝飾點
+  ctx.fillStyle = '#6b441a';
+  ctx.fillRect(-radius - 2, -2, 4, 4);
+  ctx.fillRect(radius - 2, -2, 4, 4);
+
+  ctx.restore();
+}
+
+function drawCenterOfGravityOverlay(geo, bottle) {
+  ctx.save();
+  const angleDiff = Math.abs(90 - state.bottleAngle);
+  const inZone = angleDiff <= bottle.baseSpanDeg;
+  const nearOverTip = state.bottleAngle > 90 + bottle.baseSpanDeg * 0.65;
+
+  // A. 瓶底支撐平衡扇形區（綠色安全平衡角範圍：90° ± baseSpanDeg）
+  const arcRadius = geo.bottleHeight * (bottle.cogRatio + 0.12);
+  const startRad = ((-90 - bottle.baseSpanDeg) * Math.PI) / 180;
+  const endRad = ((-90 + bottle.baseSpanDeg) * Math.PI) / 180;
+
+  ctx.fillStyle = inZone ? 'rgba(64, 192, 87, 0.22)' : 'rgba(255, 212, 59, 0.12)';
+  ctx.beginPath();
+  ctx.moveTo(geo.pivotX, geo.pivotY);
+  ctx.arc(geo.pivotX, geo.pivotY, arcRadius, startRad, endRad);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = inZone ? 'rgba(105, 219, 124, 0.85)' : 'rgba(255, 212, 59, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.arc(geo.pivotX, geo.pivotY, arcRadius, startRad, endRad);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // B. 桌面支點與瓶底綠色支撐足跡區
+  const footSpanPx = Math.sin((bottle.baseSpanDeg * Math.PI) / 180) * geo.bottleHeight * bottle.cogRatio * 1.45;
+  ctx.strokeStyle = inZone ? '#51cf66' : '#ffd43b';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(geo.pivotX - footSpanPx, geo.tableTopY - 2);
+  ctx.lineTo(geo.pivotX + footSpanPx, geo.tableTopY - 2);
+  ctx.stroke();
+
+  // C. 從重心 G 垂直向下的「重力垂線（Plumb Line）」
+  const plumbColor = nearOverTip ? '#ff6b6b' : inZone ? '#69db7c' : '#ffd43b';
+  ctx.strokeStyle = plumbColor;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(geo.cogX, geo.cogY);
+  ctx.lineTo(geo.cogX, geo.tableTopY - 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 垂線落地箭頭小圓點
+  ctx.fillStyle = plumbColor;
+  ctx.beginPath();
+  ctx.arc(geo.cogX, geo.tableTopY - 2, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // D. 瓶身內發光金色「重心 G」標記
+  const glow = ctx.createRadialGradient(geo.cogX, geo.cogY, 2, geo.cogX, geo.cogY, 18);
+  glow.addColorStop(0, 'rgba(255, 243, 191, 0.95)');
+  glow.addColorStop(0.5, inZone ? 'rgba(81, 207, 102, 0.55)' : 'rgba(255, 192, 72, 0.45)');
+  glow.addColorStop(1, 'rgba(255, 192, 72, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(geo.cogX, geo.cogY, 18, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#241209';
+  ctx.strokeStyle = plumbColor;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(geo.cogX, geo.cogY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#fff9db';
+  ctx.font = '900 11px "Zen Maru Gothic", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('G', geo.cogX, geo.cogY + 0.5);
+
+  ctx.restore();
+}
+function drawTensionAndAngleHUD() {
+  // 僅在 PULLING 階段顯示超直覺的操作指示與張力條
+  if (state.phase !== 'PULLING') return;
+
+  const bottle = getCurrentBottle();
+  const gaugeW = Math.min(width * 0.84, 390);
+  const gaugeH = 24;
+  const gaugeX = width * 0.5 - gaugeW * 0.5;
+  const gaugeY = height * 0.22;
+
+  ctx.save();
+
+  // 外框木牌底板
+  ctx.fillStyle = 'rgba(28, 14, 7, 0.9)';
+  ctx.strokeStyle = '#e6ad5c';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(gaugeX - 16, gaugeY - 42, gaugeW + 32, 84, 18);
+  ctx.fill();
+  ctx.stroke();
+
+  // 白話大字操作狀態提示
+  const angleDiff = Math.abs(90 - state.bottleAngle);
+  const isInBalanceZone = angleDiff <= bottle.baseSpanDeg;
+  let bigActionText = '👆 按住畫面不放，把瓶子拉起來！';
+  let statusColor = '#ffd43b';
+
+  if (state.tension > bottle.slipThreshold - 0.12) {
+    bigActionText = '⚠️ 拉太用力快滑掉了！先放開一下！';
+    statusColor = '#ff6b6b';
+  } else if (isInBalanceZone) {
+    bigActionText = '🎉 變綠色了！快放開手指就立起來了！';
+    statusColor = '#69db7c';
+  } else if (state.bottleAngle >= 68) {
+    bigActionText = '👀 快站直了！準備放開手指！';
+    statusColor = '#a9e34b';
+  } else if (state.isPullingInput) {
+    bigActionText = '🪢 繼續按住拉高…（別衝進右側紅區）';
+    statusColor = '#ffe066';
+  }
+
+  ctx.fillStyle = statusColor;
+  ctx.font = '900 15px "Zen Maru Gothic", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(bigActionText, width * 0.5, gaugeY - 14);
+
+  // 張力計軌道背景
+  ctx.fillStyle = '#3b2416';
+  ctx.beginPath();
+  ctx.roundRect(gaugeX, gaugeY, gaugeW, gaugeH, 12);
+  ctx.fill();
+
+  // 綠色溫柔控力安全區
+  const sweetX = gaugeX + gaugeW * bottle.sweetMin;
+  const sweetW = gaugeW * (bottle.sweetMax - bottle.sweetMin);
+  ctx.fillStyle = 'rgba(64, 192, 87, 0.52)';
+  ctx.fillRect(sweetX, gaugeY + 2, sweetW, gaugeH - 4);
+
+  // 紅色滑脫危險區
+  const dangerX = gaugeX + gaugeW * bottle.slipThreshold;
+  ctx.fillStyle = 'rgba(250, 82, 82, 0.65)';
+  ctx.beginPath();
+  ctx.roundRect(dangerX, gaugeY + 2, gaugeX + gaugeW - dangerX, gaugeH - 4, [0, 10, 10, 0]);
+  ctx.fill();
+
+  // 軌道內白話標示
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('安全拉繩區', sweetX + sweetW * 0.5, gaugeY + 16);
+  ctx.fillText('滑脫!', dangerX + (gaugeX + gaugeW - dangerX) * 0.5, gaugeY + 16);
+
+  // 當前張力游標指示器
+  const cursorX = gaugeX + gaugeW * state.tension;
+  ctx.fillStyle = '#fff9db';
+  ctx.strokeStyle = '#241209';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(cursorX - 6, gaugeY - 4, 12, gaugeH + 8, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawResultBanner() {
+  if (state.phase !== 'ROUND_RESULT') return;
+
+  const bw = Math.min(width * 0.88, 420);
+  const bh = 92;
+  const bx = width * 0.5 - bw * 0.5;
+  const by = height * 0.23;
+
+  ctx.save();
+  ctx.fillStyle = '#fbf5e6';
+  ctx.strokeStyle = state.resultSuccess ? '#d93829' : '#8c5230';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 20);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = state.resultSuccess ? '#d93829' : '#4a2a18';
+  ctx.font = '900 22px "Noto Serif TC", serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(state.resultMessage, width * 0.5, by + 36);
+
+  ctx.fillStyle = '#6b4228';
+  ctx.font = 'bold 13px "Zen Maru Gothic", sans-serif';
+  ctx.fillText(state.resultSub, width * 0.5, by + 66);
+
+  ctx.restore();
+}
+
+function drawFloatingTexts() {
+  state.floatingTexts.forEach(ft => {
+    const alpha = Math.min(1, ft.life / (ft.maxLife * 0.5));
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.font = `900 ${Math.round(18 * ft.scale)}px "Zen Maru Gothic", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#241107';
+    ctx.lineWidth = 4;
+    ctx.strokeText(ft.text, ft.x, ft.y);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  });
+}
+
+function render() {
+  ctx.clearRect(0, 0, width, height);
+  drawBackgroundAndFireworks();
+  drawYataiBooth();
+  drawGlassBottle();
+  drawBambooRingAndRope();
+  drawTensionAndAngleHUD();
+  drawResultBanner();
+  drawFloatingTexts();
+}
+
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+// ----------------------------------------------------------------------------
+// 8. 使用者互動事件（滑鼠、觸控、空白鍵 + 左右微調拉繩角度）
+// ----------------------------------------------------------------------------
+const keysPressed = { left: false, right: false };
+
+function handlePointerDown(clientX, clientY) {
+  audio.init();
+
+  // 點擊夜空上方區域隨時施放額外七彩花火
+  if (clientY < height * 0.45 && state.phase !== 'PULLING') {
+    launchFirework(clientX, clientY, true);
+  }
+
+  if (state.phase === 'AIM') {
+    state.isAimDragging = true;
+    updateAimPosition(clientX, clientY);
+  } else if (state.phase === 'PULLING') {
+    state.isPullingInput = true;
+    state.activePointerX = clientX;
+  }
+}
+
+function handlePointerMove(clientX, clientY) {
+  if (state.phase === 'AIM') {
+    // 桌面滑鼠移動即可平滑瞄準，手機則拖曳瞄準
+    updateAimPosition(clientX, clientY);
+  } else if (state.phase === 'PULLING' && state.activePointerX !== null) {
+    // 拉繩時左右拖曳可微調手持拉繩位置與施力角度
+    const deltaX = clientX - state.activePointerX;
+    state.activePointerX = clientX;
+    const sensitivity = 1 / Math.min(width * 0.32, 180);
+    state.pullHandOffsetX = Math.max(-1, Math.min(1, state.pullHandOffsetX + deltaX * sensitivity));
+  }
+}
+
+function handlePointerUp() {
+  if (state.phase === 'AIM' && state.isAimDragging) {
+    state.isAimDragging = false;
+    throwRing();
+  } else if (state.phase === 'PULLING') {
+    state.isPullingInput = false;
+    state.activePointerX = null;
+  }
+}
+
+function updateAimPosition(clientX, clientY) {
+  state.aimX = Math.max(0.12, Math.min(0.88, clientX / width));
+  state.aimY = Math.max(0.28, Math.min(0.76, clientY / height));
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  handlePointerDown(e.clientX, e.clientY);
+});
+window.addEventListener('mousemove', (e) => {
+  handlePointerMove(e.clientX, e.clientY);
+});
+window.addEventListener('mouseup', () => {
+  handlePointerUp();
+});
+
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length > 0) {
+    const t = e.touches[0];
+    handlePointerDown(t.clientX, t.clientY);
+  }
+}, { passive: true });
+
+canvas.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 0) {
+    const t = e.touches[0];
+    handlePointerMove(t.clientX, t.clientY);
+  }
+}, { passive: true });
+
+window.addEventListener('touchend', () => {
+  handlePointerUp();
+});
+
+// 專用拉繩按鈕綁定（支援按住拉繩＋左右拖曳微調拉繩角度）
+const btnPullRope = document.getElementById('btnPullRope');
+btnPullRope.addEventListener('mousedown', (e) => {
+  e.stopPropagation();
+  audio.init();
+  if (state.phase === 'PULLING') {
+    state.isPullingInput = true;
+    state.activePointerX = e.clientX;
+  }
+});
+btnPullRope.addEventListener('touchstart', (e) => {
+  e.stopPropagation();
+  audio.init();
+  if (state.phase === 'PULLING' && e.touches.length > 0) {
+    state.isPullingInput = true;
+    state.activePointerX = e.touches[0].clientX;
+  }
+}, { passive: true });
+btnPullRope.addEventListener('touchmove', (e) => {
+  if (state.phase === 'PULLING' && e.touches.length > 0 && state.activePointerX !== null) {
+    const cx = e.touches[0].clientX;
+    const deltaX = cx - state.activePointerX;
+    state.activePointerX = cx;
+    state.pullHandOffsetX = Math.max(-1, Math.min(1, state.pullHandOffsetX + deltaX / 110));
+  }
+}, { passive: true });
+
+// 鍵盤操作（空白鍵拉繩 / A,D 或左右鍵微調拉繩角度）
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    audio.init();
+    if (state.phase === 'AIM') {
+      throwRing();
+    } else if (state.phase === 'PULLING') {
+      state.isPullingInput = true;
+    }
+  } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+    keysPressed.left = true;
+  } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+    keysPressed.right = true;
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space') {
+    if (state.phase === 'PULLING') {
+      state.isPullingInput = false;
+    }
+  } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+    keysPressed.left = false;
+  } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+    keysPressed.right = false;
+  }
+});
+
+// ----------------------------------------------------------------------------
+// 9. UI 更新、圖鑑渲染與紀念卡下載功能
+// ----------------------------------------------------------------------------
+function updateWindUI() {
+  const w = state.windForce;
+  const el = document.getElementById('windDisplay');
+  if (Math.abs(w) < 0.18) {
+    el.textContent = '🍃 夜風：微風平靜';
+  } else if (w > 0) {
+    el.textContent = `🍃 夜風：向右輕拂 ${'›'.repeat(Math.min(3, Math.ceil(w * 3)))}`;
+  } else {
+    el.textContent = `🍃 夜風：向左輕拂 ${'‹'.repeat(Math.min(3, Math.ceil(-w * 3)))}`;
+  }
+}
+
+function updateHUD() {
+  const bottle = getCurrentBottle();
+  document.getElementById('scoreDisplay').textContent = state.score.toLocaleString();
+  document.getElementById('collectionCount').textContent = `${state.unlockedBottles.size}/${BOTTLE_CATALOG.length}`;
+
+  // 模式標籤
+  const modeBadge = document.getElementById('modeBadge');
+  const btnModeText = document.getElementById('btnModeText');
+  const ringsBox = document.getElementById('ringsCounterBox');
+  const practiceBar = document.getElementById('practiceBottleBar');
+
+  if (state.mode === 'challenge') {
+    modeBadge.textContent = '祭典挑戰';
+    modeBadge.className = 'text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[#d93829] text-amber-100 tracking-wider';
+    btnModeText.textContent = '職人練習';
+    ringsBox.classList.remove('hidden');
+    practiceBar.classList.add('hidden');
+    document.getElementById('ringsIcons').textContent = '⭕'.repeat(Math.max(0, state.ringsLeft)) || '—';
+  } else {
+    modeBadge.textContent = '職人練習';
+    modeBadge.className = 'text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[#2b7352] text-amber-100 tracking-wider';
+    btnModeText.textContent = '祭典挑戰';
+    ringsBox.classList.add('hidden');
+    practiceBar.classList.remove('hidden');
+  }
+
+  // 連勝徽章
+  const comboBadge = document.getElementById('comboBadge');
+  if (state.mode === 'challenge' && state.streak >= 2) {
+    comboBadge.textContent = `${state.streak} 連勝！`;
+    comboBadge.classList.remove('hidden');
+  } else {
+    comboBadge.classList.add('hidden');
+  }
+
+  // 當前酒瓶資訊卡
+  document.getElementById('bottleNameDisplay').textContent = `${bottle.name}（${bottle.jpName}）`;
+  document.getElementById('bottleStarsDisplay').textContent = '★'.repeat(bottle.stars) + '☆'.repeat(5 - bottle.stars);
+  document.getElementById('bottleDescDisplay').textContent = bottle.desc;
+  updateWindUI();
+
+  // 操作提示條與專用拉繩按鈕顯隱
+  const promptPill = document.getElementById('promptPill');
+  const pullArea = document.getElementById('pullControlArea');
+
+  if (state.phase === 'AIM') {
+    promptPill.textContent = '第 1 步：按住拖曳準心對準「瓶口」，放開丟出竹環！';
+    pullArea.classList.add('hidden');
+  } else if (state.phase === 'THROWING') {
+    promptPill.textContent = '✨ 竹環飛出中…';
+    pullArea.classList.add('hidden');
+  } else if (state.phase === 'PULLING') {
+    promptPill.textContent = '第 2 步：按住拉起酒瓶 ➔ 看到瓶身「變綠色」立刻放開！';
+    pullArea.classList.remove('hidden');
+  } else {
+    pullArea.classList.add('hidden');
+  }
+}
+
+function renderPracticeBottleBar() {
+  const list = document.getElementById('practiceBottleList');
+  list.innerHTML = '';
+  BOTTLE_CATALOG.forEach((b, idx) => {
+    const btn = document.createElement('button');
+    const active = idx === state.currentBottleIndex;
+    btn.className = `px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${
+      active
+        ? 'bg-amber-400 text-[#3b1908] shadow'
+        : 'bg-[#3d2012] text-amber-200 hover:bg-[#59301c]'
+    }`;
+    btn.textContent = b.name;
+    btn.onclick = () => {
+      state.currentBottleIndex = idx;
+      renderPracticeBottleBar();
+      resetRound(true);
+    };
+    list.appendChild(btn);
+  });
+}
+
+function renderCollectionModal() {
+  const grid = document.getElementById('collectionGrid');
+  grid.innerHTML = '';
+  BOTTLE_CATALOG.forEach((b, idx) => {
+    const unlocked = state.unlockedBottles.has(b.id);
+    const card = document.createElement('div');
+    card.className = `rounded-2xl p-3.5 border-2 relative transition ${
+      unlocked
+        ? 'bg-[#fffaf0] border-[#c88a4b] shadow-sm'
+        : 'bg-[#ede0c5]/70 border-[#cbb089] opacity-80'
+    }`;
+
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-serif-jp font-black text-base text-[#5c2212]">${b.name}</span>
+            <span class="text-[11px] text-[#8c5230]">${b.jpName}</span>
+          </div>
+          <div class="text-xs text-amber-600 mt-0.5">${'★'.repeat(b.stars)}${'☆'.repeat(5 - b.stars)} ・ 基礎 ${b.points} 分</div>
+        </div>
+        ${
+          unlocked
+            ? '<div class="hanko-stamp px-2 py-0.5 text-xs rounded select-none">達成</div>'
+            : '<div class="px-2 py-0.5 text-[11px] rounded bg-[#cbb089] text-[#5c3b28] font-bold">未立起</div>'
+        }
+      </div>
+      <p class="text-xs text-[#4a2a18] mt-2 leading-relaxed">${unlocked ? b.trivia : b.desc}</p>
+      <div class="mt-2.5 flex justify-end">
+        <button data-idx="${idx}" class="practice-pick-btn text-xs font-bold px-3 py-1 rounded-full bg-[#8c271e] hover:bg-[#a83227] text-amber-100 transition">
+          以此瓶練習 →
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll('.practice-pick-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const idx = Number(e.currentTarget.getAttribute('data-idx'));
+      state.mode = 'practice';
+      state.currentBottleIndex = idx;
+      renderPracticeBottleBar();
+      resetRound(true);
+      document.getElementById('collectionModal').classList.add('hidden');
+      showToast(`🎋 已切換為職人練習：${BOTTLE_CATALOG[idx].name}`);
+    });
+  });
+}
+
+function openGameOverModal() {
+  document.getElementById('finalScoreText').textContent = state.score.toLocaleString();
+  document.getElementById('finalStreakText').textContent = state.maxStreak;
+  document.getElementById('finalCollectionText').textContent = `${state.unlockedBottles.size}/${BOTTLE_CATALOG.length}`;
+
+  const titleEl = document.getElementById('resultTitle');
+  if (state.score >= 1000) {
+    titleEl.textContent = '神業！屋台伝説の職人！';
+  } else if (state.score >= 400) {
+    titleEl.textContent = '見事な手さばき！';
+  } else {
+    titleEl.textContent = '夏夜祭典・楽しい挑戦！';
+  }
+
+  document.getElementById('gameOverModal').classList.remove('hidden');
+}
+
+// 下載精美祭典戰績紀念卡 (透過離屏 Canvas 生成 PNG)
+function downloadMemorialCard() {
+  const cardCanvas = document.createElement('canvas');
+  cardCanvas.width = 720;
+  cardCanvas.height = 960;
+  const c = cardCanvas.getContext('2d');
+
+  // 夜空與和紙漸層卡片底
+  const bg = c.createLinearGradient(0, 0, 0, 960);
+  bg.addColorStop(0, '#0b102b');
+  bg.addColorStop(0.55, '#1d2459');
+  bg.addColorStop(1, '#3b2416');
+  c.fillStyle = bg;
+  c.fillRect(0, 0, 720, 960);
+
+  // 金色外框
+  c.strokeStyle = '#f3c669';
+  c.lineWidth = 8;
+  c.strokeRect(24, 24, 672, 912);
+
+  // 模擬花火光芒
+  const colors = ['#ff6b6b', '#ffd43b', '#4dabf7', '#69db7c'];
+  for (let i = 0; i < 60; i++) {
+    const ang = (Math.PI * 2 * i) / 60;
+    const dist = 40 + (i % 4) * 38;
+    c.fillStyle = colors[i % colors.length];
+    c.beginPath();
+    c.arc(540 + Math.cos(ang) * dist, 190 + Math.sin(ang) * dist, 4, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  // 標題
+  c.fillStyle = '#fff5d6';
+  c.font = '900 44px "Noto Serif TC", serif';
+  c.textAlign = 'center';
+  c.fillText('日本花火節夜市', 360, 120);
+
+  c.fillStyle = '#ffd43b';
+  c.font = 'bold 28px "Noto Serif TC", serif';
+  c.fillText('輪っかで瓶起こし・立酒瓶紀念證', 360, 172);
+
+  // 中央和紙戰績板
+  c.fillStyle = '#fbf5e6';
+  c.beginPath();
+  c.roundRect(70, 260, 580, 440, 28);
+  c.fill();
+  c.strokeStyle = '#8c5230';
+  c.lineWidth = 5;
+  c.stroke();
+
+  c.fillStyle = '#5c2212';
+  c.font = 'bold 24px "Zen Maru Gothic", sans-serif';
+  c.fillText('最終祭典得分', 360, 330);
+
+  c.fillStyle = '#d93829';
+  c.font = '900 76px "Noto Serif TC", serif';
+  c.fillText(state.score.toLocaleString(), 360, 415);
+
+  c.fillStyle = '#4a2a18';
+  c.font = 'bold 24px "Zen Maru Gothic", sans-serif';
+  c.fillText(`最高連勝紀錄：${state.maxStreak} 連勝`, 360, 495);
+  c.fillText(`懷舊酒瓶圖鑑：${state.unlockedBottles.size} / ${BOTTLE_CATALOG.length} 款達成`, 360, 545);
+
+  // 朱印章
+  c.save();
+  c.translate(545, 610);
+  c.rotate(-0.22);
+  c.strokeStyle = '#d93829';
+  c.lineWidth = 4;
+  c.strokeRect(-48, -32, 96, 64);
+  c.fillStyle = '#d93829';
+  c.font = '900 26px "Noto Serif TC", serif';
+  c.fillText('祭典認定', 0, 10);
+  c.restore();
+
+  // 底部日期標記
+  c.fillStyle = '#ffe8b3';
+  c.font = 'bold 20px "Zen Maru Gothic", sans-serif';
+  c.fillText('夏夜花火の思い出 ・ 溫柔力道傳導的職人技藝', 360, 820);
+
+  const link = document.createElement('a');
+  link.download = `日本花火節立酒瓶紀念卡_${state.score}分.png`;
+  link.href = cardCanvas.toDataURL('image/png');
+  link.click();
+  showToast('🖼️ 祭典戰績紀念卡已下載！');
+}
+
+let toastTimeout = null;
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  document.getElementById('toastText').textContent = msg;
+  box.classList.remove('opacity-0');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    box.classList.add('opacity-0');
+  }, 2600);
+}
+
+// ----------------------------------------------------------------------------
+// 10. 按鈕事件綁定與遊戲啟動
+// ----------------------------------------------------------------------------
+document.getElementById('btnHelp').addEventListener('click', () => {
+  document.getElementById('helpModal').classList.remove('hidden');
+});
+document.getElementById('closeHelpBtn').addEventListener('click', () => {
+  audio.init();
+  document.getElementById('helpModal').classList.add('hidden');
+});
+document.getElementById('startPlayBtn').addEventListener('click', () => {
+  audio.init();
+  document.getElementById('helpModal').classList.add('hidden');
+  launchFirework(width * 0.5, height * 0.24, true);
+});
+
+document.getElementById('btnCollection').addEventListener('click', () => {
+  renderCollectionModal();
+  document.getElementById('collectionModal').classList.remove('hidden');
+});
+document.getElementById('closeCollectionBtn').addEventListener('click', () => {
+  document.getElementById('collectionModal').classList.add('hidden');
+});
+
+document.getElementById('btnModeSwitch').addEventListener('click', () => {
+  if (state.mode === 'challenge') {
+    state.mode = 'practice';
+    renderPracticeBottleBar();
+    resetRound(true);
+    showToast('🎋 已切換至「職人練習模式」（無限竹環、自由選瓶）');
+  } else {
+    state.mode = 'challenge';
+    state.score = 0;
+    state.streak = 0;
+    state.maxStreak = 0;
+    state.ringsLeft = 3;
+    resetRound(false);
+    showToast('🏮 已切換至「祭典挑戰模式」（3 次竹環連勝挑戰）');
+  }
+});
+
+document.getElementById('btnSound').addEventListener('click', () => {
+  const muted = audio.toggleMute();
+  document.getElementById('soundIcon').textContent = muted ? '🔇' : '🔊';
+  showToast(muted ? '🔇 音效已靜音' : '🔊 祭典音效已開啟');
+});
+
+document.getElementById('btnCogToggle').addEventListener('click', () => {
+  state.showCogGuide = !state.showCogGuide;
+  const btn = document.getElementById('btnCogToggle');
+  btn.style.opacity = state.showCogGuide ? '1' : '0.6';
+  showToast(state.showCogGuide ? '🎯 已開啟「重心 G 與重力垂線」物理輔助' : '🎯 已隱藏重心物理輔助線（盲抓職人挑戰！）');
+});
+
+document.getElementById('btnDownloadCard').addEventListener('click', downloadMemorialCard);
+
+document.getElementById('btnRestartGame').addEventListener('click', () => {
+  document.getElementById('gameOverModal').classList.add('hidden');
+  state.mode = 'challenge';
+  state.score = 0;
+  state.streak = 0;
+  state.maxStreak = 0;
+  state.ringsLeft = 3;
+  resetRound(false);
+});
+
+// 初始化並啟動動畫主迴圈
+window.onload = function () {
+  renderPracticeBottleBar();
+  resetRound(false);
+  requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>

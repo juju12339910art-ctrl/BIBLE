@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本花火節夜市｜宝石すくい・スーパーボールすくい</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wood-dark: #4a2c18;
+      --wood-mid: #784826;
+      --lantern-red: #e63946;
+      --lantern-gold: #ffb703;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at 50% 12%, #23295c 0%, #101633 60%, #070a17 100%);
+      color: #fff8eb;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 屋台木頭紋理與邊框 */
+    .yatai-wood {
+      background: repeating-linear-gradient(
+        90deg,
+        #683a1c 0px,
+        #764422 20px,
+        #5e3418 40px
+      );
+      border-bottom: 4px solid #381d0c;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .yatai-awning {
+      background: repeating-linear-gradient(
+        90deg,
+        #e63946 0px,
+        #e63946 34px,
+        #fff8eb 34px,
+        #fff8eb 68px
+      );
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 提燈搖曳動畫 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-3.5deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+
+    .lantern {
+      transform-origin: top center;
+      animation: lanternSway 3.8s ease-in-out infinite;
+    }
+    .lantern:nth-child(even) {
+      animation-delay: -1.9s;
+      animation-duration: 4.3s;
+    }
+
+    .lantern-body {
+      background: radial-gradient(circle at 35% 35%, #ffbe0b, #fb5607 62%, #9b1c26 100%);
+      box-shadow: 0 0 22px rgba(255, 175, 45, 0.78), inset 0 0 10px rgba(255, 245, 200, 0.65);
+      border-top: 4px solid #2b1a10;
+      border-bottom: 4px solid #2b1a10;
+    }
+
+    /* 流水寶石池木框 */
+    .basin-frame {
+      background: linear-gradient(145deg, #9c6234, #633617);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.65),
+        inset 0 2px 6px rgba(255, 232, 195, 0.45),
+        inset 0 -4px 12px rgba(32, 14, 4, 0.75);
+      border: 4px solid #42220d;
+    }
+
+    .basin-inner {
+      box-shadow: inset 0 10px 28px rgba(3, 25, 52, 0.78), inset 0 -4px 16px rgba(135, 230, 255, 0.38);
+      background: radial-gradient(circle at 50% 50%, #48cae4 0%, #0096c7 52%, #023e8a 100%);
+    }
+
+    /* 透明祭典束口袋樣式 */
+    .festival-bag-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(190, 235, 255, 0.08) 100%);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.12);
+    }
+
+    /* 可愛按鈕樣式 */
+    .festival-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+    .festival-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+    }
+    .festival-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    #gameCanvas {
+      touch-action: none;
+      cursor: none;
+    }
+
+    .modal-backdrop {
+      background: rgba(8, 12, 28, 0.76);
+      backdrop-filter: blur(7px);
+    }
+
+    @keyframes feverPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 190, 11, 0.65); }
+      50% { box-shadow: 0 0 36px rgba(255, 0, 110, 0.9); }
+    }
+    .fever-glow {
+      animation: feverPulse 0.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景夜空煙火 Canvas -->
+  <canvas id="fireworksCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- 頂部屋台遮雨棚與提燈 -->
+  <header class="relative z-20 shrink-0">
+    <div class="yatai-awning h-3 w-full"></div>
+
+    <div class="yatai-wood px-3 py-2 sm:px-6 flex items-center justify-between gap-2 relative">
+      <!-- 左側招牌與模式切換 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-[#fff8eb] text-[#8c1d18] border-2 border-[#e63946] rounded-xl px-2.5 py-1 shadow-md flex items-center gap-2">
+          <span class="text-xl sm:text-2xl">💎</span>
+          <div>
+            <div class="text-[10px] sm:text-xs font-extrabold tracking-widest text-[#e63946] leading-none">流水寶石屋台</div>
+            <h1 class="text-xs sm:text-base lg:text-lg font-black tracking-wide leading-tight">宝石・スーパーボールすくい</h1>
+          </div>
+        </div>
+
+        <!-- 模式切換按鈕 -->
+        <button id="modeToggleBtn" class="festival-btn bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-full shadow border-2 border-amber-100 flex items-center gap-1.5">
+          <span id="modeIcon">⏱️</span>
+          <span id="modeLabel">60秒限時尋寶</span>
+        </button>
+      </div>
+
+      <!-- 右側功能按鈕 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="gemShowerBtn" class="festival-btn bg-gradient-to-r from-fuchsia-500 to-amber-500 hover:from-fuchsia-400 hover:to-amber-400 text-white font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-full shadow border border-amber-200 flex items-center gap-1" title="請老闆倒入新寶石瀑布">
+          <span>✨</span>
+          <span class="hidden sm:inline">寶石瀑布</span>
+        </button>
+
+        <button id="bottleGalleryBtn" class="festival-btn bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-full shadow border border-sky-200 flex items-center gap-1">
+          <span>🫙</span>
+          <span>許願瓶圖鑑</span>
+        </button>
+
+        <button id="soundToggleBtn" class="festival-btn bg-amber-950/85 hover:bg-amber-900 text-amber-100 w-9 h-9 rounded-full flex items-center justify-center border border-amber-500/40 shadow" title="切換音效">
+          <span id="soundIcon" class="text-base">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 懸掛小提燈裝飾列 -->
+    <div class="pointer-events-none flex justify-around px-8 -mt-1">
+      <div class="lantern flex flex-col items-center">
+        <div class="w-0.5 h-2 bg-amber-950"></div>
+        <div class="lantern-body w-7 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-amber-100">宝</div>
+      </div>
+      <div class="lantern hidden sm:flex flex-col items-center">
+        <div class="w-0.5 h-2.5 bg-amber-950"></div>
+        <div class="lantern-body w-7 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-amber-100">石</div>
+      </div>
+      <div class="lantern flex flex-col items-center">
+        <div class="w-0.5 h-2 bg-amber-950"></div>
+        <div class="lantern-body w-7 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-amber-100">祭</div>
+      </div>
+      <div class="lantern hidden md:flex flex-col items-center">
+        <div class="w-0.5 h-2.5 bg-amber-950"></div>
+        <div class="lantern-body w-7 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-amber-100">彩</div>
+      </div>
+      <div class="lantern flex flex-col items-center">
+        <div class="w-0.5 h-2 bg-amber-950"></div>
+        <div class="lantern-body w-7 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-amber-100">夢</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主遊戲舞台 -->
+  <main class="relative z-10 flex-1 flex flex-col lg:flex-row items-center justify-center gap-3 px-3 pb-3 pt-1 overflow-hidden">
+
+    <!-- 左側狀態欄：倒數計時 / 勺子滿載平衡儀 / 勺子顏色切換 -->
+    <aside class="w-full lg:w-64 shrink-0 flex lg:flex-col items-center justify-between gap-2.5 bg-[#24140a]/85 backdrop-blur-md border-2 border-[#8c5a2b] rounded-2xl p-2.5 sm:p-3.5 shadow-xl">
+
+      <!-- 時間 / 狀態顯示 -->
+      <div class="flex items-center justify-between lg:w-full gap-2">
+        <div>
+          <div id="timerLabel" class="text-[10px] sm:text-xs font-bold text-amber-300">剩餘時間</div>
+          <div id="timerDisplay" class="text-xl sm:text-2xl font-black text-white tracking-wider">60.0s</div>
+        </div>
+        <div id="feverBadge" class="hidden bg-gradient-to-r from-pink-500 to-amber-400 text-white text-xs font-black px-2.5 py-1 rounded-full shadow">
+          🔥 寶石雨 FEVER!
+        </div>
+      </div>
+
+      <!-- 壓克力勺子滿載堆疊量表 (核心差異玩法) -->
+      <div class="flex-1 lg:w-full max-w-xs lg:max-w-none">
+        <div class="flex justify-between text-[11px] sm:text-xs font-bold mb-1">
+          <span class="text-sky-200">勺子堆疊滿載度</span>
+          <span id="loadCountText" class="text-amber-300 font-extrabold">0 顆 (安全)</span>
+        </div>
+        <div class="w-full h-3.5 bg-stone-950 rounded-full p-0.5 border border-amber-600/60 overflow-hidden relative">
+          <div id="loadBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-emerald-300 to-amber-400 transition-all duration-100" style="width: 0%;"></div>
+        </div>
+        <div class="text-[10px] text-amber-200/80 mt-1 hidden lg:block">
+          一次撈起 <span class="text-amber-300 font-bold">3 顆以上</span> 觸發大豐收 COMBO！堆太高或甩太快會滾落水中喔！
+        </div>
+      </div>
+
+      <!-- 選擇祭典透明塑膠勺顏色 -->
+      <div class="hidden lg:flex flex-col w-full gap-1.5 pt-1 border-t border-amber-800/60">
+        <span class="text-xs font-bold text-amber-200">選擇壓克力小勺顏色</span>
+        <div class="flex items-center gap-2" id="scoopColorPicker">
+          <button data-color="sakura" class="w-7 h-7 rounded-full bg-pink-400 border-2 border-white shadow ring-2 ring-amber-300" title="櫻花粉晶勺"></button>
+          <button data-color="ramune" class="w-7 h-7 rounded-full bg-sky-400 border-2 border-white/70 shadow" title="彈珠汽水藍勺"></button>
+          <button data-color="melon" class="w-7 h-7 rounded-full bg-emerald-400 border-2 border-white/70 shadow" title="哈密瓜蘇打綠勺"></button>
+          <button data-color="yuzu" class="w-7 h-7 rounded-full bg-amber-400 border-2 border-white/70 shadow" title="蜂蜜柚子黃勺"></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中央流水寶石池 (Swirling Gem & Bouncy Ball Fountain Pool) -->
+    <div class="relative flex-1 w-full h-full max-w-4xl flex items-center justify-center min-h-0">
+      <div id="basinOuter" class="basin-frame w-full h-full rounded-[2rem] p-2.5 sm:p-3.5 flex items-center justify-center relative">
+        <div class="basin-inner w-full h-full rounded-[1.45rem] relative overflow-hidden">
+          <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+          <!-- 浮動提示訊息 -->
+          <div id="floatingToast" class="pointer-events-none absolute top-3.5 left-1/2 -translate-x-1/2 bg-amber-950/90 text-amber-100 border border-amber-400/70 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg opacity-0 transition-opacity duration-300 whitespace-nowrap z-20">
+            按住水面下勺集中寶石，放開收入透明束口袋！
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側 / 下方：透明祭典束口袋 (Clear Festival Drawstring Bag Canvas) -->
+    <aside class="w-full lg:w-64 shrink-0 festival-bag-card rounded-2xl p-2.5 sm:p-3.5 flex lg:flex-col items-center justify-between gap-2.5">
+      <!-- 積分與數量統計 -->
+      <div class="flex items-center justify-between w-auto lg:w-full gap-3">
+        <div>
+          <div class="text-[11px] font-bold text-sky-200">戰利品總積分</div>
+          <div class="text-lg sm:text-2xl font-black text-amber-300 flex items-center gap-1">
+            <span>✨</span>
+            <span id="totalScoreDisplay">0</span>
+            <span class="text-xs font-bold text-amber-100">pt</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-1 text-xs font-extrabold">
+          <span class="bg-white/15 border border-white/25 px-2.5 py-0.5 rounded-full text-pink-200">💎 寶石 <span id="gemCountDisplay">0</span></span>
+          <span class="bg-white/15 border border-white/25 px-2.5 py-0.5 rounded-full text-sky-200">🔮 彈力球 <span id="ballCountDisplay">0</span></span>
+        </div>
+      </div>
+
+      <!-- 視覺化透明束口袋畫布 (撈到的寶石與彈力球會真實掉落堆積在袋子裡！) -->
+      <div class="relative flex-1 lg:w-full h-14 lg:h-48 rounded-xl overflow-hidden bg-slate-950/45 border border-white/25 flex items-center justify-center">
+        <canvas id="bagCanvas" class="w-full h-full block"></canvas>
+        <div class="pointer-events-none absolute top-1 left-2 text-[10px] font-bold text-white/60 tracking-wider">祭典透明束口袋</div>
+      </div>
+
+      <button id="restartBtn" class="festival-btn shrink-0 lg:w-full bg-[#e63946] hover:bg-[#d62828] text-white font-extrabold text-xs sm:text-sm py-2 px-3.5 rounded-xl shadow border-2 border-amber-200 flex items-center justify-center gap-1.5">
+        <span>🔄</span>
+        <span>開新束口袋重玩</span>
+      </button>
+    </aside>
+
+  </main>
+
+  <!-- 許願瓶圖鑑 / 結算 Modal -->
+  <div id="galleryModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#fff8eb] text-amber-950 border-4 border-[#8c5a2b] rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+      <div class="yatai-awning h-3 w-full absolute top-0 left-0"></div>
+
+      <div class="mt-2 text-center">
+        <div class="text-xs font-extrabold tracking-widest text-[#e63946]">キラキラ宝石コレクション</div>
+        <h2 id="modalTitle" class="text-2xl sm:text-3xl font-black text-amber-950 mt-0.5">🫙 祭典寶石許願瓶圖鑑 🫙</h2>
+      </div>
+
+      <!-- 總分與稱號 -->
+      <div class="mt-3.5 bg-gradient-to-r from-amber-100 via-pink-100 to-sky-100 border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-around text-center">
+        <div>
+          <div class="text-xs font-bold text-amber-800">總閃耀積分</div>
+          <div id="modalTotalScore" class="text-2xl font-black text-[#e63946]">0 pt</div>
+        </div>
+        <div class="h-8 w-0.5 bg-amber-300"></div>
+        <div>
+          <div class="text-xs font-bold text-amber-800">最高單勺連擊</div>
+          <div id="modalMaxStack" class="text-xl font-black text-fuchsia-700">0 顆</div>
+        </div>
+        <div class="h-8 w-0.5 bg-amber-300"></div>
+        <div>
+          <div class="text-xs font-bold text-amber-800">祭典稱號</div>
+          <div id="modalRankBadge" class="text-sm font-black bg-amber-500 text-white px-2.5 py-0.5 rounded-full mt-0.5">寶石見習生</div>
+        </div>
+      </div>
+
+      <!-- 圖鑑卡片網格 (無任何表格標籤) -->
+      <div class="mt-3.5">
+        <div class="text-xs font-extrabold text-amber-900 mb-2 flex justify-between">
+          <span>已收集種類 (<span id="unlockedTypesCount">0</span> / 12 種)</span>
+          <span class="text-amber-700">稀有極光石與金箔石得分最高！</span>
+        </div>
+        <div id="collectionGrid" class="max-h-60 overflow-y-auto bg-amber-50/95 border-2 border-amber-200 rounded-2xl p-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <!-- 動態產生 -->
+        </div>
+      </div>
+
+      <!-- 底部按鈕 -->
+      <div class="mt-4 flex items-center gap-3">
+        <button id="closeModalBtn" class="festival-btn flex-1 bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold py-2.5 px-4 rounded-xl border-2 border-amber-400">
+          返回流水池
+        </button>
+        <button id="playAgainModalBtn" class="festival-btn flex-1 bg-[#e63946] hover:bg-[#d62828] text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md border-2 border-amber-200">
+          ✨ 再來一局！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 日本花火節夜市：宝石すくい・スーパーボールすくい
+     * 與撈金魚完全不同的五大核心設計：
+     * 1. 【堅固壓克力勺子 + 堆疊平衡物理】：勺子永遠不會破！挑戰一次在勺面上堆疊多顆寶石與彈力球，移動過快或傾斜過度會導致上層寶石滾落並彈回水中。
+     * 2. 【中央噴泉旋轉流水池】：圓形流水槽帶有同心圓漩渦水流與中央小噴泉，寶石與彈力球會隨水波旋轉漂流，並定時落下「寶石瀑布」。
+     * 3. 【100% 純粹壓克力寶石與彈力球】：包含八角鑽石、皇冠、新月、櫻花、極光幻彩石、金箔封入石，以及大理石紋彈力球、西瓜球、星空彈力球，掉落時具備真實彈性反彈。
+     * 4. 【視覺化透明祭典束口袋】：右側袋子裡會即時堆積你撈到的每一顆寶石與彈力球，隨晃動產生可愛碰撞。
+     * 5. 【60秒限時尋寶 + 寶石雨 FEVER】：最後 15 秒進入 FEVER 時間，大量高分極光寶石湧入水池！
+     */
+
+    // ==========================================
+    // 1. Web Audio API 合成音效引擎
+    // ==========================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      // 輕快入水/出水潑水聲
+      playSplash(intensity = 0.5) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const duration = 0.16 + intensity * 0.1;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(600, now);
+        filter.frequency.exponentialRampToValueAtTime(1500, now + duration);
+        filter.Q.value = 1.6;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.14 * intensity, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // 壓克力寶石互相碰撞的清脆高頻敲擊聲 (Clink!)
+      playAcrylicClink(pitchFactor = 1) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const freq = (1760 + Math.random() * 420) * pitchFactor;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.065);
+
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      }
+
+      // 彈力球彈跳「Boing」聲
+      playBallBoing() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.11);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      // 成功收入束口袋的和風風鈴和弦
+      playBagCollect(count = 1) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const scale = [1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0]; // C大調五聲音階
+        const steps = Math.min(count, 6);
+
+        for (let i = 0; i < steps; i++) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(scale[i], now + i * 0.045);
+
+          gain.gain.setValueAtTime(0.001, now + i * 0.045);
+          gain.gain.linearRampToValueAtTime(0.15, now + i * 0.045 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.045 + 0.36);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.045);
+          osc.stop(now + i * 0.045 + 0.38);
+        }
+      }
+
+      // 遠方煙火悶響
+      playDistantFirework() {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(92, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.35);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.38);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // ==========================================
+    // 2. 夜空煙火動畫系統
+    // ==========================================
+    const fwCanvas = document.getElementById('fireworksCanvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let fireworks = [];
+    let fwParticles = [];
+
+    function resizeFireworksCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFireworksCanvas);
+    resizeFireworksCanvas();
+
+    function spawnFirework(burstX = null, burstY = null) {
+      const x = burstX ?? (Math.random() * fwCanvas.width * 0.8 + fwCanvas.width * 0.1);
+      const targetY = burstY ?? (Math.random() * fwCanvas.height * 0.35 + 45);
+      const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#ff99c8', '#c77dff'];
+      fireworks.push({
+        x,
+        y: burstY ? burstY + 10 : fwCanvas.height * 0.62,
+        targetY,
+        vy: -5 - Math.random() * 2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+
+    function explodeFirework(fw) {
+      sound.playDistantFirework();
+      const count = 38;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = 1.3 + Math.random() * 2.8;
+        fwParticles.push({
+          x: fw.x,
+          y: fw.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: fw.color,
+          size: 1.6 + Math.random() * 1.6
+        });
+      }
+    }
+
+    function updateAndDrawFireworks() {
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      if (Math.random() < 0.015 && fireworks.length < 3) {
+        spawnFirework();
+      }
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.y += fw.vy;
+        fwCtx.beginPath();
+        fwCtx.arc(fw.x, fw.y, 2.2, 0, Math.PI * 2);
+        fwCtx.fillStyle = fw.color;
+        fwCtx.fill();
+        if (fw.y <= fw.targetY) {
+          explodeFirework(fw);
+          fireworks.splice(i, 1);
+        }
+      }
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.035;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.alpha -= 0.015;
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fwCtx.fillStyle = p.color;
+        fwCtx.fill();
+      }
+      fwCtx.globalAlpha = 1;
+    }
+
+    // ==========================================
+    // 3. 100% 純粹壓克力寶石與彈力球圖鑑定義 (完全無金魚)
+    // ==========================================
+    const TREASURE_CATALOG = [
+      // 壓克力寶石類 (category: 'gem')
+      { id: 'gem_aurora', name: '極光幻彩鑽石', category: 'gem', shape: 'diamond', rarity: 'SSR 稀有', mainColor: '#c77dff', lightColor: '#f3d5ff', darkColor: '#5a189a', radius: 17, points: 100, emoji: '🌈', desc: '隨水波折射出七彩極光的夢幻壓克力寶石！' },
+      { id: 'gem_goldfoil', name: '金箔封入琥珀心', category: 'gem', shape: 'heart', rarity: 'SR 珍貴', mainColor: '#ffb703', lightColor: '#fff3b0', darkColor: '#b5651d', radius: 17, points: 80, emoji: '✨', desc: '透明琥珀樹脂中封入閃亮金箔的祭典限定款。' },
+      { id: 'gem_ruby_crown', name: '紅寶石小皇冠', category: 'gem', shape: 'crown', rarity: 'SR 珍貴', mainColor: '#ff2a5f', lightColor: '#ff9eb5', darkColor: '#9e0028', radius: 18, points: 70, emoji: '👑', desc: '屋台最受歡迎的立體皇冠造型壓克力寶石。' },
+      { id: 'gem_sapphire_star', name: '夜空藍星光石', category: 'gem', shape: 'star', rarity: 'R 閃耀', mainColor: '#0096c7', lightColor: '#ade8f4', darkColor: '#023e8a', radius: 17, points: 45, emoji: '⭐', desc: '像花火夜空般深邃清澈的五角星壓克力石。' },
+      { id: 'gem_sakura_flower', name: '櫻花瓣粉晶石', category: 'gem', shape: 'flower', rarity: 'R 閃耀', mainColor: '#ff70a6', lightColor: '#ffd6e7', darkColor: '#a4133c', radius: 17, points: 45, emoji: '🌸', desc: '五瓣櫻花切面的淡粉色透明壓克力寶石。' },
+      { id: 'gem_emerald_moon', name: '翡翠新月寶石', category: 'gem', shape: 'moon', rarity: 'N 經典', mainColor: '#10b981', lightColor: '#a7f3d0', darkColor: '#065f46', radius: 16, points: 35, emoji: '🌙', desc: '晶瑩剔透的薄荷綠彎月壓克力石。' },
+      { id: 'gem_amethyst_diamond', name: '紫水晶棱鏡石', category: 'gem', shape: 'diamond', rarity: 'N 經典', mainColor: '#9d4edd', lightColor: '#e0aaff', darkColor: '#3c096c', radius: 16, points: 35, emoji: '💎', desc: '多面切割的葡萄紫透明壓克力寶石。' },
+
+      // 超級彈力球類 (category: 'ball')
+      { id: 'ball_galaxy', name: '銀河星屑彈力球', category: 'ball', style: 'galaxy', rarity: 'SR 珍貴', mainColor: '#3a0ca3', lightColor: '#4cc9f0', darkColor: '#10002b', radius: 18, points: 65, emoji: '🔮', desc: '透明球體內封存著閃亮星星與銀河亮片！' },
+      { id: 'ball_watermelon', name: '夏祭西瓜彈力球', category: 'ball', style: 'watermelon', rarity: 'R 閃耀', mainColor: '#2b9348', lightColor: '#80b918', darkColor: '#007f5f', radius: 18, points: 50, emoji: '🍉', desc: '夏日祭典經典西瓜條紋彈力球，彈性十足！' },
+      { id: 'ball_marble_sunset', name: '夕陽大理石彈力球', category: 'ball', style: 'marble', rarity: 'N 經典', mainColor: '#f77f00', lightColor: '#fcbf49', darkColor: '#d62828', radius: 17, points: 40, emoji: '🟠', desc: '橘紅與金黃交織出大理石漩渦花紋的彈力球。' },
+      { id: 'ball_marble_soda', name: '彈珠汽水漩渦球', category: 'ball', style: 'marble', rarity: 'N 經典', mainColor: '#00b4d8', lightColor: '#caf0f8', darkColor: '#0077b6', radius: 17, points: 40, emoji: '🫧', desc: '清爽蘇打藍白紋路彈力球，掉回水面會高高彈起！' },
+      { id: 'ball_glitter_pink', name: '草莓金蔥彈力球', category: 'ball', style: 'glitter', rarity: 'R 閃耀', mainColor: '#ff4d6d', lightColor: '#ffb3c1', darkColor: '#800f2f', radius: 17, points: 50, emoji: '🍓', desc: '佈滿細碎銀蔥的桃粉色透明彈力球。' }
+    ];
+
+    // 壓克力小勺子顏色主題
+    const SCOOP_THEMES = {
+      sakura: { rim: '#ff4d6d', bowl: 'rgba(255, 182, 193, 0.42)', highlight: '#fff0f3', handle: '#ff758f' },
+      ramune: { rim: '#0096c7', bowl: 'rgba(144, 224, 239, 0.42)', highlight: '#caf0f8', handle: '#48cae4' },
+      melon:  { rim: '#10b981', bowl: 'rgba(167, 243, 208, 0.42)', highlight: '#ecfdf5', handle: '#34d399' },
+      yuzu:   { rim: '#f59e0b', bowl: 'rgba(253, 230, 138, 0.45)', highlight: '#fffbeb', handle: '#fbbf24' }
+    };
+
+    // ==========================================
+    // 4. 遊戲狀態與 Canvas 初始化
+    // ==========================================
+    const gameCanvas = document.getElementById('gameCanvas');
+    const ctx = gameCanvas.getContext('2d');
+    const bagCanvas = document.getElementById('bagCanvas');
+    const bagCtx = bagCanvas.getContext('2d');
+
+    const state = {
+      mode: 'timed', // 'timed' (60秒限時尋寶) | 'endless' (悠閒無限撈)
+      timeLeft: 60.0,
+      isFever: false,
+      gameEnded: false,
+      scoopColor: 'sakura',
+
+      // 勺子位置與速度
+      scoopX: 250,
+      scoopY: 200,
+      targetX: 250,
+      targetY: 200,
+      prevScoopX: 250,
+      prevScoopY: 200,
+      scoopVx: 0,
+      scoopVy: 0,
+      scoopRadius: 46,
+      isDipping: false, // 是否正在按住下水撈取
+
+      // 勺子裡正堆疊著的寶石/彈力球 (堆疊平衡物理核心！)
+      heldItems: [],
+      maxSafeStack: 4, // 超過 4 顆開始明顯搖晃不穩
+
+      // 水池中漂浮的寶石與彈力球
+      poolItems: [],
+      ripples: [],
+      sparkles: [],
+      floatingTexts: [],
+
+      // 透明束口袋中的戰利品 (含物理位置供 bagCanvas 繪製)
+      bagItems: [],
+      maxSingleStack: 0,
+      waterAngle: 0
+    };
+
+    function resizeCanvases() {
+      const rect = gameCanvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      gameCanvas.width = rect.width * dpr;
+      gameCanvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const minDim = Math.min(rect.width, rect.height);
+      state.scoopRadius = Math.max(38, Math.min(52, minDim * 0.115));
+
+      const bagRect = bagCanvas.parentElement.getBoundingClientRect();
+      bagCanvas.width = bagRect.width * dpr;
+      bagCanvas.height = bagRect.height * dpr;
+      bagCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+
+    // 生成流水池中的寶石與彈力球 (支援寶石瀑布從上方落入)
+    function spawnPoolTreasures(count = 32, fromShower = false) {
+      const rect = gameCanvas.parentElement.getBoundingClientRect();
+      const w = rect.width || 600;
+      const h = rect.height || 400;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(w, h) * 0.44;
+      const minR = Math.min(w, h) * 0.14; // 避開中央噴泉柱
+
+      for (let i = 0; i < count; i++) {
+        // FEVER 時間提高稀有寶石權重
+        let pool = TREASURE_CATALOG;
+        if (state.isFever && Math.random() < 0.55) {
+          pool = TREASURE_CATALOG.filter(t => t.points >= 65);
+        }
+        const tpl = pool[Math.floor(Math.random() * pool.length)];
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = minR + Math.random() * (maxR - minR);
+        const targetX = cx + Math.cos(angle) * dist;
+        const targetY = cy + Math.sin(angle) * dist;
+
+        state.poolItems.push({
+          ...tpl,
+          uid: Math.random().toString(36).slice(2),
+          x: targetX,
+          y: fromShower ? targetY - 90 - Math.random() * 80 : targetY,
+          dropZ: fromShower ? 80 + Math.random() * 70 : 0, // 高度，>0 時代表正在從空中落入水中
+          vz: 0,
+          vx: 0,
+          vy: 0,
+          angle: Math.random() * Math.PI * 2,
+          vAngle: (Math.random() - 0.5) * 0.025,
+          bobPhase: Math.random() * Math.PI * 2,
+          bounceScale: 1
+        });
+      }
+    }
+
+    // ==========================================
+    // 5. 高精緻度向量繪圖：中央噴泉池、壓克力寶石、彈力球、透明勺
+    // ==========================================
+
+    // 繪製圓形流水池與中央夜光小噴泉
+    function drawSwirlingFountainPool(w, h) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const outerR = Math.min(w, h) * 0.47;
+      state.waterAngle += state.isFever ? 0.022 : 0.012;
+
+      // 1. 同心圓旋轉水流光帶
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      for (let ring = 1; ring <= 4; ring++) {
+        const r = outerR * (ring / 4.2);
+        ctx.save();
+        ctx.rotate(state.waterAngle * (ring % 2 === 0 ? 1 : -0.7) + ring);
+        ctx.strokeStyle = state.isFever
+          ? 'rgba(255, 230, 140, 0.22)'
+          : 'rgba(202, 240, 248, 0.16)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([28, 36, 12, 36]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. 中央祭典夜光小噴泉塔
+      const fountR = Math.max(24, Math.min(36, outerR * 0.16));
+
+      // 噴泉外圍水花光暈
+      const haloGrad = ctx.createRadialGradient(0, 0, fountR * 0.4, 0, 0, fountR * 1.9);
+      haloGrad.addColorStop(0, 'rgba(144, 224, 239, 0.55)');
+      haloGrad.addColorStop(0.6, 'rgba(72, 202, 228, 0.18)');
+      haloGrad.addColorStop(1, 'rgba(72, 202, 228, 0)');
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, fountR * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 噴泉石座
+      ctx.fillStyle = '#1d3557';
+      ctx.beginPath();
+      ctx.arc(0, 0, fountR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#a8dadc';
+      ctx.stroke();
+
+      // 噴泉頂部發光水柱花瓣
+      ctx.save();
+      ctx.rotate(-state.waterAngle * 2.2);
+      for (let p = 0; p < 8; p++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = p % 2 === 0 ? 'rgba(255, 255, 255, 0.78)' : 'rgba(144, 224, 239, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(fountR * 0.52, 0, fountR * 0.36, fountR * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 中央夜光珠
+      ctx.fillStyle = state.isFever ? '#ffbe0b' : '#caf0f8';
+      ctx.beginPath();
+      ctx.arc(0, 0, fountR * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 繪製單顆壓克力寶石或超級彈力球 (通用於水池、勺子與束口袋)
+    function drawSingleTreasure(targetCtx, item, scale = 1, timeVal = 0) {
+      const r = item.radius * scale;
+      targetCtx.save();
+
+      if (item.category === 'gem') {
+        // 繪製多切面壓克力寶石
+        const traceGemPath = (s) => {
+          const sr = r * s;
+          targetCtx.beginPath();
+          if (item.shape === 'diamond') {
+            for (let i = 0; i < 8; i++) {
+              const a = (Math.PI * 2 * i) / 8 - Math.PI / 8;
+              const px = Math.cos(a) * sr;
+              const py = Math.sin(a) * sr;
+              if (i === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            }
+            targetCtx.closePath();
+          } else if (item.shape === 'heart') {
+            targetCtx.moveTo(0, sr * 0.95);
+            targetCtx.bezierCurveTo(-sr * 1.25, sr * 0.2, -sr * 1.15, -sr * 0.95, 0, -sr * 0.35);
+            targetCtx.bezierCurveTo(sr * 1.15, -sr * 0.95, sr * 1.25, sr * 0.2, 0, sr * 0.95);
+            targetCtx.closePath();
+          } else if (item.shape === 'star') {
+            for (let i = 0; i < 10; i++) {
+              const rad = i % 2 === 0 ? sr * 1.12 : sr * 0.5;
+              const a = (Math.PI * i) / 5 - Math.PI / 2;
+              const px = Math.cos(a) * rad;
+              const py = Math.sin(a) * rad;
+              if (i === 0) targetCtx.moveTo(px, py);
+              else targetCtx.lineTo(px, py);
+            }
+            targetCtx.closePath();
+          } else if (item.shape === 'crown') {
+            targetCtx.moveTo(-sr * 0.85, sr * 0.65);
+            targetCtx.lineTo(-sr * 0.95, -sr * 0.45);
+            targetCtx.lineTo(-sr * 0.42, sr * 0.05);
+            targetCtx.lineTo(0, -sr * 0.72);
+            targetCtx.lineTo(sr * 0.42, sr * 0.05);
+            targetCtx.lineTo(sr * 0.95, -sr * 0.45);
+            targetCtx.lineTo(sr * 0.85, sr * 0.65);
+            targetCtx.closePath();
+          } else if (item.shape === 'flower') {
+            for (let i = 0; i < 5; i++) {
+              const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+              const px = Math.cos(a) * sr * 0.55;
+              const py = Math.sin(a) * sr * 0.55;
+              targetCtx.moveTo(px + sr * 0.48, py);
+              targetCtx.arc(px, py, sr * 0.48, 0, Math.PI * 2);
+            }
+          } else {
+            // 新月 shape === 'moon'
+            targetCtx.arc(0, 0, sr * 0.95, -Math.PI * 0.35, Math.PI * 0.85, false);
+            targetCtx.quadraticCurveTo(-sr * 0.1, 0, Math.cos(-Math.PI * 0.35) * sr * 0.95, Math.sin(-Math.PI * 0.35) * sr * 0.95);
+            targetCtx.closePath();
+          }
+        };
+
+        // 極光寶石動態彩虹漸層
+        const grad = targetCtx.createLinearGradient(-r, -r, r, r);
+        if (item.id === 'gem_aurora') {
+          const hue = (timeVal * 90) % 360;
+          grad.addColorStop(0, `hsl(${hue}, 95%, 78%)`);
+          grad.addColorStop(0.5, `hsl(${(hue + 110) % 360}, 90%, 62%)`);
+          grad.addColorStop(1, `hsl(${(hue + 220) % 360}, 85%, 48%)`);
+        } else {
+          grad.addColorStop(0, item.lightColor);
+          grad.addColorStop(0.5, item.mainColor);
+          grad.addColorStop(1, item.darkColor);
+        }
+
+        traceGemPath(1);
+        targetCtx.fillStyle = grad;
+        targetCtx.fill();
+
+        // 壓克力外框亮邊
+        targetCtx.lineWidth = 1.5;
+        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        targetCtx.stroke();
+
+        // 金箔寶石內部的金箔碎片點綴
+        if (item.id === 'gem_goldfoil') {
+          targetCtx.fillStyle = '#fff3b0';
+          targetCtx.fillRect(-r * 0.3, -r * 0.15, 4, 3);
+          targetCtx.fillRect(r * 0.15, r * 0.1, 3.5, 4);
+          targetCtx.fillRect(-r * 0.05, r * 0.25, 3, 2.5);
+        } else if (item.shape !== 'flower' && item.shape !== 'moon') {
+          // 內部折射切面
+          traceGemPath(0.54);
+          targetCtx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          targetCtx.fill();
+        }
+
+        // 鏡面高光點
+        targetCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        targetCtx.beginPath();
+        targetCtx.ellipse(-r * 0.28, -r * 0.3, r * 0.22, r * 0.1, -Math.PI / 4, 0, Math.PI * 2);
+        targetCtx.fill();
+
+      } else {
+        // 超級彈力球 (Super Bouncy Ball)
+        const ballGrad = targetCtx.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
+        ballGrad.addColorStop(0, item.lightColor);
+        ballGrad.addColorStop(0.55, item.mainColor);
+        ballGrad.addColorStop(1, item.darkColor);
+
+        targetCtx.fillStyle = ballGrad;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // 彈力球內部花紋剪裁
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+        targetCtx.clip();
+
+        if (item.style === 'watermelon') {
+          // 西瓜深綠波浪條紋
+          targetCtx.strokeStyle = '#081c15';
+          targetCtx.lineWidth = 2.6;
+          for (let s = -1; s <= 1; s++) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(s * r * 0.45, -r);
+            targetCtx.quadraticCurveTo(s * r * 0.65, 0, s * r * 0.45, r);
+            targetCtx.stroke();
+          }
+        } else if (item.style === 'marble') {
+          // 大理石白金漩渦帶
+          targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          targetCtx.lineWidth = 3;
+          targetCtx.beginPath();
+          targetCtx.arc(r * 0.25, -r * 0.2, r * 0.75, 0.4, 2.7);
+          targetCtx.stroke();
+        } else if (item.style === 'galaxy' || item.style === 'glitter') {
+          // 銀河星星與亮片
+          targetCtx.fillStyle = '#fff3b0';
+          targetCtx.beginPath();
+          targetCtx.arc(-r * 0.25, -r * 0.15, 2.3, 0, Math.PI * 2);
+          targetCtx.arc(r * 0.28, r * 0.22, 2, 0, Math.PI * 2);
+          targetCtx.arc(r * 0.1, -r * 0.35, 1.6, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+        targetCtx.restore();
+
+        // 彈力球外緣與高光
+        targetCtx.lineWidth = 1.4;
+        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        targetCtx.beginPath();
+        targetCtx.ellipse(-r * 0.32, -r * 0.34, r * 0.26, r * 0.12, -Math.PI / 4, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      targetCtx.restore();
+    }
+
+    // 繪製堅固透明壓克力祭典小勺子 (永遠不破！支援內部堆疊展示)
+    function drawFestivalScoop(x, y) {
+      const r = state.scoopRadius;
+      const theme = SCOOP_THEMES[state.scoopColor] || SCOOP_THEMES.sakura;
+      const scale = state.isDipping ? 0.96 : 1.04;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // 浮在水面時的投影
+      if (!state.isDipping) {
+        ctx.fillStyle = 'rgba(2, 20, 42, 0.28)';
+        ctx.beginPath();
+        ctx.arc(10, 14, r + 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 1. 透明彩色壓克力勺碗底面
+      const bowlGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 4, 0, 0, r);
+      bowlGrad.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
+      bowlGrad.addColorStop(0.65, theme.bowl);
+      bowlGrad.addColorStop(1, theme.rim + '88');
+
+      ctx.fillStyle = bowlGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 勺碗內部壓克力同心折射紋
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 2. 勺子外框唇緣
+      ctx.lineWidth = 5.5;
+      ctx.strokeStyle = theme.rim;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 高光弧線
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = theme.highlight;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 1, -Math.PI * 0.78, -Math.PI * 0.18);
+      ctx.stroke();
+
+      // 3. 可愛波浪造型壓克力握柄
+      ctx.save();
+      ctx.rotate(Math.PI * 0.24);
+      const handleGrad = ctx.createLinearGradient(r, -6, r + 62, 6);
+      handleGrad.addColorStop(0, theme.rim);
+      handleGrad.addColorStop(0.5, theme.handle);
+      handleGrad.addColorStop(1, theme.highlight);
+
+      ctx.fillStyle = handleGrad;
+      ctx.beginPath();
+      ctx.roundRect(r - 2, -6.5, 62, 13, 6.5);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. 繪製正堆疊在勺子裡的寶石與彈力球！(會隨移動速度產生慣性搖晃)
+      state.heldItems.forEach((hItem, idx) => {
+        ctx.save();
+        // 越上層的寶石，搖晃幅度越大！
+        const layerHeight = Math.floor(idx / 3);
+        const wobbleFactor = 1 + layerHeight * 0.85;
+        const offsetX = hItem.localX - state.scoopVx * 1.4 * wobbleFactor + Math.sin(state.waterAngle * 8 + idx) * layerHeight * 1.8;
+        const offsetY = hItem.localY - state.scoopVy * 1.4 * wobbleFactor - layerHeight * 5;
+
+        ctx.translate(offsetX, offsetY);
+        ctx.rotate(hItem.angle);
+        // 疊在越高層視覺上稍微放大一點點呈現立體感
+        drawSingleTreasure(ctx, hItem, 0.92 + layerHeight * 0.08, state.waterAngle);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 6. 視覺化透明祭典束口袋繪製 (右側袋子物理堆積)
+    // ==========================================
+    function updateAndDrawTransparentBag() {
+      const rect = bagCanvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      bagCtx.clearRect(0, 0, w, h);
+
+      // 繪製透明塑膠袋高光褶皺線
+      bagCtx.save();
+      bagCtx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      bagCtx.lineWidth = 1.5;
+      bagCtx.beginPath();
+      bagCtx.moveTo(w * 0.15, 4);
+      bagCtx.lineTo(w * 0.28, h - 6);
+      bagCtx.moveTo(w * 0.85, 4);
+      bagCtx.lineTo(w * 0.72, h - 6);
+      bagCtx.stroke();
+
+      // 袋口束帶線 (祭典紅白繩)
+      bagCtx.strokeStyle = '#ff4d6d';
+      bagCtx.lineWidth = 2;
+      bagCtx.setLineDash([6, 4]);
+      bagCtx.beginPath();
+      bagCtx.moveTo(6, 16);
+      bagCtx.lineTo(w - 6, 16);
+      bagCtx.stroke();
+      bagCtx.restore();
+
+      // 更新袋子裡寶石的簡易重力堆積與微幅晃動
+      const items = state.bagItems;
+      const scale = w < 180 ? 0.62 : 0.74;
+
+      for (let i = 0; i < items.length; i++) {
+        const b = items[i];
+        const r = b.radius * scale;
+        b.vy += 0.45; // 重力往下掉
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vx *= 0.9;
+
+        // 袋底與左右袋壁碰撞
+        if (b.y > h - r - 4) {
+          b.y = h - r - 4;
+          b.vy *= -0.25;
+        }
+        if (b.x < r + 6) {
+          b.x = r + 6;
+          b.vx = Math.abs(b.vx) * 0.5;
+        }
+        if (b.x > w - r - 6) {
+          b.x = w - r - 6;
+          b.vx = -Math.abs(b.vx) * 0.5;
+        }
+
+        // 與袋中其他寶石簡易推開堆積
+        for (let j = i - 1; j >= Math.max(0, i - 18); j--) {
+          const other = items[j];
+          const minDist = (b.radius + other.radius) * scale * 0.86;
+          const dx = b.x - other.x;
+          const dy = b.y - other.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < minDist && dist > 0.01) {
+            const push = (minDist - dist) * 0.45;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            b.x += nx * push;
+            b.y += ny * push;
+            b.vy *= 0.6;
+          }
+        }
+
+        bagCtx.save();
+        bagCtx.translate(b.x, b.y);
+        bagCtx.rotate(b.angle);
+        drawSingleTreasure(bagCtx, b, scale, state.waterAngle);
+        bagCtx.restore();
+      }
+    }
+
+    // ==========================================
+    // 7. 堆疊平衡物理、溢出滾落與 UI 更新
+    // ==========================================
+    function addRipple(x, y, maxR = 45) {
+      state.ripples.push({ x, y, r: 6, maxR, alpha: 0.72 });
+    }
+
+    function addSparkles(x, y, color = '#fff3b0', count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 1.6 + Math.random() * 3.4;
+        state.sparkles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 1,
+          color,
+          size: 2.5 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('floatingToast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.style.opacity = '0';
+      }, 2300);
+    }
+
+    // 讓勺子裡過載或甩太快的寶石滾落並彈回水中！
+    function spillExcessItems(forceCount = 1) {
+      for (let k = 0; k < forceCount; k++) {
+        if (state.heldItems.length === 0) break;
+        const spilled = state.heldItems.pop();
+        const ejectAngle = Math.random() * Math.PI * 2;
+        const speed = 2.6 + Math.random() * 2.2;
+
+        spilled.x = state.scoopX + Math.cos(ejectAngle) * (state.scoopRadius * 0.8);
+        spilled.y = state.scoopY + Math.sin(ejectAngle) * (state.scoopRadius * 0.8);
+        spilled.vx = Math.cos(ejectAngle) * speed;
+        spilled.vy = Math.sin(ejectAngle) * speed;
+        spilled.dropZ = 22; // 從勺邊掉落水面的彈跳高度
+        spilled.vz = 1.5;
+
+        state.poolItems.push(spilled);
+        addRipple(spilled.x, spilled.y, 38);
+
+        if (spilled.category === 'ball') {
+          sound.playBallBoing();
+        } else {
+          sound.playAcrylicClink(0.85);
+        }
+      }
+      updateUI();
+    }
+
+    // 放開手指/滑鼠：將勺子裡的全部戰利品收入透明束口袋！
+    function bankHeldItemsToBag() {
+      if (!state.isDipping) return;
+      state.isDipping = false;
+      sound.playSplash(0.7);
+      addRipple(state.scoopX, state.scoopY, 58);
+
+      const count = state.heldItems.length;
+      if (count === 0) return;
+
+      if (count > state.maxSingleStack) {
+        state.maxSingleStack = count;
+      }
+
+      // 滿載連擊加成！(3顆以上觸發大豐收 COMBO)
+      let bonusMultiplier = 1;
+      if (count >= 5) bonusMultiplier = 1.5;
+      else if (count >= 3) bonusMultiplier = 1.25;
+
+      const bagRect = bagCanvas.parentElement.getBoundingClientRect();
+      let batchPoints = 0;
+
+      state.heldItems.forEach((item, idx) => {
+        const earned = Math.round(item.points * bonusMultiplier);
+        batchPoints += earned;
+
+        // 放進右側視覺化透明束口袋
+        state.bagItems.push({
+          ...item,
+          earnedPoints: earned,
+          x: (bagRect.width * 0.25) + Math.random() * (bagRect.width * 0.5),
+          y: 12 - idx * 10,
+          vx: (Math.random() - 0.5) * 2,
+          vy: 1 + Math.random() * 2
+        });
+      });
+
+      sound.playBagCollect(count);
+      addSparkles(state.scoopX, state.scoopY, count >= 3 ? '#ffbe0b' : '#a8dadc', 14 + count * 3);
+
+      // 飄字提示
+      if (count >= 3) {
+        state.floatingTexts.push({
+          x: state.scoopX,
+          y: state.scoopY - 18,
+          text: `🎊 ${count}連堆大豐收！+${batchPoints}pt`,
+          color: '#ffbe0b',
+          alpha: 1.25
+        });
+        // 施放一發慶祝煙火！
+        spawnFirework();
+      } else {
+        state.floatingTexts.push({
+          x: state.scoopX,
+          y: state.scoopY - 12,
+          text: `✨ +${batchPoints} pt`,
+          color: '#fff3b0',
+          alpha: 1
+        });
+      }
+
+      state.heldItems = [];
+
+      // 維持水池寶石數量充足
+      if (state.poolItems.length < 18) {
+        spawnPoolTreasures(16, true);
+      }
+
+      updateUI();
+    }
+
+    function updateUI() {
+      // 更新勺子滿載平衡條
+      const count = state.heldItems.length;
+      const pct = Math.min(100, (count / 7) * 100);
+      const loadBar = document.getElementById('loadBar');
+      const loadText = document.getElementById('loadCountText');
+
+      loadBar.style.width = `${pct}%`;
+      if (count === 0) {
+        loadText.textContent = '0 顆 (空勺)';
+        loadText.className = 'text-sky-200 font-bold';
+        loadBar.className = 'h-full rounded-full bg-gradient-to-r from-sky-400 to-teal-300 transition-all duration-100';
+      } else if (count <= 3) {
+        loadText.textContent = `${count} 顆 (穩定平衡)`;
+        loadText.className = 'text-emerald-300 font-bold';
+        loadBar.className = 'h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-100';
+      } else if (count <= 5) {
+        loadText.textContent = `${count} 顆 (大豐收！小心晃動)`;
+        loadText.className = 'text-amber-300 font-extrabold';
+        loadBar.className = 'h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-100';
+      } else {
+        loadText.textContent = `${count} 顆 (極限滿載！快放開)`;
+        loadText.className = 'text-rose-400 font-extrabold animate-pulse';
+        loadBar.className = 'h-full rounded-full bg-gradient-to-r from-orange-500 to-rose-500 transition-all duration-100';
+      }
+
+      // 更新右側束口袋總分與數量
+      const totalPts = state.bagItems.reduce((sum, it) => sum + (it.earnedPoints || it.points), 0);
+      const gemCount = state.bagItems.filter(it => it.category === 'gem').length;
+      const ballCount = state.bagItems.filter(it => it.category === 'ball').length;
+
+      document.getElementById('totalScoreDisplay').textContent = totalPts;
+      document.getElementById('gemCountDisplay').textContent = gemCount;
+      document.getElementById('ballCountDisplay').textContent = ballCount;
+    }
+
+    // ==========================================
+    // 8. 指標與觸控操作事件
+    // ==========================================
+    function getCanvasCoords(e) {
+      const rect = gameCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    gameCanvas.addEventListener('pointerdown', (e) => {
+      sound.init();
+      if (state.gameEnded) {
+        openGalleryModal(true);
+        return;
+      }
+      const pos = getCanvasCoords(e);
+      state.targetX = pos.x;
+      state.targetY = pos.y;
+      state.scoopX = pos.x;
+      state.scoopY = pos.y;
+      state.isDipping = true;
+      sound.playSplash(0.45);
+      addRipple(pos.x, pos.y, 44);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const rect = gameCanvas.getBoundingClientRect();
+      if (
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      ) {
+        state.targetX = e.clientX - rect.left;
+        state.targetY = e.clientY - rect.top;
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (state.isDipping) {
+        bankHeldItemsToBag();
+      }
+    });
+
+    window.addEventListener('pointercancel', () => {
+      if (state.isDipping) {
+        bankHeldItemsToBag();
+      }
+    });
+
+    // ==========================================
+    // 9. 主遊戲迴圈 (流水漩渦物理 + 勺子堆疊吸附 + 計時器)
+    // ==========================================
+    let lastFrameTime = performance.now();
+
+    function gameLoop(now) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      const rect = gameCanvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const fountainR = Math.max(24, Math.min(36, Math.min(w, h) * 0.47 * 0.16));
+
+      // 更新背景夜空煙火
+      updateAndDrawFireworks();
+
+      // 計時器邏輯 (60秒限時尋寶模式)
+      if (state.mode === 'timed' && !state.gameEnded) {
+        state.timeLeft = Math.max(0, state.timeLeft - dt);
+        const timerEl = document.getElementById('timerDisplay');
+        timerEl.textContent = `${state.timeLeft.toFixed(1)}s`;
+
+        // 最後 15 秒開啟「寶石雨 FEVER!」
+        if (state.timeLeft <= 15 && state.timeLeft > 0 && !state.isFever) {
+          state.isFever = true;
+          document.getElementById('feverBadge').classList.remove('hidden');
+          document.getElementById('basinOuter').classList.add('fever-glow');
+          spawnPoolTreasures(18, true);
+          showToast('🔥 最後 15 秒！稀有極光寶石雨 FEVER 降臨！');
+        }
+
+        if (state.timeLeft <= 0) {
+          state.gameEnded = true;
+          if (state.isDipping) bankHeldItemsToBag();
+          showToast('⏰ 時間到！快來看看你的祭典束口袋戰利品！');
+          setTimeout(() => openGalleryModal(true), 600);
+        }
+      }
+
+      // 清空水池畫布
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. 繪製圓形流水池與中央噴泉
+      drawSwirlingFountainPool(w, h);
+
+      // 2. 更新並繪製擴散水波紋
+      for (let i = state.ripples.length - 1; i >= 0; i--) {
+        const rp = state.ripples[i];
+        rp.r += 1.45;
+        rp.alpha -= 0.018;
+        if (rp.alpha <= 0) {
+          state.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(224, 251, 252, ${rp.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. 更新勺子位置、速度與過度晃動溢出檢測
+      state.prevScoopX = state.scoopX;
+      state.prevScoopY = state.scoopY;
+      state.scoopX += (state.targetX - state.scoopX) * 0.28;
+      state.scoopY += (state.targetY - state.scoopY) * 0.28;
+      state.scoopVx = state.scoopX - state.prevScoopX;
+      state.scoopVy = state.scoopY - state.prevScoopY;
+      const scoopSpeed = Math.hypot(state.scoopVx, state.scoopVy);
+
+      if (state.isDipping && scoopSpeed > 6 && Math.random() < 0.38) {
+        addRipple(state.scoopX, state.scoopY, 34);
+      }
+
+      // 若勺內堆疊 >= 4 顆且玩家移動甩動太快，頂層寶石會失去平衡滾落水中！
+      if (state.isDipping && state.heldItems.length >= 4) {
+        const instabilityThreshold = Math.max(9, 24 - state.heldItems.length * 2.2);
+        if (scoopSpeed > instabilityThreshold && Math.random() < 0.28) {
+          spillExcessItems(1);
+        }
+      }
+
+      // 4. 更新流水池中每一顆寶石與彈力球
+      for (let i = state.poolItems.length - 1; i >= 0; i--) {
+        const it = state.poolItems[i];
+        it.bobPhase += 0.045;
+        it.angle += it.vAngle;
+
+        // 處理「寶石瀑布」或「從勺子掉落」的高度 Z 物理與彈跳
+        if (it.dropZ > 0 || it.vz !== 0) {
+          it.vz -= 0.55; // 重力
+          it.dropZ += it.vz;
+          if (it.dropZ <= 0) {
+            it.dropZ = 0;
+            // 彈力球落水時會高高彈跳一次！
+            if (it.category === 'ball' && Math.abs(it.vz) > 2.2) {
+              it.vz = Math.abs(it.vz) * 0.52;
+              it.bounceScale = 1.22;
+              sound.playBallBoing();
+            } else {
+              it.vz = 0;
+            }
+            addRipple(it.x, it.y, 32);
+          }
+        }
+        it.bounceScale += (1 - it.bounceScale) * 0.18;
+
+        // 旋轉水流漩渦推力 (圍繞中央噴泉順時針漂流)
+        const dx = it.x - cx;
+        const dy = it.y - cy;
+        const distFromCenter = Math.max(1, Math.hypot(dx, dy));
+        const tangentX = -dy / distFromCenter;
+        const tangentY = dx / distFromCenter;
+        const swirlSpeed = state.isFever ? 0.032 : 0.018;
+
+        it.vx += tangentX * swirlSpeed;
+        it.vy += tangentY * swirlSpeed;
+
+        // 避開中央噴泉柱推力
+        if (distFromCenter < fountainR + it.radius + 8) {
+          it.vx += (dx / distFromCenter) * 0.25;
+          it.vy += (dy / distFromCenter) * 0.25;
+        }
+
+        // 水流阻尼與位置更新
+        it.vx *= 0.965;
+        it.vy *= 0.965;
+        it.x += it.vx;
+        it.y += it.vy;
+
+        // 水池四邊彈性反彈
+        const margin = it.radius + 10;
+        if (it.x < margin) { it.x = margin; it.vx = Math.abs(it.vx) * 0.85; }
+        if (it.x > w - margin) { it.x = w - margin; it.vx = -Math.abs(it.vx) * 0.85; }
+        if (it.y < margin) { it.y = margin; it.vy = Math.abs(it.vy) * 0.85; }
+        if (it.y > h - margin) { it.y = h - margin; it.vy = -Math.abs(it.vy) * 0.85; }
+
+        // 互動檢測：當玩家按住勺子在水面移動時，將範圍內的寶石盛入勺中堆疊！
+        if (state.isDipping && it.dropZ < 10 && !state.gameEnded) {
+          const distToScoop = Math.hypot(it.x - state.scoopX, it.y - state.scoopY);
+          if (distToScoop <= state.scoopRadius - it.radius * 0.25) {
+            // 最多容納 7 顆，超過會擠掉最上面那顆
+            if (state.heldItems.length >= 7) {
+              spillExcessItems(1);
+            }
+
+            state.poolItems.splice(i, 1);
+
+            // 計算在勺子內的堆疊相對座標
+            const stackIdx = state.heldItems.length;
+            const ringAngle = stackIdx * 2.1;
+            const ringDist = stackIdx === 0 ? 0 : Math.min(state.scoopRadius * 0.48, 8 + stackIdx * 3.2);
+
+            it.localX = Math.cos(ringAngle) * ringDist;
+            it.localY = Math.sin(ringAngle) * ringDist;
+            state.heldItems.push(it);
+
+            sound.playAcrylicClink(1 + stackIdx * 0.08);
+            addSparkles(it.x, it.y, it.lightColor, 7);
+            updateUI();
+            continue;
+          }
+        }
+
+        // 繪製水池中的寶石或彈力球
+        ctx.save();
+        const bobY = Math.sin(it.bobPhase) * 2;
+        const visualScale = it.bounceScale * (1 + it.dropZ * 0.005);
+
+        // 水底投影
+        ctx.fillStyle = 'rgba(2, 24, 48, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(it.x + 3, it.y + 6, it.radius * 0.88, it.radius * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.translate(it.x, it.y + bobY - it.dropZ * 0.45);
+        ctx.rotate(it.angle);
+        drawSingleTreasure(ctx, it, visualScale, state.waterAngle);
+        ctx.restore();
+      }
+
+      // 5. 繪製透明壓克力小勺子 (含內部堆疊的寶石)
+      drawFestivalScoop(state.scoopX, state.scoopY);
+
+      // 6. 繪製閃光粒子與得分飄字
+      for (let i = state.sparkles.length - 1; i >= 0; i--) {
+        const sp = state.sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.032;
+        if (sp.life <= 0) {
+          state.sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y -= 1.15;
+        ft.alpha -= 0.02;
+        if (ft.alpha <= 0) {
+          state.floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.alpha);
+        ctx.font = '900 16px "M PLUS Rounded 1c", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#381d0c';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      // 7. 更新右側透明祭典束口袋裡的物理堆積畫面
+      updateAndDrawTransparentBag();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ==========================================
+    // 10. 許願瓶圖鑑與模式切換控制
+    // ==========================================
+    function resetGame() {
+      state.timeLeft = 60.0;
+      state.isFever = false;
+      state.gameEnded = false;
+      state.heldItems = [];
+      state.poolItems = [];
+      state.bagItems = [];
+      state.maxSingleStack = 0;
+
+      document.getElementById('feverBadge').classList.add('hidden');
+      document.getElementById('basinOuter').classList.remove('fever-glow');
+
+      if (state.mode === 'timed') {
+        document.getElementById('timerLabel').textContent = '剩餘時間';
+        document.getElementById('timerDisplay').textContent = '60.0s';
+      } else {
+        document.getElementById('timerLabel').textContent = '遊玩模式';
+        document.getElementById('timerDisplay').textContent = '∞ 悠閒';
+      }
+
+      spawnPoolTreasures(32, false);
+      updateUI();
+    }
+
+    function openGalleryModal(isTimeUp = false) {
+      const modal = document.getElementById('galleryModal');
+      const totalPts = state.bagItems.reduce((sum, it) => sum + (it.earnedPoints || it.points), 0);
+
+      document.getElementById('modalTitle').textContent = isTimeUp
+        ? '🎊 尋寶時間到！束口袋結算 🎊'
+        : '🫙 祭典寶石許願瓶圖鑑 🫙';
+      document.getElementById('modalTotalScore').textContent = `${totalPts} pt`;
+      document.getElementById('modalMaxStack').textContent = `${state.maxSingleStack} 顆`;
+
+      let rank = '寶石見習生 🌱';
+      if (totalPts >= 2200) rank = '屋台極光大富翁 👑';
+      else if (totalPts >= 1300) rank = '花火尋寶達人 ✨';
+      else if (totalPts >= 600) rank = '堆疊平衡好手 💎';
+      document.getElementById('modalRankBadge').textContent = rank;
+
+      const counts = {};
+      state.bagItems.forEach(it => {
+        counts[it.id] = (counts[it.id] || 0) + 1;
+      });
+
+      let unlockedCount = 0;
+      const grid = document.getElementById('collectionGrid');
+      grid.innerHTML = '';
+
+      TREASURE_CATALOG.forEach(item => {
+        const qty = counts[item.id] || 0;
+        if (qty > 0) unlockedCount++;
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-2.5 border flex flex-col justify-between gap-1 transition-all ${
+          qty > 0
+            ? 'bg-white border-amber-300 shadow-sm'
+            : 'bg-stone-100/75 border-stone-200 opacity-55 grayscale'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-2xl">${item.emoji}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+              item.points >= 80 ? 'bg-fuchsia-100 text-fuchsia-700' : 'bg-amber-100 text-amber-800'
+            }">${item.rarity}</span>
+          </div>
+          <div>
+            <div class="text-xs font-black text-amber-950">${item.name}</div>
+            <div class="text-[10px] text-amber-800/80 leading-snug mt-0.5">${item.desc}</div>
+          </div>
+          <div class="text-[11px] font-extrabold text-[#e63946] pt-1 border-t border-amber-100 flex justify-between">
+            <span>+${item.points} pt</span>
+            <span>${qty > 0 ? `已收集 ${qty} 顆` : '未獲得'}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('unlockedTypesCount').textContent = unlockedCount;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGalleryModal() {
+      const modal = document.getElementById('galleryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 綁定 UI 事件
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      const muted = sound.toggleMute();
+      document.getElementById('soundIcon').textContent = muted ? '🔇' : '🔊';
+      showToast(muted ? '已靜音' : '已開啟祭典音效');
+    });
+
+    document.getElementById('modeToggleBtn').addEventListener('click', () => {
+      if (state.mode === 'timed') {
+        state.mode = 'endless';
+        document.getElementById('modeIcon').textContent = '♾️';
+        document.getElementById('modeLabel').textContent = '悠閒無限撈';
+        showToast('已切換為「悠閒無限撈」模式，慢慢享受堆疊樂趣！');
+      } else {
+        state.mode = 'timed';
+        document.getElementById('modeIcon').textContent = '⏱️';
+        document.getElementById('modeLabel').textContent = '60秒限時尋寶';
+        showToast('已切換為「60秒限時尋寶」模式！');
+      }
+      resetGame();
+    });
+
+    document.getElementById('gemShowerBtn').addEventListener('click', () => {
+      spawnPoolTreasures(18, true);
+      sound.playSplash(0.75);
+      showToast('✨ 老闆倒入了一場閃亮寶石瀑布！');
+    });
+
+    document.getElementById('bottleGalleryBtn').addEventListener('click', () => openGalleryModal(false));
+    document.getElementById('closeModalBtn').addEventListener('click', closeGalleryModal);
+    document.getElementById('playAgainModalBtn').addEventListener('click', () => {
+      closeGalleryModal();
+      resetGame();
+      showToast('新束口袋準備好囉！按住水面集中寶石吧！');
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      resetGame();
+      showToast('已換上全新透明束口袋並重新開始！');
+    });
+
+    // 勺子顏色選擇器
+    document.querySelectorAll('#scoopColorPicker button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.scoopColor = btn.dataset.color;
+        document.querySelectorAll('#scoopColorPicker button').forEach(b => {
+          b.classList.remove('ring-2', 'ring-amber-300');
+          b.classList.add('border-white/70');
+        });
+        btn.classList.add('ring-2', 'ring-amber-300');
+        btn.classList.remove('border-white/70');
+        sound.playAcrylicClink(1.2);
+      });
+    });
+
+    // 啟動遊戲
+    window.addEventListener('load', () => {
+      resizeCanvases();
+      resetGame();
+
+      const rect = gameCanvas.parentElement.getBoundingClientRect();
+      state.scoopX = rect.width * 0.5;
+      state.scoopY = rect.height * 0.68;
+      state.targetX = state.scoopX;
+      state.targetY = state.scoopY;
+
+      showToast('按住水面移動小勺集中寶石，放開收入透明束口袋！');
+      lastFrameTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</body>
+</html>

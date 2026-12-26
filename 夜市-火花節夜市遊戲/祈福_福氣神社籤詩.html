@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>福氣神社・自動抽籤機</title>
+    <!-- 引入 Google Fonts 繁體中文圓體與手寫風字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自訂字體與夏夜煙花祭典深邃夜空漸層 */
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background: radial-gradient(ellipse at 50% 18%, #263B73 0%, #152147 48%, #0B1126 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 夏夜星辰閃爍動畫 */
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .star-twinkle {
+            animation: starTwinkle ease-in-out infinite;
+        }
+
+        /* 螢火蟲夏夜飛舞動畫 */
+        @keyframes fireflyFloat {
+            0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.2; }
+            35% { transform: translate(18px, -22px) scale(1.15); opacity: 0.95; }
+            70% { transform: translate(-14px, -38px) scale(0.95); opacity: 0.6; }
+        }
+        .firefly {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #FEF08A;
+            box-shadow: 0 0 10px 3px rgba(250, 204, 21, 0.85);
+            animation: fireflyFloat ease-in-out infinite;
+        }
+
+        /* 祭典高掛提燈微晃 */
+        @keyframes festivalLanternSway {
+            0%, 100% { transform: rotate(-3.5deg); }
+            50% { transform: rotate(3.5deg); }
+        }
+        .fest-lantern-1 { transform-origin: top center; animation: festivalLanternSway 3.1s ease-in-out infinite; }
+        .fest-lantern-2 { transform-origin: top center; animation: festivalLanternSway 3.6s ease-in-out infinite 0.5s; }
+        .fest-lantern-3 { transform-origin: top center; animation: festivalLanternSway 2.9s ease-in-out infinite 1.1s; }
+
+        /* 燈籠微晃動畫 */
+        @keyframes swayLantern {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .lantern-sway {
+            transform-origin: top center;
+            animation: swayLantern 3.2s ease-in-out infinite;
+        }
+        .lantern-sway-delay {
+            transform-origin: top center;
+            animation: swayLantern 3.5s ease-in-out infinite 0.8s;
+        }
+
+        /* 抽籤機晃動（搖籤時） */
+        @keyframes machineShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-4px, -2px) rotate(-1.2deg); }
+            30% { transform: translate(4px, 1px) rotate(1.2deg); }
+            45% { transform: translate(-4px, 2px) rotate(-1deg); }
+            60% { transform: translate(4px, -1px) rotate(1deg); }
+            75% { transform: translate(-2px, 1px) rotate(-0.5deg); }
+        }
+        .shaking {
+            animation: machineShake 0.45s ease-in-out infinite;
+        }
+
+        /* 投幣拋物線動畫 */
+        @keyframes coinToss {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1) rotateY(0deg);
+            }
+            45% {
+                opacity: 1;
+                transform: translate(var(--tx-mid), var(--ty-mid)) scale(1.15) rotateY(360deg);
+            }
+            90% {
+                opacity: 1;
+                transform: translate(var(--tx-end), var(--ty-end)) scale(0.55) rotateY(720deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx-end), calc(var(--ty-end) + 12px)) scale(0.3) rotateY(900deg);
+            }
+        }
+        .coin-flying {
+            animation: coinToss 0.65s cubic-bezier(0.25, 0.8, 0.4, 1) forwards;
+        }
+
+        /* 投幣口發光 */
+        @keyframes slotGlow {
+            0%, 100% { box-shadow: 0 0 0px rgba(255, 215, 0, 0); }
+            50% { box-shadow: 0 0 18px 6px rgba(255, 215, 0, 0.9); }
+        }
+        .slot-active {
+            animation: slotGlow 0.6s ease-in-out 2;
+        }
+
+        /* 木格拉門滑動過渡 */
+        .shoji-door-left, .shoji-door-right {
+            transition: transform 0.85s cubic-bezier(0.34, 1.35, 0.64, 1);
+        }
+        .doors-open .shoji-door-left {
+            transform: translateX(-86%);
+        }
+        .doors-open .shoji-door-right {
+            transform: translateX(86%);
+        }
+
+        /* 門內暖光呼吸 */
+        @keyframes innerLightPulse {
+            0%, 100% { opacity: 0.75; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .inner-glow {
+            animation: innerLightPulse 1.8s ease-in-out infinite;
+        }
+
+        /* 可愛小神明走出來的跳躍走近動畫 */
+        @keyframes characterWalkOut {
+            0% {
+                opacity: 0;
+                transform: translateY(25px) scale(0.45);
+            }
+            25% {
+                opacity: 1;
+                transform: translateY(10px) scale(0.62);
+            }
+            45% {
+                transform: translateY(18px) scale(0.74);
+            }
+            65% {
+                transform: translateY(2px) scale(0.86);
+            }
+            82% {
+                transform: translateY(10px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(4px) scale(1.02);
+            }
+        }
+
+        @keyframes characterWalkBack {
+            0% {
+                opacity: 1;
+                transform: translateY(4px) scale(1.02);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translateY(12px) scale(0.72);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(25px) scale(0.42);
+            }
+        }
+
+        .char-walk-out {
+            animation: characterWalkOut 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .char-walk-back {
+            animation: characterWalkBack 0.75s ease-in forwards;
+        }
+
+        /* 小角色待機可愛呼吸與微微左右搖擺 */
+        @keyframes charCuteIdle {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-5px) rotate(1.5deg); }
+        }
+        .char-idle-bob {
+            animation: charCuteIdle 1.6s ease-in-out infinite;
+        }
+
+        /* 籤詩卷軸發光浮動 */
+        @keyframes scrollPulse {
+            0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 6px rgba(255, 223, 93, 0.7)); }
+            50% { transform: scale(1.08) rotate(2deg); filter: drop-shadow(0 0 14px rgba(255, 210, 60, 1)); }
+        }
+        .scroll-glow {
+            animation: scrollPulse 1.4s ease-in-out infinite;
+        }
+
+        /* 櫻花與金粉飄落特效 */
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            15% { opacity: 0.95; }
+            85% { opacity: 0.9; }
+            100% {
+                transform: translateY(105vh) translateX(60px) rotate(540deg);
+                opacity: 0;
+            }
+        }
+        .petal {
+            position: fixed;
+            top: -5%;
+            pointer-events: none;
+            z-index: 60;
+            animation: petalFall linear forwards;
+        }
+
+        /* 夜色中神社與燈籠的暖光光暈 */
+        .night-shrine-glow {
+            filter: drop-shadow(0 12px 32px rgba(251, 146, 60, 0.32));
+        }
+
+        /* 和紙質感紋理 */
+        .washi-paper {
+            background-color: #FFFDF7;
+            background-image: 
+                radial-gradient(rgba(218, 185, 138, 0.15) 1px, transparent 0),
+                radial-gradient(rgba(235, 120, 110, 0.08) 1px, transparent 0);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        /* 彈出籤詩卡片動畫 */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.75) translateY(30px); }
+            70% { opacity: 1; transform: scale(1.03) translateY(-4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-pop {
+            animation: modalPop 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+        }
+
+        /* 泡泡感可愛按鈕 */
+        .btn-cute {
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 #B83B2B, 0 8px 16px rgba(184, 59, 43, 0.28);
+        }
+        .btn-cute:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #B83B2B, 0 12px 20px rgba(184, 59, 43, 0.35);
+        }
+        .btn-cute:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #B83B2B, 0 3px 6px rgba(184, 59, 43, 0.25);
+        }
+        .btn-cute:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #999;
+        }
+
+        /* 琥珀金保存圖片按鈕樣式 */
+        .btn-save-jpg {
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 #B45309, 0 8px 16px rgba(180, 83, 9, 0.25);
+        }
+        .btn-save-jpg:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #B45309, 0 12px 20px rgba(180, 83, 9, 0.32);
+        }
+        .btn-save-jpg:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #B45309, 0 3px 6px rgba(180, 83, 9, 0.22);
+        }
+
+        /* 儲存成功提示 Toast 動畫 */
+        @keyframes toastPop {
+            0% { opacity: 0; transform: translate(-50%, 16px) scale(0.9); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+            25% { transform: translate(-50%, 0) scale(1); }
+            85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+        }
+        .toast-show {
+            animation: toastPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 金幣按鈕光澤 */
+        @keyframes coinShine {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.08) rotate(6deg); }
+        }
+        .coin-btn-idle {
+            animation: coinShine 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-between min-h-screen py-3 px-3 sm:py-5">
+
+    <!-- 背景裝飾層：夏夜星空、明月、動態煙火 Canvas、祭典提燈海與鳥居遠景 -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- 1. 夏夜閃爍星辰容器 -->
+        <div id="starField" class="absolute inset-0"></div>
+
+        <!-- 2. 動態絢麗煙火秀 Canvas -->
+        <canvas id="fireworksCanvas" class="absolute inset-0 w-full h-full"></canvas>
+
+        <!-- 3. 溫暖微亮的夏夜明月 -->
+        <div class="absolute top-7 right-7 sm:top-10 sm:right-20 w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-amber-100 via-yellow-200 to-amber-300 shadow-[0_0_45px_15px_rgba(253,224,71,0.35)] opacity-90">
+            <div class="absolute top-3 left-4 w-4 h-4 rounded-full bg-amber-300/40"></div>
+            <div class="absolute bottom-5 right-5 w-6 h-6 rounded-full bg-amber-300/35"></div>
+        </div>
+
+        <!-- 4. 夏夜祭典高掛紅白提燈串（左、右兩側燈籠海） -->
+        <svg class="absolute top-0 left-0 w-44 sm:w-72 h-36 opacity-95" viewBox="0 0 280 140" fill="none">
+            <path d="M-10,12 Q130,68 275,28" stroke="#5C3A21" stroke-width="3"/>
+            <!-- 提燈 1 -->
+            <g class="fest-lantern-1" transform="translate(36, 26)">
+                <rect x="-4" y="0" width="8" height="4" rx="1" fill="#2D1B14"/>
+                <rect x="-13" y="4" width="26" height="32" rx="11" fill="#FF5252" stroke="#991B1B" stroke-width="1.8"/>
+                <ellipse cx="0" cy="20" rx="8" ry="12" fill="#FEF08A" opacity="0.55"/>
+                <text x="0" y="24" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="900">祭</text>
+                <rect x="-4" y="36" width="8" height="4" rx="1" fill="#2D1B14"/>
+            </g>
+            <!-- 提燈 2 -->
+            <g class="fest-lantern-2" transform="translate(105, 42)">
+                <rect x="-4" y="0" width="8" height="4" rx="1" fill="#2D1B14"/>
+                <rect x="-13" y="4" width="26" height="32" rx="11" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/>
+                <ellipse cx="0" cy="20" rx="8" ry="12" fill="#FDE047" opacity="0.5"/>
+                <text x="0" y="24" text-anchor="middle" fill="#B91C1C" font-size="11" font-weight="900">花</text>
+                <rect x="-4" y="36" width="8" height="4" rx="1" fill="#2D1B14"/>
+            </g>
+            <!-- 提燈 3 -->
+            <g class="fest-lantern-3" transform="translate(178, 43)">
+                <rect x="-4" y="0" width="8" height="4" rx="1" fill="#2D1B14"/>
+                <rect x="-13" y="4" width="26" height="32" rx="11" fill="#FF5252" stroke="#991B1B" stroke-width="1.8"/>
+                <ellipse cx="0" cy="20" rx="8" ry="12" fill="#FEF08A" opacity="0.55"/>
+                <text x="0" y="24" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="900">火</text>
+                <rect x="-4" y="36" width="8" height="4" rx="1" fill="#2D1B14"/>
+            </g>
+        </svg>
+
+        <svg class="absolute top-0 right-0 w-44 sm:w-72 h-36 opacity-95" viewBox="0 0 280 140" fill="none">
+            <path d="M5,28 Q150,68 290,12" stroke="#5C3A21" stroke-width="3"/>
+            <!-- 提燈 1 -->
+            <g class="fest-lantern-2" transform="translate(102, 43)">
+                <rect x="-4" y="0" width="8" height="4" rx="1" fill="#2D1B14"/>
+                <rect x="-13" y="4" width="26" height="32" rx="11" fill="#FF5252" stroke="#991B1B" stroke-width="1.8"/>
+                <ellipse cx="0" cy="20" rx="8" ry="12" fill="#FEF08A" opacity="0.55"/>
+                <text x="0" y="24" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="900">夏</text>
+                <rect x="-4" y="36" width="8" height="4" rx="1" fill="#2D1B14"/>
+            </g>
+            <!-- 提燈 2 -->
+            <g class="fest-lantern-3" transform="translate(175, 42)">
+                <rect x="-4" y="0" width="8" height="4" rx="1" fill="#2D1B14"/>
+                <rect x="-13" y="4" width="26" height="32" rx="11" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/>
+                <ellipse cx="0" cy="20" rx="8" ry="12" fill="#FDE047" opacity="0.5"/>
+                <text x="0" y="24" text-anchor="middle" fill="#B91C1C" font-size="11" font-weight="900">夜</text>
+                <rect x="-4" y="36" width="8" height="4" rx="1" fill="#2D1B14"/>
+            </g>
+            <!-- 提燈 3 -->
+            <g class="fest-lantern-1" transform="translate(244, 26)">
+                <rect x="-4" y="0" width="8" height="4" rx="1" fill="#2D1B14"/>
+                <rect x="-13" y="4" width="26" height="32" rx="11" fill="#FF5252" stroke="#991B1B" stroke-width="1.8"/>
+                <ellipse cx="0" cy="20" rx="8" ry="12" fill="#FEF08A" opacity="0.55"/>
+                <text x="0" y="24" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="900">福</text>
+                <rect x="-4" y="36" width="8" height="4" rx="1" fill="#2D1B14"/>
+            </g>
+        </svg>
+
+        <!-- 5. 遠處夜山剪影與神社小鳥居輪廓 -->
+        <svg class="absolute bottom-14 inset-x-0 w-full h-36 text-[#0F1733]" viewBox="0 0 1200 160" preserveAspectRatio="none" fill="currentColor">
+            <path d="M0,160 L0,95 Q220,35 460,92 Q720,40 980,88 Q1100,68 1200,82 L1200,160 Z"/>
+        </svg>
+
+        <!-- 左側祭典鳥居剪影 & 暖光石燈籠 -->
+        <div class="hidden sm:block absolute bottom-20 left-8 opacity-85">
+            <svg width="95" height="115" viewBox="0 0 100 120">
+                <path d="M8,22 Q50,30 92,22 L95,14 Q50,22 5,14 Z" fill="#991B1B"/>
+                <rect x="16" y="34" width="68" height="7" rx="2" fill="#B91C1C"/>
+                <rect x="24" y="24" width="9" height="90" fill="#7F1D1D"/>
+                <rect x="67" y="24" width="9" height="90" fill="#7F1D1D"/>
+                <rect x="46" y="24" width="8" height="12" fill="#991B1B"/>
+            </svg>
+        </div>
+
+        <!-- 右側祭典祈願繪馬架 & 暖光石燈籠 -->
+        <div class="hidden sm:block absolute bottom-20 right-8 opacity-90">
+            <svg width="105" height="110" viewBox="0 0 110 115">
+                <rect x="12" y="18" width="6" height="92" fill="#451A03"/>
+                <rect x="92" y="18" width="6" height="92" fill="#451A03"/>
+                <path d="M4,18 L55,6 L106,18 Z" fill="#78350F"/>
+                <line x1="18" y1="36" x2="92" y2="36" stroke="#D97706" stroke-width="2"/>
+                <line x1="18" y1="62" x2="92" y2="62" stroke="#D97706" stroke-width="2"/>
+                <!-- 小繪馬木牌 -->
+                <polygon points="26,38 38,38 38,52 32,56 26,52" fill="#FDE68A"/>
+                <polygon points="48,38 60,38 60,52 54,56 48,52" fill="#FECACA"/>
+                <polygon points="70,38 82,38 82,52 76,56 70,52" fill="#FDE68A"/>
+                <polygon points="36,64 48,64 48,78 42,82 36,78" fill="#FED7AA"/>
+                <polygon points="62,64 74,64 74,78 68,82 62,78" fill="#FDE68A"/>
+            </svg>
+        </div>
+
+        <!-- 6. 螢火蟲微光容器 -->
+        <div id="fireflyField" class="absolute inset-0"></div>
+
+        <!-- 7. 夏夜神社石階與暖燈映照地面 -->
+        <div class="absolute bottom-0 inset-x-0 h-24 sm:h-28 bg-gradient-to-t from-[#1E1B38] via-[#28224A] to-transparent border-t border-indigo-400/15">
+            <!-- 神社正下方暖橘色燈光倒影 -->
+            <div class="mx-auto w-80 sm:w-96 h-16 bg-amber-400/20 blur-xl rounded-full"></div>
+        </div>
+    </div>
+
+    <!-- 頂部標題與音效控制列 -->
+    <header class="relative z-20 w-full max-w-lg flex items-center justify-between px-2">
+        <div class="flex items-center gap-2 bg-indigo-950/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border-2 border-amber-300/75 shadow-[0_0_15px_rgba(251,191,36,0.25)]">
+            <span class="text-lg">🎆</span>
+            <span class="text-xs sm:text-sm font-bold text-amber-200 tracking-wide">夏夜花火祭・每日一籤</span>
+        </div>
+
+        <!-- 角色切換小按鈕 & 音效開關 -->
+        <div class="flex items-center gap-2">
+            <button id="toggleCharBtn" title="切換小神明夥伴" class="bg-indigo-950/85 hover:bg-indigo-900 text-amber-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full border-2 border-rose-400/80 shadow-md active:scale-95 transition flex items-center gap-1">
+                <span id="charBadgeIcon">🦊</span>
+                <span id="charBadgeText">狐狸巫女</span>
+            </button>
+
+            <button id="soundToggleBtn" aria-label="音效開關" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-indigo-950/85 hover:bg-indigo-900 border-2 border-amber-300/80 shadow-md flex items-center justify-center text-amber-300 active:scale-90 transition">
+                <!-- 喇叭開啟圖示 -->
+                <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+                <!-- 靜音圖示 -->
+                <svg id="soundOffIcon" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主舞台：神社自動抽籤機亭 -->
+    <main class="relative z-10 flex flex-col items-center justify-center w-full max-w-md my-auto">
+        
+        <!-- 狀態提示氣泡 -->
+        <div id="statusBubble" class="mb-2 bg-indigo-950/90 backdrop-blur-xs border-2 border-amber-300/90 text-amber-100 px-4 py-1.5 rounded-full shadow-[0_4px_20px_rgba(251,191,36,0.28)] text-sm sm:text-base font-bold flex items-center gap-2 transition-all duration-300">
+            <span id="statusEmoji">🎇</span>
+            <span id="statusText">在夏夜煙花下投幣，祈求今日神諭吧！</span>
+        </div>
+
+        <!-- 抽籤機主體容器（夜色中自帶溫暖燈火光暈） -->
+        <div id="shrineMachine" class="night-shrine-glow relative w-[320px] sm:w-[360px] flex flex-col items-center select-none">
+            
+            <!-- 1. 神社屋頂（SVG 繪本風瓦片屋簷 + 注連繩） -->
+            <div class="relative w-full z-20 -mb-3">
+                <svg viewBox="0 0 380 115" class="w-full drop-shadow-md overflow-visible">
+                    <!-- 屋頂主體瓦片 -->
+                    <path d="M12,82 Q190,48 368,82 L352,96 Q190,66 28,96 Z" fill="#4A3531"/>
+                    <path d="M35,62 Q190,12 345,62 L366,82 Q190,46 14,82 Z" fill="#6D4C41"/>
+                    <!-- 屋脊金邊裝飾 -->
+                    <path d="M58,44 Q190,8 322,44 L332,54 Q190,22 48,54 Z" fill="#D94E34"/>
+                    <rect x="172" y="14" width="36" height="16" rx="6" fill="#F6B93B" stroke="#8C2D19" stroke-width="2.5"/>
+                    <circle cx="190" cy="22" r="4" fill="#FFF3CD"/>
+                    
+                    <!-- 屋簷瓦當圓點 -->
+                    <g fill="#F3D19E">
+                        <circle cx="38" cy="84" r="4.5"/><circle cx="68" cy="79" r="4.5"/><circle cx="98" cy="75" r="4.5"/>
+                        <circle cx="128" cy="72" r="4.5"/><circle cx="158" cy="70" r="4.5"/><circle cx="190" cy="69" r="4.5"/>
+                        <circle cx="222" cy="70" r="4.5"/><circle cx="252" cy="72" r="4.5"/><circle cx="282" cy="75" r="4.5"/>
+                        <circle cx="312" cy="79" r="4.5"/><circle cx="342" cy="84" r="4.5"/>
+                    </g>
+
+                    <!-- 招牌扁額「福氣籤亭」 -->
+                    <g transform="translate(135, 58)">
+                        <rect x="0" y="0" width="110" height="36" rx="8" fill="#8C2D19" stroke="#F6B93B" stroke-width="3"/>
+                        <text x="55" y="24" text-anchor="middle" fill="#FFF7D6" font-size="17" font-weight="900" letter-spacing="2">福氣籤亭</text>
+                    </g>
+
+                    <!-- 注連繩與紙垂 (Shide) -->
+                    <path d="M72,94 Q130,104 190,96 Q250,104 308,94" fill="none" stroke="#E5C07B" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M72,94 Q130,104 190,96 Q250,104 308,94" fill="none" stroke="#C69C53" stroke-width="2" stroke-dasharray="6 4"/>
+                    <!-- 白色紙垂 -->
+                    <polygon points="105,98 113,98 110,107 116,107 111,117 104,117 108,108 102,108" fill="#FFFFFF" stroke="#DDD" stroke-width="1"/>
+                    <polygon points="267,98 275,98 272,107 278,107 273,117 266,117 270,108 264,108" fill="#FFFFFF" stroke="#DDD" stroke-width="1"/>
+                </svg>
+
+                <!-- 左側紅白燈籠 -->
+                <div class="absolute left-3 top-20 lantern-sway z-30 drop-shadow-[0_0_12px_rgba(255,138,101,0.85)]">
+                    <svg width="36" height="54" viewBox="0 0 40 60">
+                        <line x1="20" y1="0" x2="20" y2="8" stroke="#5C3A21" stroke-width="2.5"/>
+                        <rect x="12" y="7" width="16" height="5" rx="2" fill="#3E2723"/>
+                        <rect x="6" y="11" width="28" height="34" rx="13" fill="#FF5252" stroke="#B71C1C" stroke-width="2"/>
+                        <ellipse cx="20" cy="28" rx="10" ry="14" fill="#FFF59D" opacity="0.7"/>
+                        <text x="20" y="33" text-anchor="middle" fill="#7F1D1D" font-size="13" font-weight="900">福</text>
+                        <rect x="12" y="44" width="16" height="5" rx="2" fill="#3E2723"/>
+                        <line x1="20" y1="49" x2="20" y2="57" stroke="#F6B93B" stroke-width="2"/>
+                    </svg>
+                </div>
+
+                <!-- 右側紅白燈籠 -->
+                <div class="absolute right-3 top-20 lantern-sway-delay z-30 drop-shadow-[0_0_12px_rgba(255,138,101,0.85)]">
+                    <svg width="36" height="54" viewBox="0 0 40 60">
+                        <line x1="20" y1="0" x2="20" y2="8" stroke="#5C3A21" stroke-width="2.5"/>
+                        <rect x="12" y="7" width="16" height="5" rx="2" fill="#3E2723"/>
+                        <rect x="6" y="11" width="28" height="34" rx="13" fill="#FF5252" stroke="#B71C1C" stroke-width="2"/>
+                        <ellipse cx="20" cy="28" rx="10" ry="14" fill="#FFF59D" opacity="0.7"/>
+                        <text x="20" y="33" text-anchor="middle" fill="#7F1D1D" font-size="13" font-weight="900">緣</text>
+                        <rect x="12" y="44" width="16" height="5" rx="2" fill="#3E2723"/>
+                        <line x1="20" y1="49" x2="20" y2="57" stroke="#F6B93B" stroke-width="2"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 2. 抽籤機亭身（木柱 + 雙扇推拉門 + 可愛小角色登場舞台） -->
+            <div class="relative w-[286px] sm:w-[316px] bg-[#D95338] rounded-b-2xl border-x-[10px] border-[#B83B2B] pt-4 pb-3 px-3 shadow-xl flex flex-col items-center">
+                
+                <!-- 門框與推拉門區域 -->
+                <div id="doorFrame" class="relative w-full h-[215px] sm:h-[235px] bg-[#4A2511] rounded-t-xl border-[6px] border-[#794426] overflow-visible shadow-inner flex items-end justify-center">
+                    
+                    <!-- 門內溫暖發光背景 -->
+                    <div class="absolute inset-0 overflow-hidden rounded-t-md bg-gradient-to-b from-[#FFECB3] via-[#FFD54F] to-[#FF9800]">
+                        <!-- 放射線光芒 -->
+                        <div class="inner-glow absolute inset-0 flex items-center justify-center opacity-80">
+                            <svg viewBox="0 0 200 200" class="w-full h-full">
+                                <g fill="#FFF9C4" opacity="0.65">
+                                    <polygon points="100,100 85,0 115,0"/>
+                                    <polygon points="100,100 185,25 200,55"/>
+                                    <polygon points="100,100 200,135 175,165"/>
+                                    <polygon points="100,100 115,200 85,200"/>
+                                    <polygon points="100,100 25,165 0,135"/>
+                                    <polygon points="100,100 0,55 15,25"/>
+                                </g>
+                                <circle cx="100" cy="95" r="55" fill="#FFFDE7" opacity="0.7"/>
+                            </svg>
+                        </div>
+                        <!-- 門內小木地板 -->
+                        <div class="absolute bottom-0 inset-x-0 h-8 bg-[#A1663A] border-t-2 border-[#794426]"></div>
+                    </div>
+
+                    <!-- 雙扇木格推拉門容器（裁切門滑動範圍） -->
+                    <div class="absolute inset-0 overflow-hidden rounded-t-md z-10 pointer-events-none">
+                        <div class="relative w-full h-full flex">
+                            <!-- 左扇木格門 -->
+                            <div class="shoji-door-left w-1/2 h-full bg-[#FFF8E7] border-r-2 border-y-4 border-l-4 border-[#8D5524] flex flex-col justify-between p-1.5 relative shadow-md">
+                                <!-- 木格線條 -->
+                                <div class="grid grid-cols-2 grid-rows-4 gap-1 w-full h-full border border-[#C68B59]">
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                </div>
+                                <!-- 門上的可愛御守/籤字貼紙 -->
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-11 h-14 bg-[#E53935] rounded-t-lg rounded-b-md border-2 border-amber-300 shadow flex flex-col items-center justify-center">
+                                        <span class="text-[9px] text-amber-200 leading-none">神社</span>
+                                        <span class="text-white font-black text-lg leading-tight">開</span>
+                                    </div>
+                                </div>
+                                <!-- 門把手 -->
+                                <div class="absolute right-1.5 top-1/2 -translate-y-1/2 w-2 h-6 bg-[#5D3A1A] rounded-full"></div>
+                            </div>
+
+                            <!-- 右扇木格門 -->
+                            <div class="shoji-door-right w-1/2 h-full bg-[#FFF8E7] border-l-2 border-y-4 border-r-4 border-[#8D5524] flex flex-col justify-between p-1.5 relative shadow-md">
+                                <!-- 木格線條 -->
+                                <div class="grid grid-cols-2 grid-rows-4 gap-1 w-full h-full border border-[#C68B59]">
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                    <div class="border border-[#C68B59]/70 bg-amber-50/60"></div>
+                                </div>
+                                <!-- 門上的可愛御守/籤字貼紙 -->
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-11 h-14 bg-[#E53935] rounded-t-lg rounded-b-md border-2 border-amber-300 shadow flex flex-col items-center justify-center">
+                                        <span class="text-[9px] text-amber-200 leading-none">祈願</span>
+                                        <span class="text-white font-black text-lg leading-tight">運</span>
+                                    </div>
+                                </div>
+                                <!-- 門把手 -->
+                                <div class="absolute left-1.5 top-1/2 -translate-y-1/2 w-2 h-6 bg-[#5D3A1A] rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 可愛 Q 版小角色舞台（開門後從裡面走出來，z-20 覆蓋門檻） -->
+                    <div id="characterStage" class="relative z-20 hidden flex-col items-center justify-end w-44 h-52 cursor-pointer group" title="點擊領取籤詩！">
+                        <div id="characterIdleWrapper" class="char-idle-bob flex flex-col items-center">
+                            <!-- 角色頭上對話提示泡泡 -->
+                            <div id="scrollHintBadge" class="mb-0.5 bg-amber-400 text-amber-950 font-black text-xs px-2.5 py-0.5 rounded-full border-2 border-white shadow animate-bounce">
+                                點我看籤詩 ✨
+                            </div>
+
+                            <!-- 精緻 SVG 可愛小角色（預設：狐狸小巫女 / 可切換：招財福貓神） -->
+                            <div id="characterSvgContainer" class="w-40 h-44 drop-shadow-lg transition-transform group-hover:scale-105">
+                                <!-- JS 動態注入可愛角色 SVG -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 3. 抽籤機下半部底座：賽錢箱木條紋 + 投幣口 + 鈴鐺 -->
+                <div class="relative w-full mt-3 bg-[#8D5524] rounded-xl p-2.5 border-2 border-[#5C3614] shadow-inner flex items-center justify-between">
+                    
+                    <!-- 左側裝飾小鈴鐺 -->
+                    <div class="flex flex-col items-center pl-1">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-300 via-amber-400 to-amber-600 border-2 border-amber-800 shadow flex items-center justify-center">
+                            <div class="w-2.5 h-2.5 rounded-full bg-amber-900"></div>
+                        </div>
+                        <span class="text-[10px] text-amber-200 font-bold mt-0.5">招福鈴</span>
+                    </div>
+
+                    <!-- 中央賽錢木柵欄裝飾 -->
+                    <div class="flex-1 mx-2.5 h-11 bg-[#5C3614] rounded-lg p-1.5 flex justify-around items-center border border-[#A66B38]">
+                        <div class="w-2 h-full bg-[#C68B59] rounded-sm"></div>
+                        <div class="w-2 h-full bg-[#C68B59] rounded-sm"></div>
+                        <div class="w-2 h-full bg-[#C68B59] rounded-sm"></div>
+                        <div class="w-2 h-full bg-[#C68B59] rounded-sm"></div>
+                        <div class="w-2 h-full bg-[#C68B59] rounded-sm"></div>
+                    </div>
+
+                    <!-- 右側發光投幣口 (Coin Slot) -->
+                    <div id="coinSlotBox" class="relative bg-[#3E220F] px-2.5 py-1.5 rounded-lg border-2 border-amber-400 flex flex-col items-center shadow-md">
+                        <span class="text-[10px] text-amber-300 font-bold tracking-wider mb-1">投幣口</span>
+                        <!-- 投幣孔縫隙 -->
+                        <div id="coinSlotHole" class="w-3.5 h-8 bg-black rounded-full border-2 border-amber-500 shadow-inner flex items-center justify-center">
+                            <div class="w-1 h-5 bg-amber-400/40 rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 底部木階梯底座 -->
+            <div class="w-[310px] sm:w-[344px] h-4 bg-[#6D4C41] rounded-b-xl border-x-4 border-b-4 border-[#4E342E] shadow-lg"></div>
+        </div>
+
+        <!-- 4. 底部操作區：閃亮金幣投幣按鈕 -->
+        <div class="mt-4 sm:mt-5 flex flex-col items-center w-full">
+            <div class="flex items-center justify-center gap-3 sm:gap-4">
+                <!-- 可點擊的閃亮 10 元祈願金幣按鈕 -->
+                <button id="insertCoinBtn" class="btn-cute relative bg-gradient-to-b from-[#FF6B5B] to-[#E03E2D] text-white font-black text-base sm:text-lg px-6 py-3 rounded-full border-2 border-amber-200 flex items-center gap-3">
+                    <!-- 金幣圖示 -->
+                    <span id="btnCoinIcon" class="coin-btn-idle inline-flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-600 border-2 border-yellow-100 text-amber-900 font-black text-sm shadow">
+                        拾圓
+                    </span>
+                    <div class="flex flex-col items-start leading-tight">
+                        <span>投入香油錢</span>
+                        <span class="text-[11px] text-amber-200 font-medium">點擊投幣祈求神諭</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 抽籤次數小紀錄 -->
+            <p class="mt-2 text-xs text-amber-200/85 font-bold tracking-wide drop-shadow">
+                夏夜祭典已誠心祈願 <span id="drawCountDisplay" class="text-amber-300 text-sm font-black">0</span> 次
+            </p>
+        </div>
+    </main>
+
+    <!-- 飛行中的硬幣元素（動畫用） -->
+    <div id="flyingCoin" class="fixed pointer-events-none z-50 hidden w-10 h-10 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-600 border-2 border-white shadow-lg flex items-center justify-center text-amber-900 font-black text-xs">
+        拾圓
+    </div>
+
+    <!-- 5. 籤詩展開彈窗 (Modal) -->
+    <div id="fortuneModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/55 backdrop-blur-xs">
+        <div id="fortuneCard" class="washi-paper relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border-[6px] border-[#D94E34] shadow-2xl p-5 sm:p-6 text-stone-800">
+            
+            <!-- 頂部神社印記與籤號 -->
+            <div class="flex items-center justify-between border-b-2 border-dashed border-amber-400/80 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="bg-[#D94E34] text-white text-xs font-bold px-2.5 py-1 rounded-full">福氣神社神諭</span>
+                    <span id="fortuneNumber" class="font-serif-tc font-bold text-amber-900 text-sm sm:text-base">第 一 籤</span>
+                </div>
+                <!-- 運勢等級大印章 -->
+                <div id="fortuneLuckBadge" class="px-3.5 py-1 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-600 font-serif-tc font-black text-xl sm:text-2xl tracking-widest shadow-xs transform rotate-2">
+                    大吉
+                </div>
+            </div>
+
+            <!-- 詩句區塊（直排感古風卡片） -->
+            <div class="my-4 bg-amber-50/90 border-2 border-amber-300/90 rounded-2xl p-4 shadow-inner relative overflow-hidden">
+                <!-- 角落裝飾花紋 -->
+                <div class="absolute top-1.5 left-2 text-amber-400/50 text-lg">❀</div>
+                <div class="absolute bottom-1.5 right-2 text-amber-400/50 text-lg">❀</div>
+
+                <div id="fortunePoem" class="font-serif-tc text-center text-lg sm:text-xl font-bold text-stone-800 leading-relaxed tracking-widest space-y-1">
+                    <!-- 詩句動態填入 -->
+                </div>
+            </div>
+
+            <!-- 白話解籤總評 -->
+            <div class="mb-3.5 bg-white/80 rounded-2xl p-3.5 border border-rose-200">
+                <div class="flex items-center gap-1.5 text-rose-700 font-black text-sm mb-1">
+                    <span>📜</span>
+                    <span>小神明暖心解籤</span>
+                </div>
+                <p id="fortuneMeaning" class="text-sm text-stone-700 leading-relaxed font-medium">
+                    <!-- 解籤內容 -->
+                </p>
+            </div>
+
+            <!-- 四大運勢細項（使用網格卡片，不使用表格） -->
+            <div class="grid grid-cols-2 gap-2.5 mb-4 text-xs sm:text-sm">
+                <div class="bg-orange-50/90 border border-orange-200 rounded-xl p-2.5">
+                    <div class="font-black text-orange-800 mb-0.5">✨ 整體運勢</div>
+                    <div id="fortuneOverall" class="text-stone-700 font-medium"></div>
+                </div>
+                <div class="bg-sky-50/90 border border-sky-200 rounded-xl p-2.5">
+                    <div class="font-black text-sky-800 mb-0.5">📚 事業學業</div>
+                    <div id="fortuneCareer" class="text-stone-700 font-medium"></div>
+                </div>
+                <div class="bg-pink-50/90 border border-pink-200 rounded-xl p-2.5">
+                    <div class="font-black text-pink-800 mb-0.5">🌸 感情人際</div>
+                    <div id="fortuneLove" class="text-stone-700 font-medium"></div>
+                </div>
+                <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2.5">
+                    <div class="font-black text-amber-800 mb-0.5">💰 財運福氣</div>
+                    <div id="fortuneWealth" class="text-stone-700 font-medium"></div>
+                </div>
+            </div>
+
+            <!-- 今日幸運小物 -->
+            <div class="flex items-center justify-between bg-gradient-to-r from-amber-100 to-rose-100 border border-amber-300 rounded-2xl px-4 py-2.5 mb-5">
+                <span class="text-xs sm:text-sm font-black text-amber-900">🍀 今日開運小物</span>
+                <span id="fortuneLuckyItem" class="text-xs sm:text-sm font-bold text-rose-700 bg-white/85 px-3 py-1 rounded-full shadow-xs"></span>
+            </div>
+
+            <!-- 底部操作按鈕群：保存籤詩 JPG & 收下祝福 -->
+            <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+                <button id="saveFortuneJpgBtn" class="btn-save-jpg flex-1 bg-gradient-to-b from-[#FBBF24] to-[#D97706] text-amber-950 font-black text-sm sm:text-base py-3 px-4 rounded-full border-2 border-amber-100 flex items-center justify-center gap-1.5">
+                    <span>📸</span>
+                    <span>保存籤詩 JPG</span>
+                </button>
+
+                <button id="acceptFortuneBtn" class="btn-cute flex-1 bg-gradient-to-b from-[#FF6B5B] to-[#D94E34] text-white font-black text-sm sm:text-base py-3 px-4 rounded-full border-2 border-amber-200 flex items-center justify-center gap-1.5">
+                    <span>🙏</span>
+                    <span>收下祝福</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 儲存 JPG 成功浮動提示 Toast -->
+    <div id="saveToast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[70] hidden items-center gap-2 bg-indigo-950/95 text-amber-200 border-2 border-amber-300 px-5 py-2.5 rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.45)] font-black text-sm tracking-wide pointer-events-none">
+        <span>✨</span>
+        <span id="saveToastText">籤詩已存成高畫質 JPG 囉！</span>
+    </div>
+
+    <script>
+        /**
+         * ==========================================
+         * 0. 夏夜煙花祭典背景系統（星空 + 螢火蟲 + Canvas 粒子煙火）
+         * ==========================================
+         */
+        class SummerFireworksShow {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.rockets = [];
+                this.particles = [];
+                this.palettes = [
+                    ['#FFD700', '#FFF59D', '#FFA000'], // 燦爛金黃
+                    ['#FF6B8B', '#FFB3C6', '#FFCCD5'], // 櫻花粉紅
+                    ['#38BDF8', '#BAE6FD', '#7DD3FC'], // 夏夜天藍
+                    ['#C084FC', '#E9D5FF', '#A855F7'], // 夢幻紫羅蘭
+                    ['#FB923C', '#FED7AA', '#F97316'], // 暖陽琥珀橘
+                    ['#4ADE80', '#BBF7D0', '#34D399']  // 翡翠螢光綠
+                ];
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.initStarsAndFireflies();
+                this.startLoop();
+            }
+
+            resize() {
+                this.width = this.canvas.width = window.innerWidth;
+                this.height = this.canvas.height = window.innerHeight;
+            }
+
+            // 生成夜空閃爍星星與飛舞螢火蟲
+            initStarsAndFireflies() {
+                const starField = document.getElementById('starField');
+                const fireflyField = document.getElementById('fireflyField');
+                starField.innerHTML = '';
+                fireflyField.innerHTML = '';
+
+                // 55 顆閃爍星辰
+                for (let i = 0; i < 55; i++) {
+                    const star = document.createElement('div');
+                    const size = Math.random() * 2.5 + 1;
+                    star.className = 'star-twinkle absolute rounded-full bg-white';
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 62}%`;
+                    star.style.animationDuration = `${1.8 + Math.random() * 3.2}s`;
+                    star.style.animationDelay = `${Math.random() * 3}s`;
+                    starField.appendChild(star);
+                }
+
+                // 16 隻夏夜螢火蟲微光
+                for (let i = 0; i < 16; i++) {
+                    const ff = document.createElement('div');
+                    ff.className = 'firefly';
+                    ff.style.left = `${5 + Math.random() * 90}%`;
+                    ff.style.bottom = `${10 + Math.random() * 35}%`;
+                    ff.style.animationDuration = `${4 + Math.random() * 4.5}s`;
+                    ff.style.animationDelay = `${Math.random() * 4}s`;
+                    fireflyField.appendChild(ff);
+                }
+            }
+
+            // 發射一發煙火
+            launch(customX = null, customTargetY = null) {
+                const x = customX !== null ? customX : this.width * (0.14 + Math.random() * 0.72);
+                const targetY = customTargetY !== null ? customTargetY : this.height * (0.12 + Math.random() * 0.32);
+                const palette = this.palettes[Math.floor(Math.random() * this.palettes.length)];
+
+                this.rockets.push({
+                    x,
+                    y: this.height * 0.85,
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: -(6.5 + Math.random() * 2.8),
+                    targetY,
+                    palette,
+                    trail: []
+                });
+            }
+
+            // 慶祝雙響煙火（投幣或抽中吉籤時觸發）
+            launchCelebration() {
+                this.launch(this.width * 0.24, this.height * 0.22);
+                setTimeout(() => {
+                    this.launch(this.width * 0.76, this.height * 0.20);
+                }, 220);
+                setTimeout(() => {
+                    this.launch(this.width * 0.50, this.height * 0.15);
+                }, 460);
+            }
+
+            // 煙火高空綻放粒子
+            explode(rocket) {
+                const count = 48 + Math.floor(Math.random() * 26);
+                const isRing = Math.random() < 0.35; // 35% 機率綻放同心圓菊花煙火
+
+                for (let i = 0; i < count; i++) {
+                    const angle = isRing
+                        ? (Math.PI * 2 * i) / count
+                        : Math.random() * Math.PI * 2;
+                    const speed = isRing
+                        ? 2.8 + (i % 2) * 1.3
+                        : 1.2 + Math.random() * 4.2;
+                    const color = rocket.palette[Math.floor(Math.random() * rocket.palette.length)];
+
+                    this.particles.push({
+                        x: rocket.x,
+                        y: rocket.y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        decay: 0.013 + Math.random() * 0.011,
+                        color,
+                        size: 2 + Math.random() * 1.8
+                    });
+                }
+            }
+
+            startLoop() {
+                let lastAutoLaunch = 0;
+
+                const animate = (timestamp) => {
+                    // 半透明拖影清除，營造煙火流光殘影
+                    this.ctx.globalCompositeOperation = 'destination-out';
+                    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                    this.ctx.fillRect(0, 0, this.width, this.height);
+                    this.ctx.globalCompositeOperation = 'lighter';
+
+                    // 每隔約 1.7 秒自動施放一發夏夜煙火
+                    if (timestamp - lastAutoLaunch > 1750) {
+                        this.launch();
+                        lastAutoLaunch = timestamp;
+                    }
+
+                    // 更新升空煙火彈
+                    for (let i = this.rockets.length - 1; i >= 0; i--) {
+                        const r = this.rockets[i];
+                        r.trail.push({ x: r.x, y: r.y });
+                        if (r.trail.length > 6) r.trail.shift();
+
+                        r.x += r.vx;
+                        r.y += r.vy;
+                        r.vy *= 0.985;
+
+                        // 繪製升空光尾
+                        this.ctx.beginPath();
+                        this.ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+                        this.ctx.fillStyle = r.palette[0];
+                        this.ctx.fill();
+
+                        if (r.y <= r.targetY || r.vy >= -1.2) {
+                            this.explode(r);
+                            this.rockets.splice(i, 1);
+                        }
+                    }
+
+                    // 更新綻放火花粒子
+                    for (let i = this.particles.length - 1; i >= 0; i--) {
+                        const p = this.particles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vx *= 0.96;
+                        p.vy = p.vy * 0.96 + 0.045; // 微微重力下墜
+                        p.alpha -= p.decay;
+
+                        if (p.alpha <= 0) {
+                            this.particles.splice(i, 1);
+                            continue;
+                        }
+
+                        this.ctx.save();
+                        this.ctx.globalAlpha = Math.max(0, p.alpha);
+                        this.ctx.beginPath();
+                        this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        this.ctx.fillStyle = p.color;
+                        this.ctx.shadowBlur = 8;
+                        this.ctx.shadowColor = p.color;
+                        this.ctx.fill();
+                        this.ctx.restore();
+                    }
+
+                    requestAnimationFrame(animate);
+                };
+
+                // 開場先放兩發歡迎煙火
+                setTimeout(() => this.launch(this.width * 0.28, this.height * 0.24), 300);
+                setTimeout(() => this.launch(this.width * 0.72, this.height * 0.22), 750);
+                requestAnimationFrame(animate);
+            }
+        }
+
+        const fireworksShow = new SummerFireworksShow('fireworksCanvas');
+
+        /**
+         * ==========================================
+         * 1. Web Audio API 可愛無依賴音效合成器
+         * ==========================================
+         */
+        class CuteSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            // 投幣清脆「叮咚！」雙音階
+            playCoinSound() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                const notes = [1318.51, 1760.0]; // E6 -> A6
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.11 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.45);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.11);
+                    osc.stop(now + idx * 0.11 + 0.46);
+                });
+            }
+
+            // 搖籤筒「喀啦喀啦」木頭清脆聲
+            playRattleSound() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                for (let i = 0; i < 8; i++) {
+                    const t = now + i * 0.14;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    // 隨機木頭敲擊音高
+                    const baseFreq = 260 + Math.random() * 140;
+                    osc.frequency.setValueAtTime(baseFreq, t);
+                    osc.frequency.exponentialRampToValueAtTime(110, t + 0.06);
+
+                    gain.gain.setValueAtTime(0.18, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.08);
+                }
+            }
+
+            // 木格門滑開音效（柔和木滑聲 + 魔法風鈴）
+            playDoorOpenSound() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                // 柔和風鈴琶音 (C5, E5, G5, B5, D6)
+                const chimeNotes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+                chimeNotes.forEach((freq, idx) => {
+                    const t = now + idx * 0.08;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t);
+
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.56);
+                });
+            }
+
+            // 小角色一蹦一跳登場的可愛彈跳音效
+            playCharacterHopSound() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                const hops = [
+                    { t: 0.15, f1: 380, f2: 580 },
+                    { t: 0.45, f1: 440, f2: 680 },
+                    { t: 0.78, f1: 523, f2: 880 }
+                ];
+
+                hops.forEach(hop => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(hop.f1, now + hop.t);
+                    osc.frequency.exponentialRampToValueAtTime(hop.f2, now + hop.t + 0.14);
+
+                    gain.gain.setValueAtTime(0.16, now + hop.t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + hop.t + 0.18);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + hop.t);
+                    osc.stop(now + hop.t + 0.19);
+                });
+            }
+
+            // 展開籤詩卡的華麗祝福音效
+            playRevealSound() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                const chord = [523.25, 659.25, 783.99, 1046.50]; // C 大調燦爛和弦
+                chord.forEach((freq, idx) => {
+                    const t = now + idx * 0.05;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, t);
+
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.82);
+                });
+            }
+
+            // 關門返回音效
+            playDoorCloseSound() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(260, now + 0.25);
+
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+
+            // 相機快門「喀擦！」紀念拍照音效
+            playShutterSound() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                // 兩段清脆快門機械聲 + 亮晶晶提示音
+                const clicks = [0, 0.07];
+                clicks.forEach((offset, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(idx === 0 ? 950 : 1280, now + offset);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + offset + 0.045);
+
+                    gain.gain.setValueAtTime(0.22, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.05);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.055);
+                });
+
+                // 清亮儲存完成鈴聲
+                const chime = this.ctx.createOscillator();
+                const chimeGain = this.ctx.createGain();
+                chime.type = 'sine';
+                chime.frequency.setValueAtTime(1567.98, now + 0.14); // G6
+                chimeGain.gain.setValueAtTime(0.001, now + 0.14);
+                chimeGain.gain.exponentialRampToValueAtTime(0.18, now + 0.16);
+                chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+                chime.connect(chimeGain);
+                chimeGain.connect(this.ctx.destination);
+                chime.start(now + 0.14);
+                chime.stop(now + 0.56);
+            }
+        }
+
+        const sound = new CuteSoundEngine();
+
+        /**
+         * ==========================================
+         * 2. 可愛 Q 版角色 SVG 繪製（狐狸小巫女 & 招財福貓神）
+         * ==========================================
+         */
+        const CHARACTER_SVGS = {
+            // 角色 A：Q版狐狸小巫女（大眼睛、紅臉頰、頭戴金冠花飾、雙手高捧發光籤詩卷軸）
+            fox: `
+            <svg viewBox="0 0 200 220" class="w-full h-full overflow-visible">
+                <!-- 蓬鬆大狐狸尾巴（在身後微微搖擺） -->
+                <path d="M135,165 Q185,145 178,105 Q172,82 148,95 Q132,105 130,145 Z" fill="#FF8A5B" stroke="#5C2C16" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M168,118 Q181,105 175,92 Q165,86 156,98 Q162,108 168,118 Z" fill="#FFF8E7"/>
+
+                <!-- 可愛小腳丫 -->
+                <ellipse cx="82" cy="202" rx="13" ry="8" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3"/>
+                <ellipse cx="118" cy="202" rx="13" ry="8" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3"/>
+                <!-- 紅白足袋綁帶 -->
+                <path d="M74,199 L90,199 M110,199 L126,199" stroke="#E53935" stroke-width="2.5"/>
+
+                <!-- 巫女服身體（白上衣 + 緋紅袴裙） -->
+                <path d="M62,135 L138,135 L148,196 L52,196 Z" fill="#E53935" stroke="#5C2C16" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- 袴裙百褶線條 -->
+                <line x1="82" y1="145" x2="76" y2="195" stroke="#B71C1C" stroke-width="2.5"/>
+                <line x1="100" y1="145" x2="100" y2="195" stroke="#B71C1C" stroke-width="2.5"/>
+                <line x1="118" y1="145" x2="124" y2="195" stroke="#B71C1C" stroke-width="2.5"/>
+                <!-- 白色小袖上衣 -->
+                <path d="M66,118 L134,118 L138,142 L62,142 Z" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- 紅色衣領交叉 -->
+                <path d="M84,118 L100,134 L116,118" fill="none" stroke="#E53935" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- 狐狸大耳朵（左、右） -->
+                <path d="M46,66 L36,18 L78,42 Z" fill="#FF8A5B" stroke="#5C2C16" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M49,58 L43,29 L70,45 Z" fill="#FFE0B2"/>
+                <path d="M154,66 L164,18 L122,42 Z" fill="#FF8A5B" stroke="#5C2C16" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M151,58 L157,29 L130,45 Z" fill="#FFE0B2"/>
+
+                <!-- 圓滾滾可愛大頭 -->
+                <ellipse cx="100" cy="82" rx="54" ry="46" fill="#FFE8D6" stroke="#5C2C16" stroke-width="3.5"/>
+                <!-- 橘棕色瀏海頭髮 -->
+                <path d="M46,80 Q46,35 100,35 Q154,35 154,80 Q142,58 128,68 Q115,52 100,68 Q85,52 72,68 Q58,58 46,80 Z" fill="#8D4925" stroke="#5C2C16" stroke-width="3.5" stroke-linejoin="round"/>
+
+                <!-- 頭頂金色小神冠與紅蝴蝶結 -->
+                <path d="M84,36 L90,22 L100,30 L110,22 L116,36 Z" fill="#FFD54F" stroke="#5C2C16" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="100" cy="34" r="5" fill="#E53935"/>
+
+                <!-- 水汪汪大眼睛（開心彎彎笑眼 + 閃亮高光） -->
+                <path d="M68,82 Q77,70 86,82" fill="none" stroke="#4A2511" stroke-width="4" stroke-linecap="round"/>
+                <path d="M114,82 Q123,70 132,82" fill="none" stroke="#4A2511" stroke-width="4" stroke-linecap="round"/>
+                <!-- 眼下可愛小睫毛 -->
+                <circle cx="66" cy="83" r="2" fill="#4A2511"/>
+                <circle cx="134" cy="83" r="2" fill="#4A2511"/>
+
+                <!-- 粉嫩紅撲撲腮紅 -->
+                <ellipse cx="64" cy="94" rx="9" ry="5.5" fill="#FF8A80" opacity="0.75"/>
+                <ellipse cx="136" cy="94" rx="9" ry="5.5" fill="#FF8A80" opacity="0.75"/>
+
+                <!-- 開心小嘴巴（貓咪/狐狸微笑嘴） -->
+                <path d="M92,94 Q96,100 100,95 Q104,100 108,94" fill="none" stroke="#5C2C16" stroke-width="3" stroke-linecap="round"/>
+                <path d="M95,97 Q100,106 105,97 Z" fill="#FF7043"/>
+
+                <!-- 雙手高高捧著發光籤詩卷軸！ -->
+                <g class="scroll-glow">
+                    <!-- 卷軸本體（金色與和紙白） -->
+                    <rect x="64" y="122" width="72" height="22" rx="6" fill="#FFFDF5" stroke="#5C2C16" stroke-width="3"/>
+                    <!-- 卷軸兩端木軸頭 -->
+                    <rect x="57" y="120" width="9" height="26" rx="4" fill="#F6B93B" stroke="#5C2C16" stroke-width="2.5"/>
+                    <rect x="134" y="120" width="9" height="26" rx="4" fill="#F6B93B" stroke="#5C2C16" stroke-width="2.5"/>
+                    <!-- 卷軸中央紅絲帶蝴蝶結 -->
+                    <rect x="94" y="121" width="12" height="24" fill="#E53935"/>
+                    <circle cx="100" cy="133" r="6" fill="#FF5252" stroke="#FFF" stroke-width="1.5"/>
+                    <text x="100" y="136" text-anchor="middle" fill="#FFF" font-size="8" font-weight="900">籤</text>
+                </g>
+
+                <!-- 捧著卷軸的可愛小手手 -->
+                <circle cx="72" cy="142" r="9" fill="#FFE8D6" stroke="#5C2C16" stroke-width="3"/>
+                <circle cx="128" cy="142" r="9" fill="#FFE8D6" stroke="#5C2C16" stroke-width="3"/>
+            </svg>
+            `,
+
+            // 角色 B：招財福貓小神明（白胖招財貓、金鈴鐺、紅肚兜、捧著發光籤詩卷軸）
+            cat: `
+            <svg viewBox="0 0 200 220" class="w-full h-full overflow-visible">
+                <!-- 翹起來的福氣貓尾巴 -->
+                <path d="M135,172 Q178,162 174,126 Q171,110 158,118 Q150,125 156,144 Q158,156 134,162" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3.5" stroke-linecap="round"/>
+
+                <!-- 胖嘟嘟小貓腳 -->
+                <ellipse cx="80" cy="201" rx="14" ry="9" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3.5"/>
+                <ellipse cx="120" cy="201" rx="14" ry="9" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3.5"/>
+
+                <!-- 圓滾滾白貓身體 -->
+                <ellipse cx="100" cy="162" rx="46" ry="40" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3.5"/>
+                <!-- 紅色開運肚兜 -->
+                <path d="M68,140 Q100,152 132,140 L126,182 Q100,192 74,182 Z" fill="#E53935" stroke="#5C2C16" stroke-width="3"/>
+                <!-- 肚兜上的金色「福」字圓章 -->
+                <circle cx="100" cy="165" r="13" fill="#FFD54F" stroke="#B71C1C" stroke-width="2"/>
+                <text x="100" y="170" text-anchor="middle" fill="#B71C1C" font-size="14" font-weight="900">福</text>
+
+                <!-- 貓耳朵（左橘斑、右黑斑，三花招財貓！） -->
+                <path d="M48,66 L42,22 L80,44 Z" fill="#FF9E43" stroke="#5C2C16" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M52,58 L48,32 L72,46 Z" fill="#FFCDD2"/>
+                <path d="M152,66 L158,22 L120,44 Z" fill="#5D4037" stroke="#5C2C16" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M148,58 L152,32 L128,46 Z" fill="#FFCDD2"/>
+
+                <!-- 圓圓大貓頭 -->
+                <ellipse cx="100" cy="82" rx="56" ry="46" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3.5"/>
+                <!-- 額頭小金幣頭飾 -->
+                <ellipse cx="100" cy="48" rx="9" ry="12" fill="#FFD54F" stroke="#5C2C16" stroke-width="2.5"/>
+                <rect x="97" y="44" width="6" height="8" fill="#B71C1C"/>
+
+                <!-- 貓咪鬍鬚 -->
+                <line x1="36" y1="84" x2="50" y2="86" stroke="#5C2C16" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="36" y1="93" x2="50" y2="92" stroke="#5C2C16" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="164" y1="84" x2="150" y2="86" stroke="#5C2C16" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="164" y1="93" x2="150" y2="92" stroke="#5C2C16" stroke-width="2.5" stroke-linecap="round"/>
+
+                <!-- 閃亮笑咪咪大眼 -->
+                <path d="M66,80 Q76,67 86,80" fill="none" stroke="#4A2511" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M114,80 Q124,67 134,80" fill="none" stroke="#4A2511" stroke-width="4.2" stroke-linecap="round"/>
+
+                <!-- 粉紅腮紅 -->
+                <ellipse cx="62" cy="93" rx="10" ry="6" fill="#FF8A80" opacity="0.8"/>
+                <ellipse cx="138" cy="93" rx="10" ry="6" fill="#FF8A80" opacity="0.8"/>
+
+                <!-- 粉紅小鼻子與 ω 貓嘴 -->
+                <polygon points="96,87 104,87 100,92" fill="#FF7043"/>
+                <path d="M90,94 Q95,101 100,94 Q105,101 110,94" fill="none" stroke="#5C2C16" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- 紅色項圈與大金鈴鐺 -->
+                <path d="M64,121 Q100,132 136,121" fill="none" stroke="#E53935" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="100" cy="127" r="8" fill="#FFD54F" stroke="#5C2C16" stroke-width="2.5"/>
+
+                <!-- 雙手捧著發光籤詩卷軸！ -->
+                <g class="scroll-glow">
+                    <rect x="64" y="132" width="72" height="22" rx="6" fill="#FFFDF5" stroke="#5C2C16" stroke-width="3"/>
+                    <rect x="57" y="130" width="9" height="26" rx="4" fill="#F6B93B" stroke="#5C2C16" stroke-width="2.5"/>
+                    <rect x="134" y="130" width="9" height="26" rx="4" fill="#F6B93B" stroke="#5C2C16" stroke-width="2.5"/>
+                    <rect x="94" y="131" width="12" height="24" fill="#E53935"/>
+                    <circle cx="100" cy="143" r="6" fill="#FF5252" stroke="#FFF" stroke-width="1.5"/>
+                    <text x="100" y="146" text-anchor="middle" fill="#FFF" font-size="8" font-weight="900">籤</text>
+                </g>
+
+                <!-- 胖胖白貓爪子捧著卷軸 -->
+                <circle cx="71" cy="151" r="10" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3"/>
+                <circle cx="129" cy="151" r="10" fill="#FFFFFF" stroke="#5C2C16" stroke-width="3"/>
+            </svg>
+            `
+        };
+
+        /**
+         * ==========================================
+         * 3. 14 首溫暖正向、豐富創意的神社籤詩資料庫
+         * ==========================================
+         */
+        const FORTUNE_DATA = [
+            {
+                number: "第一籤",
+                luck: "大吉",
+                luckColor: "border-rose-600 bg-rose-50 text-rose-600",
+                poem: [
+                    "春風吹暖百花開，",
+                    "喜鵲枝頭報福來；",
+                    "心誠自有天相助，",
+                    "萬事亨通笑顏開。"
+                ],
+                meaning: "就像春天第一道溫暖的陽光灑落大地，你一直以來默默努力的事情即將迎來美好的開花結果。保持現在的笑容與善念，好運會接二連三地敲門喔！",
+                overall: "晴空萬里，心想事成之兆",
+                career: "靈感湧現，努力獲得高度肯定",
+                love: "真誠相待，遇見溫暖懂你的人",
+                wealth: "正財穩健，還有意外小驚喜",
+                luckyItem: "草莓大福與金色小鈴鐺"
+            },
+            {
+                number: "第二籤",
+                luck: "大吉",
+                luckColor: "border-rose-600 bg-rose-50 text-rose-600",
+                poem: [
+                    "雲開見月光華滿，",
+                    "順水行舟一路安；",
+                    "貴人相逢添羽翼，",
+                    "前程似錦步步歡。"
+                ],
+                meaning: "先前的迷惘與小煩惱都將像烏雲散去般消失無蹤。接下來你會遇見願意伸出援手的貴人，大膽朝著心中的目標前進吧，風向正站在你這一邊！",
+                overall: "順風順水，突破瓶頸迎新局",
+                career: "合作順利，適合展開新計畫",
+                love: "默契十足，感情甜蜜再升溫",
+                wealth: "福氣滿滿，適合儲蓄與規劃",
+                luckyItem: "熱騰騰的焙茶拿鐵"
+            },
+            {
+                number: "第三籤",
+                luck: "中吉",
+                luckColor: "border-amber-600 bg-amber-50 text-amber-700",
+                poem: [
+                    "細雨潤物靜無聲，",
+                    "勤耕自有好收成；",
+                    "莫急莫慌循序進，",
+                    "花開自滿小院庭。"
+                ],
+                meaning: "現在正是累積實力的黃金時期，雖然成果不會一夕之間跳出來，但你走的每一步都算數！放慢腳步享受過程，很快就會看見滿園芬芳。",
+                overall: "穩紮穩打，漸入佳境的好運",
+                career: "按部就班，細心能帶來好表現",
+                love: "細水長流，多一句問候更貼心",
+                wealth: "收支平衡，精打細算有餘裕",
+                luckyItem: "手寫筆記本與暖色系圍巾"
+            },
+            {
+                number: "第四籤",
+                luck: "大吉",
+                luckColor: "border-rose-600 bg-rose-50 text-rose-600",
+                poem: [
+                    "金玉滿堂福星照，",
+                    "笑口常開好運到；",
+                    "善念結成歡喜果，",
+                    "吉祥如意步步高。"
+                ],
+                meaning: "你的善良與熱情就像小太陽一樣照亮了身邊的人，這份正能量正化作滿滿的福氣回到你身上！今天不妨對自己好一點，享受被好運包圍的感覺。",
+                overall: "福星高照，喜事連連的一天",
+                career: "表現亮眼，容易成為團隊焦點",
+                love: "魅力四射，真心的笑容最動人",
+                wealth: "財運亨通，適合分享喜悅請客",
+                luckyItem: "剛出爐的蜂蜜鬆餅"
+            },
+            {
+                number: "第五籤",
+                luck: "小吉",
+                luckColor: "border-emerald-600 bg-emerald-50 text-emerald-700",
+                poem: [
+                    "清風徐來水波興，",
+                    "閒看白雲自在行；",
+                    "偶得小確幸相伴，",
+                    "心寬處處皆風景。"
+                ],
+                meaning: "生活裡藏著許多可愛的小驚喜，也許是一首好聽的歌、一朵形狀特別的雲，或是朋友的一句關心。保持輕鬆愉快的心情，平凡的日子也能閃閃發光。",
+                overall: "平順舒心，充滿生活小確幸",
+                career: "轉換心情，創意會在放鬆時出現",
+                love: "輕鬆自然，像朋友般相處最自在",
+                wealth: "小有進帳，適合買份小點心犒賞自己",
+                luckyItem: "柑橘香氣護手霜"
+            },
+            {
+                number: "第六籤",
+                luck: "中吉",
+                luckColor: "border-amber-600 bg-amber-50 text-amber-700",
+                poem: [
+                    "千帆過盡見晴空，",
+                    "柳暗花明又一村；",
+                    "莫道前路多曲折，",
+                    "轉角便是好春風。"
+                ],
+                meaning: "如果最近覺得有點累或卡關了，別擔心，轉機就在下一個轉角！換個角度思考問題，你會發現原本以為的困難，其實是通往更好風景的階梯。",
+                overall: "柳暗花明，迎來令人驚喜的轉機",
+                career: "換個方法嘗試，難題迎刃而解",
+                love: "解開小誤會，彼此更加珍惜",
+                wealth: "先苦後甘，耐心等待最佳時機",
+                luckyItem: "四葉幸運草書籤"
+            },
+            {
+                number: "第七籤",
+                luck: "吉",
+                luckColor: "border-orange-600 bg-orange-50 text-orange-700",
+                poem: [
+                    "明月清風伴我行，",
+                    "心如止水自安寧；",
+                    "不與世人爭朝夕，",
+                    "自有清香溢滿庭。"
+                ],
+                meaning: "不用急著跟別人比較速度，每朵花都有屬於自己的花期。傾聽內心真正的聲音，做讓你感到踏實快樂的事，屬於你的幸福正在路上。",
+                overall: "內心平靜，按照自己的節奏前進",
+                career: "專注當下，把眼前小事做到完美",
+                love: "寧缺勿濫，先好好愛自己最重要",
+                wealth: "安穩守成，避免衝動購物即可",
+                luckyItem: "溫熱的洋甘菊花茶"
+            },
+            {
+                number: "第八籤",
+                luck: "大吉",
+                luckColor: "border-rose-600 bg-rose-50 text-rose-600",
+                poem: [
+                    "瑞雪初晴日暖融，",
+                    "梅花綻放傲寒冬；",
+                    "一朝得遇知音賞，",
+                    "喜氣盈門福運濃。"
+                ],
+                meaning: "你的堅持與獨特魅力終於被看見了！就像寒冬過後綻放的梅花，接下來無論在人際或工作上，都會遇到真正欣賞你才華的伯樂與知音。",
+                overall: "苦盡甘來，才華與努力備受讚賞",
+                career: "得遇伯樂，有令人振奮的好消息",
+                love: "心靈契合，遇見懂你奇思妙想的人",
+                wealth: "福氣匯聚，投資自己最有回報",
+                luckyItem: "紅豆麻糬湯與毛絨絨襪子"
+            },
+            {
+                number: "第九籤",
+                luck: "中吉",
+                luckColor: "border-amber-600 bg-amber-50 text-amber-700",
+                poem: [
+                    "竹影搖風韻自清，",
+                    "書聲朗朗伴燈明；",
+                    "一分耕耘一分獲，",
+                    "他日登高覽眾星。"
+                ],
+                meaning: "你的聰明才智與好學之心，正在為你鋪設一條閃亮的道路。今天特別適合學習新事物或整理思緒，小小的進步累積起來會非常驚人喔！",
+                overall: "智慧增長，學習與思考運極佳",
+                career: "考運與學習運旺，適合吸收新知",
+                love: "多傾聽對方的故事，感情更深厚",
+                wealth: "理性規劃，能發現省錢小妙招",
+                luckyItem: "木質鋼筆或可愛貼紙"
+            },
+            {
+                number: "第十籤",
+                luck: "末吉",
+                luckColor: "border-teal-600 bg-teal-50 text-teal-700",
+                poem: [
+                    "種子深埋暖土中，",
+                    "靜待春雷喚東風；",
+                    "今日蓄力休養息，",
+                    "明日破土向蒼穹。"
+                ],
+                meaning: "「末吉」代表運勢正在從谷底往上攀升，充滿無限潛力！現在最適合好好睡一覺、吃頓美食，把電量充飽，很快就能迎來大爆發的好運氣！",
+                overall: "蓄勢待發，先休息充電再出發",
+                career: "不宜操之過急，打好基礎最關鍵",
+                love: "給彼此一點空間，反而更顯甜蜜",
+                wealth: "保守為宜，把錢花在健康與休息上",
+                luckyItem: "軟綿綿的抱枕與黑糖牛奶"
+            },
+            {
+                number: "第十一籤",
+                luck: "小吉",
+                luckColor: "border-emerald-600 bg-emerald-50 text-emerald-700",
+                poem: [
+                    "溪水潺潺繞翠微，",
+                    "山花爛漫蝶雙飛；",
+                    "莫負今朝好時光，",
+                    "出門走走笑顏歸。"
+                ],
+                meaning: "今天的好運藏在戶外與新鮮空氣裡！試著走一條沒走過的小路、去公園曬曬太陽，或約好朋友聊聊天，快樂的靈感會在路上與你不期而遇。",
+                overall: "適合出遊散步，轉換環境迎好運",
+                career: "與夥伴腦力激盪，能擦出新火花",
+                love: "一起去吃美食或散步最能增進感情",
+                wealth: "流動生財，適度社交帶來好資訊",
+                luckyItem: "帆布托特包與晴天娃娃"
+            },
+            {
+                number: "第十二籤",
+                luck: "大吉",
+                luckColor: "border-rose-600 bg-rose-50 text-rose-600",
+                poem: [
+                    "星河璀璨夜無塵，",
+                    "許下心願皆成真；",
+                    "神明微笑輕點頭，",
+                    "一路繁花伴君行。"
+                ],
+                meaning: "恭喜你抽中神明特別眷顧的祝福籤！你心中默默許下的願望，小神明已經收到囉。帶著信心與勇氣去行動吧，整個宇宙都會溫柔地幫你一把！",
+                overall: "心願達成，充滿奇蹟與祝福的時刻",
+                career: "大膽表現自我，夢想正一步步實現",
+                love: "幸福降臨，勇敢表達心意會有好結果",
+                wealth: "財源廣進，幸運數字是 7 與 8",
+                luckyItem: "星星形狀的飾品或餅乾"
+            },
+            {
+                number: "第十三籤",
+                luck: "中吉",
+                luckColor: "border-amber-600 bg-amber-50 text-amber-700",
+                poem: [
+                    "和風細雨潤良田，",
+                    "微笑迎人結善緣；",
+                    "今日多行一分善，",
+                    "來日福報大如天。"
+                ],
+                meaning: "一句真誠的讚美、一個溫暖的微笑，都是今天最強大的開運魔法！當你對世界溫柔以待，世界也會用最可愛的方式回報你。",
+                overall: "人緣極佳，好心情帶來好運氣",
+                career: "團隊氣氛融洽，互助合作事半功倍",
+                love: "溫柔體貼讓你散發獨特吸引力",
+                wealth: "貴人帶財，多與正能量朋友交流",
+                luckyItem: "笑臉圖案的徽章或馬克杯"
+            },
+            {
+                number: "第十四籤",
+                luck: "吉",
+                luckColor: "border-orange-600 bg-orange-50 text-orange-700",
+                poem: [
+                    "夕陽西下彩霞飛，",
+                    "倦鳥知還樂忘歸；",
+                    "萬事平安便是福，",
+                    "燈火可親暖心扉。"
+                ],
+                meaning: "平安健康、有美食可吃、有溫暖的被窩可以睡，就是人生最頂級的大吉！今天下班或放學後，好好享受屬於自己的悠閒時光吧。",
+                overall: "歲月靜好，平安順遂就是最大的福氣",
+                career: "準時完成任務，享受生活與工作平衡",
+                love: "陪伴是最長情的告白，珍惜身邊人",
+                wealth: "衣食無憂，適合在家煮頓溫暖料理",
+                luckyItem: "香噴噴的烤地瓜或玉子燒"
+            }
+        ];
+
+        /**
+         * ==========================================
+         * 4. 遊戲狀態管理與互動流程控制
+         * ==========================================
+         */
+        const state = {
+            phase: 'IDLE', // IDLE | COIN_FLYING | SHAKING | DOOR_OPENING | READY_TO_OPEN | MODAL_OPEN | CLOSING
+            characterType: 'fox', // 'fox' | 'cat'
+            drawCount: 0,
+            lastFortuneIndex: -1,
+            currentFortune: null
+        };
+
+        // DOM 元素參照
+        const shrineMachine = document.getElementById('shrineMachine');
+        const doorFrame = document.getElementById('doorFrame');
+        const characterStage = document.getElementById('characterStage');
+        const characterSvgContainer = document.getElementById('characterSvgContainer');
+        const insertCoinBtn = document.getElementById('insertCoinBtn');
+        const btnCoinIcon = document.getElementById('btnCoinIcon');
+        const flyingCoin = document.getElementById('flyingCoin');
+        const coinSlotBox = document.getElementById('coinSlotBox');
+        const coinSlotHole = document.getElementById('coinSlotHole');
+        const statusText = document.getElementById('statusText');
+        const statusEmoji = document.getElementById('statusEmoji');
+        const drawCountDisplay = document.getElementById('drawCountDisplay');
+
+        // 彈窗元素
+        const fortuneModal = document.getElementById('fortuneModal');
+        const fortuneCard = document.getElementById('fortuneCard');
+        const fortuneNumber = document.getElementById('fortuneNumber');
+        const fortuneLuckBadge = document.getElementById('fortuneLuckBadge');
+        const fortunePoem = document.getElementById('fortunePoem');
+        const fortuneMeaning = document.getElementById('fortuneMeaning');
+        const fortuneOverall = document.getElementById('fortuneOverall');
+        const fortuneCareer = document.getElementById('fortuneCareer');
+        const fortuneLove = document.getElementById('fortuneLove');
+        const fortuneWealth = document.getElementById('fortuneWealth');
+        const fortuneLuckyItem = document.getElementById('fortuneLuckyItem');
+        const saveFortuneJpgBtn = document.getElementById('saveFortuneJpgBtn');
+        const acceptFortuneBtn = document.getElementById('acceptFortuneBtn');
+        const saveToast = document.getElementById('saveToast');
+        const saveToastText = document.getElementById('saveToastText');
+        let toastTimer = null;
+
+        // 頂部控制按鈕
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        const toggleCharBtn = document.getElementById('toggleCharBtn');
+        const charBadgeIcon = document.getElementById('charBadgeIcon');
+        const charBadgeText = document.getElementById('charBadgeText');
+
+        // 初始化角色外觀
+        function renderCharacter() {
+            characterSvgContainer.innerHTML = CHARACTER_SVGS[state.characterType];
+            if (state.characterType === 'fox') {
+                charBadgeIcon.textContent = '🦊';
+                charBadgeText.textContent = '狐狸巫女';
+            } else {
+                charBadgeIcon.textContent = '🐱';
+                charBadgeText.textContent = '招財福貓';
+            }
+        }
+        renderCharacter();
+
+        // 更新提示氣泡文字
+        function setStatus(emoji, text) {
+            statusEmoji.textContent = emoji;
+            statusText.textContent = text;
+        }
+
+        // 音效開關切換
+        soundToggleBtn.addEventListener('click', () => {
+            const isMuted = sound.toggleMute();
+            soundOnIcon.classList.toggle('hidden', isMuted);
+            soundOffIcon.classList.toggle('hidden', !isMuted);
+        });
+
+        // 切換可愛神明夥伴（狐狸巫女 <-> 招財福貓）
+        toggleCharBtn.addEventListener('click', () => {
+            if (state.phase !== 'IDLE' && state.phase !== 'READY_TO_OPEN') return;
+            state.characterType = state.characterType === 'fox' ? 'cat' : 'fox';
+            renderCharacter();
+            sound.playCoinSound();
+        });
+
+        // 隨機抽取不重複的籤詩
+        function pickRandomFortune() {
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * FORTUNE_DATA.length);
+            } while (idx === state.lastFortuneIndex && FORTUNE_DATA.length > 1);
+            state.lastFortuneIndex = idx;
+            return FORTUNE_DATA[idx];
+        }
+
+        /**
+         * 步驟一：點擊投幣，計算拋物線飛行至投幣口
+         */
+        function startCoinToss() {
+            if (state.phase !== 'IDLE') return;
+            state.phase = 'COIN_FLYING';
+            insertCoinBtn.disabled = true;
+            setStatus('🪙', '香油錢飛入賽錢箱中...');
+
+            // 取得起點（金幣按鈕圖示）與終點（投幣口）座標
+            const startRect = btnCoinIcon.getBoundingClientRect();
+            const endRect = coinSlotHole.getBoundingClientRect();
+
+            const startX = startRect.left + startRect.width / 2 - 20;
+            const startY = startRect.top + startRect.height / 2 - 20;
+            const endX = endRect.left + endRect.width / 2 - 20;
+            const endY = endRect.top + endRect.height / 2 - 20;
+
+            const dx = endX - startX;
+            const dy = endY - startY;
+
+            // 設定飛行硬幣位置與 CSS 變數
+            flyingCoin.style.left = `${startX}px`;
+            flyingCoin.style.top = `${startY}px`;
+            flyingCoin.style.setProperty('--tx-mid', `${dx * 0.45}px`);
+            flyingCoin.style.setProperty('--ty-mid', `${Math.min(dy * 0.5 - 90, -110)}px`);
+            flyingCoin.style.setProperty('--tx-end', `${dx}px`);
+            flyingCoin.style.setProperty('--ty-end', `${dy}px`);
+
+            flyingCoin.classList.remove('hidden', 'coin-flying');
+            void flyingCoin.offsetWidth; // 強制重繪以重新觸發動畫
+            flyingCoin.classList.add('coin-flying');
+
+            // 投幣完成瞬間（0.62秒後）
+            setTimeout(() => {
+                flyingCoin.classList.add('hidden');
+                flyingCoin.classList.remove('coin-flying');
+                sound.playCoinSound();
+                fireworksShow.launchCelebration(); // 投幣瞬間夜空施放雙響煙火！
+                coinSlotBox.classList.add('slot-active');
+                setTimeout(() => coinSlotBox.classList.remove('slot-active'), 1200);
+
+                // 進入步驟二：搖籤祈願
+                startShakingPhase();
+            }, 620);
+        }
+
+        /**
+         * 步驟二：門內發光、抽籤機搖晃與搖籤筒聲
+         */
+        function startShakingPhase() {
+            state.phase = 'SHAKING';
+            setStatus('🙏', '神明正在為你虔誠搖籤中...');
+            shrineMachine.classList.add('shaking');
+            sound.playRattleSound();
+
+            setTimeout(() => {
+                shrineMachine.classList.remove('shaking');
+                // 進入步驟三：開門與小角色登場
+                startDoorOpenAndCharacterWalk();
+            }, 1250);
+        }
+
+        /**
+         * 步驟三：木格推拉門向左右滑開，小可愛捧著籤詩一蹦一跳走出來
+         */
+        function startDoorOpenAndCharacterWalk() {
+            state.phase = 'DOOR_OPENING';
+            const charName = state.characterType === 'fox' ? '狐狸小巫女' : '招財小福貓';
+            setStatus('✨', `${charName}捧著神諭走出來囉！`);
+
+            // 打開木門
+            doorFrame.classList.add('doors-open');
+            sound.playDoorOpenSound();
+
+            // 稍等門開一半後，小角色走出來
+            setTimeout(() => {
+                characterStage.classList.remove('hidden', 'char-walk-back');
+                characterStage.classList.add('flex', 'char-walk-out');
+                sound.playCharacterHopSound();
+
+                // 走出來定位後，允許玩家點擊籤詩展開
+                setTimeout(() => {
+                    state.phase = 'READY_TO_OPEN';
+                    setStatus('📜', '點擊小神明手中的籤詩卷軸吧！');
+                }, 1050);
+            }, 350);
+        }
+
+        /**
+         * 步驟四：點擊小角色 / 籤詩卷軸，彈出精美和紙籤詩卡 + 櫻花金粉飄落
+         */
+        function openFortuneScroll() {
+            if (state.phase !== 'READY_TO_OPEN') return;
+            state.phase = 'MODAL_OPEN';
+
+            state.drawCount += 1;
+            drawCountDisplay.textContent = state.drawCount;
+
+            const fortune = pickRandomFortune();
+            state.currentFortune = fortune;
+
+            // 填入籤詩資料
+            fortuneNumber.textContent = fortune.number;
+            fortuneLuckBadge.textContent = fortune.luck;
+            fortuneLuckBadge.className = `px-3.5 py-1 rounded-xl border-2 font-serif-tc font-black text-xl sm:text-2xl tracking-widest shadow-xs transform rotate-2 ${fortune.luckColor}`;
+
+            fortunePoem.innerHTML = fortune.poem.map(line => `<div>${line}</div>`).join('');
+            fortuneMeaning.textContent = fortune.meaning;
+            fortuneOverall.textContent = fortune.overall;
+            fortuneCareer.textContent = fortune.career;
+            fortuneLove.textContent = fortune.love;
+            fortuneWealth.textContent = fortune.wealth;
+            fortuneLuckyItem.textContent = fortune.luckyItem;
+            // 播放音效與飄落特效 + 施放慶祝煙火
+            sound.playRevealSound();
+            spawnCelebrationPetals(fortune.luck);
+            fireworksShow.launchCelebration();
+
+            // 顯示彈窗
+            fortuneModal.classList.remove('hidden');
+            fortuneModal.classList.add('flex');
+            fortuneCard.classList.remove('modal-pop');
+            void fortuneCard.offsetWidth;
+            fortuneCard.classList.add('modal-pop');
+        }
+
+        /**
+         * 櫻花花瓣與金粉飄落特效
+         */
+        function spawnCelebrationPetals(luck) {
+            const isSuperLucky = luck === '大吉';
+            const count = isSuperLucky ? 36 : 20;
+            const symbols = isSuperLucky ? ['🌸', '✨', '💮', '🌟'] : ['🌸', '🍃', '✨'];
+
+            for (let i = 0; i < count; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal text-lg sm:text-xl';
+                petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                petal.style.left = `${Math.random() * 98}vw`;
+                petal.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
+                petal.style.animationDelay = `${Math.random() * 0.6}s`;
+                document.body.appendChild(petal);
+
+                setTimeout(() => {
+                    petal.remove();
+                }, 5500);
+            }
+        }
+
+        /**
+         * 步驟五：收下祝福，小可愛揮手退回門內，木門緩緩關上
+         */
+        function closeFortuneAndReset() {
+            if (state.phase !== 'MODAL_OPEN') return;
+            state.phase = 'CLOSING';
+
+            // 隱藏彈窗
+            fortuneModal.classList.add('hidden');
+            fortuneModal.classList.remove('flex');
+            setStatus('👋', '小神明祝你今日順心愉快！');
+
+            // 小角色往後退回門內
+            characterStage.classList.remove('char-walk-out');
+            characterStage.classList.add('char-walk-back');
+
+            setTimeout(() => {
+                characterStage.classList.add('hidden');
+                characterStage.classList.remove('flex', 'char-walk-back');
+
+                // 關上木門
+                doorFrame.classList.remove('doors-open');
+                sound.playDoorCloseSound();
+
+                setTimeout(() => {
+                    state.phase = 'IDLE';
+                    insertCoinBtn.disabled = false;
+                    setStatus('🎇', '在夏夜煙花下投幣，祈求今日神諭吧！');
+                }, 800);
+            }, 680);
+        }
+
+        // 事件監聽綁定
+        insertCoinBtn.addEventListener('click', startCoinToss);
+        coinSlotBox.addEventListener('click', startCoinToss);
+        characterStage.addEventListener('click', openFortuneScroll);
+        acceptFortuneBtn.addEventListener('click', closeFortuneAndReset);
+
+        // 點擊彈窗背景也可收下祝福
+        fortuneModal.addEventListener('click', (e) => {
+            if (e.target === fortuneModal) {
+                closeFortuneAndReset();
+            }
+        });
+
+        /**
+         * ==========================================
+         * 5. 高畫質和紙籤詩 JPG 圖卡生成器 (純 Canvas 2D 無跨域風險)
+         * ==========================================
+         */
+        function showSaveToast(message) {
+            saveToastText.textContent = message;
+            saveToast.classList.remove('hidden', 'toast-show');
+            saveToast.classList.add('flex');
+            void saveToast.offsetWidth;
+            saveToast.classList.add('toast-show');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                saveToast.classList.add('hidden');
+                saveToast.classList.remove('flex', 'toast-show');
+            }, 2450);
+        }
+
+        // 繪製圓角矩形路徑輔助函式
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        // 文字自動換行排版輔助函式
+        function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+            const chars = Array.from(text);
+            let line = '';
+            let currentY = y;
+
+            for (let i = 0; i < chars.length; i++) {
+                const testLine = line + chars[i];
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && line.length > 0) {
+                    ctx.fillText(line, x, currentY);
+                    line = chars[i];
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            if (line) {
+                ctx.fillText(line, x, currentY);
+                currentY += lineHeight;
+            }
+            return currentY;
+        }
+
+        // 在紀念籤詩卡右上角繪製可愛 Q 版小神明頭像（狐狸巫女 / 招財福貓）
+        function drawCuteMascotBadge(ctx, cx, cy, type) {
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // 暖金底圓光環
+            ctx.beginPath();
+            ctx.arc(0, 0, 56, 0, Math.PI * 2);
+            ctx.fillStyle = '#FEF3C7';
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#F59E0B';
+            ctx.stroke();
+
+            if (type === 'fox') {
+                // 狐狸耳朵
+                ctx.fillStyle = '#FF8A5B';
+                ctx.strokeStyle = '#5C2C16';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                ctx.moveTo(-34, -12); ctx.lineTo(-40, -44); ctx.lineTo(-14, -28); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(34, -12); ctx.lineTo(40, -44); ctx.lineTo(14, -28); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                // 臉蛋
+                ctx.fillStyle = '#FFE8D6';
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 36, 30, 0, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+
+                // 瀏海
+                ctx.fillStyle = '#8D4925';
+                ctx.beginPath();
+                ctx.arc(0, 0, 36, Math.PI, 0, false);
+                ctx.lineTo(22, -6); ctx.lineTo(10, -14); ctx.lineTo(0, -5); ctx.lineTo(-10, -14); ctx.lineTo(-22, -6);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                // 金冠小飾品
+                ctx.fillStyle = '#FFD54F';
+                ctx.beginPath();
+                ctx.moveTo(-10, -28); ctx.lineTo(-6, -38); ctx.lineTo(0, -32); ctx.lineTo(6, -38); ctx.lineTo(10, -28);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+            } else {
+                // 招財福貓雙耳
+                ctx.strokeStyle = '#5C2C16';
+                ctx.lineWidth = 2.8;
+
+                ctx.fillStyle = '#FF9E43';
+                ctx.beginPath();
+                ctx.moveTo(-34, -12); ctx.lineTo(-38, -42); ctx.lineTo(-14, -28); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#5D4037';
+                ctx.beginPath();
+                ctx.moveTo(34, -12); ctx.lineTo(38, -42); ctx.lineTo(14, -28); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                // 白貓圓臉
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 37, 30, 0, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+
+                // 額頭小金幣
+                ctx.fillStyle = '#FFD54F';
+                ctx.beginPath();
+                ctx.ellipse(0, -17, 6, 8, 0, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+            }
+
+            // 彎彎開心笑眼
+            ctx.strokeStyle = '#4A2511';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-15, 4, 6, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(15, 4, 6, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+
+            // 粉嫩腮紅
+            ctx.fillStyle = 'rgba(255, 138, 128, 0.72)';
+            ctx.beginPath();
+            ctx.ellipse(-22, 12, 6.5, 4, 0, 0, Math.PI * 2);
+            ctx.ellipse(22, 12, 6.5, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 可愛微笑嘴
+            ctx.strokeStyle = '#5C2C16';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(-3.5, 12, 3.5, 0, Math.PI);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(3.5, 12, 3.5, 0, Math.PI);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // 在畫布角落繪製精緻煙火與櫻花點綴
+        function drawFestiveCornerSparkle(ctx, x, y, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 8; i++) {
+                const angle = (Math.PI * 2 * i) / 8;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(angle) * 6, Math.sin(angle) * 6);
+                ctx.lineTo(Math.cos(angle) * 18, Math.sin(angle) * 18);
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#FBBF24';
+            ctx.beginPath();
+            ctx.arc(0, 0, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // 生成並下載高畫質 JPG 籤詩紀念卡
+        function exportFortuneAsJpg() {
+            const fortune = state.currentFortune;
+            if (!fortune) return;
+
+            sound.playShutterSound();
+
+            const canvas = document.createElement('canvas');
+            const W = 900;
+            const H = 1380;
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            // 1. 深邃夏夜祭典外框底色
+            const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, '#1E2F63');
+            bgGrad.addColorStop(0.5, '#152147');
+            bgGrad.addColorStop(1, '#0F1733');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 背景煙火點綴光暈
+            drawFestiveCornerSparkle(ctx, 72, 72, 'rgba(253, 224, 71, 0.55)');
+            drawFestiveCornerSparkle(ctx, W - 72, 72, 'rgba(251, 113, 133, 0.55)');
+            drawFestiveCornerSparkle(ctx, 72, H - 72, 'rgba(56, 189, 248, 0.5)');
+            drawFestiveCornerSparkle(ctx, W - 72, H - 72, 'rgba(253, 224, 71, 0.55)');
+
+            // 2. 暖白和紙卡片主體
+            const cardX = 48;
+            const cardY = 48;
+            const cardW = W - 96;
+            const cardH = H - 96;
+
+            drawRoundRect(ctx, cardX, cardY, cardW, cardH, 38);
+            ctx.fillStyle = '#FFFDF7';
+            ctx.fill();
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#D94E34';
+            ctx.stroke();
+
+            // 內層金色雙線細框
+            drawRoundRect(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 26);
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#E5B95C';
+            ctx.stroke();
+
+            // 撒上細緻和紙金箔點綴
+            const goldPositions = [
+                [130, 140, 5], [760, 290, 4], [145, 580, 6], [770, 690, 5],
+                [125, 960, 4], [765, 1080, 6], [220, 1220, 4], [690, 1230, 5]
+            ];
+            goldPositions.forEach(([gx, gy, gr]) => {
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+                ctx.beginPath();
+                ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 3. 頂部標題區與今日日期
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const dateStr = `${yyyy} 年 ${mm} 月 ${dd} 日`;
+
+            // 紅色御守標籤膠囊
+            drawRoundRect(ctx, 96, 98, 285, 46, 23);
+            ctx.fillStyle = '#D94E34';
+            ctx.fill();
+            ctx.fillStyle = '#FFFBEB';
+            ctx.font = '900 22px "Zen Maru Gothic", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🎆 夏夜花火祭 · 靈籤御守', 238, 129);
+
+            // 籤號與日期
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#78350F';
+            ctx.font = '900 32px "Noto Serif TC", serif';
+            ctx.fillText(`${fortune.number}　｜　${dateStr}`, 98, 192);
+
+            // 右上角可愛小神明夥伴徽章
+            drawCuteMascotBadge(ctx, W - 165, 150, state.characterType);
+
+            // 分隔虛線
+            ctx.save();
+            ctx.setLineDash([8, 8]);
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(96, 226);
+            ctx.lineTo(W - 96, 226);
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. 運勢等級紅印章（大吉 / 中吉 / 小吉 / 吉 / 末吉）
+            const stampW = 240;
+            const stampH = 82;
+            const stampX = (W - stampW) / 2;
+            const stampY = 252;
+
+            drawRoundRect(ctx, stampX, stampY, stampW, stampH, 18);
+            ctx.fillStyle = '#FFF1F2';
+            ctx.fill();
+            ctx.lineWidth = 4.5;
+            ctx.strokeStyle = '#E11D48';
+            ctx.stroke();
+
+            ctx.fillStyle = '#E11D48';
+            ctx.font = '900 48px "Noto Serif TC", serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(fortune.luck, W / 2, stampY + 58);
+
+            // 5. 四句籤詩主視覺框
+            const poemBoxX = 96;
+            const poemBoxY = 362;
+            const poemBoxW = W - 192;
+            const poemBoxH = 275;
+
+            drawRoundRect(ctx, poemBoxX, poemBoxY, poemBoxW, poemBoxH, 24);
+            ctx.fillStyle = '#FEF9EC';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#FCD34D';
+            ctx.stroke();
+
+            // 角落梅花裝飾
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+            ctx.font = '26px sans-serif';
+            ctx.fillText('❀', poemBoxX + 28, poemBoxY + 36);
+            ctx.fillText('❀', poemBoxX + poemBoxW - 28, poemBoxY + poemBoxH - 16);
+
+            ctx.fillStyle = '#292524';
+            ctx.font = '900 36px "Noto Serif TC", serif';
+            ctx.textAlign = 'center';
+            fortune.poem.forEach((line, idx) => {
+                ctx.fillText(line, W / 2, poemBoxY + 66 + idx * 54);
+            });
+
+            // 6. 小神明暖心解籤區塊
+            const charTitle = state.characterType === 'fox' ? '🦊 狐狸小巫女暖心解籤' : '🐱 招財小福貓暖心解籤';
+            const meaningBoxX = 96;
+            const meaningBoxY = 665;
+            const meaningBoxW = W - 192;
+            const meaningBoxH = 215;
+
+            drawRoundRect(ctx, meaningBoxX, meaningBoxY, meaningBoxW, meaningBoxH, 22);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#FECDD3';
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#BE123C';
+            ctx.font = '900 24px "Zen Maru Gothic", sans-serif';
+            ctx.fillText(charTitle, meaningBoxX + 28, meaningBoxY + 42);
+
+            ctx.fillStyle = '#44403C';
+            ctx.font = '700 22px "Zen Maru Gothic", sans-serif';
+            drawWrappedText(ctx, fortune.meaning, meaningBoxX + 28, meaningBoxY + 84, meaningBoxW - 56, 36);
+
+            // 7. 四大運勢細項卡片（2x2 網格）
+            const gridItems = [
+                { title: '✨ 整體運勢', text: fortune.overall, bg: '#FFF7ED', border: '#FED7AA', titleColor: '#9A3412' },
+                { title: '📚 事業學業', text: fortune.career, bg: '#F0F9FF', border: '#BAE6FD', titleColor: '#075985' },
+                { title: '🌸 感情人際', text: fortune.love, bg: '#FDF2F8', border: '#FBCFE8', titleColor: '#9D174D' },
+                { title: '💰 財運福氣', text: fortune.wealth, bg: '#FFFBEB', border: '#FDE68A', titleColor: '#92400E' }
+            ];
+
+            const gap = 20;
+            const cellW = (W - 192 - gap) / 2;
+            const cellH = 112;
+            const gridStartY = 905;
+
+            gridItems.forEach((item, index) => {
+                const col = index % 2;
+                const row = Math.floor(index / 2);
+                const cx = 96 + col * (cellW + gap);
+                const cy = gridStartY + row * (cellH + gap);
+
+                drawRoundRect(ctx, cx, cy, cellW, cellH, 18);
+                ctx.fillStyle = item.bg;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = item.border;
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = item.titleColor;
+                ctx.font = '900 21px "Zen Maru Gothic", sans-serif';
+                ctx.fillText(item.title, cx + 20, cy + 38);
+
+                ctx.fillStyle = '#44403C';
+                ctx.font = '700 19px "Zen Maru Gothic", sans-serif';
+                drawWrappedText(ctx, item.text, cx + 20, cy + 72, cellW - 40, 26);
+            });
+
+            // 8. 今日開運小物橫幅
+            const luckyY = 1166;
+            drawRoundRect(ctx, 96, luckyY, W - 192, 64, 20);
+            ctx.fillStyle = '#FEF3C7';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#F59E0B';
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#78350F';
+            ctx.font = '900 22px "Zen Maru Gothic", sans-serif';
+            ctx.fillText('🍀 今日開運小物', 124, luckyY + 40);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#BE123C';
+            ctx.font = '900 22px "Zen Maru Gothic", sans-serif';
+            ctx.fillText(fortune.luckyItem, W - 124, luckyY + 40);
+
+            // 9. 底部印章落款：「福氣滿滿 · 願望成真」
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#B45309';
+            ctx.font = '900 22px "Noto Serif TC", serif';
+            ctx.fillText('⛩️　福氣滿滿 · 願望成真　⛩️', W / 2, 1284);
+
+            // 10. 輸出為高畫質 JPG 並觸發下載
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+            const link = document.createElement('a');
+            link.download = `花火祭籤詩_${fortune.luck}_${yyyy}${mm}${dd}.jpg`;
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showSaveToast(`✨ 「${fortune.luck}」籤詩已存成 JPG 囉！`);
+        }
+
+        saveFortuneJpgBtn.addEventListener('click', exportFortuneAsJpg);
+    </script>
+</body>
+</html>

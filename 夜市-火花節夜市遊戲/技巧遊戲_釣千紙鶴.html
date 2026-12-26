@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>夏夜花火祭典：釣千紙鶴・紙風船｜折り鶴・紙風船釣り</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --indigo-night: #0b132b;
+      --indigo-deep: #152238;
+      --warm-lantern: #ffbe55;
+      --vermilion: #e64833;
+      --washi-cream: #fcf7eb;
+      --bamboo-green: #588157;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--indigo-night);
+      font-family: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+      color: #fdf8ee;
+      touch-action: none;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 和紙紋理卡片質感 */
+    .washi-card {
+      background: linear-gradient(145deg, #fffdf7 0%, #f7eedc 100%);
+      color: #3a2c20;
+      border: 2px solid #d4b98c;
+      box-shadow: 0 12px 32px rgba(5, 10, 25, 0.55), inset 0 0 24px rgba(212, 185, 140, 0.25);
+      position: relative;
+    }
+
+    .washi-card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(180, 140, 85, 0.45);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    /* 暖簾微擺動畫 */
+    @keyframes norenSway {
+      0%, 100% { transform: skewX(-1.5deg) scaleY(1); }
+      50% { transform: skewX(2deg) scaleY(0.985); }
+    }
+    .noren-sway {
+      animation: norenSway 4.8s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    /* 燈籠微光脈動 */
+    @keyframes lanternGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 190, 85, 0.75)); }
+      50% { filter: drop-shadow(0 0 15px rgba(255, 210, 120, 0.95)); }
+    }
+    .lantern-glow {
+      animation: lanternGlow 3.2s ease-in-out infinite;
+    }
+
+    /* 朱印章蓋印動畫 */
+    @keyframes stampDrop {
+      0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+    .stamp-anim {
+      animation: stampDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 浮動提示動畫 */
+    @keyframes floatFade {
+      0% { transform: translateY(8px) scale(0.95); opacity: 0; }
+      15% { transform: translateY(0) scale(1); opacity: 1; }
+      85% { transform: translateY(-10px) scale(1); opacity: 1; }
+      100% { transform: translateY(-20px) scale(0.96); opacity: 0; }
+    }
+    .toast-anim {
+      animation: floatFade 2.6s ease-out forwards;
+    }
+
+    /* 自訂捲軸（圖鑑內使用） */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(180, 145, 95, 0.15);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(180, 130, 75, 0.5);
+      border-radius: 9999px;
+    }
+
+    /* 遊戲按鈕和風微立體感 */
+    .jp-btn {
+      transition: all 0.18s cubic-bezier(0.25, 1, 0.5, 1);
+      box-shadow: 0 3px 0 rgba(25, 15, 10, 0.45), 0 6px 14px rgba(0, 0, 0, 0.28);
+    }
+    .jp-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(25, 15, 10, 0.45), 0 3px 6px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+  <!-- 主視覺與互動遊戲畫布 -->
+  <canvas id="gameCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+  <!-- 頂部和風屋台看板與控制列 -->
+  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none px-2 sm:px-5 pt-2 sm:pt-3 flex flex-col gap-2">
+    <div class="flex items-start justify-between gap-2">
+      <!-- 左側：屋台木牌與模式狀態 -->
+      <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-[#241710]/90 backdrop-blur-md border-2 border-[#c89d5c] rounded-2xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#e64833] to-[#9e2214] border border-[#ffcf87] flex items-center justify-center shadow-inner shrink-0">
+          <span class="font-serif-jp font-black text-base sm:text-xl text-[#fff6e0]">祭</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-serif-jp font-bold text-sm sm:text-lg tracking-wider text-[#ffdfa8] leading-tight">
+              折り鶴・紙風船釣り
+            </h1>
+            <span id="modeBadge" class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-[#588157]/90 text-white font-bold border border-[#a3c9a8]">
+              癒し無限
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-xs sm:text-sm text-[#e8d5b5] mt-0.5">
+            <span>釣獲：<strong id="caughtCount" class="text-[#ffbe55] text-sm sm:text-base">0</strong> 羽/個</span>
+            <span>圖鑑：<strong id="collectionProgress" class="text-[#ff9b85]">0</strong>/8</span>
+            <span id="timerBox" class="hidden items-center gap-1 text-[#ffcf70] font-bold">
+              ⏱ <span id="timerText">90</span>s
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：功能按鈕列 -->
+      <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+        <!-- 風力指示小牌 -->
+        <div id="windIndicator" class="hidden md:flex items-center gap-2 bg-[#16233b]/85 backdrop-blur-md border border-[#6889b8]/50 rounded-xl px-3 py-1.5 text-xs text-[#cde3ff] shadow-md">
+          <span id="windIcon" class="text-base transition-transform duration-300">🍃</span>
+          <div>
+            <div class="text-[10px] text-[#8fb3e8]">そよ風・微風</div>
+            <div id="windText" class="font-bold text-[#eef6ff]">微風輕拂</div>
+          </div>
+        </div>
+
+        <!-- 補貨/換一批 -->
+        <button id="restockBtn" class="jp-btn bg-gradient-to-b from-[#3d5a80] to-[#293d57] hover:from-[#496b96] hover:to-[#324a69] text-[#f4f8ff] border border-[#8fb3e8]/60 rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5" title="補充新的紙鶴與紙風船">
+          <span>🎐</span>
+          <span class="hidden sm:inline">補貨</span>
+        </button>
+
+        <!-- 模式切換 -->
+        <button id="modeToggleBtn" class="jp-btn bg-gradient-to-b from-[#588157] to-[#3a5a40] hover:from-[#679666] hover:to-[#456b4c] text-[#f5fbf5] border border-[#a3c9a8]/60 rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>🏮</span>
+          <span id="modeBtnLabel">祭典挑戰</span>
+        </button>
+
+        <!-- 和風珍藏圖鑑 -->
+        <button id="openCollectionBtn" class="jp-btn relative bg-gradient-to-b from-[#d96b43] to-[#b54422] hover:from-[#e87951] hover:to-[#c74e29] text-[#fff8ee] border border-[#ffbe85]/70 rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>📖</span>
+          <span>圖鑑</span>
+          <span id="newBadge" class="hidden absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-[#ffdf5d] border-2 border-[#8c2711] animate-bounce"></span>
+        </button>
+
+        <!-- 音效開關 -->
+        <button id="soundToggleBtn" class="jp-btn bg-[#241710]/90 hover:bg-[#362318] text-[#ffdfa8] border border-[#c89d5c]/70 rounded-xl p-1.5 sm:p-2 text-sm sm:text-base" title="開啟/關閉夏夜音效">
+          🔇
+        </button>
+
+        <!-- 操作說明 -->
+        <button id="helpBtn" class="jp-btn bg-[#241710]/90 hover:bg-[#362318] text-[#ffdfa8] border border-[#c89d5c]/70 rounded-xl p-1.5 sm:p-2 text-sm sm:text-base" title="玩法說明">
+          ？
+        </button>
+      </div>
+    </div>
+
+    <!-- 屋台裝飾暖簾 (純視覺點綴，不擋操作) -->
+    <div class="hidden sm:flex justify-center gap-1.5 opacity-90 -mt-1">
+      <div class="noren-sway bg-gradient-to-b from-[#1d3557] to-[#26466d] border-x border-b border-[#8fb3e8]/40 rounded-b-lg px-4 py-1 text-xs font-serif-jp tracking-[0.25em] text-[#f1faee] shadow-md">
+        夏祭り
+      </div>
+      <div class="noren-sway bg-gradient-to-b from-[#9e2a2b] to-[#b83738] border-x border-b border-[#ffb4a2]/40 rounded-b-lg px-4 py-1 text-xs font-serif-jp tracking-[0.25em] text-[#fff3e6] shadow-md" style="animation-delay: 0.6s;">
+        折り鶴
+      </div>
+      <div class="noren-sway bg-gradient-to-b from-[#1d3557] to-[#26466d] border-x border-b border-[#8fb3e8]/40 rounded-b-lg px-4 py-1 text-xs font-serif-jp tracking-[0.25em] text-[#f1faee] shadow-md" style="animation-delay: 1.2s;">
+        紙風船
+      </div>
+      <div class="noren-sway bg-gradient-to-b from-[#9e2a2b] to-[#b83738] border-x border-b border-[#ffb4a2]/40 rounded-b-lg px-4 py-1 text-xs font-serif-jp tracking-[0.25em] text-[#fff3e6] shadow-md" style="animation-delay: 1.8s;">
+        花火大会
+      </div>
+    </div>
+  </header>
+
+  <!-- 浮動提示訊息區 -->
+  <div id="toastContainer" class="fixed top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+  <!-- 底部行動裝置/滑鼠輔助控制列 -->
+  <div class="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 z-20 pointer-events-none flex items-end justify-between sm:justify-end gap-3">
+    <!-- 左下小提示 -->
+    <div class="pointer-events-auto bg-[#121c33]/80 backdrop-blur-md border border-[#6e8bb5]/40 rounded-2xl px-3 py-2 text-[11px] sm:text-xs text-[#d6e5fa] shadow-lg max-w-[210px] sm:max-w-xs">
+      <div class="font-bold text-[#ffcf70] mb-0.5">✨ 釣魚小訣竅</div>
+      <p id="hintText" class="leading-relaxed">移動釣竿對準<span class="text-[#ffbe55] font-bold">金色小環</span>，勾住後<span class="text-[#95d5b2] font-bold">放慢速度</span>溫柔拉起，遇強風時請稍作停頓！</p>
+    </div>
+
+    <!-- 右下放線/收線控制鈕（適合手機單手或精準微調） -->
+    <div class="pointer-events-auto flex flex-col gap-2">
+      <button id="reelUpBtn" class="jp-btn w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-b from-[#e09f3e] to-[#b87a1e] border-2 border-[#ffe1a8] text-[#241505] font-black text-base flex flex-col items-center justify-center shadow-xl active:scale-95" title="收線拉起（或向上滑動/滾輪上滾）">
+        <span>▲</span>
+        <span class="text-[10px] leading-none">收線</span>
+      </button>
+      <button id="reelDownBtn" class="jp-btn w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-b from-[#3d5a80] to-[#263b57] border-2 border-[#a8c6ed] text-[#f0f6ff] font-black text-base flex flex-col items-center justify-center shadow-xl active:scale-95" title="放線下沉（或向下滑動/滾輪下滾）">
+        <span class="text-[10px] leading-none">放線</span>
+        <span>▼</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 釣獲祝福彈窗（獲得新紙工藝品時的和風詩籤卡） -->
+  <div id="catchModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060b19]/75 backdrop-blur-sm p-4">
+    <div class="washi-card rounded-3xl max-w-sm w-full p-5 sm:p-6 text-center transform transition-all">
+      <div class="inline-block px-3 py-0.5 rounded-full bg-[#e64833]/15 text-[#b83220] text-xs font-bold tracking-widest mb-2">
+        ✦ 祭典釣獲・縁起物 ✦
+      </div>
+      <h2 id="catchTitle" class="font-serif-jp text-xl sm:text-2xl font-black text-[#2b1d12]">櫻吹雪千紙鶴</h2>
+      <p id="catchJpSub" class="text-xs text-[#8a6d4b] tracking-widest mt-0.5">桜吹雪の折り鶴</p>
+
+      <!-- 預覽繪製區與朱印章 -->
+      <div class="relative my-4 mx-auto w-36 h-36 rounded-2xl bg-[#16233d] border-2 border-[#d4b98c] flex items-center justify-center overflow-hidden shadow-inner">
+        <canvas id="previewCanvas" width="144" height="144"></canvas>
+        <!-- 朱印章 -->
+        <div id="catchStamp" class="stamp-anim absolute bottom-2 right-2 w-12 h-12 rounded-lg border-2 border-[#d62828] bg-[#fff5f5]/90 text-[#d62828] font-serif-jp font-black text-xs flex flex-col items-center justify-center leading-tight shadow-md">
+          <span>夏祭</span>
+          <span>釣獲</span>
+        </div>
+      </div>
+
+      <!-- 稀有度星星 -->
+      <div id="catchRarity" class="text-sm font-bold text-[#c97a16] mb-2">★★★☆☆ 雅緻</div>
+
+      <!-- 和風祝福籤詩 -->
+      <div class="bg-[#efe4ce]/80 border border-[#d6be96] rounded-2xl p-3 mb-4 text-left">
+        <div class="text-[11px] font-bold text-[#8c6438] mb-1">📜 祭典祝福小語</div>
+        <p id="catchFortune" class="text-xs sm:text-sm text-[#4a3726] leading-relaxed">
+          微風輕拂紙翼，願你今夏的心願如花火般璀璨綻放，事事順心安穩。
+        </p>
+      </div>
+
+      <button id="closeCatchModalBtn" class="jp-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-[#d95338] to-[#b83820] text-[#fff8ee] font-bold text-sm sm:text-base tracking-wider border border-[#ffbe9e]">
+        收入竹籃・繼續釣魚
+      </button>
+    </div>
+  </div>
+
+  <!-- 和風珍藏圖鑑彈窗 -->
+  <div id="collectionModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060b19]/80 backdrop-blur-sm p-3 sm:p-5">
+    <div class="washi-card rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- 圖鑑標題列 -->
+      <div class="px-5 py-4 border-b border-[#dcc49c] flex items-center justify-between bg-[#f5ead4]">
+        <div>
+          <h2 class="font-serif-jp text-lg sm:text-2xl font-black text-[#2b1d12] flex items-center gap-2">
+            <span>📖</span> 和風珍藏圖鑑
+            <span class="text-xs font-normal text-[#8a6d4b]">コレクション帳</span>
+          </h2>
+          <p class="text-xs text-[#6e5438] mt-0.5">收集全 8 款傳統和紙工藝品，點選已釣獲項目可重溫祝福籤詩</p>
+        </div>
+        <button id="closeCollectionBtn" class="w-9 h-9 rounded-full bg-[#e6d5b8] hover:bg-[#d6c09c] text-[#4a3726] font-bold text-lg flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- 圖鑑網格內容 -->
+      <div id="collectionGrid" class="p-4 sm:p-5 overflow-y-auto custom-scroll grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <!-- 由 JS 動態生成 8 款和紙工藝品卡片 -->
+      </div>
+
+      <!-- 圖鑑底部摘要 -->
+      <div class="px-5 py-3 border-t border-[#dcc49c] bg-[#f5ead4] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5e462e]">
+        <span id="collectionSummaryText">已收集 0 / 8 款和紙工藝</span>
+        <button id="closeCollectionFooterBtn" class="jp-btn px-4 py-1.5 rounded-xl bg-[#3a5a40] text-white font-bold">
+          返回屋台
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 祭典限時挑戰結算彈窗 -->
+  <div id="challengeResultModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060b19]/80 backdrop-blur-sm p-4">
+    <div class="washi-card rounded-3xl max-w-sm w-full p-6 text-center">
+      <div class="text-3xl mb-2">🎆</div>
+      <h2 class="font-serif-jp text-2xl font-black text-[#2b1d12]">祭典挑戰結束！</h2>
+      <p class="text-xs text-[#8a6d4b] mt-1">お疲れ様でした・精彩表現</p>
+
+      <div class="my-5 bg-[#efe4ce] border border-[#d6be96] rounded-2xl p-4 space-y-2">
+        <div class="flex justify-between text-sm text-[#5c4530]">
+          <span>本次釣獲數量</span>
+          <strong id="finalChallengeScore" class="text-lg text-[#c93b24]">0 羽/個</strong>
+        </div>
+        <div class="flex justify-between text-sm text-[#5c4530]">
+          <span>祭典稱號評價</span>
+          <strong id="finalChallengeRank" class="text-[#3a5a40]">和紙見習生</strong>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="switchToRelaxBtn" class="jp-btn flex-1 py-2.5 rounded-xl bg-[#588157] text-white font-bold text-sm">
+          切換癒し無限
+        </button>
+        <button id="retryChallengeBtn" class="jp-btn flex-1 py-2.5 rounded-xl bg-[#d95338] text-white font-bold text-sm">
+          再挑戰一次
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 玩法與操作指引彈窗 -->
+  <div id="helpModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#060b19]/80 backdrop-blur-sm p-4">
+    <div class="washi-card rounded-3xl max-w-md w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-[#dcc49c] pb-3 mb-3">
+        <h2 class="font-serif-jp text-lg sm:text-xl font-black text-[#2b1d12]">🎐 屋台遊玩指南</h2>
+        <button id="closeHelpBtn" class="w-8 h-8 rounded-full bg-[#e6d5b8] text-[#4a3726] font-bold flex items-center justify-center">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs sm:text-sm text-[#423020] leading-relaxed">
+        <li class="flex items-start gap-2">
+          <span class="text-base">🎋</span>
+          <span><strong>移動釣竿：</strong>移動滑鼠（或手指在畫面上滑動）控制竹釣竿左右移動與垂釣深度。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-base">🪝</span>
+          <span><strong>精準勾環：</strong>將極細金鉤靠近紙鶴翅膀或紙風船頂端的<span class="text-[#b86b14] font-bold">金色小吊環</span>，輕觸即可勾住。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-base">🍃</span>
+          <span><strong>順風慢拉：</strong>勾住後會出現<span class="text-[#3a5a40] font-bold">和風張力計</span>！紙工藝品非常輕盈，拉扯太急或遇到夏夜強風時張力會飆升至朱紅色而<strong>輕飄飄脫鉤</strong>，請放慢速度將其提至上方回收竹籃。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-base">🎆</span>
+          <span><strong>夜空花火：</strong>點擊夜空任意處可隨手施放璀璨夏夜花火！</span>
+        </li>
+      </ul>
+      <button id="startPlayBtn" class="jp-btn w-full mt-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3d5a80] to-[#293d57] text-white font-bold text-sm">
+        開始體驗夏夜祭典
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 夏夜花火祭典：釣千紙鶴・紙風船（折り鶴・紙風船釣り）
+     * 單一 HTML 完整物理與繪圖引擎
+     * ============================================================================
+     */
+
+    // --------------------------------------------------------------------------
+    // 1. 和紙工藝品圖鑑資料庫（共 8 款：4 款千紙鶴 + 4 款紙風船）
+    // --------------------------------------------------------------------------
+    const ORIGAMI_CATALOG = [
+      {
+        id: 'crane_sakura',
+        type: 'crane',
+        name: '櫻吹雪千紙鶴',
+        jpName: '桜吹雪の折り鶴',
+        rarity: 2,
+        rarityLabel: '★★☆☆☆ 雅緻',
+        primaryColor: '#ffb7c5',
+        secondaryColor: '#ffe5ec',
+        accentColor: '#e05780',
+        pattern: 'sakura',
+        weight: 0.85,
+        fortune: '春櫻化作夏夜微光，願溫柔的清風為你吹散所有煩憂，迎來順遂好運。'
+      },
+      {
+        id: 'balloon_watermelon',
+        type: 'balloon',
+        name: '傳統西瓜紋紙風船',
+        jpName: '昔懐かしスイカ紙風船',
+        rarity: 1,
+        rarityLabel: '★☆☆☆☆ 經典',
+        primaryColor: '#52b788',
+        secondaryColor: '#d8f3dc',
+        accentColor: '#1b4332',
+        stripeColor: '#e63946',
+        pattern: 'watermelon',
+        weight: 1.0,
+        fortune: '充滿童年夏祭回憶的西瓜紙風船！保持一顆純真好奇的心，快樂其實很簡單。'
+      },
+      {
+        id: 'crane_asagi',
+        type: 'crane',
+        name: '淺蔥水波千紙鶴',
+        jpName: '浅葱流水の折り鶴',
+        rarity: 2,
+        rarityLabel: '★★☆☆☆ 雅緻',
+        primaryColor: '#72efdd',
+        secondaryColor: '#caf0f8',
+        accentColor: '#0077b6',
+        pattern: 'waves',
+        weight: 0.82,
+        fortune: '如清澈溪水般自在流淌，你的靈感與思緒將在今夜變得格外清明。'
+      },
+      {
+        id: 'balloon_stripe',
+        type: 'balloon',
+        name: '七彩祭典條紋紙風船',
+        jpName: '祭り縞模様の紙風船',
+        rarity: 2,
+        rarityLabel: '★★☆☆☆ 雅緻',
+        primaryColor: '#ffd166',
+        secondaryColor: '#ef476f',
+        accentColor: '#118ab2',
+        stripeColor: '#06d6a0',
+        pattern: 'classic_stripes',
+        weight: 0.98,
+        fortune: '繽紛色彩交織出熱鬧的祭典樂章，近期將有令人欣喜的小驚喜悄悄降臨！'
+      },
+      {
+        id: 'balloon_goldfish',
+        type: 'balloon',
+        name: '夏祭琉金魚紙風船',
+        jpName: '夏祭り金魚の紙風船',
+        rarity: 3,
+        rarityLabel: '★★★☆☆ 珍品',
+        primaryColor: '#fff8eb',
+        secondaryColor: '#ffccd5',
+        accentColor: '#e63946',
+        stripeColor: '#ff758f',
+        pattern: 'goldfish',
+        weight: 0.92,
+        fortune: '琉金魚在和紙間悠游，象徵「金玉滿堂、年年有餘」，財運與福氣正悄悄靠近。'
+      },
+      {
+        id: 'crane_hydrangea',
+        type: 'crane',
+        name: '紫陽花漸層千紙鶴',
+        jpName: '紫陽花グラデの折り鶴',
+        rarity: 3,
+        rarityLabel: '★★★☆☆ 珍品',
+        primaryColor: '#b8c0ff',
+        secondaryColor: '#e7c6ff',
+        accentColor: '#7209b7',
+        pattern: 'hydrangea',
+        weight: 0.80,
+        fortune: '紫陽花代表真摯的情誼與團聚，珍惜身邊陪伴你共度夏夜的每一份溫暖吧。'
+      },
+      {
+        id: 'balloon_daruma',
+        type: 'balloon',
+        name: '招福不倒翁紙風船',
+        jpName: '招福だるま紙風船',
+        rarity: 4,
+        rarityLabel: '★★★★☆ 稀世',
+        primaryColor: '#e63946',
+        secondaryColor: '#ffedd8',
+        accentColor: '#ffb703',
+        stripeColor: '#1d3557',
+        pattern: 'daruma',
+        weight: 1.05,
+        fortune: '七轉八起、心願必達！達摩為你守護堅定信念，心中所盼終將開花結果。'
+      },
+      {
+        id: 'crane_goldleaf',
+        type: 'crane',
+        name: '金箔夜空千紙鶴',
+        jpName: '金箔夜空の折り鶴',
+        rarity: 5,
+        rarityLabel: '★★★★★ 傳說',
+        primaryColor: '#1d2d44',
+        secondaryColor: '#3e5c76',
+        accentColor: '#ffd166',
+        pattern: 'goldleaf',
+        weight: 0.75,
+        fortune: '【大吉】金箔星辰映照夜空，你釣起了屋台最珍貴的祝福，萬事勝意、璀璨無比！'
+      }
+    ];
+
+    // --------------------------------------------------------------------------
+    // 2. Web Audio API 純程式合成療癒音效引擎
+    // --------------------------------------------------------------------------
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = false;
+        this.cricketTimer = null;
+      }
+
+      toggle() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        this.enabled = !this.enabled;
+        if (this.enabled && this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          this.playChime(880, 0.25);
+          this.startAmbience();
+        } else {
+          this.stopAmbience();
+        }
+        return this.enabled;
+      }
+
+      startAmbience() {
+        if (this.cricketTimer) clearInterval(this.cricketTimer);
+        this.cricketTimer = setInterval(() => {
+          if (!this.enabled || !this.ctx) return;
+          // 輕柔夏夜鈴蟲聲
+          if (Math.random() < 0.65) {
+            this.playCricketChirp();
+          }
+        }, 2400);
+      }
+
+      stopAmbience() {
+        if (this.cricketTimer) {
+          clearInterval(this.cricketTimer);
+          this.cricketTimer = null;
+        }
+      }
+
+      playCricketChirp() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        for (let i = 0; i < 3; i++) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(4200 + Math.random() * 300, now + i * 0.09);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.012, now + i * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.07);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.08);
+        }
+      }
+
+      // 風鈴與勾住小環清脆鈴聲
+      playChime(freq = 1046.5, duration = 0.45) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [1, 2.02, 2.98].forEach((mult, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq * mult, now);
+          const vol = idx === 0 ? 0.09 : 0.03 / idx;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration / (idx * 0.7 + 1));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        });
+      }
+
+      // 和紙輕觸沙沙聲
+      playPaperRustle() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.12;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        filter.Q.value = 1.5;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // 花火綻放低鳴與閃爍聲
+      playFirework() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // 低頻砰聲
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.45);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.52);
+
+        // 細碎星火聲
+        const bufferSize = this.ctx.sampleRate * 0.35;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 2600;
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.035, now + 0.05);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now + 0.05);
+      }
+
+      // 張力過高警告音
+      playTensionWarn() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.linearRampToValueAtTime(740, now + 0.08);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      // 脫鉤滑落音
+      playSlipOff() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      }
+
+      // 成功釣起和風五聲音階琶音
+      playSuccessFanfare() {
+        if (!this.enabled || !this.ctx) return;
+        // 日本陰旋法/都節音階 (C5, D5, G5, A5, C6)
+        const notes = [523.25, 587.33, 783.99, 880.0, 1046.5];
+        notes.forEach((freq, i) => {
+          setTimeout(() => this.playChime(freq, 0.55), i * 85);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // --------------------------------------------------------------------------
+    // 3. 遊戲全域狀態與 DOM 參照
+    // --------------------------------------------------------------------------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+
+      // 遊戲模式: 'relax' (癒し無限) | 'challenge' (祭典限時90秒)
+      mode: 'relax',
+      timeLeft: 90,
+      timerInterval: null,
+      challengeScore: 0,
+      isModalOpen: false,
+
+      // 收藏與計數
+      totalCaught: 0,
+      unlockedIds: new Set(),
+      caughtCounts: {},
+
+      // 釣竿與絲線狀態
+      rod: {
+        tipX: window.innerWidth * 0.5,
+        tipY: 110,
+        targetTipX: window.innerWidth * 0.5,
+        lineLength: 220,
+        targetLineLength: 220,
+        minLineLength: 65,
+        maxLineLength: 520,
+        hookX: window.innerWidth * 0.5,
+        hookY: 330,
+        prevHookX: window.innerWidth * 0.5,
+        prevHookY: 330,
+        hookVx: 0,
+        hookVy: 0,
+        hookAngle: 0,
+        hookedItem: null,
+        tension: 0, // 0 ~ 100，達 100 脫鉤
+        warnCooldown: 0
+      },
+
+      // 夏夜微風系統
+      wind: {
+        current: 0.15,
+        target: 0.25,
+        phase: 0,
+        gustTimer: 0
+      },
+
+      // 場景元素
+      stars: [],
+      fireworks: [],
+      particles: [],
+      petals: [],
+      windLines: [],
+      items: [],
+
+      // 互動輸入追蹤
+      pointer: {
+        isDown: false,
+        lastX: 0,
+        lastY: 0,
+        startY: 0,
+        moved: false
+      },
+      reelInput: 0 // -1 收線, +1 放線
+    };
+
+    // --------------------------------------------------------------------------
+    // 4. 畫面尺寸自適應與場景初始化
+    // --------------------------------------------------------------------------
+    function resizeCanvas() {
+      state.width = window.innerWidth;
+      state.height = window.innerHeight;
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = state.width * state.dpr;
+      canvas.height = state.height * state.dpr;
+      ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+      // 更新釣竿高度與最大放線長度
+      state.rod.tipY = state.width < 640 ? 92 : 118;
+      state.rod.maxLineLength = Math.max(260, state.height - state.rod.tipY - 75);
+      state.rod.targetLineLength = Math.min(state.rod.targetLineLength, state.rod.maxLineLength);
+
+      // 若物品超出新視窗範圍則溫和拉回
+      const boothBounds = getBoothBounds();
+      state.items.forEach(item => {
+        if (!item.isCaught && item !== state.rod.hookedItem) {
+          item.homeX = Math.max(boothBounds.left + 45, Math.min(boothBounds.right - 45, item.homeX));
+          item.homeY = Math.max(boothBounds.top + 55, Math.min(boothBounds.bottom - 55, item.homeY));
+        }
+      });
+    }
+
+    // 取得木質屋台攤位區域座標
+    function getBoothBounds() {
+      const marginX = state.width < 640 ? 16 : Math.max(40, state.width * 0.12);
+      const top = state.width < 640 ? 175 : 195;
+      const bottom = state.height - (state.width < 640 ? 85 : 58);
+      return {
+        left: marginX,
+        right: state.width - marginX,
+        top,
+        bottom,
+        width: state.width - marginX * 2,
+        height: Math.max(180, bottom - top)
+      };
+    }
+
+    // 初始化夜空繁星與飄落櫻花瓣/螢火蟲
+    function initEnvironment() {
+      state.stars = [];
+      const starCount = Math.min(90, Math.floor((state.width * state.height) / 12000));
+      for (let i = 0; i < starCount; i++) {
+        state.stars.push({
+          x: Math.random() * state.width,
+          y: Math.random() * (state.height * 0.55),
+          r: Math.random() * 1.6 + 0.4,
+          twinkle: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.025
+        });
+      }
+
+      state.petals = [];
+      for (let i = 0; i < 22; i++) {
+        state.petals.push({
+          x: Math.random() * state.width,
+          y: Math.random() * state.height,
+          size: 4 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.04,
+          vy: 0.35 + Math.random() * 0.55,
+          isFirefly: i % 3 === 0,
+          glowPhase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. 生成攤位上的千紙鶴與紙風船
+    // --------------------------------------------------------------------------
+    function spawnBoothItems(count = null) {
+      const bounds = getBoothBounds();
+      const targetCount = count || (state.width < 640 ? 7 : 10);
+      state.items = [];
+
+      // 確保每次補貨都有多樣花色（包含稀有款式機率）
+      const pool = [];
+      ORIGAMI_CATALOG.forEach(cfg => {
+        const weight = cfg.rarity === 5 ? 1 : cfg.rarity === 4 ? 2 : cfg.rarity === 3 ? 3 : 4;
+        for (let w = 0; w < weight; w++) pool.push(cfg);
+      });
+
+      const cols = state.width < 640 ? 3 : 5;
+      const rows = Math.ceil(targetCount / cols);
+      const cellW = (bounds.width - 70) / cols;
+      const cellH = (bounds.height - 90) / Math.max(1, rows);
+
+      for (let i = 0; i < targetCount; i++) {
+        const cfg = pool[Math.floor(Math.random() * pool.length)];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+
+        const homeX = bounds.left + 35 + cellW * (col + 0.5) + (Math.random() - 0.5) * (cellW * 0.45);
+        const homeY = bounds.top + 48 + cellH * (row + 0.5) + (Math.random() - 0.5) * (cellH * 0.35);
+
+        state.items.push(createOrigamiEntity(cfg, homeX, homeY));
+      }
+    }
+
+    function createOrigamiEntity(cfg, x, y) {
+      return {
+        uid: Math.random().toString(36).slice(2),
+        cfg,
+        x,
+        y,
+        homeX: x,
+        homeY: y,
+        vx: 0,
+        vy: 0,
+        angle: (Math.random() - 0.5) * 0.25,
+        angVel: 0,
+        bobPhase: Math.random() * Math.PI * 2,
+        scale: cfg.type === 'balloon' ? (state.width < 640 ? 0.85 : 1.0) : (state.width < 640 ? 0.88 : 1.04),
+        ringOffsetY: cfg.type === 'balloon' ? -34 : -22,
+        ringRadius: 14,
+        isCaught: false,
+        nearHook: false,
+        slipCooldown: 0,
+        rustleCooldown: 0
+      };
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. 夜空煙火（花火）系統
+    // --------------------------------------------------------------------------
+    function launchFirework(targetX = null, targetY = null) {
+      const x = targetX !== null ? targetX : state.width * (0.15 + Math.random() * 0.7);
+      const y = targetY !== null ? targetY : state.height * (0.12 + Math.random() * 0.32);
+
+      const palettes = [
+        ['#ffbe0b', '#fb5607', '#ff006e'],
+        ['#80ffdb', '#64dfdf', '#48bfe3'],
+        ['#ffccd5', '#ff758f', '#fff0f3'],
+        ['#ffd166', '#fcf6bd', '#ff9f1c'],
+        ['#c77dff', '#e0aaff', '#72efdd']
+      ];
+      const colors = palettes[Math.floor(Math.random() * palettes.length)];
+
+      // 直接綻放燦爛菊花/柳葉花火
+      const count = 42 + Math.floor(Math.random() * 24);
+      const isWillow = Math.random() < 0.35;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
+        const speed = (1.5 + Math.random() * 2.8) * (isWillow ? 0.85 : 1.1);
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: colors[i % colors.length],
+          alpha: 1,
+          decay: isWillow ? 0.011 + Math.random() * 0.006 : 0.016 + Math.random() * 0.008,
+          gravity: isWillow ? 0.045 : 0.025,
+          size: isWillow ? 2.1 : 2.5,
+          trail: []
+        });
+      }
+
+      sound.playFirework();
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. 精緻和紙千紙鶴 & 紙風船繪製函式
+    // --------------------------------------------------------------------------
+    function drawOrigamiItem(ctx, item, time) {
+      const { cfg, x, y, angle, scale, bobPhase } = item;
+      const flutter = Math.sin(time * 3.2 + bobPhase) * 0.06;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      // 柔和背光和紙光暈
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 44);
+      glow.addColorStop(0, 'rgba(255, 244, 214, 0.28)');
+      glow.addColorStop(1, 'rgba(255, 244, 214, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (cfg.type === 'balloon') {
+        drawPaperBalloon(ctx, cfg, flutter);
+      } else {
+        drawPaperCrane(ctx, cfg, flutter);
+      }
+
+      // 繪製頂端極細金色小吊環（核心互動目標）
+      const ringY = item.ringOffsetY;
+      ctx.save();
+      // 連接細絲
+      ctx.strokeStyle = 'rgba(255, 235, 180, 0.85)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, ringY + 5);
+      ctx.lineTo(0, ringY + 13);
+      ctx.stroke();
+
+      // 金鉤靠近小環時的暖金鎖定光暈提示
+      const isHooked = state.rod.hookedItem === item;
+      if (item.nearHook && !isHooked) {
+        const pulse = 1 + Math.sin(time * 10) * 0.15;
+        ctx.fillStyle = 'rgba(255, 215, 90, 0.32)';
+        ctx.beginPath();
+        ctx.arc(0, ringY, 15 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 230, 120, 0.9)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(0, ringY, 12 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 金色小環本體
+      ctx.strokeStyle = isHooked ? '#ff595e' : (item.nearHook ? '#fff3b0' : '#ffd166');
+      ctx.lineWidth = isHooked ? 2.8 : 2.3;
+      ctx.shadowColor = isHooked ? '#ff595e' : '#ffbe0b';
+      ctx.shadowBlur = isHooked || item.nearHook ? 12 : 7;
+      ctx.beginPath();
+      ctx.arc(0, ringY, 6.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // 繪製傳統和紙紙風船（六角圓潤多面體質感＋花紋）
+    function drawPaperBalloon(ctx, cfg, flutter) {
+      const r = 27;
+
+      // 紙風船微膨脹呼吸感
+      ctx.save();
+      ctx.scale(1 + flutter * 0.35, 1 - flutter * 0.25);
+
+      // 外輪廓路徑（略帶六角和紙折線的圓球）
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.bezierCurveTo(r * 0.85, -r * 0.9, r * 1.08, -r * 0.2, r * 0.96, r * 0.35);
+      ctx.bezierCurveTo(r * 0.82, r * 0.82, r * 0.35, r, 0, r);
+      ctx.bezierCurveTo(-r * 0.35, r, -r * 0.82, r * 0.82, -r * 0.96, r * 0.35);
+      ctx.bezierCurveTo(-r * 1.08, -r * 0.2, -r * 0.85, -r * 0.9, 0, -r);
+      ctx.closePath();
+
+      // 底色漸層（半透明和紙透光感）
+      const grad = ctx.createRadialGradient(-8, -10, 3, 0, 0, r * 1.15);
+      grad.addColorStop(0, cfg.secondaryColor);
+      grad.addColorStop(0.65, cfg.primaryColor);
+      grad.addColorStop(1, cfg.accentColor);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+
+      // 依款式繪製專屬傳統花紋
+      if (cfg.pattern === 'watermelon') {
+        // 西瓜紙風船：深綠縱向波浪條紋與紅心腰帶
+        ctx.fillStyle = cfg.stripeColor;
+        ctx.fillRect(-r, -7, r * 2, 14);
+        ctx.strokeStyle = cfg.accentColor;
+        ctx.lineWidth = 3.2;
+        [-15, -5, 5, 15].forEach(offset => {
+          ctx.beginPath();
+          ctx.moveTo(offset * 0.3, -r);
+          ctx.quadraticCurveTo(offset * 1.45, 0, offset * 0.3, r);
+          ctx.stroke();
+        });
+      } else if (cfg.pattern === 'classic_stripes') {
+        // 七彩祭典直條紋與菱形花瓣
+        const bandColors = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#ff9f1c'];
+        for (let i = -2; i <= 2; i++) {
+          ctx.fillStyle = bandColors[(i + 2) % bandColors.length];
+          ctx.globalAlpha = 0.72;
+          ctx.beginPath();
+          ctx.ellipse(i * 10, 0, 6.5, r, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else if (cfg.pattern === 'goldfish') {
+        // 夏祭金魚紋：水波紋與紅色小金魚剪影
+        ctx.strokeStyle = 'rgba(114, 239, 221, 0.55)';
+        ctx.lineWidth = 1.5;
+        for (let y = -12; y <= 14; y += 10) {
+          ctx.beginPath();
+          ctx.arc(-8, y, 7, 0.2 * Math.PI, 0.8 * Math.PI);
+          ctx.arc(6, y, 7, 0.2 * Math.PI, 0.8 * Math.PI);
+          ctx.stroke();
+        }
+        // 小紅金魚
+        ctx.fillStyle = '#e63946';
+        ctx.beginPath();
+        ctx.ellipse(-2, -2, 7, 4.5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(4, -3);
+        ctx.lineTo(11, -8);
+        ctx.lineTo(9, -1);
+        ctx.lineTo(12, 4);
+        ctx.closePath();
+        ctx.fill();
+      } else if (cfg.pattern === 'daruma') {
+        // 招福達摩臉譜紋樣
+        ctx.fillStyle = '#ffedd8';
+        ctx.beginPath();
+        ctx.ellipse(0, -3, 15, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // 濃眉與雙眼
+        ctx.strokeStyle = '#1d3557';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-10, -7);
+        ctx.quadraticCurveTo(-5, -10, -2, -6);
+        ctx.moveTo(10, -7);
+        ctx.quadraticCurveTo(5, -10, 2, -6);
+        ctx.stroke();
+        ctx.fillStyle = '#1d3557';
+        ctx.beginPath();
+        ctx.arc(-5, -2, 2.3, 0, Math.PI * 2);
+        ctx.arc(5, -2, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        // 金色福字紋
+        ctx.strokeStyle = '#ffb703';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-8, 14);
+        ctx.lineTo(8, 14);
+        ctx.stroke();
+      }
+
+      // 和紙拼接摺線陰影（營造紙風船立體六瓣感）
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1;
+      [-11, 0, 11].forEach(curveX => {
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.quadraticCurveTo(curveX * 1.65, 0, 0, r);
+        ctx.stroke();
+      });
+
+      // 和紙纖維細絲質感
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 0.7;
+      for (let f = 0; f < 8; f++) {
+        const fx = (Math.sin(f * 19) * 0.7) * r;
+        const fy = (Math.cos(f * 31) * 0.7) * r;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + 5, fy + 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      // 外輪廓細邊與頂部吹氣小圓孔
+      ctx.strokeStyle = 'rgba(255, 250, 235, 0.75)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#3a2416';
+      ctx.beginPath();
+      ctx.ellipse(0, -r + 1.5, 4.5, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 繪製精緻和紙千紙鶴（折り鶴）
+    function drawPaperCrane(ctx, cfg, flutter) {
+      ctx.save();
+
+      // 1. 後翼（隨微風輕微拍動）
+      ctx.save();
+      ctx.rotate(-0.12 + flutter * 1.4);
+      ctx.fillStyle = cfg.accentColor;
+      ctx.beginPath();
+      ctx.moveTo(-2, -2);
+      ctx.lineTo(-22, -25);
+      ctx.lineTo(8, -8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 2. 細長鶴尾（右上方揚起）
+      ctx.fillStyle = cfg.secondaryColor;
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(6, 4);
+      ctx.lineTo(25, -22);
+      ctx.lineTo(13, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 3. 鶴頸與鶴首（左上方優雅彎折）
+      ctx.fillStyle = cfg.primaryColor;
+      ctx.beginPath();
+      ctx.moveTo(-6, 4);
+      ctx.lineTo(-22, -16);
+      ctx.lineTo(-29, -11); // 鶴喙尖端
+      ctx.lineTo(-20, -9);
+      ctx.lineTo(-11, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 4. 鶴身中央菱形摺紙本體
+      const bodyGrad = ctx.createLinearGradient(-14, -6, 14, 14);
+      bodyGrad.addColorStop(0, cfg.secondaryColor);
+      bodyGrad.addColorStop(0.55, cfg.primaryColor);
+      bodyGrad.addColorStop(1, cfg.accentColor);
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(15, 4);
+      ctx.lineTo(0, 15);
+      ctx.lineTo(-15, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 5. 前翼（大幅展翅＋和紙花紋點綴）
+      ctx.save();
+      ctx.rotate(flutter * 1.1);
+      const wingGrad = ctx.createLinearGradient(-8, -22, 16, 6);
+      wingGrad.addColorStop(0, '#ffffff');
+      wingGrad.addColorStop(0.35, cfg.secondaryColor);
+      wingGrad.addColorStop(1, cfg.primaryColor);
+
+      ctx.fillStyle = wingGrad;
+      ctx.beginPath();
+      ctx.moveTo(-4, 2);
+      ctx.lineTo(-4, -23);
+      ctx.lineTo(19, -11);
+      ctx.lineTo(8, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 前翼花紋點綴（櫻花點、金箔碎或波紋）
+      if (cfg.pattern === 'sakura' || cfg.pattern === 'hydrangea') {
+        ctx.fillStyle = cfg.accentColor;
+        ctx.globalAlpha = 0.65;
+        [[-1, -13], [5, -11], [2, -6], [10, -9]].forEach(([px, py]) => {
+          ctx.beginPath();
+          ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      } else if (cfg.pattern === 'goldleaf') {
+        // 金箔星屑點綴
+        ctx.fillStyle = '#ffd166';
+        [[-1, -15], [6, -12], [2, -7], [11, -10], [4, -3]].forEach(([gx, gy]) => {
+          ctx.fillRect(gx, gy, 2.6, 2.6);
+        });
+      } else if (cfg.pattern === 'waves') {
+        ctx.strokeStyle = cfg.accentColor;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(3, -10, 5, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+      }
+
+      // 摺紙中央稜線陰影
+      ctx.strokeStyle = 'rgba(80, 50, 30, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-4, 2);
+      ctx.lineTo(12, -10);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. 物理模擬與釣勾互動核心邏輯
+    // --------------------------------------------------------------------------
+    function updatePhysics(dt, time) {
+      const rod = state.rod;
+      const bounds = getBoothBounds();
+
+      // 1. 更新夏夜微風（そよ風）週期變化
+      state.wind.phase += dt * 0.75;
+      state.wind.gustTimer -= dt;
+      if (state.wind.gustTimer <= 0) {
+        state.wind.gustTimer = 3.2 + Math.random() * 4.5;
+        // 偶爾吹起一陣稍強的夜風，考驗玩家穩住釣竿的耐心
+        const isGust = Math.random() < 0.35;
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        state.wind.target = dir * (isGust ? 0.85 + Math.random() * 0.45 : 0.15 + Math.random() * 0.35);
+        updateWindUI();
+      }
+      state.wind.current += (state.wind.target - state.wind.current) * dt * 1.4;
+      const effectiveWind = state.wind.current + Math.sin(state.wind.phase * 2.1) * 0.12;
+
+      // 生成微風氣流線條提示風向
+      if (Math.abs(effectiveWind) > 0.22 && Math.random() < Math.abs(effectiveWind) * 0.18) {
+        state.windLines.push({
+          x: effectiveWind > 0 ? bounds.left : bounds.right,
+          y: bounds.top + Math.random() * bounds.height,
+          len: 35 + Math.random() * 55,
+          vx: effectiveWind * 210,
+          alpha: 0.32
+        });
+      }
+
+      // 2. 更新釣竿與極細金鉤位置（帶有輕盈彈性擺動）
+      rod.tipX += (rod.targetTipX - rod.tipX) * Math.min(1, dt * 15);
+
+      // 持續按住收線/放線按鈕時的線長變化
+      if (state.reelInput !== 0) {
+        rod.targetLineLength += state.reelInput * dt * 240;
+        rod.targetLineLength = Math.max(rod.minLineLength, Math.min(rod.maxLineLength, rod.targetLineLength));
+      }
+
+      rod.lineLength += (rod.targetLineLength - rod.lineLength) * Math.min(1, dt * 13);
+
+      // 釣鉤目標點受到微風輕推（勾住時減半風偏以利穩定拉升）
+      const swayFactor = rod.hookedItem ? 0.06 : 0.11;
+      const windSwayX = effectiveWind * (rod.lineLength * swayFactor);
+      const desiredHookX = rod.tipX + windSwayX;
+      const desiredHookY = rod.tipY + rod.lineLength;
+
+      rod.prevHookX = rod.hookX;
+      rod.prevHookY = rod.hookY;
+
+      rod.hookX += (desiredHookX - rod.hookX) * Math.min(1, dt * 16);
+      rod.hookY += (desiredHookY - rod.hookY) * Math.min(1, dt * 16);
+
+      rod.hookVx = (rod.hookX - rod.prevHookX) / Math.max(0.001, dt);
+      rod.hookVy = (rod.hookY - rod.prevHookY) / Math.max(0.001, dt);
+      const hookSpeed = Math.hypot(rod.hookVx, rod.hookVy);
+
+      // 金鉤傾斜角度
+      const targetHookAngle = Math.max(-0.45, Math.min(0.45, (rod.hookX - rod.tipX) * 0.012));
+      rod.hookAngle += (targetHookAngle - rod.hookAngle) * dt * 10;
+
+      // 3. 更新攤位上的紙鶴與紙風船物理
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const item = state.items[i];
+        item.nearHook = false;
+        if (item.slipCooldown > 0) item.slipCooldown -= dt;
+        if (item.rustleCooldown > 0) item.rustleCooldown -= dt;
+
+        // 情況 A：目前正被釣鉤勾住！進入「起釣拉升與張力平衡」階段
+        if (rod.hookedItem === item) {
+          // 讓金色吊環精準扣在釣鉤尖端，物品自然垂掛在下方隨微風擺盪
+          const targetAngle = effectiveWind * 0.32 - rod.hookVx * 0.0006;
+          item.angle += (targetAngle - item.angle) * Math.min(1, dt * 10);
+
+          const ringLocalY = item.ringOffsetY * item.scale;
+          const targetX = rod.hookX + Math.sin(item.angle) * ringLocalY;
+          const targetY = rod.hookY - Math.cos(item.angle) * ringLocalY + 2;
+
+          item.x += (targetX - item.x) * Math.min(1, dt * 24);
+          item.y += (targetY - item.y) * Math.min(1, dt * 24);
+
+          // 柔和且從容的張力計算：只有拉扯極快或強風吹拂下急拉才會累積高張力
+          const speedExcess = Math.max(0, hookSpeed - 320) * 0.09;
+          const windStress = Math.max(0, Math.abs(effectiveWind) - 0.72) * 26;
+          const upwardPullStress = rod.hookVy < -290 ? Math.abs(rod.hookVy + 290) * 0.11 : 0;
+
+          const tensionDelta = (speedExcess + windStress + upwardPullStress - 28) * dt;
+          rod.tension = Math.max(0, Math.min(100, rod.tension + tensionDelta));
+
+          // 張力警戒音效
+          if (rod.tension > 72) {
+            rod.warnCooldown -= dt;
+            if (rod.warnCooldown <= 0) {
+              rod.warnCooldown = 0.28;
+              sound.playTensionWarn();
+            }
+          }
+
+          // 張力破表 -> 輕飄飄脫鉤！
+          if (rod.tension >= 100) {
+            rod.hookedItem = null;
+            rod.tension = 0;
+            item.slipCooldown = 1.2;
+            item.vy = 20;
+            item.vx = effectiveWind * 65;
+            item.angVel = (Math.random() - 0.5) * 2.2;
+            sound.playSlipOff();
+            showToast('🍃 哎呀！強風吹拂或拉太急，輕飄飄脫鉤了～', 'warn');
+            continue;
+          }
+
+          // 成功提至屋台上方回收竹籃區域！
+          const basketY = bounds.top + 16;
+          if (rod.hookY <= basketY || item.y <= basketY + 12) {
+            handleItemCaught(item, i);
+          }
+          continue;
+        }
+
+        // 情況 B：自由懸浮在屋台攤位上隨風輕曳
+        const bobX = Math.sin(time * 1.4 + item.bobPhase) * 9;
+        const bobY = Math.cos(time * 1.8 + item.bobPhase * 1.3) * 6;
+        const windOffsetX = effectiveWind * (28 / item.cfg.weight);
+
+        const desiredX = item.homeX + bobX + windOffsetX;
+        const desiredY = item.homeY + bobY;
+
+        // 彈簧回復力（輕柔懸絲感）
+        const ax = (desiredX - item.x) * 3.6;
+        const ay = (desiredY - item.y) * 3.6;
+
+        item.vx = (item.vx + ax * dt) * 0.90;
+        item.vy = (item.vy + ay * dt) * 0.90;
+
+        // 計算釣鉤與金色吊環的世界座標距離
+        const ringWorldX = item.x - Math.sin(item.angle) * (item.ringOffsetY * item.scale);
+        const ringWorldY = item.y + Math.cos(item.angle) * (item.ringOffsetY * item.scale);
+        const distToRing = Math.hypot(rod.hookX - ringWorldX, rod.hookY - ringWorldY);
+        const distBody = Math.hypot(item.x - rod.hookX, item.y - rod.hookY);
+
+        // 僅當釣鉤碰到紙鶴本體（而非吊環）時產生極輕微空氣擺動，避免把目標推開
+        if (distToRing > 32 && distBody < 45 && distBody > 1) {
+          const dxHook = item.x - rod.hookX;
+          const dyHook = item.y - rod.hookY;
+          const pushForce = ((45 - distBody) / 45) * 14;
+          item.vx += (dxHook / distBody) * pushForce * dt * 4;
+          item.vy += (dyHook / distBody) * pushForce * dt * 2;
+
+          if (item.rustleCooldown <= 0 && distBody < 32) {
+            item.rustleCooldown = 1.0;
+            sound.playPaperRustle();
+          }
+        }
+
+        item.x += item.vx * dt;
+        item.y += item.vy * dt;
+
+        // 角度隨微風與水平速度輕擺
+        const desiredAngle = effectiveWind * 0.25 + item.vx * 0.002 + Math.sin(time * 2.2 + item.bobPhase) * 0.05;
+        item.angVel = (item.angVel + (desiredAngle - item.angle) * 8 * dt) * 0.86;
+        item.angle += item.angVel * dt;
+
+        // 檢測金鉤是否靠近或勾住頂端金色小吊環（寬鬆磁吸判定半徑 28px + 翼尖輔助 22px）
+        if (!rod.hookedItem && item.slipCooldown <= 0 && !state.isModalOpen) {
+          if (distToRing <= 42) {
+            item.nearHook = true;
+            // 輕微磁吸導引，讓金鉤更容易套進小環
+            item.vx += (rod.hookX - ringWorldX) * 4.5 * dt;
+            item.vy += (rod.hookY - ringWorldY) * 4.5 * dt;
+          }
+
+          if (distToRing <= 28 || distBody <= 20) {
+            rod.hookedItem = item;
+            rod.tension = 12;
+            item.nearHook = false;
+            sound.playChime(1174.66, 0.35);
+            showToast(`✨ 勾住「${item.cfg.name}」了！向上拉升至頂部竹籃即可釣起～`, 'success');
+          }
+        }
+      }
+
+      // 4. 更新夜空煙火粒子與飄落花瓣
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 5) p.trail.shift();
+
+        p.vx *= 0.975;
+        p.vy = p.vy * 0.975 + p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) state.particles.splice(i, 1);
+      }
+
+      state.petals.forEach(pt => {
+        pt.x += effectiveWind * 42 * dt + Math.sin(time + pt.glowPhase) * 0.35;
+        pt.y += (pt.isFirefly ? Math.cos(time * 1.5 + pt.glowPhase) * 0.3 : pt.vy);
+        pt.rot += pt.rotSpeed;
+        pt.glowPhase += dt * 2.5;
+
+        if (pt.y > state.height + 10) pt.y = -10;
+        if (pt.x > state.width + 15) pt.x = -15;
+        if (pt.x < -15) pt.x = state.width + 15;
+      });
+
+      for (let i = state.windLines.length - 1; i >= 0; i--) {
+        const wl = state.windLines[i];
+        wl.x += wl.vx * dt;
+        wl.alpha -= dt * 0.45;
+        if (wl.alpha <= 0) state.windLines.splice(i, 1);
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 9. 成功釣獲處理與祝福彈窗
+    // --------------------------------------------------------------------------
+    function handleItemCaught(item, index) {
+      state.rod.hookedItem = null;
+      state.rod.tension = 0;
+      state.items.splice(index, 1);
+
+      state.totalCaught++;
+      if (state.mode === 'challenge') {
+        state.challengeScore++;
+      }
+
+      const isFirstDiscovery = !state.unlockedIds.has(item.cfg.id);
+      state.unlockedIds.add(item.cfg.id);
+      state.caughtCounts[item.cfg.id] = (state.caughtCounts[item.cfg.id] || 0) + 1;
+
+      updateHeaderStats();
+      sound.playSuccessFanfare();
+
+      // 施放慶祝花火
+      launchFirework(item.x, Math.max(90, state.height * 0.22));
+
+      // 若攤位剩餘太少自動溫和補充 1 個新工藝品
+      if (state.items.length < 4) {
+        const bounds = getBoothBounds();
+        const cfg = ORIGAMI_CATALOG[Math.floor(Math.random() * ORIGAMI_CATALOG.length)];
+        const nx = bounds.left + 60 + Math.random() * (bounds.width - 120);
+        const ny = bounds.top + 60 + Math.random() * (bounds.height - 120);
+        state.items.push(createOrigamiEntity(cfg, nx, ny));
+      }
+
+      // 在「癒し無限模式」或「首次解鎖新圖鑑」時跳出精緻和風詩籤卡
+      if (state.mode === 'relax' || isFirstDiscovery) {
+        if (isFirstDiscovery) {
+          document.getElementById('newBadge').classList.remove('hidden');
+        }
+        openCatchModal(item.cfg);
+      } else {
+        showToast(`🎉 成功釣起「${item.cfg.name}」！(+1)`, 'success');
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 10. 主場景渲染引擎（夜空、神社鳥居、花火、木質屋台、竹竿絲線、張力計）
+    // --------------------------------------------------------------------------
+    function render(time) {
+      const w = state.width;
+      const h = state.height;
+      const bounds = getBoothBounds();
+
+      // 1. 夏夜深邃靛藍漸層夜空
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, '#070d1f');
+      skyGrad.addColorStop(0.45, '#111f3d');
+      skyGrad.addColorStop(1, '#1b2845');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. 閃爍星辰與弦月
+      state.stars.forEach(s => {
+        const alpha = 0.35 + Math.sin(time * 2 + s.twinkle) * 0.35;
+        ctx.fillStyle = `rgba(255, 248, 225, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 溫柔夏夜月亮
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 243, 196, 0.9)';
+      ctx.shadowColor = 'rgba(255, 230, 150, 0.55)';
+      ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.arc(w * 0.84, h * 0.16, w < 640 ? 18 : 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 3. 燦爛綻放的夜空花火（在遠景剪影後方）
+      state.particles.forEach(p => {
+        ctx.save();
+        if (p.trail.length > 1) {
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = p.alpha * 0.45;
+          ctx.lineWidth = p.size * 0.8;
+          ctx.beginPath();
+          ctx.moveTo(p.trail[0].x, p.trail[0].y);
+          p.trail.forEach(pt => ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+        }
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 4. 遠景山巒與神社鳥居剪影
+      drawDistantShrineSilhouette(ctx, w, bounds.top);
+
+      // 5. 近景木質祭典屋台攤位與懸掛燈籠
+      drawYataiBooth(ctx, bounds, time);
+
+      // 6. 微風氣流線條（そよ風視覺化）
+      state.windLines.forEach(wl => {
+        ctx.save();
+        ctx.strokeStyle = `rgba(186, 230, 253, ${wl.alpha})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(wl.x, wl.y);
+        ctx.quadraticCurveTo(wl.x + wl.len * 0.5, wl.y - 6, wl.x + wl.len, wl.y);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 7. 繪製所有紙鶴與紙風船
+      state.items.forEach(item => drawOrigamiItem(ctx, item, time));
+
+      // 8. 繪製竹釣竿、極細透明絲線與微彎金鉤
+      drawFishingRodAndHook(ctx);
+
+      // 9. 若正在拉升起釣，繪製優雅和風弧形張力計
+      if (state.rod.hookedItem) {
+        drawTensionGauge(ctx);
+      }
+
+      // 10. 前景飄落櫻花瓣與點點螢火蟲
+      state.petals.forEach(pt => {
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        if (pt.isFirefly) {
+          const glow = 0.4 + Math.sin(pt.glowPhase) * 0.4;
+          ctx.fillStyle = `rgba(217, 249, 157, ${glow})`;
+          ctx.shadowColor = '#bef264';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.rotate(pt.rot);
+          ctx.fillStyle = 'rgba(255, 205, 218, 0.58)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pt.size, pt.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    // 繪製遠處神社鳥居與屋頂剪影
+    function drawDistantShrineSilhouette(ctx, w, boothTop) {
+      const horizonY = boothTop + 25;
+      ctx.save();
+
+      // 遠山剪影
+      ctx.fillStyle = '#0d172e';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.quadraticCurveTo(w * 0.25, horizonY - 55, w * 0.52, horizonY - 18);
+      ctx.quadraticCurveTo(w * 0.78, horizonY - 68, w, horizonY - 15);
+      ctx.lineTo(w, horizonY + 40);
+      ctx.lineTo(0, horizonY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      // 右側遠處朱紅神社鳥居剪影
+      const toriiX = w * 0.82;
+      const toriiY = horizonY - 14;
+      ctx.fillStyle = '#3b1822';
+      // 兩根柱子
+      ctx.fillRect(toriiX - 18, toriiY - 34, 4.5, 36);
+      ctx.fillRect(toriiX + 13.5, toriiY - 34, 4.5, 36);
+      // 笠木與貫
+      ctx.fillRect(toriiX - 26, toriiY - 37, 52, 4.5);
+      ctx.fillRect(toriiX - 21, toriiY - 26, 42, 3);
+
+      ctx.restore();
+    }
+
+    // 繪製溫潤木質屋台攤位與頂部和風提燈
+    function drawYataiBooth(ctx, bounds, time) {
+      ctx.save();
+
+      // 攤位後方深色和風屏風背景框
+      ctx.fillStyle = 'rgba(18, 25, 43, 0.72)';
+      ctx.strokeStyle = '#8f6538';
+      ctx.lineWidth = 3;
+      roundRect(ctx, bounds.left, bounds.top, bounds.width, bounds.height, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      // 屏風內側細金框與和風麻葉/格柵暗紋
+      ctx.strokeStyle = 'rgba(218, 178, 115, 0.28)';
+      ctx.lineWidth = 1;
+      roundRect(ctx, bounds.left + 8, bounds.top + 8, bounds.width - 16, bounds.height - 16, 12);
+      ctx.stroke();
+
+      // 頂部回收竹籃目標提示區（虛線光帶）
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(bounds.left + 24, bounds.top + 14);
+      ctx.lineTo(bounds.right - 24, bounds.top + 14);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 224, 150, 0.65)';
+      ctx.font = '11px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('▲ 溫柔拉升至此處回收竹籃 ▲', (bounds.left + bounds.right) / 2, bounds.top + 10);
+      ctx.restore();
+
+      // 屋台左右兩側木柱
+      const woodGrad = ctx.createLinearGradient(bounds.left - 8, 0, bounds.left + 8, 0);
+      woodGrad.addColorStop(0, '#3d2314');
+      woodGrad.addColorStop(0.5, '#6b3e23');
+      woodGrad.addColorStop(1, '#2e190d');
+      ctx.fillStyle = woodGrad;
+      ctx.fillRect(bounds.left - 6, bounds.top - 12, 12, bounds.height + 24);
+      ctx.fillRect(bounds.right - 6, bounds.top - 12, 12, bounds.height + 24);
+
+      // 屋台下方木質櫃檯台面
+      const counterGrad = ctx.createLinearGradient(0, bounds.bottom - 6, 0, bounds.bottom + 24);
+      counterGrad.addColorStop(0, '#7c4a27');
+      counterGrad.addColorStop(1, '#3b200e');
+      ctx.fillStyle = counterGrad;
+      roundRect(ctx, bounds.left - 12, bounds.bottom - 6, bounds.width + 24, 24, 8);
+      ctx.fill();
+
+      // 攤位兩側懸掛暖黃提燈（ちょうちん）
+      [bounds.left + 18, bounds.right - 18].forEach((lx, idx) => {
+        const sway = Math.sin(time * 2 + idx * 1.5) * 0.06;
+        ctx.save();
+        ctx.translate(lx, bounds.top - 4);
+        ctx.rotate(sway);
+
+        // 提燈暖光暈
+        const lGlow = ctx.createRadialGradient(0, 18, 2, 0, 18, 36);
+        lGlow.addColorStop(0, 'rgba(255, 195, 90, 0.65)');
+        lGlow.addColorStop(1, 'rgba(255, 195, 90, 0)');
+        ctx.fillStyle = lGlow;
+        ctx.beginPath();
+        ctx.arc(0, 18, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 提燈本體
+        ctx.fillStyle = '#ff9f1c';
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 12, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 上下黑蓋與「祭」字
+        ctx.fillStyle = '#1f130c';
+        ctx.fillRect(-7, 1, 14, 3);
+        ctx.fillRect(-7, 32, 14, 3);
+        ctx.font = 'bold 11px "Noto Serif TC", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('祭', 0, 22);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // 繪製竹釣竿、極細絲線與微彎金鉤
+    function drawFishingRodAndHook(ctx) {
+      const rod = state.rod;
+      ctx.save();
+
+      // 1. 精緻竹製釣竿（從畫面右上側斜伸至竿尖位置）
+      const handleX = Math.min(state.width - 10, rod.tipX + 165);
+      const handleY = Math.max(25, rod.tipY - 75);
+
+      const bambooGrad = ctx.createLinearGradient(handleX, handleY, rod.tipX, rod.tipY);
+      bambooGrad.addColorStop(0, '#8c6239');
+      bambooGrad.addColorStop(0.5, '#c69c6d');
+      bambooGrad.addColorStop(1, '#e6cc9c');
+
+      ctx.strokeStyle = bambooGrad;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(handleX, handleY);
+      ctx.quadraticCurveTo((handleX + rod.tipX) * 0.5, rod.tipY - 22, rod.tipX, rod.tipY);
+      ctx.stroke();
+
+      // 竹節裝飾環
+      ctx.fillStyle = '#4a3118';
+      const midX = (handleX + rod.tipX) * 0.5;
+      const midY = (handleY + rod.tipY) * 0.5 - 11;
+      ctx.beginPath();
+      ctx.arc(midX, midY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 竿尖紅繩結
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath();
+      ctx.arc(rod.tipX, rod.tipY, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. 極細半透明蠶絲線
+      ctx.strokeStyle = rod.hookedItem
+        ? (rod.tension > 65 ? 'rgba(255, 110, 110, 0.9)' : 'rgba(255, 245, 210, 0.85)')
+        : 'rgba(225, 242, 255, 0.65)';
+      ctx.lineWidth = rod.hookedItem ? 1.5 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(rod.tipX, rod.tipY);
+      // 絲線微弧下垂感
+      const ctrlX = (rod.tipX + rod.hookX) * 0.5 + (rod.hookX - rod.tipX) * 0.15;
+      const ctrlY = (rod.tipY + rod.hookY) * 0.5;
+      ctx.quadraticCurveTo(ctrlX, ctrlY, rod.hookX, rod.hookY - 9);
+      ctx.stroke();
+
+      // 3. 極細微彎金鉤
+      ctx.save();
+      ctx.translate(rod.hookX, rod.hookY);
+      ctx.rotate(rod.hookAngle);
+
+      // 金鉤柔和光暈（方便玩家對準小環）
+      const hookGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, 16);
+      hookGlow.addColorStop(0, 'rgba(255, 215, 100, 0.55)');
+      hookGlow.addColorStop(1, 'rgba(255, 215, 100, 0)');
+      ctx.fillStyle = hookGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 金鉤本體線條
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.lineTo(0, 2);
+      ctx.arc(-3.5, 2, 3.5, 0, Math.PI * 0.88, false);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // 繪製和風弧形張力計（勾住物品拉升時顯示在釣鉤旁）
+    function drawTensionGauge(ctx) {
+      const rod = state.rod;
+      const gx = Math.min(state.width - 42, rod.hookX + 36);
+      const gy = rod.hookY;
+      const radius = 20;
+      const ratio = rod.tension / 100;
+
+      ctx.save();
+
+      // 底盤圓環
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(gx, gy, radius, -Math.PI * 0.75, Math.PI * 0.75);
+      ctx.stroke();
+
+      // 動態色彩：竹綠 -> 琥珀黃 -> 警戒朱紅
+      let color = '#52b788';
+      if (ratio > 0.68) color = '#ef476f';
+      else if (ratio > 0.4) color = '#ffb703';
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      const endAngle = -Math.PI * 0.75 + Math.PI * 1.5 * ratio;
+      ctx.beginPath();
+      ctx.arc(gx, gy, radius, -Math.PI * 0.75, endAngle);
+      ctx.stroke();
+
+      // 中心張力提示文字
+      ctx.fillStyle = '#fff8eb';
+      ctx.font = 'bold 10px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ratio > 0.68 ? '緩!' : '張力', gx, gy);
+
+      ctx.restore();
+    }
+
+    // 輔助繪製圓角矩形
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // --------------------------------------------------------------------------
+    // 11. UI 更新、彈窗互動與事件綁定
+    // --------------------------------------------------------------------------
+    function updateHeaderStats() {
+      document.getElementById('caughtCount').textContent =
+        state.mode === 'challenge' ? state.challengeScore : state.totalCaught;
+      document.getElementById('collectionProgress').textContent = state.unlockedIds.size;
+    }
+
+    function updateWindUI() {
+      const absW = Math.abs(state.wind.target);
+      const dirText = state.wind.target >= 0 ? '→' : '←';
+      const windTextEl = document.getElementById('windText');
+      const windIconEl = document.getElementById('windIcon');
+
+      if (absW > 0.75) {
+        windTextEl.textContent = `夜風稍強 ${dirText}`;
+        windTextEl.className = 'font-bold text-[#ffb703]';
+        windIconEl.textContent = '🌬️';
+      } else if (absW > 0.35) {
+        windTextEl.textContent = `微風輕拂 ${dirText}`;
+        windTextEl.className = 'font-bold text-[#eef6ff]';
+        windIconEl.textContent = '🍃';
+      } else {
+        windTextEl.textContent = '風平浪靜';
+        windTextEl.className = 'font-bold text-[#95d5b2]';
+        windIconEl.textContent = '✨';
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bgClass =
+        type === 'warn'
+          ? 'bg-[#7f1d1d]/90 border-[#fca5a5] text-[#fef2f2]'
+          : type === 'success'
+          ? 'bg-[#1b4332]/90 border-[#95d5b2] text-[#ecfdf5]'
+          : 'bg-[#1e293b]/90 border-[#93c5fd] text-[#f8fafc]';
+
+      el.className = `toast-anim px-4 py-2 rounded-full border text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md text-center ${bgClass}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2650);
+    }
+
+    // 打開釣獲祝福彈窗並繪製和紙工藝預覽
+    function openCatchModal(cfg) {
+      state.isModalOpen = true;
+      document.getElementById('catchTitle').textContent = cfg.name;
+      document.getElementById('catchJpSub').textContent = cfg.jpName;
+      document.getElementById('catchRarity').textContent = cfg.rarityLabel;
+      document.getElementById('catchFortune').textContent = cfg.fortune;
+
+      const modal = document.getElementById('catchModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // 重新觸發朱印章蓋印動畫
+      const stamp = document.getElementById('catchStamp');
+      stamp.classList.remove('stamp-anim');
+      void stamp.offsetWidth;
+      stamp.classList.add('stamp-anim');
+
+      // 繪製預覽畫布
+      const pCanvas = document.getElementById('previewCanvas');
+      const pCtx = pCanvas.getContext('2d');
+      pCtx.clearRect(0, 0, 144, 144);
+      const mockItem = createOrigamiEntity(cfg, 72, 82);
+      mockItem.scale = 1.45;
+      drawOrigamiItem(pCtx, mockItem, 0.5);
+    }
+
+    function closeCatchModal() {
+      state.isModalOpen = false;
+      const modal = document.getElementById('catchModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 渲染並開啟和風珍藏圖鑑
+    function openCollectionModal() {
+      state.isModalOpen = true;
+      document.getElementById('newBadge').classList.add('hidden');
+      const grid = document.getElementById('collectionGrid');
+      grid.innerHTML = '';
+
+      ORIGAMI_CATALOG.forEach(cfg => {
+        const unlocked = state.unlockedIds.has(cfg.id);
+        const count = state.caughtCounts[cfg.id] || 0;
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border-2 flex flex-col items-center text-center transition ${
+          unlocked
+            ? 'bg-[#fffaf0] border-[#d4a359] cursor-pointer hover:scale-[1.03] shadow-md'
+            : 'bg-[#e8dcc5]/60 border-[#cbb894] opacity-75'
+        }`;
+
+        const thumbCanvas = document.createElement('canvas');
+        thumbCanvas.width = 96;
+        thumbCanvas.height = 96;
+        thumbCanvas.className = 'w-20 h-20 rounded-xl bg-[#16233d] mb-2 border border-[#cbb894]';
+        const tCtx = thumbCanvas.getContext('2d');
+
+        if (unlocked) {
+          const mock = createOrigamiEntity(cfg, 48, 56);
+          mock.scale = 1.05;
+          drawOrigamiItem(tCtx, mock, 0.3);
+        } else {
+          tCtx.fillStyle = 'rgba(255,255,255,0.22)';
+          tCtx.font = 'bold 28px "Noto Serif TC", serif';
+          tCtx.textAlign = 'center';
+          tCtx.textBaseline = 'middle';
+          tCtx.fillText('？', 48, 48);
+        }
+
+        const title = document.createElement('div');
+        title.className = 'font-serif-jp font-bold text-xs sm:text-sm text-[#2b1d12] line-clamp-1';
+        title.textContent = unlocked ? cfg.name : '未解鎖工藝';
+
+        const sub = document.createElement('div');
+        sub.className = 'text-[10px] text-[#8a6d4b] mt-0.5';
+        sub.textContent = unlocked ? `已釣獲 ${count} 次` : cfg.rarityLabel.split(' ')[0];
+
+        card.appendChild(thumbCanvas);
+        card.appendChild(title);
+        card.appendChild(sub);
+
+        if (unlocked) {
+          card.addEventListener('click', () => {
+            closeCollectionModal();
+            openCatchModal(cfg);
+          });
+        }
+
+        grid.appendChild(card);
+      });
+
+      document.getElementById('collectionSummaryText').textContent =
+        `已收集 ${state.unlockedIds.size} / ${ORIGAMI_CATALOG.length} 款和紙工藝（累計釣獲 ${state.totalCaught} 次）`;
+
+      const modal = document.getElementById('collectionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCollectionModal() {
+      state.isModalOpen = false;
+      const modal = document.getElementById('collectionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 切換「癒し無限模式」與「祭典限時挑戰（90秒）」
+    function switchGameMode(targetMode = null) {
+      state.mode = targetMode || (state.mode === 'relax' ? 'challenge' : 'relax');
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+
+      const modeBadge = document.getElementById('modeBadge');
+      const modeBtnLabel = document.getElementById('modeBtnLabel');
+      const timerBox = document.getElementById('timerBox');
+
+      if (state.mode === 'challenge') {
+        state.challengeScore = 0;
+        state.timeLeft = 90;
+        modeBadge.textContent = '祭典挑戰';
+        modeBadge.className = 'text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-[#e64833] text-white font-bold border border-[#ffb4a2]';
+        modeBtnLabel.textContent = '切換癒し';
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+        document.getElementById('timerText').textContent = state.timeLeft;
+
+        spawnBoothItems();
+        showToast('🏮 祭典 90 秒限時挑戰開始！穩住心神釣起更多紙工藝吧！', 'info');
+
+        state.timerInterval = setInterval(() => {
+          if (state.isModalOpen) return;
+          state.timeLeft--;
+          document.getElementById('timerText').textContent = state.timeLeft;
+          if (state.timeLeft <= 0) {
+            clearInterval(state.timerInterval);
+            state.timerInterval = null;
+            finishChallengeMode();
+          }
+        }, 1000);
+      } else {
+        modeBadge.textContent = '癒し無限';
+        modeBadge.className = 'text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-[#588157]/90 text-white font-bold border border-[#a3c9a8]';
+        modeBtnLabel.textContent = '祭典挑戰';
+        timerBox.classList.add('hidden');
+        timerBox.classList.remove('flex');
+        showToast('🎐 已切換至「癒し無限模式」，悠閒享受夏夜微風吧～', 'success');
+      }
+
+      updateHeaderStats();
+    }
+
+    function finishChallengeMode() {
+      state.isModalOpen = true;
+      state.rod.hookedItem = null;
+      state.rod.tension = 0;
+
+      const score = state.challengeScore;
+      let rank = '和紙見習生 🌱';
+      if (score >= 12) rank = '祭典神手・折り鶴名人 👑';
+      else if (score >= 8) rank = '夏夜巧手職人 🎆';
+      else if (score >= 4) rank = '風雅釣客 🎐';
+
+      document.getElementById('finalChallengeScore').textContent = `${score} 羽/個`;
+      document.getElementById('finalChallengeRank').textContent = rank;
+
+      const modal = document.getElementById('challengeResultModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      sound.playSuccessFanfare();
+    }
+
+    // --------------------------------------------------------------------------
+    // 12. 滑鼠、觸控、滾輪與按鈕事件監聽
+    // --------------------------------------------------------------------------
+    function setupEvents() {
+      window.addEventListener('resize', resizeCanvas);
+
+      // 滑鼠移動控制釣竿左右與垂釣深度
+      canvas.addEventListener('mousemove', e => {
+        if (state.isModalOpen) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        state.rod.targetTipX = Math.max(30, Math.min(state.width - 30, x));
+        const desiredLen = y - state.rod.tipY;
+        state.rod.targetLineLength = Math.max(
+          state.rod.minLineLength,
+          Math.min(state.rod.maxLineLength, desiredLen)
+        );
+      });
+
+      // 點擊夜空施放花火，或點擊靠近吊環時協助勾取
+      canvas.addEventListener('click', e => {
+        if (state.isModalOpen) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const bounds = getBoothBounds();
+        if (y < bounds.top - 10) {
+          launchFirework(x, y);
+        } else {
+          state.rod.targetTipX = Math.max(30, Math.min(state.width - 30, x));
+          state.rod.targetLineLength = Math.max(
+            state.rod.minLineLength,
+            Math.min(state.rod.maxLineLength, y - state.rod.tipY)
+          );
+        }
+      });
+
+      // 滑鼠滾輪微調線長
+      canvas.addEventListener('wheel', e => {
+        if (state.isModalOpen) return;
+        e.preventDefault();
+        state.rod.targetLineLength += e.deltaY * 0.35;
+        state.rod.targetLineLength = Math.max(
+          state.rod.minLineLength,
+          Math.min(state.rod.maxLineLength, state.rod.targetLineLength)
+        );
+      }, { passive: false });
+
+      // 觸控拖曳支援（單指順滑移動釣竿與放線高度）
+      canvas.addEventListener('touchstart', e => {
+        if (state.isModalOpen || e.touches.length === 0) return;
+        const t = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        const x = t.clientX - rect.left;
+        const y = t.clientY - rect.top;
+
+        state.pointer.isDown = true;
+        state.pointer.lastX = x;
+        state.pointer.lastY = y;
+        state.pointer.moved = false;
+
+        const bounds = getBoothBounds();
+        if (y < bounds.top - 10) {
+          launchFirework(x, y);
+        } else {
+          state.rod.targetTipX = Math.max(30, Math.min(state.width - 30, x));
+          // 若尚未勾住物品，點擊時直接將釣鉤移向手指位置方便對準小環
+          if (!state.rod.hookedItem) {
+            state.rod.targetLineLength = Math.max(
+              state.rod.minLineLength,
+              Math.min(state.rod.maxLineLength, y - state.rod.tipY)
+            );
+          }
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', e => {
+        if (state.isModalOpen || !state.pointer.isDown || e.touches.length === 0) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        const x = t.clientX - rect.left;
+        const y = t.clientY - rect.top;
+
+        const dx = x - state.pointer.lastX;
+        const dy = y - state.pointer.lastY;
+        state.pointer.lastX = x;
+        state.pointer.lastY = y;
+
+        state.rod.targetTipX = Math.max(30, Math.min(state.width - 30, state.rod.targetTipX + dx));
+        state.rod.targetLineLength = Math.max(
+          state.rod.minLineLength,
+          Math.min(state.rod.maxLineLength, state.rod.targetLineLength + dy)
+        );
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        state.pointer.isDown = false;
+      });
+
+      // 收線/放線輔助按鈕
+      const reelUpBtn = document.getElementById('reelUpBtn');
+      const reelDownBtn = document.getElementById('reelDownBtn');
+
+      const bindHoldBtn = (btn, dir) => {
+        const start = e => { e.preventDefault(); state.reelInput = dir; };
+        const end = () => { if (state.reelInput === dir) state.reelInput = 0; };
+        btn.addEventListener('mousedown', start);
+        btn.addEventListener('touchstart', start, { passive: false });
+        window.addEventListener('mouseup', end);
+        window.addEventListener('touchend', end);
+      };
+      bindHoldBtn(reelUpBtn, -1);
+      bindHoldBtn(reelDownBtn, 1);
+
+      // 頂部功能按鈕
+      document.getElementById('restockBtn').addEventListener('click', () => {
+        state.rod.hookedItem = null;
+        state.rod.tension = 0;
+        spawnBoothItems();
+        sound.playPaperRustle();
+        showToast('🎐 已為屋台補充全新的千紙鶴與紙風船！', 'info');
+      });
+
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        switchGameMode();
+      });
+
+      document.getElementById('openCollectionBtn').addEventListener('click', openCollectionModal);
+      document.getElementById('closeCollectionBtn').addEventListener('click', closeCollectionModal);
+      document.getElementById('closeCollectionFooterBtn').addEventListener('click', closeCollectionModal);
+
+      document.getElementById('closeCatchModalBtn').addEventListener('click', closeCatchModal);
+
+      document.getElementById('soundToggleBtn').addEventListener('click', e => {
+        const on = sound.toggle();
+        e.currentTarget.textContent = on ? '🔊' : '🔇';
+        showToast(on ? '🎶 已開啟夏夜蟲鳴與和風音效' : '🔇 已靜音', 'info');
+      });
+
+      document.getElementById('helpBtn').addEventListener('click', () => {
+        state.isModalOpen = true;
+        document.getElementById('helpModal').classList.remove('hidden');
+        document.getElementById('helpModal').classList.add('flex');
+      });
+
+      const closeHelp = () => {
+        state.isModalOpen = false;
+        document.getElementById('helpModal').classList.add('hidden');
+        document.getElementById('helpModal').classList.remove('flex');
+      };
+      document.getElementById('closeHelpBtn').addEventListener('click', closeHelp);
+      document.getElementById('startPlayBtn').addEventListener('click', closeHelp);
+
+      document.getElementById('switchToRelaxBtn').addEventListener('click', () => {
+        state.isModalOpen = false;
+        document.getElementById('challengeResultModal').classList.add('hidden');
+        document.getElementById('challengeResultModal').classList.remove('flex');
+        switchGameMode('relax');
+      });
+
+      document.getElementById('retryChallengeBtn').addEventListener('click', () => {
+        state.isModalOpen = false;
+        document.getElementById('challengeResultModal').classList.add('hidden');
+        document.getElementById('challengeResultModal').classList.remove('flex');
+        switchGameMode('challenge');
+      });
+    }
+
+    // --------------------------------------------------------------------------
+    // 13. 主動畫迴圈啟動
+    // --------------------------------------------------------------------------
+    let lastTimestamp = 0;
+    let autoFireworkTimer = 2.0;
+
+    function mainLoop(timestamp) {
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
+      lastTimestamp = timestamp;
+      const time = timestamp / 1000;
+
+      // 背景自動施放夏夜花火
+      autoFireworkTimer -= dt;
+      if (autoFireworkTimer <= 0) {
+        autoFireworkTimer = 3.2 + Math.random() * 3.8;
+        launchFirework();
+      }
+
+      updatePhysics(dt, time);
+      render(time);
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      initEnvironment();
+      spawnBoothItems();
+      setupEvents();
+      updateHeaderStats();
+
+      // 初始開場施放兩朵迎賓花火
+      setTimeout(() => launchFirework(state.width * 0.32, state.height * 0.2), 400);
+      setTimeout(() => launchFirework(state.width * 0.68, state.height * 0.16), 950);
+
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>

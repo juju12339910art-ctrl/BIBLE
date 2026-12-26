@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>日本花火節夜市：彈珠汽水開瓶挑戰（ラムネ）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 自訂遊戲字體與日系祭典氛圍樣式 */
+        body {
+            font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            overflow: hidden;
+            touch-action: manipulation;
+            background: radial-gradient(circle at 50% 25%, #1e2952 0%, #0f162e 55%, #070b19 100%);
+        }
+
+        /* 提燈搖曳動畫 */
+        @keyframes lanternSway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        .lantern-sway {
+            transform-origin: top center;
+            animation: lanternSway 3.6s ease-in-out infinite;
+        }
+        .lantern-sway-delay {
+            transform-origin: top center;
+            animation: lanternSway 4.2s ease-in-out infinite 1.2s;
+        }
+
+        /* 瓶身震動特效 */
+        @keyframes bottleShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-3px, 1px) rotate(-1.2deg); }
+            40% { transform: translate(3px, -1px) rotate(1.2deg); }
+            60% { transform: translate(-2px, -1px) rotate(-0.8deg); }
+            80% { transform: translate(2px, 1px) rotate(0.8deg); }
+        }
+        .shake-intense {
+            animation: bottleShake 0.14s infinite;
+        }
+
+        @keyframes bottleLightShake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-1.5px, 0); }
+            75% { transform: translate(1.5px, 0); }
+        }
+        .shake-light {
+            animation: bottleLightShake 0.18s infinite;
+        }
+
+        /* 氣泡上升粒子 */
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 0.85; }
+            80% { opacity: 0.75; }
+            100% { transform: translateY(-160px) scale(1.2); opacity: 0; }
+        }
+
+        /* 祭典立體按鈕 */
+        .festival-btn {
+            background: linear-gradient(180deg, #ff6b6b 0%, #e03131 100%);
+            box-shadow: 0 6px 0 #9b1c1c, 0 12px 20px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+        }
+        .festival-btn:active, .festival-btn.pressed {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #9b1c1c, 0 6px 10px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.3);
+        }
+
+        .festival-btn-blue {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            box-shadow: 0 6px 0 #075985, 0 12px 20px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+        }
+        .festival-btn-blue:active, .festival-btn-blue.pressed {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #075985, 0 6px 10px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+        }
+
+        .festival-btn-gold {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            box-shadow: 0 5px 0 #92400e, 0 10px 18px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+        }
+        .festival-btn-gold:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #92400e, 0 5px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        /* 暖簾波浪下擺 */
+        .noren-panel {
+            background: linear-gradient(180deg, #1d3557 0%, #274c77 88%, #1d3557 100%);
+            border-bottom: 3px solid #f1faee;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+        }
+
+        /* 木紋攤位桌面 */
+        .wood-counter {
+            background: linear-gradient(180deg, #8d5524 0%, #6b3e19 25%, #522e11 100%);
+            border-top: 4px solid #c68642;
+            box-shadow: 0 -8px 25px rgba(0,0,0,0.55), inset 0 4px 10px rgba(255, 224, 178, 0.2);
+        }
+
+        /* 印章蓋印動畫 */
+        @keyframes stampSlam {
+            0% { transform: scale(2.6) rotate(-25deg); opacity: 0; }
+            65% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+        }
+        .stamp-anim {
+            animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between relative text-white">
+
+    <!-- 背景夜空花火與粒子 Canvas -->
+    <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- 噴濺水花與泡沫特效 Canvas (失敗或開瓶噴發時在最上層呈現) -->
+    <canvas id="fxCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+    <!-- 頂部祭典暖簾與狀態列 -->
+    <header class="relative z-20 w-full flex flex-col items-center">
+        <!-- 祭典藍白暖簾裝飾 -->
+        <div class="w-full grid grid-cols-4 sm:grid-cols-6 gap-1 px-1 pt-0 pointer-events-none select-none">
+            <div class="noren-panel h-10 sm:h-12 rounded-b-xl flex items-center justify-center">
+                <span class="text-xs sm:text-sm font-bold tracking-widest text-sky-100 border border-sky-200/40 rounded-full px-2 py-0.5">祭</span>
+            </div>
+            <div class="noren-panel h-10 sm:h-12 rounded-b-xl flex items-center justify-center">
+                <span class="text-xs sm:text-sm font-bold tracking-widest text-amber-200">ラムネ</span>
+            </div>
+            <div class="noren-panel h-10 sm:h-12 rounded-b-xl flex items-center justify-center">
+                <span class="text-xs sm:text-sm font-bold tracking-widest text-sky-100">涼風</span>
+            </div>
+            <div class="noren-panel h-10 sm:h-12 rounded-b-xl flex items-center justify-center">
+                <span class="text-xs sm:text-sm font-bold tracking-widest text-amber-200">花火</span>
+            </div>
+            <div class="hidden sm:flex noren-panel h-12 rounded-b-xl items-center justify-center">
+                <span class="text-sm font-bold tracking-widest text-sky-100">開運</span>
+            </div>
+            <div class="hidden sm:flex noren-panel h-12 rounded-b-xl items-center justify-center">
+                <span class="text-sm font-bold tracking-widest text-amber-200 border border-amber-200/40 rounded-full px-2 py-0.5">祭</span>
+            </div>
+        </div>
+
+        <!-- 懸掛提燈 (左右兩側) -->
+        <div class="w-full max-w-2xl flex justify-between px-4 sm:px-8 -mt-1 pointer-events-none">
+            <!-- 左提燈 -->
+            <div class="lantern-sway flex flex-col items-center">
+                <div class="w-0.5 h-3 bg-amber-900"></div>
+                <div class="w-11 h-14 sm:w-12 sm:h-16 rounded-2xl bg-gradient-to-b from-red-500 via-orange-500 to-red-600 border-2 border-amber-200/70 shadow-[0_0_22px_rgba(251,146,60,0.75)] flex flex-col items-center justify-center relative">
+                    <div class="w-7 h-1.5 bg-neutral-900 rounded-full -mt-1 mb-0.5"></div>
+                    <span class="text-amber-100 font-black text-sm sm:text-base leading-none drop-shadow">夏</span>
+                    <span class="text-amber-100 font-black text-sm sm:text-base leading-none drop-shadow">祭</span>
+                    <div class="w-7 h-1.5 bg-neutral-900 rounded-full mt-0.5 -mb-1"></div>
+                </div>
+            </div>
+
+            <!-- 中央標題與關卡膠囊 -->
+            <div class="flex flex-col items-center mt-2 pointer-events-auto">
+                <div class="flex items-center gap-2 bg-slate-900/75 backdrop-blur-md border border-sky-300/30 px-3.5 py-1.5 rounded-full shadow-lg">
+                    <span id="stageBadge" class="bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs sm:text-sm px-2.5 py-0.5 rounded-full">第 1 關</span>
+                    <h1 id="stageTitle" class="text-sm sm:text-base font-extrabold text-sky-100 tracking-wide">微風初體驗</h1>
+                    <button id="soundToggleBtn" title="音效開關" class="ml-1 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-200 transition">
+                        <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                        </svg>
+                        <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                        </svg>
+                    </button>
+                </div>
+                <!-- 關卡進度圓點 -->
+                <div class="flex items-center gap-2 mt-1.5">
+                    <span id="dot0" class="w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-amber-200/60 transition-all"></span>
+                    <span id="dot1" class="w-2.5 h-2.5 rounded-full bg-white/25 transition-all"></span>
+                    <span id="dot2" class="w-2.5 h-2.5 rounded-full bg-white/25 transition-all"></span>
+                </div>
+            </div>
+
+            <!-- 右提燈 -->
+            <div class="lantern-sway-delay flex flex-col items-center">
+                <div class="w-0.5 h-3 bg-amber-900"></div>
+                <div class="w-11 h-14 sm:w-12 sm:h-16 rounded-2xl bg-gradient-to-b from-red-500 via-orange-500 to-red-600 border-2 border-amber-200/70 shadow-[0_0_22px_rgba(251,146,60,0.75)] flex flex-col items-center justify-center relative">
+                    <div class="w-7 h-1.5 bg-neutral-900 rounded-full -mt-1 mb-0.5"></div>
+                    <span class="text-amber-100 font-black text-sm sm:text-base leading-none drop-shadow">涼</span>
+                    <span class="text-amber-100 font-black text-sm sm:text-base leading-none drop-shadow">風</span>
+                    <div class="w-7 h-1.5 bg-neutral-900 rounded-full mt-0.5 -mb-1"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 中央主遊戲舞台區 -->
+    <main class="relative z-10 flex-1 w-full max-w-xl mx-auto flex flex-col items-center justify-center px-4">
+
+        <!-- 動態提示橫幅 -->
+        <div id="instructionCard" class="mb-2 sm:mb-3 px-4 py-2 rounded-2xl bg-slate-900/80 backdrop-blur-md border border-sky-300/35 shadow-xl text-center transition-all duration-200 max-w-sm w-full">
+            <p id="instructionTitle" class="text-base sm:text-lg font-extrabold text-amber-300 tracking-wide">
+                步驟 1：按住下壓蓄力！
+            </p>
+            <p id="instructionSub" class="text-xs sm:text-sm text-sky-100/90 mt-0.5">
+                在指針進入<span class="text-emerald-400 font-bold">綠色「剛剛好！」</span>區間時放開
+            </p>
+        </div>
+
+        <!-- 彈珠汽水瓶 + 力道計 / 穩壓計 互動主區 -->
+        <div class="relative w-full flex items-center justify-center gap-3 sm:gap-6 my-1">
+
+            <!-- 左側：緊壓 3 秒倒數與氣泡危機計 (階段二顯示) -->
+            <div id="holdTimerPanel" class="w-24 sm:w-28 flex flex-col items-center justify-center opacity-30 transition-all duration-300">
+                <div class="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                    <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.15)" stroke-width="10" fill="rgba(15,23,42,0.75)"/>
+                        <circle id="holdProgressRing" cx="50" cy="50" r="42" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89"/>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="holdTimerText" class="text-lg sm:text-xl font-black text-white leading-none">3.0s</span>
+                        <span class="text-[10px] sm:text-xs text-sky-200 font-bold mt-0.5">緊壓穩住</span>
+                    </div>
+                </div>
+                <!-- 氣泡湧升高度條 -->
+                <div class="mt-2 w-full bg-slate-900/80 border border-white/20 rounded-xl p-1.5 text-center">
+                    <div class="text-[10px] text-sky-200 font-bold mb-1">氣泡躁動度</div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="fizzLevelBar" class="h-full w-0 bg-gradient-to-r from-sky-400 via-amber-300 to-rose-500 transition-all duration-75"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中央：精緻矢量彈珠汽水瓶 (可點擊/按住互動) -->
+            <div id="bottleInteractiveArea" class="relative flex flex-col items-center justify-center cursor-pointer touch-none">
+                <!-- 瓶口周圍光暈 -->
+                <div id="bottleGlow" class="absolute -top-3 w-32 h-32 rounded-full bg-sky-400/20 blur-2xl pointer-events-none transition-all duration-300"></div>
+
+                <!-- 彈珠汽水 SVG 插畫 -->
+                <svg id="ramuneSvg" class="w-40 h-72 sm:w-48 sm:h-80 drop-shadow-[0_16px_24px_rgba(0,0,0,0.65)] overflow-visible" viewBox="0 0 200 350">
+                    <defs>
+                        <!-- 玻璃瓶身漸層 -->
+                        <linearGradient id="glassBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.65"/>
+                            <stop offset="22%" stop-color="#e0f2fe" stop-opacity="0.35"/>
+                            <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.22"/>
+                            <stop offset="82%" stop-color="#e0f2fe" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.7"/>
+                        </linearGradient>
+
+                        <!-- 汽水液體漸層 -->
+                        <linearGradient id="sodaLiquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.82"/>
+                            <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.88"/>
+                            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.95"/>
+                        </linearGradient>
+
+                        <!-- 玻璃彈珠漸層 -->
+                        <radialGradient id="marbleGrad" cx="35%" cy="30%" r="65%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="28%" stop-color="#7dd3fc"/>
+                            <stop offset="70%" stop-color="#0284c7"/>
+                            <stop offset="100%" stop-color="#1e3a8a"/>
+                        </radialGradient>
+
+                        <!-- 專用開瓶器「玉押し」粉色塑膠漸層 -->
+                        <linearGradient id="openerCapGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f472b6"/>
+                            <stop offset="35%" stop-color="#fbcfe8"/>
+                            <stop offset="70%" stop-color="#ec4899"/>
+                            <stop offset="100%" stop-color="#be185d"/>
+                        </linearGradient>
+
+                        <!-- 瓶身內部裁切遮罩 (經典葫蘆 Codd-neck 輪廓) -->
+                        <clipPath id="bottleInteriorClip">
+                            <path d="M 76 58 
+                                     L 124 58 
+                                     L 124 85 
+                                     C 124 95, 134 102, 134 114 
+                                     C 134 126, 122 132, 122 142 
+                                     C 122 154, 146 168, 146 195 
+                                     L 146 308 
+                                     C 146 322, 134 330, 100 330 
+                                     C 66 330, 54 322, 54 308 
+                                     L 54 195 
+                                     C 54 168, 78 154, 78 142 
+                                     C 78 132, 66 126, 66 114 
+                                     C 66 102, 76 95, 76 85 Z"/>
+                        </clipPath>
+                    </defs>
+
+                    <!-- 瓶底陰影 -->
+                    <ellipse cx="100" cy="334" rx="52" ry="9" fill="rgba(0,0,0,0.45)"/>
+
+                    <!-- 瓶內液體與氣泡群組 (裁切在瓶身內) -->
+                    <g clip-path="url(#bottleInteriorClip)">
+                        <!-- 汽水主體 -->
+                        <rect id="sodaLiquidRect" x="45" y="152" width="110" height="185" fill="url(#sodaLiquidGrad)"/>
+
+                        <!-- 湧升的白色泡沫層 (階段二會往上衝) -->
+                        <rect id="foamLayerRect" x="45" y="148" width="110" height="10" fill="#ffffff" opacity="0.85"/>
+                        <g id="foamBubblesGroup"></g>
+
+                        <!-- 動態上升細小氣泡層 -->
+                        <g id="internalBubblesGroup"></g>
+                    </g>
+
+                    <!-- 玻璃彈珠 (B-dama) -->
+                    <!-- 初始位置 cy=72 (卡在瓶口橡膠圈)，開瓶後掉入葫蘆頸部凹槽 cy=124 -->
+                    <g id="glassMarbleGroup" transform="translate(100, 72)">
+                        <circle cx="0" cy="0" r="14.5" fill="url(#marbleGrad)" stroke="#e0f2fe" stroke-width="1"/>
+                        <!-- 彈珠高光 -->
+                        <ellipse cx="-4.5" cy="-5" rx="4.5" ry="2.8" transform="rotate(-30 -4.5 -5)" fill="rgba(255,255,255,0.9)"/>
+                        <circle cx="5" cy="5" r="1.8" fill="rgba(255,255,255,0.55)"/>
+                    </g>
+
+                    <!-- 經典葫蘆玻璃瓶身外框與反光 -->
+                    <path d="M 73 54 
+                             L 127 54 
+                             L 127 84 
+                             C 127 94, 138 101, 138 114 
+                             C 138 127, 125 133, 125 143 
+                             C 125 155, 150 169, 150 196 
+                             L 150 310 
+                             C 150 326, 136 334, 100 334 
+                             C 64 334, 50 326, 50 310 
+                             L 50 196 
+                             C 50 169, 75 155, 75 143 
+                             C 75 133, 62 127, 62 114 
+                             C 62 101, 73 94, 73 84 Z" 
+                          fill="url(#glassBodyGrad)" 
+                          stroke="#e0f2fe" 
+                          stroke-width="2.5"/>
+
+                    <!-- 葫蘆頸部卡珠用的兩個玻璃內凹點 (Codd-neck 特色) -->
+                    <path d="M 65 113 Q 78 117 67 123" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M 135 113 Q 122 117 133 123" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2" stroke-linecap="round"/>
+
+                    <!-- 瓶口綠色/藍色傳統塑膠環套 -->
+                    <rect x="70" y="48" width="60" height="14" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+                    <rect x="74" y="51" width="52" height="3" rx="1.5" fill="rgba(255,255,255,0.45)"/>
+
+                    <!-- 瓶身左側長條玻璃高光 -->
+                    <path d="M 62 195 L 62 302 C 62 310, 67 315, 74 317" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M 79 156 C 72 165, 65 175, 63 185" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-linecap="round"/>
+
+                    <!-- 日系和風汽水瓶身貼紙 (ラムネ) -->
+                    <g transform="translate(100, 242)">
+                        <!-- 貼紙底框 -->
+                        <rect x="-38" y="-44" width="76" height="88" rx="10" fill="#f8fafc" stroke="#0284c7" stroke-width="2.5"/>
+                        <rect x="-33" y="-39" width="66" height="78" rx="7" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+                        <!-- 波浪裝飾 -->
+                        <path d="M -33 22 Q -16 14 0 22 T 33 22 L 33 34 Q 33 39 28 39 L -28 39 Q -33 39 -33 34 Z" fill="#0ea5e9"/>
+                        <!-- 貼紙文字 -->
+                        <text x="0" y="-17" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="900" letter-spacing="1">夏祭限定</text>
+                        <text x="0" y="4" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="900" letter-spacing="1">ラムネ</text>
+                        <text x="0" y="16" text-anchor="middle" fill="#0284c7" font-size="7.5" font-weight="700">RAMUNE SODA</text>
+                        <text x="0" y="32" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="700">清涼碳酸</text>
+                    </g>
+
+                    <!-- 專用塑膠開瓶器「玉押し (Tama-oshi)」群組 (會隨玩家下壓移動) -->
+                    <g id="tamaOshiGroup" transform="translate(100, 22)">
+                        <!-- 向下指示小箭頭 (提示玩家下壓) -->
+                        <g id="pressArrowHint" transform="translate(0, -24)">
+                            <path d="M -8 -6 L 0 2 L 8 -6" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M -8 1 L 0 9 L 8 1" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                        <!-- 玉押し中心推桿 -->
+                        <rect x="-9" y="12" width="18" height="24" rx="4" fill="#db2777" stroke="#fbcfe8" stroke-width="1.2"/>
+                        <!-- 玉押し頂部圓盤帽蓋 -->
+                        <rect x="-28" y="0" width="56" height="15" rx="7.5" fill="url(#openerCapGrad)" stroke="#ffffff" stroke-width="1.5"/>
+                        <ellipse cx="0" cy="4" rx="20" ry="2.5" fill="rgba(255,255,255,0.6)"/>
+                    </g>
+                </svg>
+
+                <!-- 通關後的「點擊瓶身搖一搖」互動提示 -->
+                <div id="shakeEggHint" class="hidden mt-1 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-bold animate-bounce">
+                    ✨ 點擊或搖晃瓶身聽彈珠聲！
+                </div>
+            </div>
+
+            <!-- 右側：垂直按壓力道計 (階段一核心顯示) -->
+            <div id="powerGaugePanel" class="w-24 sm:w-28 flex flex-col items-center transition-all duration-300">
+                <div class="text-xs sm:text-sm font-extrabold text-sky-100 mb-1.5 tracking-wide bg-slate-900/75 px-2.5 py-0.5 rounded-full border border-white/15">
+                    按壓力道
+                </div>
+
+                <!-- 力道計量條容器 -->
+                <div class="relative w-10 sm:w-12 h-56 sm:h-64 bg-slate-950/90 rounded-full p-1.5 border-2 border-sky-200/40 shadow-[0_0_20px_rgba(0,0,0,0.6)] flex flex-col justify-end overflow-visible">
+                    <!-- 內部背景軌道 (從下到上: 0% -> 100%) -->
+                    <div class="relative w-full h-full rounded-full overflow-hidden bg-slate-800 flex flex-col">
+                        <!-- 頂部：紅色危險區 (太猛！) -->
+                        <div id="zoneOver" class="w-full bg-gradient-to-b from-rose-600 to-rose-500/90 flex items-center justify-center border-b border-white/30" style="height: 25%;">
+                            <span class="text-[10px] font-black text-white writing-vertical drop-shadow">過猛</span>
+                        </div>
+                        <!-- 中間：綠色完美甜蜜點 (剛剛好！) -->
+                        <div id="zoneSweet" class="w-full bg-gradient-to-b from-emerald-400 to-emerald-500 shadow-[inset_0_0_12px_rgba(255,255,255,0.7)] flex items-center justify-center border-b border-white/30 relative" style="height: 22%;">
+                            <span class="text-[10px] font-black text-slate-950 leading-tight text-center">剛好</span>
+                        </div>
+                        <!-- 底部：灰藍色力道不足區 -->
+                        <div id="zoneWeak" class="w-full flex-1 bg-gradient-to-b from-slate-600 to-slate-700 flex items-center justify-center">
+                            <span class="text-[10px] font-bold text-slate-300">太輕</span>
+                        </div>
+                    </div>
+
+                    <!-- 動態力道指示指針 (從底部 0% 往上升) -->
+                    <div id="powerNeedle" class="absolute left-1/2 -translate-x-1/2 w-14 sm:w-16 h-2.5 bg-amber-300 rounded-full border-2 border-slate-950 shadow-[0_0_12px_#fde047] transition-none pointer-events-none" style="bottom: 4px;">
+                        <div class="absolute -left-2 top-1/2 -translate-y-1/2 w-0 h-0 border-y-[5px] border-y-transparent border-l-[7px] border-l-amber-300"></div>
+                        <div class="absolute -right-2 top-1/2 -translate-y-1/2 w-0 h-0 border-y-[5px] border-y-transparent border-r-[7px] border-r-amber-300"></div>
+                    </div>
+                </div>
+
+                <!-- 當前狀態小標籤 -->
+                <div id="gaugeStatusLabel" class="mt-1.5 text-xs font-extrabold text-slate-300 text-center h-4">
+                    準備就緒
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部祭典木紋攤位與大按壓按鈕 -->
+    <footer class="relative z-20 w-full wood-counter pt-3 pb-5 sm:pb-6 px-4 flex flex-col items-center">
+        <!-- 主操作大按鈕 (支援按住蓄力 & 階段二緊壓 3 秒) -->
+        <button id="mainActionBtn" class="festival-btn w-full max-w-sm py-3.5 sm:py-4 px-6 rounded-2xl text-white font-black text-lg sm:text-xl tracking-wider flex items-center justify-center gap-2.5 cursor-pointer touch-none">
+            <span id="actionBtnIcon" class="text-2xl">👇</span>
+            <span id="actionBtnText">按住下壓開瓶！</span>
+        </button>
+        <p class="text-[11px] sm:text-xs text-amber-200/80 mt-2 font-medium">
+            💡 提示：可直接長按上方「彈珠汽水瓶」或「紅色按鈕」進行操作
+        </p>
+    </footer>
+
+    <!-- 結果回饋與關卡結算彈窗 (Modal) -->
+    <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="relative w-full max-w-sm bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-300/60 rounded-3xl p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+            <!-- 頂部裝飾徽章 -->
+            <div id="modalEmoji" class="w-16 h-16 mx-auto -mt-12 mb-3 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 border-4 border-slate-900 flex items-center justify-center text-3xl shadow-lg">
+                🎉
+            </div>
+
+            <h2 id="modalTitle" class="text-2xl font-black text-amber-300 tracking-wide">開瓶大成功！</h2>
+            <p id="modalDesc" class="text-sm sm:text-base text-sky-100 mt-2 leading-relaxed">
+                清脆的「啵！」一聲，氣泡完美穩住了！
+            </p>
+
+            <!-- 祭典達人印章區 (全破或過關時顯示) -->
+            <div id="stampContainer" class="hidden my-4 py-3 px-4 rounded-2xl bg-amber-50/10 border border-amber-300/30 flex flex-col items-center">
+                <span class="text-xs text-amber-200 font-bold mb-1">獲得祭典認證印章</span>
+                <div id="festivalStamp" class="stamp-anim border-4 border-rose-500 text-rose-500 font-black px-4 py-1.5 rounded-xl text-lg tracking-widest bg-rose-500/10 shadow-inner">
+                    彈珠汽水達人
+                </div>
+            </div>
+
+            <!-- 彈窗按鈕組 -->
+            <div class="mt-5 flex flex-col gap-2.5">
+                <button id="modalPrimaryBtn" class="festival-btn-blue w-full py-3 rounded-xl font-extrabold text-base sm:text-lg text-white tracking-wide">
+                    挑戰下一關
+                </button>
+                <button id="modalSecondaryBtn" class="hidden w-full py-2.5 rounded-xl font-bold text-sm text-amber-200 bg-white/10 hover:bg-white/15 border border-white/15 transition">
+                    留在攤位搖晃瓶身聽彈珠聲 🎐
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================
+         * 1. Web Audio API 祭典與彈珠汽水音效合成器
+         * ==========================================
+         */
+        class RamuneAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.chargeOsc = null;
+                this.chargeGain = null;
+                this.fizzNode = null;
+                this.fizzGain = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                if (this.muted) {
+                    this.stopChargeSound();
+                    this.stopFizzSound();
+                }
+                return this.muted;
+            }
+
+            // 階段一：按壓蓄力時的緊繃滑音
+            startChargeSound() {
+                if (this.muted) return;
+                this.init();
+                this.stopChargeSound();
+
+                const now = this.ctx.currentTime;
+                this.chargeOsc = this.ctx.createOscillator();
+                this.chargeGain = this.ctx.createGain();
+
+                this.chargeOsc.type = 'triangle';
+                this.chargeOsc.frequency.setValueAtTime(160, now);
+
+                this.chargeGain.gain.setValueAtTime(0.01, now);
+                this.chargeGain.gain.linearRampToValueAtTime(0.14, now + 0.1);
+
+                this.chargeOsc.connect(this.chargeGain);
+                this.chargeGain.connect(this.ctx.destination);
+                this.chargeOsc.start(now);
+            }
+
+            updateChargePitch(powerRatio) {
+                if (!this.chargeOsc || this.muted) return;
+                const now = this.ctx.currentTime;
+                // 隨力道從 160Hz 升高到 620Hz
+                const freq = 160 + powerRatio * 460;
+                this.chargeOsc.frequency.setTargetAtTime(freq, now, 0.03);
+            }
+
+            stopChargeSound() {
+                if (this.chargeOsc) {
+                    try {
+                        this.chargeOsc.stop();
+                        this.chargeOsc.disconnect();
+                    } catch (e) {}
+                    this.chargeOsc = null;
+                }
+            }
+
+            // 開瓶成功：清脆「啵！」(Pop) + 玻璃彈珠撞擊「叮鈴」聲
+            playPopAndMarble() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                // 1. 氣體衝出「啵！」聲 (快速上揚的正弦波脈衝)
+                const popOsc = this.ctx.createOscillator();
+                const popGain = this.ctx.createGain();
+                popOsc.type = 'sine';
+                popOsc.frequency.setValueAtTime(220, now);
+                popOsc.frequency.exponentialRampToValueAtTime(980, now + 0.065);
+                popOsc.frequency.exponentialRampToValueAtTime(320, now + 0.13);
+
+                popGain.gain.setValueAtTime(0.45, now);
+                popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                popOsc.connect(popGain);
+                popGain.connect(this.ctx.destination);
+                popOsc.start(now);
+                popOsc.stop(now + 0.15);
+
+                // 2. 玻璃彈珠掉入葫蘆頸部的清脆高頻「叮鈴」(雙音泛音)
+                this.playGlassClink(0.08, 1.0);
+                this.playGlassClink(0.19, 0.65);
+            }
+
+            // 玻璃彈珠清脆碰撞聲 (也用於通關後搖晃瓶身)
+            playGlassClink(delay = 0, volumeScale = 1.0) {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime + delay;
+
+                const freqs = [2450, 3890, 5620];
+                freqs.forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    // 加上微幅隨機音高讓每次碰撞更自然
+                    osc.frequency.setValueAtTime(f * (0.97 + Math.random() * 0.06), now);
+
+                    const amp = (0.18 / (idx + 1)) * volumeScale;
+                    gain.gain.setValueAtTime(amp, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22 - idx * 0.04);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                });
+            }
+
+            // 氣泡劇烈滋滋聲 (White/Pink Noise 濾波)
+            startFizzSound(intensity = 0.25) {
+                if (this.muted) return;
+                this.init();
+                this.stopFizzSound();
+
+                const bufferSize = this.ctx.sampleRate * 2;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                this.fizzNode = this.ctx.createBufferSource();
+                this.fizzNode.buffer = buffer;
+                this.fizzNode.loop = true;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 4200;
+                filter.Q.value = 1.2;
+
+                this.fizzGain = this.ctx.createGain();
+                this.fizzGain.gain.setValueAtTime(intensity, this.ctx.currentTime);
+
+                this.fizzNode.connect(filter);
+                filter.connect(this.fizzGain);
+                this.fizzGain.connect(this.ctx.destination);
+                this.fizzNode.start();
+            }
+
+            updateFizzIntensity(intensity) {
+                if (this.fizzGain && !this.muted) {
+                    this.fizzGain.gain.setTargetAtTime(intensity, this.ctx.currentTime, 0.05);
+                }
+            }
+
+            stopFizzSound() {
+                if (this.fizzNode) {
+                    try {
+                        this.fizzNode.stop();
+                        this.fizzNode.disconnect();
+                    } catch (e) {}
+                    this.fizzNode = null;
+                }
+            }
+
+            // 失敗：氣泡大噴發水花聲
+            playSplashFail() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                // 噴發氣流噪音
+                const bufferSize = this.ctx.sampleRate * 0.9;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.35));
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(2800, now);
+                filter.frequency.exponentialRampToValueAtTime(450, now + 0.85);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.55, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.88);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+
+                // 滑稽下降音
+                const sadOsc = this.ctx.createOscillator();
+                const sadGain = this.ctx.createGain();
+                sadOsc.type = 'sawtooth';
+                sadOsc.frequency.setValueAtTime(310, now + 0.1);
+                sadOsc.frequency.linearRampToValueAtTime(130, now + 0.55);
+                sadGain.gain.setValueAtTime(0.14, now + 0.1);
+                sadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+                sadOsc.connect(sadGain);
+                sadGain.connect(this.ctx.destination);
+                sadOsc.start(now + 0.1);
+                sadOsc.stop(now + 0.6);
+            }
+
+            // 過關：祭典太鼓「咚！咚！卡！」與歡慶和弦
+            playFestivalWin() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                // 太鼓低音咚聲
+                const drumTimes = [0, 0.18, 0.36];
+                drumTimes.forEach((t, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    const startFreq = idx === 2 ? 190 : 140;
+                    osc.frequency.setValueAtTime(startFreq, now + t);
+                    osc.frequency.exponentialRampToValueAtTime(52, now + t + 0.16);
+
+                    gain.gain.setValueAtTime(0.5, now + t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + t + 0.18);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + t);
+                    osc.stop(now + t + 0.2);
+                });
+
+                // 祭典笛音五聲音階歡呼 (C5 - E5 - G5 - A5 - C6)
+                const notes = [523.25, 659.25, 783.99, 880.00, 1046.50];
+                notes.forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    const start = now + 0.42 + i * 0.08;
+                    osc.frequency.setValueAtTime(freq, start);
+
+                    gain.gain.setValueAtTime(0.22, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.38);
+                });
+            }
+        }
+
+        const audio = new RamuneAudioEngine();
+
+        /**
+         * ==========================================
+         * 2. 背景夜空花火粒子 & 前景水花噴濺系統
+         * ==========================================
+         */
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        const fxCanvas = document.getElementById('fxCanvas');
+        const fxCtx = fxCanvas.getContext('2d');
+
+        let fireworks = [];
+        let ambientLights = [];
+        let splashDrops = [];
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        // 初始化祭典微光粒子
+        for (let i = 0; i < 32; i++) {
+            ambientLights.push({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                r: 1 + Math.random() * 2.2,
+                vy: -0.2 - Math.random() * 0.4,
+                alpha: 0.2 + Math.random() * 0.6,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+
+        // 發射一朵夜空煙火
+        function spawnFirework(x, y, scale = 1) {
+            const palettes = [
+                ['#ff6b6b', '#ffd93d', '#ffffff'],
+                ['#38bdf8', '#818cf8', '#e0f2fe'],
+                ['#f472b6', '#fbbf24', '#fff1f2'],
+                ['#34d399', '#a7f3d0', '#fde047']
+            ];
+            const colors = palettes[Math.floor(Math.random() * palettes.length)];
+            const count = Math.floor(38 * scale);
+            const particles = [];
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+                const speed = (1.6 + Math.random() * 2.8) * scale;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color: colors[i % colors.length],
+                    size: (1.8 + Math.random() * 1.8) * scale
+                });
+            }
+            fireworks.push(particles);
+        }
+
+        // 噴發水花與泡沫粒子 (失敗噴濺或開瓶白煙)
+        function triggerSodaSplash(isMassive = true) {
+            const centerX = window.innerWidth / 2;
+            const bottleTopY = window.innerHeight * 0.38;
+            const count = isMassive ? 95 : 28;
+
+            for (let i = 0; i < count; i++) {
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * (isMassive ? 2.4 : 1.1);
+                const speed = isMassive ? (5 + Math.random() * 13) : (2.5 + Math.random() * 5);
+                splashDrops.push({
+                    x: centerX + (Math.random() - 0.5) * 20,
+                    y: bottleTopY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - (isMassive ? 3 : 1),
+                    r: isMassive ? (4 + Math.random() * 11) : (2.5 + Math.random() * 4.5),
+                    alpha: 0.95,
+                    isFoam: Math.random() > 0.35
+                });
+            }
+        }
+
+        let lastFireworkTime = 0;
+        function renderCanvases(timestamp) {
+            // 1. 繪製夜空背景微光與煙火
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            // 微光浮塵
+            ambientLights.forEach(p => {
+                p.y += p.vy;
+                p.phase += 0.03;
+                if (p.y < -10) {
+                    p.y = bgCanvas.height + 10;
+                    p.x = Math.random() * bgCanvas.width;
+                }
+                const a = p.alpha * (0.6 + 0.4 * Math.sin(p.phase));
+                bgCtx.fillStyle = `rgba(253, 224, 71, ${a})`;
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                bgCtx.fill();
+            });
+
+            // 定期施放背景小煙火
+            if (timestamp - lastFireworkTime > 2400) {
+                lastFireworkTime = timestamp;
+                const fx = bgCanvas.width * (0.15 + Math.random() * 0.7);
+                const fy = bgCanvas.height * (0.12 + Math.random() * 0.28);
+                spawnFirework(fx, fy, 0.85);
+            }
+
+            // 更新煙火粒子
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const group = fireworks[i];
+                let alive = false;
+                for (let j = 0; j < group.length; j++) {
+                    const p = group[j];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.035; // 重力下墜
+                    p.vx *= 0.985;
+                    p.alpha -= 0.015;
+                    if (p.alpha > 0) {
+                        alive = true;
+                        bgCtx.globalAlpha = Math.max(0, p.alpha);
+                        bgCtx.fillStyle = p.color;
+                        bgCtx.beginPath();
+                        bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        bgCtx.fill();
+                    }
+                }
+                bgCtx.globalAlpha = 1;
+                if (!alive) fireworks.splice(i, 1);
+            }
+
+            // 2. 繪製前景噴濺水花與泡沫
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+            for (let i = splashDrops.length - 1; i >= 0; i--) {
+                const d = splashDrops[i];
+                d.x += d.vx;
+                d.y += d.vy;
+                d.vy += 0.32;
+                d.alpha -= 0.014;
+
+                if (d.alpha > 0) {
+                    fxCtx.globalAlpha = Math.max(0, d.alpha);
+                    if (d.isFoam) {
+                        fxCtx.fillStyle = '#ffffff';
+                    } else {
+                        fxCtx.fillStyle = '#7dd3fc';
+                    }
+                    fxCtx.beginPath();
+                    fxCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    fxCtx.fill();
+                } else {
+                    splashDrops.splice(i, 1);
+                }
+            }
+            fxCtx.globalAlpha = 1;
+
+            requestAnimationFrame(renderCanvases);
+        }
+        requestAnimationFrame(renderCanvases);
+
+        /**
+         * ==========================================
+         * 3. 瓶內氣泡生成器 (SVG 動態粒子)
+         * ==========================================
+         */
+        const internalBubblesGroup = document.getElementById('internalBubblesGroup');
+        const bubbleSprites = [];
+
+        function initBottleBubbles() {
+            internalBubblesGroup.innerHTML = '';
+            bubbleSprites.length = 0;
+            for (let i = 0; i < 28; i++) {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                const x = 62 + Math.random() * 76;
+                const y = 160 + Math.random() * 165;
+                const r = 1.4 + Math.random() * 3.2;
+                circle.setAttribute('cx', x);
+                circle.setAttribute('cy', y);
+                circle.setAttribute('r', r);
+                circle.setAttribute('fill', 'rgba(255, 255, 255, 0.72)');
+                internalBubblesGroup.appendChild(circle);
+
+                bubbleSprites.push({
+                    el: circle,
+                    x,
+                    y,
+                    r,
+                    baseSpeed: 0.4 + Math.random() * 0.9
+                });
+            }
+        }
+        initBottleBubbles();
+
+        function updateBottleBubbles(speedMultiplier = 1) {
+            bubbleSprites.forEach(b => {
+                b.y -= b.baseSpeed * speedMultiplier;
+                b.x += Math.sin(b.y * 0.08) * 0.35;
+                if (b.y < 152) {
+                    b.y = 324;
+                    b.x = 62 + Math.random() * 76;
+                }
+                b.el.setAttribute('cy', b.y.toFixed(1));
+                b.el.setAttribute('cx', b.x.toFixed(1));
+            });
+        }
+
+        /**
+         * ==========================================
+         * 4. 核心遊戲狀態機與 3 關難度設計
+         * ==========================================
+         */
+        const STAGES = [
+            {
+                id: 1,
+                name: '微風初體驗',
+                sweetMin: 50,      // 綠色甜蜜點下限 (%)
+                sweetMax: 76,      // 綠色甜蜜點上限 (%) -> 寬度 26%
+                chargeSpeed: 46,   // 每秒增加力道 (%)
+                holdDuration: 3.0, // 需緊壓穩住秒數
+                foamRiseRate: 28,  // 未緊壓時氣泡暴衝速度
+                stamp: '祭典見習生'
+            },
+            {
+                id: 2,
+                name: '祭典人潮',
+                sweetMin: 56,
+                sweetMax: 75,      // 寬度 19%
+                chargeSpeed: 58,
+                holdDuration: 3.0,
+                foamRiseRate: 38,
+                stamp: '花火夜好手'
+            },
+            {
+                id: 3,
+                name: '超強碳酸特調',
+                sweetMin: 62,
+                sweetMax: 76,      // 寬度 14%
+                chargeSpeed: 70,
+                holdDuration: 3.0,
+                foamRiseRate: 50,
+                stamp: '彈珠汽水達人'
+            }
+        ];
+
+        // 遊戲狀態列舉:
+        // 'READY_STAGE1'   : 等待玩家按住開始蓄力
+        // 'CHARGING'       : 階段一按住蓄力中
+        // 'WAIT_HOLD_PRESS': 彈珠已掉下！氣泡正在往上衝，等待玩家立刻重新按住緊壓
+        // 'HOLDING_3S'     : 階段二緊壓穩住 3 秒倒數中
+        // 'STAGE_CLEAR'    : 本關成功（可搖晃瓶身聽彈珠聲）
+        // 'FAILED'         : 失敗狀態
+        let gameState = 'READY_STAGE1';
+        let currentStageIdx = 0;
+        let currentPower = 0;       // 0 ~ 100
+        let holdElapsed = 0;        // 0 ~ 3.0s
+        let foamSurge = 0;          // 0 ~ 100 (達到 100 即噴出失敗)
+        let isPointerDown = false;
+        let lastFrameTime = performance.now();
+
+        // DOM 元素參照
+        const stageBadge = document.getElementById('stageBadge');
+        const stageTitle = document.getElementById('stageTitle');
+        const instructionTitle = document.getElementById('instructionTitle');
+        const instructionSub = document.getElementById('instructionSub');
+        const instructionCard = document.getElementById('instructionCard');
+
+        const zoneOver = document.getElementById('zoneOver');
+        const zoneSweet = document.getElementById('zoneSweet');
+        const zoneWeak = document.getElementById('zoneWeak');
+        const powerNeedle = document.getElementById('powerNeedle');
+        const gaugeStatusLabel = document.getElementById('gaugeStatusLabel');
+        const powerGaugePanel = document.getElementById('powerGaugePanel');
+
+        const holdTimerPanel = document.getElementById('holdTimerPanel');
+        const holdProgressRing = document.getElementById('holdProgressRing');
+        const holdTimerText = document.getElementById('holdTimerText');
+        const fizzLevelBar = document.getElementById('fizzLevelBar');
+
+        const ramuneSvg = document.getElementById('ramuneSvg');
+        const tamaOshiGroup = document.getElementById('tamaOshiGroup');
+        const pressArrowHint = document.getElementById('pressArrowHint');
+        const glassMarbleGroup = document.getElementById('glassMarbleGroup');
+        const foamLayerRect = document.getElementById('foamLayerRect');
+        const bottleGlow = document.getElementById('bottleGlow');
+        const shakeEggHint = document.getElementById('shakeEggHint');
+
+        const mainActionBtn = document.getElementById('mainActionBtn');
+        const actionBtnIcon = document.getElementById('actionBtnIcon');
+        const actionBtnText = document.getElementById('actionBtnText');
+        const bottleInteractiveArea = document.getElementById('bottleInteractiveArea');
+
+        const resultModal = document.getElementById('resultModal');
+        const modalEmoji = document.getElementById('modalEmoji');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const stampContainer = document.getElementById('stampContainer');
+        const festivalStamp = document.getElementById('festivalStamp');
+        const modalPrimaryBtn = document.getElementById('modalPrimaryBtn');
+        const modalSecondaryBtn = document.getElementById('modalSecondaryBtn');
+
+        // 音效靜音按鈕
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        soundToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isMuted = audio.toggleMute();
+            soundOnIcon.classList.toggle('hidden', isMuted);
+            soundOffIcon.classList.toggle('hidden', !isMuted);
+        });
+
+        // 初始化關卡視覺與數值
+        function setupStage(stageIndex) {
+            currentStageIdx = stageIndex;
+            const cfg = STAGES[currentStageIdx];
+
+            gameState = 'READY_STAGE1';
+            currentPower = 0;
+            holdElapsed = 0;
+            foamSurge = 0;
+            isPointerDown = false;
+
+            audio.stopChargeSound();
+            audio.stopFizzSound();
+
+            // 更新關卡標題與進度點
+            stageBadge.textContent = `第 ${cfg.id} 關`;
+            stageTitle.textContent = cfg.name;
+            for (let i = 0; i < 3; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                if (i === currentStageIdx) {
+                    dot.className = 'w-3 h-3 rounded-full bg-amber-400 ring-2 ring-amber-200 transition-all';
+                } else if (i < currentStageIdx) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 transition-all';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-white/25 transition-all';
+                }
+            }
+
+            // 設定力道計三區間比例 (由上到下: Over -> Sweet -> Weak)
+            const overHeight = 100 - cfg.sweetMax;
+            const sweetHeight = cfg.sweetMax - cfg.sweetMin;
+            const weakHeight = cfg.sweetMin;
+
+            zoneOver.style.height = `${overHeight}%`;
+            zoneSweet.style.height = `${sweetHeight}%`;
+            zoneWeak.style.height = `${weakHeight}%`;
+
+            // 重置指針與面板外觀
+            updatePowerNeedleUI(0);
+            gaugeStatusLabel.textContent = '按住開始蓄力';
+            gaugeStatusLabel.className = 'mt-1.5 text-xs font-extrabold text-sky-200 text-center h-4';
+            powerGaugePanel.classList.remove('opacity-30');
+            holdTimerPanel.classList.add('opacity-30');
+
+            // 重置倒數環
+            holdTimerText.textContent = `${cfg.holdDuration.toFixed(1)}s`;
+            holdProgressRing.style.strokeDashoffset = '263.89';
+            fizzLevelBar.style.width = '0%';
+
+            // 重置瓶身、開瓶器、彈珠與泡沫位置
+            ramuneSvg.classList.remove('shake-light', 'shake-intense');
+            tamaOshiGroup.setAttribute('transform', 'translate(100, 22)');
+            pressArrowHint.classList.remove('hidden');
+            glassMarbleGroup.setAttribute('transform', 'translate(100, 72)');
+            foamLayerRect.setAttribute('y', '148');
+            foamLayerRect.setAttribute('height', '10');
+            bottleGlow.className = 'absolute -top-3 w-32 h-32 rounded-full bg-sky-400/20 blur-2xl pointer-events-none transition-all duration-300';
+            shakeEggHint.classList.add('hidden');
+
+            // 更新提示文字與主按鈕
+            instructionCard.className = 'mb-2 sm:mb-3 px-4 py-2 rounded-2xl bg-slate-900/80 backdrop-blur-md border border-sky-300/35 shadow-xl text-center transition-all duration-200 max-w-sm w-full';
+            instructionTitle.textContent = '步驟 1：按住垂直下壓！';
+            instructionTitle.className = 'text-base sm:text-lg font-extrabold text-amber-300 tracking-wide';
+            instructionSub.innerHTML = `在指針進入<span class="text-emerald-400 font-bold">綠色「剛好」</span>區間時放開`;
+
+            mainActionBtn.className = 'festival-btn w-full max-w-sm py-3.5 sm:py-4 px-6 rounded-2xl text-white font-black text-lg sm:text-xl tracking-wider flex items-center justify-center gap-2.5 cursor-pointer touch-none';
+            actionBtnIcon.textContent = '👇';
+            actionBtnText.textContent = '按住下壓開瓶！';
+
+            closeModal();
+        }
+
+        function updatePowerNeedleUI(powerPercent) {
+            // 軌道內部可用高度百分比 (保留上下 4px 邊距)
+            const clamped = Math.max(0, Math.min(100, powerPercent));
+            powerNeedle.style.bottom = `calc(${clamped * 0.92}% + 4px)`;
+        }
+
+        // 處理按下事件 (滑鼠按下 / 手指觸控按下)
+        function handlePressStart(e) {
+            if (e) e.preventDefault();
+            audio.init();
+
+            // 若已經過關，點擊瓶身會觸發搖晃聽彈珠彩蛋！
+            if (gameState === 'STAGE_CLEAR') {
+                triggerBottleEggShake();
+                return;
+            }
+
+            if (isPointerDown) return;
+            isPointerDown = true;
+            mainActionBtn.classList.add('pressed');
+
+            if (gameState === 'READY_STAGE1') {
+                gameState = 'CHARGING';
+                currentPower = 0;
+                pressArrowHint.classList.add('hidden');
+                audio.startChargeSound();
+                actionBtnText.textContent = '蓄力中...看準綠色放開！';
+            } else if (gameState === 'WAIT_HOLD_PRESS' || gameState === 'HOLDING_3S') {
+                // 玩家成功重新按住瓶口穩住氣泡！
+                gameState = 'HOLDING_3S';
+                actionBtnIcon.textContent = '✋';
+                actionBtnText.textContent = '緊壓不放！穩住氣泡中...';
+                instructionTitle.textContent = '很好！緊壓住 3 秒別放開！';
+                instructionTitle.className = 'text-base sm:text-lg font-extrabold text-sky-300 tracking-wide';
+            }
+        }
+
+        // 處理放開事件 (滑鼠放開 / 手指離開)
+        function handlePressEnd(e) {
+            if (e) e.preventDefault();
+            if (!isPointerDown) return;
+            isPointerDown = false;
+            mainActionBtn.classList.remove('pressed');
+
+            const cfg = STAGES[currentStageIdx];
+
+            if (gameState === 'CHARGING') {
+                audio.stopChargeSound();
+                ramuneSvg.classList.remove('shake-light', 'shake-intense');
+
+                if (currentPower < cfg.sweetMin) {
+                    // 力道太小
+                    handleFail('WEAK');
+                } else if (currentPower <= cfg.sweetMax) {
+                    // 完美命中綠色甜蜜點！進入階段二
+                    enterStageTwoHold();
+                } else {
+                    // 超過甜蜜點 (過猛)
+                    handleFail('OVER');
+                }
+            } else if (gameState === 'HOLDING_3S') {
+                // 階段二中途放開！氣泡瞬間噴發
+                gameState = 'WAIT_HOLD_PRESS';
+                actionBtnIcon.textContent = '⚠️';
+                actionBtnText.textContent = '快按住！氣泡要衝出來了！';
+                instructionTitle.textContent = '⚠️ 快重新按住瓶口！';
+                instructionTitle.className = 'text-base sm:text-lg font-extrabold text-rose-400 tracking-wide animate-pulse';
+            }
+        }
+
+        // 綁定大按鈕與瓶身互動區事件
+        [mainActionBtn, bottleInteractiveArea].forEach(el => {
+            el.addEventListener('mousedown', handlePressStart);
+            el.addEventListener('touchstart', handlePressStart, { passive: false });
+        });
+        window.addEventListener('mouseup', handlePressEnd);
+        window.addEventListener('touchend', handlePressEnd);
+        window.addEventListener('touchcancel', handlePressEnd);
+
+        // 進入階段二：彈珠「啵！」掉進瓶頸，必須緊壓 3 秒穩住氣泡
+        function enterStageTwoHold() {
+            gameState = 'WAIT_HOLD_PRESS';
+            holdElapsed = 0;
+            foamSurge = 22; // 初始氣泡湧升高度
+            isPointerDown = false;
+
+            // 播放清脆開瓶與彈珠掉入聲 + 滋滋氣泡聲
+            audio.playPopAndMarble();
+            audio.startFizzSound(0.28);
+
+            // 少量開瓶白煙水花特效
+            triggerSodaSplash(false);
+
+            // 彈珠掉入葫蘆頸部凹槽 (cy: 72 -> 124)
+            glassMarbleGroup.setAttribute('transform', 'translate(100, 124)');
+            // 玉押し壓到底並蓋在瓶口上
+            tamaOshiGroup.setAttribute('transform', 'translate(100, 35)');
+
+            // 切換左右面板高亮
+            powerGaugePanel.classList.add('opacity-30');
+            holdTimerPanel.classList.remove('opacity-30');
+
+            // 瓶身劇烈氣泡震動
+            ramuneSvg.classList.add('shake-intense');
+            bottleGlow.className = 'absolute -top-3 w-36 h-36 rounded-full bg-amber-300/35 blur-2xl pointer-events-none transition-all duration-300';
+
+            // 更新提示要求玩家立刻重新按住
+            instructionCard.className = 'mb-2 sm:mb-3 px-4 py-2 rounded-2xl bg-sky-950/90 backdrop-blur-md border-2 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.45)] text-center transition-all duration-200 max-w-sm w-full';
+            instructionTitle.textContent = '啵！成功開瓶！快重新按住 3 秒！';
+            instructionTitle.className = 'text-base sm:text-lg font-extrabold text-amber-300 tracking-wide';
+            instructionSub.innerHTML = '氣泡正在往上衝！<span class="text-rose-300 font-bold">緊壓瓶口 3.0 秒</span>不放！';
+
+            mainActionBtn.className = 'festival-btn-blue w-full max-w-sm py-3.5 sm:py-4 px-6 rounded-2xl text-white font-black text-lg sm:text-xl tracking-wider flex items-center justify-center gap-2.5 cursor-pointer touch-none';
+            actionBtnIcon.textContent = '✊';
+            actionBtnText.textContent = '立刻按住穩住氣泡！';
+        }
+
+        // 失敗處理
+        function handleFail(reason) {
+            gameState = 'FAILED';
+            isPointerDown = false;
+            mainActionBtn.classList.remove('pressed');
+            ramuneSvg.classList.remove('shake-light', 'shake-intense');
+
+            audio.stopChargeSound();
+            audio.stopFizzSound();
+
+            if (reason === 'WEAK') {
+                // 力道太小：彈珠彈回原位，無噴發
+                tamaOshiGroup.setAttribute('transform', 'translate(100, 22)');
+                pressArrowHint.classList.remove('hidden');
+
+                modalEmoji.textContent = '😅';
+                modalTitle.textContent = '力道太小啦！';
+                modalTitle.className = 'text-2xl font-black text-sky-300 tracking-wide';
+                modalDesc.textContent = '玻璃彈珠紋絲不動～再多按住一會兒，等指針進入綠色「剛好」區間再放開喔！';
+            } else if (reason === 'OVER') {
+                // 力道過猛：彈珠被猛力捅下，氣泡大噴發！
+                glassMarbleGroup.setAttribute('transform', 'translate(100, 124)');
+                tamaOshiGroup.setAttribute('transform', 'translate(100, 36)');
+                foamLayerRect.setAttribute('y', '58');
+                foamLayerRect.setAttribute('height', '100');
+                audio.playSplashFail();
+                triggerSodaSplash(true);
+
+                modalEmoji.textContent = '💦';
+                modalTitle.textContent = '太猛啦！氣泡大噴發！';
+                modalTitle.className = 'text-2xl font-black text-rose-400 tracking-wide';
+                modalDesc.textContent = '下壓力道超過紅色警戒線，汽水噴得滿身都是啦！記得在綠色區間就放開！';
+            } else if (reason === 'FIZZ_OVERFLOW') {
+                // 階段二沒穩住 3 秒，泡沫衝出瓶口
+                foamLayerRect.setAttribute('y', '55');
+                foamLayerRect.setAttribute('height', '105');
+                audio.playSplashFail();
+                triggerSodaSplash(true);
+
+                modalEmoji.textContent = '🫧';
+                modalTitle.textContent = '氣泡衝出來啦！';
+                modalTitle.className = 'text-2xl font-black text-rose-400 tracking-wide';
+                modalDesc.textContent = '開瓶後氣泡非常躁動，必須立刻緊壓瓶口滿 3.0 秒才能讓碳酸穩定下來喔！';
+            }
+
+            stampContainer.classList.add('hidden');
+            modalSecondaryBtn.classList.add('hidden');
+            modalPrimaryBtn.textContent = '再試一次 🔄';
+            modalPrimaryBtn.className = 'festival-btn w-full py-3 rounded-xl font-extrabold text-base sm:text-lg text-white tracking-wide';
+            modalPrimaryBtn.onclick = () => setupStage(currentStageIdx);
+
+            openModal();
+        }
+
+        // 本關過關處理
+        function handleStageWin() {
+            gameState = 'STAGE_CLEAR';
+            isPointerDown = false;
+            mainActionBtn.classList.remove('pressed');
+            ramuneSvg.classList.remove('shake-light', 'shake-intense');
+
+            audio.stopFizzSound();
+            audio.playGlassClink(0, 1.1);
+            audio.playFestivalWin();
+
+            // 施放慶祝煙火
+            spawnFirework(bgCanvas.width * 0.25, bgCanvas.height * 0.22, 1.25);
+            setTimeout(() => spawnFirework(bgCanvas.width * 0.75, bgCanvas.height * 0.20, 1.25), 250);
+            setTimeout(() => spawnFirework(bgCanvas.width * 0.50, bgCanvas.height * 0.16, 1.4), 500);
+
+            // 泡沫平息回正常水位
+            foamLayerRect.setAttribute('y', '148');
+            foamLayerRect.setAttribute('height', '10');
+            bottleGlow.className = 'absolute -top-3 w-36 h-36 rounded-full bg-emerald-400/35 blur-2xl pointer-events-none transition-all duration-300';
+
+            const cfg = STAGES[currentStageIdx];
+            const isFinalStage = currentStageIdx === STAGES.length - 1;
+
+            instructionCard.className = 'mb-2 sm:mb-3 px-4 py-2 rounded-2xl bg-emerald-950/85 backdrop-blur-md border-2 border-emerald-400 shadow-xl text-center max-w-sm w-full';
+            instructionTitle.textContent = isFinalStage ? '🏆 恭喜全關卡制霸！' : '🎉 開瓶成功！氣泡完美平息！';
+            instructionTitle.className = 'text-base sm:text-lg font-extrabold text-emerald-300 tracking-wide';
+            instructionSub.textContent = '清涼爽口的日本彈珠汽水完成啦！';
+
+            shakeEggHint.classList.remove('hidden');
+
+            // 彈窗設定
+            modalEmoji.textContent = isFinalStage ? '🏆' : '🎐';
+            modalTitle.textContent = isFinalStage ? '全制霸！祭典開瓶大師！' : `第 ${cfg.id} 關 挑戰成功！`;
+            modalTitle.className = 'text-2xl font-black text-amber-300 tracking-wide';
+            modalDesc.textContent = isFinalStage
+                ? '你已完美掌握「垂直下壓」與「3秒穩壓」的精髓，整條花火節夜市都為你喝采！'
+                : '清脆的「啵！」一聲加上穩定的氣泡，彈珠在瓶頸裡發出悅耳的叮鈴聲！';
+
+            stampContainer.classList.remove('hidden');
+            festivalStamp.textContent = cfg.stamp;
+
+            if (isFinalStage) {
+                modalPrimaryBtn.textContent = '從第 1 關再來一瓶 🍾';
+                modalPrimaryBtn.className = 'festival-btn-gold w-full py-3 rounded-xl font-extrabold text-base sm:text-lg text-slate-950 tracking-wide';
+                modalPrimaryBtn.onclick = () => setupStage(0);
+            } else {
+                modalPrimaryBtn.textContent = `挑戰第 ${cfg.id + 1} 關：${STAGES[currentStageIdx + 1].name} ➔`;
+                modalPrimaryBtn.className = 'festival-btn-blue w-full py-3 rounded-xl font-extrabold text-base sm:text-lg text-white tracking-wide';
+                modalPrimaryBtn.onclick = () => setupStage(currentStageIdx + 1);
+            }
+
+            modalSecondaryBtn.classList.remove('hidden');
+            modalSecondaryBtn.onclick = () => {
+                closeModal();
+                // 關閉彈窗後，底部按鈕變成「再來一瓶 / 下一關」快捷鍵
+                mainActionBtn.className = 'festival-btn-gold w-full max-w-sm py-3.5 sm:py-4 px-6 rounded-2xl text-slate-950 font-black text-lg sm:text-xl tracking-wider flex items-center justify-center gap-2.5 cursor-pointer';
+                actionBtnIcon.textContent = '🍾';
+                actionBtnText.textContent = isFinalStage ? '再來一瓶（重玩第1關）' : `前往第 ${cfg.id + 1} 關`;
+                mainActionBtn.onclick = () => {
+                    mainActionBtn.onclick = null;
+                    setupStage(isFinalStage ? 0 : currentStageIdx + 1);
+                };
+            };
+
+            openModal();
+        }
+
+        // 彩蛋互動：通關後點擊/搖晃瓶身，彈珠在瓶頸滾動發出清脆叮鈴聲
+        function triggerBottleEggShake() {
+            audio.playGlassClink(0, 1.0);
+            setTimeout(() => audio.playGlassClink(0.11, 0.7), 10);
+
+            // 彈珠在葫蘆頸部左右輕微滾動動畫
+            const offsetX = (Math.random() > 0.5 ? 1 : -1) * (5 + Math.random() * 4);
+            glassMarbleGroup.setAttribute('transform', `translate(${100 + offsetX}, 122)`);
+            ramuneSvg.style.transform = `rotate(${offsetX * 0.8}deg)`;
+
+            setTimeout(() => {
+                glassMarbleGroup.setAttribute('transform', 'translate(100, 124)');
+                ramuneSvg.style.transform = 'rotate(0deg)';
+            }, 180);
+
+            // 冒出一小串氣泡
+            updateBottleBubbles(8);
+        }
+
+        function openModal() {
+            resultModal.classList.remove('hidden');
+            resultModal.classList.add('flex');
+        }
+
+        function closeModal() {
+            resultModal.classList.add('hidden');
+            resultModal.classList.remove('flex');
+        }
+
+        /**
+         * ==========================================
+         * 5. 主遊戲迴圈 (60FPS 物理與狀態更新)
+         * ==========================================
+         */
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+            const cfg = STAGES[currentStageIdx];
+
+            // 1. 階段一：蓄力進度更新
+            if (gameState === 'CHARGING') {
+                currentPower += cfg.chargeSpeed * dt;
+                updatePowerNeedleUI(currentPower);
+                audio.updateChargePitch(currentPower / 100);
+
+                // 玉押し隨力道向下微壓 (y: 22 -> 33)
+                const pressOffset = Math.min(11, (currentPower / 100) * 12);
+                tamaOshiGroup.setAttribute('transform', `translate(100, ${22 + pressOffset})`);
+
+                // 更新區間即時提示標籤
+                if (currentPower < cfg.sweetMin) {
+                    gaugeStatusLabel.textContent = '繼續蓄力...';
+                    gaugeStatusLabel.className = 'mt-1.5 text-xs font-extrabold text-slate-300 text-center h-4';
+                    ramuneSvg.classList.add('shake-light');
+                    updateBottleBubbles(2);
+                } else if (currentPower <= cfg.sweetMax) {
+                    gaugeStatusLabel.textContent = '★ 剛剛好！放開！★';
+                    gaugeStatusLabel.className = 'mt-1.5 text-xs font-black text-emerald-400 text-center h-4 animate-pulse';
+                    ramuneSvg.classList.remove('shake-light');
+                    ramuneSvg.classList.add('shake-intense');
+                    updateBottleBubbles(4);
+                } else if (currentPower < 100) {
+                    gaugeStatusLabel.textContent = '⚠️ 太用力了！';
+                    gaugeStatusLabel.className = 'mt-1.5 text-xs font-black text-rose-400 text-center h-4';
+                    updateBottleBubbles(7);
+                } else {
+                    // 蓄力爆表 100% 直接觸發過猛噴發！
+                    handleFail('OVER');
+                }
+            }
+            // 2. 階段二：等待緊壓或緊壓 3 秒穩住氣泡
+            else if (gameState === 'WAIT_HOLD_PRESS' || gameState === 'HOLDING_3S') {
+                updateBottleBubbles(9);
+
+                if (gameState === 'HOLDING_3S' && isPointerDown) {
+                    // 緊壓中：累計穩壓時間，泡沫躁動緩慢下降
+                    holdElapsed += dt;
+                    foamSurge = Math.max(12, foamSurge - 18 * dt);
+                    audio.updateFizzIntensity(0.22);
+
+                    const remaining = Math.max(0, cfg.holdDuration - holdElapsed);
+                    holdTimerText.textContent = `${remaining.toFixed(1)}s`;
+
+                    // 更新圓形進度條 (周長 263.89)
+                    const progress = Math.min(1, holdElapsed / cfg.holdDuration);
+                    holdProgressRing.style.strokeDashoffset = (263.89 * (1 - progress)).toFixed(2);
+                    holdProgressRing.setAttribute('stroke', progress > 0.7 ? '#34d399' : '#38bdf8');
+
+                    if (holdElapsed >= cfg.holdDuration) {
+                        handleStageWin();
+                    }
+                } else {
+                    // 未按住緊壓：泡沫快速往上衝！
+                    foamSurge += cfg.foamRiseRate * dt;
+                    audio.updateFizzIntensity(0.45);
+
+                    if (foamSurge >= 100) {
+                        handleFail('FIZZ_OVERFLOW');
+                    }
+                }
+
+                // 同步更新泡沫視覺高度與右側躁動條
+                const clampedSurge = Math.min(100, Math.max(0, foamSurge));
+                fizzLevelBar.style.width = `${clampedSurge}%`;
+                // 泡沫從 y=148 往上衝到瓶口 y=60
+                const foamTopY = 148 - (clampedSurge / 100) * 88;
+                const foamHeight = 10 + (clampedSurge / 100) * 88;
+                foamLayerRect.setAttribute('y', foamTopY.toFixed(1));
+                foamLayerRect.setAttribute('height', foamHeight.toFixed(1));
+            } else {
+                // 閒置或過關狀態的悠閒氣泡上升
+                updateBottleBubbles(1);
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 啟動遊戲
+        window.onload = () => {
+            setupStage(0);
+            lastFrameTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>

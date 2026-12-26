@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本夏祭神社・水占卜（水みくじ）與夏夜御朱印帳</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --indigo-night: #0b132b;
+      --indigo-deep: #152243;
+      --lantern-gold: #ffcf70;
+      --lantern-glow: rgba(255, 190, 90, 0.45);
+      --vermilion: #d93829;
+      --washi-cream: #fcfaf2;
+      --washi-wet: rgba(235, 248, 255, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Serif TC', serif;
+      background: radial-gradient(circle at 50% 15%, #1d2d58 0%, #0d1630 55%, #070c1b 100%);
+      color: #f7f3e8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 背景花火與螢火蟲畫布 */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 提燈搖曳動畫 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-3deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(2px); }
+    }
+    .lantern-sway {
+      transform-origin: top center;
+      animation: lanternSway 4.2s ease-in-out infinite;
+    }
+    .lantern-sway-delay {
+      transform-origin: top center;
+      animation: lanternSway 4.8s ease-in-out 1.4s infinite;
+    }
+
+    /* 飄浮動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* 和紙紋理 */
+    .washi-texture {
+      background-color: #fcf9f0;
+      background-image: 
+        radial-gradient(rgba(180, 165, 140, 0.14) 1px, transparent 0),
+        radial-gradient(rgba(210, 195, 170, 0.12) 1px, transparent 0);
+      background-size: 18px 18px;
+      background-position: 0 0, 9px 9px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35), inset 0 0 16px rgba(215, 198, 168, 0.45);
+    }
+
+    /* 浸水後的半透明和紙狀態 */
+    .washi-soaked {
+      background-color: rgba(218, 242, 252, 0.32) !important;
+      backdrop-filter: blur(3px);
+      box-shadow: 0 4px 18px rgba(105, 195, 235, 0.25), inset 0 0 22px rgba(255, 255, 255, 0.45) !important;
+      border-color: rgba(255, 255, 255, 0.45) !important;
+    }
+
+    /* 水彩暈染過渡效果 */
+    .watercolor-reveal {
+      transition: opacity 0.4s ease, filter 0.4s ease, transform 0.5s ease;
+    }
+
+    /* 石造御手洗水盆樣式 */
+    .tsukubai-basin {
+      background: radial-gradient(circle at 50% 42%, #296b85 0%, #194a63 58%, #0e2e42 100%);
+      box-shadow:
+        inset 0 10px 28px rgba(0, 12, 24, 0.75),
+        inset 0 -4px 16px rgba(130, 220, 255, 0.28),
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        0 0 0 14px #596068,
+        0 0 0 18px #3c4248,
+        0 0 35px rgba(255, 207, 112, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 水面微光波紋 */
+    @keyframes waterShimmer {
+      0%, 100% { opacity: 0.28; transform: scale(1) rotate(0deg); }
+      50% { opacity: 0.48; transform: scale(1.03) rotate(2deg); }
+    }
+    .water-caustics {
+      background: radial-gradient(ellipse at 35% 30%, rgba(185, 242, 255, 0.24) 0%, transparent 55%),
+                  radial-gradient(ellipse at 70% 68%, rgba(255, 224, 150, 0.16) 0%, transparent 50%);
+      animation: waterShimmer 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* 朱紅印章效果 */
+    .hanko-stamp {
+      border: 2.5px solid #d93829;
+      color: #d93829;
+      box-shadow: inset 0 0 0 1px rgba(217, 56, 41, 0.35);
+      transform: rotate(-4deg);
+      mix-blend-mode: multiply;
+    }
+
+    /* 籤紙卡片懸浮互動 */
+    .slip-pick-card {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .slip-pick-card:hover {
+      transform: translateY(-10px) scale(1.04);
+      box-shadow: 0 14px 28px rgba(255, 207, 112, 0.35);
+    }
+
+    /* 籤筒搖晃動畫 */
+    @keyframes shakeBox {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-12deg) translateY(-4px); }
+      40% { transform: rotate(10deg) translateY(-6px); }
+      60% { transform: rotate(-8deg) translateY(-3px); }
+      80% { transform: rotate(6deg) translateY(-2px); }
+    }
+    .shaking {
+      animation: shakeBox 0.55s ease-in-out;
+    }
+
+    /* 御朱印帳布面質感 */
+    .goshuin-cover {
+      background-color: #2c1e38;
+      background-image: 
+        radial-gradient(circle at 20px 20px, rgba(255, 207, 112, 0.14) 2px, transparent 0),
+        radial-gradient(circle at 60px 60px, rgba(255, 207, 112, 0.14) 2px, transparent 0);
+      background-size: 80px 80px;
+      border: 2px solid #d4af37;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 207, 112, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- 背景花火、星光與螢火蟲動態畫布 -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- 頂部神社屋台橫幅與提燈裝飾 -->
+  <header class="relative z-20 w-full max-w-5xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between">
+    <!-- 左側：神社社徽與標題 -->
+    <div class="flex items-center gap-3">
+      <!-- 鳥居 SVG 圖示 -->
+      <div class="w-11 h-11 rounded-2xl bg-red-900/60 border border-amber-300/40 flex items-center justify-center shadow-lg backdrop-blur-sm">
+        <svg viewBox="0 0 64 64" class="w-7 h-7">
+          <path d="M8 16 Q32 21 56 16 L58 11 Q32 16 6 11 Z" fill="#e63926"/>
+          <rect x="12" y="23" width="40" height="4" rx="1" fill="#d93829"/>
+          <rect x="18" y="17" width="4.5" height="39" rx="1" fill="#d93829"/>
+          <rect x="41.5" y="17" width="4.5" height="39" rx="1" fill="#d93829"/>
+          <rect x="29.5" y="17" width="5" height="7" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs tracking-widest px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">夏祭限定</span>
+          <span class="text-xs text-amber-200/80 hidden sm:inline">花火大會・星夜神社境內</span>
+        </div>
+        <h1 class="text-lg sm:text-2xl font-bold font-serif-jp tracking-wide text-amber-100 drop-shadow">
+          水占卜 <span class="text-amber-300 text-base sm:text-xl">（水みくじ）</span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- 右側：夏夜御朱印帳按鈕 & 音效開關 -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button id="openBookBtn" class="group relative flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-gradient-to-b from-amber-200 to-amber-400 text-slate-900 font-bold text-sm shadow-lg hover:brightness-105 active:scale-95 transition cursor-pointer">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-red-700" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>夏夜御朱印帳</span>
+        <span id="collectionBadge" class="px-1.5 py-0.5 text-xs rounded-full bg-red-700 text-amber-100 font-extrabold">0/9</span>
+      </button>
+
+      <button id="soundToggleBtn" aria-label="切換音效" class="p-2.5 rounded-2xl bg-slate-800/70 border border-amber-200/30 text-amber-200 hover:bg-slate-700/80 active:scale-95 transition backdrop-blur-sm cursor-pointer" title="切換療癒音效">
+        <svg id="soundOnIcon" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <svg id="soundOffIcon" viewBox="0 0 24 24" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 祭典提燈懸掛裝飾列 -->
+  <div class="relative z-10 w-full max-w-4xl mx-auto px-6 flex justify-between pointer-events-none -mt-1 mb-1">
+    <div class="lantern-sway flex flex-col items-center">
+      <div class="w-0.5 h-3 bg-amber-200/40"></div>
+      <div class="w-9 h-12 rounded-2xl bg-gradient-to-b from-red-500 via-amber-400 to-red-600 border border-amber-200/80 shadow-[0_0_22px_rgba(255,190,80,0.65)] flex items-center justify-center text-red-950 font-serif-jp font-black text-sm">
+        祭
+      </div>
+    </div>
+    <div class="lantern-sway-delay hidden sm:flex flex-col items-center">
+      <div class="w-0.5 h-4 bg-amber-200/40"></div>
+      <div class="w-8 h-11 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-200 to-amber-500 border border-red-400/60 shadow-[0_0_20px_rgba(255,220,120,0.55)] flex items-center justify-center text-red-900 font-serif-jp font-black text-xs">
+        緣
+      </div>
+    </div>
+    <div class="lantern-sway hidden sm:flex flex-col items-center">
+      <div class="w-0.5 h-4 bg-amber-200/40"></div>
+      <div class="w-8 h-11 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-200 to-amber-500 border border-red-400/60 shadow-[0_0_20px_rgba(255,220,120,0.55)] flex items-center justify-center text-red-900 font-serif-jp font-black text-xs">
+        福
+      </div>
+    </div>
+    <div class="lantern-sway-delay flex flex-col items-center">
+      <div class="w-0.5 h-3 bg-amber-200/40"></div>
+      <div class="w-9 h-12 rounded-2xl bg-gradient-to-b from-red-500 via-amber-400 to-red-600 border border-amber-200/80 shadow-[0_0_22px_rgba(255,190,80,0.65)] flex items-center justify-center text-red-950 font-serif-jp font-black text-sm">
+        願
+      </div>
+    </div>
+  </div>
+
+  <!-- 主遊戲舞台區 -->
+  <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-4 pb-8 flex flex-col items-center justify-center">
+
+    <!-- 步驟進度指示膠囊 -->
+    <div class="w-full max-w-md mb-4 px-3 py-1.5 rounded-full bg-slate-900/65 border border-amber-200/20 backdrop-blur-md flex items-center justify-between text-xs sm:text-sm">
+      <div id="stepBadge1" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/25 text-amber-200 font-bold transition">
+        <span>①</span><span>虔誠選籤</span>
+      </div>
+      <span class="text-slate-500">▸</span>
+      <div id="stepBadge2" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-slate-400 transition">
+        <span>②</span><span>浸水顯影</span>
+      </div>
+      <span class="text-slate-500">▸</span>
+      <div id="stepBadge3" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-slate-400 transition">
+        <span>③</span><span>晾乾收藏</span>
+      </div>
+    </div>
+
+    <!-- ==================== 階段一：神社水占卜處（選籤） ==================== -->
+    <section id="stagePick" class="w-full flex flex-col items-center text-center transition-all duration-500">
+      <div class="max-w-lg mb-5">
+        <p class="text-amber-200/95 font-serif-jp text-base sm:text-lg mb-1">
+          「心誠則靈，夏夜的清泉將映照出屬於你的星光祝福。」
+        </p>
+        <p class="text-slate-300 text-xs sm:text-sm">
+          請在心中默念願望，點擊搖動木製籤筒，或直接挑選一張全白和紙籤。
+        </p>
+      </div>
+
+      <!-- 互動籤筒與木架擺設 -->
+      <div class="w-full max-w-2xl rounded-3xl bg-slate-900/55 border border-amber-200/25 p-5 sm:p-7 backdrop-blur-md shadow-2xl">
+        <!-- 搖動籤筒快捷互動 -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 pb-6 mb-6 border-b border-amber-200/15">
+          <button id="shakeTubeBtn" class="group relative flex items-center gap-4 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-900/70 to-amber-800/60 border border-amber-400/40 hover:border-amber-300 transition cursor-pointer shadow-lg">
+            <!-- 六角木籤筒 SVG -->
+            <div id="omikujiTubeSvg" class="w-12 h-14 flex items-center justify-center">
+              <svg viewBox="0 0 64 80" class="w-12 h-14 drop-shadow">
+                <rect x="26" y="4" width="4" height="20" rx="1" fill="#fde68a" transform="rotate(-10 28 14)"/>
+                <rect x="33" y="3" width="4" height="22" rx="1" fill="#fef3c7" transform="rotate(8 35 14)"/>
+                <polygon points="16,22 48,22 52,72 12,72" fill="#92400e" stroke="#f59e0b" stroke-width="2"/>
+                <rect x="24" y="32" width="16" height="30" rx="2" fill="#fef3c7"/>
+                <text x="32" y="45" text-anchor="middle" font-size="9" fill="#991b1b" font-weight="bold">水</text>
+                <text x="32" y="57" text-anchor="middle" font-size="9" fill="#991b1b" font-weight="bold">籤</text>
+              </svg>
+            </div>
+            <div class="text-left">
+              <div class="text-amber-200 font-bold text-sm sm:text-base group-hover:text-amber-100">搖一搖神明籤筒</div>
+              <div class="text-xs text-amber-100/70">讓緣分替你隨機抽出一張白籤</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- 五張整齊排列的全白和紙籤 -->
+        <div class="text-xs text-amber-200/80 mb-3 tracking-wider">— 或從神社木架上親手挑選一張全白水占卜籤 —</div>
+        <div id="paperRack" class="grid grid-cols-5 gap-2.5 sm:gap-4 max-w-lg mx-auto py-2">
+          <!-- 由 JS 動態生成 5 張白籤 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 階段二：石造御手洗水盆（浸水暈染互動） ==================== -->
+    <section id="stageWater" class="hidden w-full flex-col items-center">
+      <!-- 提示引導列 -->
+      <div class="text-center mb-3">
+        <p id="waterGuideText" class="text-amber-200 font-serif-jp text-sm sm:text-base">
+          點擊或將全白籤紙放入「御手洗水盆」中，靜候水彩暈染浮現⋯⋯
+        </p>
+        <p id="waterSubText" class="text-xs text-cyan-200/80 mt-0.5">
+          小提示：輕點水面或滑動手指撥水，可加快神明字跡顯現速度 ✨
+        </p>
+      </div>
+
+      <!-- 御手洗水盆主舞台 -->
+      <div class="relative w-full max-w-[440px] aspect-square flex items-center justify-center my-2">
+        
+        <!-- 右上角竹筒筧（Kakei）與竹勺柄杓裝飾 -->
+        <div class="absolute -top-4 -right-2 sm:-right-6 z-20 pointer-events-none flex flex-col items-end">
+          <svg viewBox="0 0 140 90" class="w-28 sm:w-36 drop-shadow-xl">
+            <!-- 竹筒水管 -->
+            <rect x="45" y="14" width="95" height="16" rx="4" fill="#4d7c0f" stroke="#365314" stroke-width="2"/>
+            <rect x="75" y="13" width="4" height="18" fill="#365314"/>
+            <rect x="110" y="13" width="4" height="18" fill="#365314"/>
+            <!-- 竹節支撐柱 -->
+            <rect x="102" y="28" width="16" height="58" rx="3" fill="#3f6212" stroke="#1a2e05" stroke-width="2"/>
+            <!-- 流下的清泉水柱 -->
+            <path d="M47 26 Q35 45 34 78" stroke="#bae6fd" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.75"/>
+            <circle cx="34" cy="80" r="4" fill="#e0f2fe" opacity="0.8"/>
+          </svg>
+        </div>
+
+        <!-- 石造水盆本體 -->
+        <div id="waterBasin" class="tsukubai-basin w-[88%] h-[88%] rounded-full flex items-center justify-center cursor-pointer">
+          <!-- 水波紋與漂浮花瓣Canvas -->
+          <canvas id="waterCanvas" class="absolute inset-0 w-full h-full rounded-full pointer-events-none z-10"></canvas>
+          
+          <!-- 水面光影層 -->
+          <div class="water-caustics absolute inset-0 rounded-full z-0"></div>
+
+          <!-- 待放入的懸浮白籤按鈕（尚未浸水前顯示） -->
+          <div id="unsoakedPaperPrompt" class="relative z-20 flex flex-col items-center cursor-pointer group float-slow">
+            <div class="washi-texture w-36 sm:w-44 h-52 sm:h-60 rounded-xl border-2 border-amber-200/80 p-4 flex flex-col items-center justify-between shadow-2xl group-hover:scale-105 transition">
+              <div class="w-full flex justify-between items-center border-b border-amber-800/15 pb-1.5">
+                <span class="text-[10px] text-amber-900/50 tracking-widest">星夜神社</span>
+                <span class="text-[10px] text-red-700/60 font-bold">水みくじ</span>
+              </div>
+              <div class="text-center my-auto">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-full border border-dashed border-amber-800/25 flex items-center justify-center text-amber-900/40 text-xs">
+                  無字
+                </div>
+                <p class="text-amber-950/70 font-serif-jp text-sm font-bold">點擊輕放入水</p>
+                <p class="text-[11px] text-amber-800/60 mt-1">靜待水波喚醒籤詩</p>
+              </div>
+              <div class="text-[10px] text-amber-900/40 tracking-widest">夏祭特別奉納</div>
+            </div>
+          </div>
+
+          <!-- 浸水中的籤詩紙張（放入水盆後顯示，文字與插畫隨進度暈染浮現） -->
+          <div id="soakedPaperSheet" class="hidden relative z-20 washi-texture washi-soaked w-[72%] max-w-[255px] min-h-[76%] rounded-xl border p-3.5 sm:p-4 flex flex-col justify-between transition-all duration-700">
+            <!-- 頂部神社名與吉凶印章 -->
+            <div class="flex items-start justify-between border-b border-red-900/20 pb-2">
+              <div>
+                <div class="text-[10px] tracking-widest text-slate-700 font-bold">星夜神社・夏祭水占</div>
+                <div id="revealTitle" class="watercolor-reveal opacity-0 text-xs text-red-800 font-serif-jp font-bold mt-0.5">
+                  花火映夏夜
+                </div>
+              </div>
+              <div id="revealFortune" class="watercolor-reveal opacity-0 hanko-stamp px-2 py-0.5 rounded text-base sm:text-lg font-serif-jp font-black tracking-wider bg-red-50/40">
+                大吉
+              </div>
+            </div>
+
+            <!-- 中央和風幸運插畫 SVG -->
+            <div id="revealIllustration" class="watercolor-reveal opacity-0 my-1.5 flex items-center justify-center h-24 sm:h-28">
+              <!-- 動態注入可愛和風插畫 SVG -->
+            </div>
+
+            <!-- 現代療癒詩籤與開運小貼士 -->
+            <div id="revealPoemBox" class="watercolor-reveal opacity-0 text-center space-y-1.5">
+              <p id="revealPoem" class="text-slate-900 font-serif-jp text-xs sm:text-[13px] leading-relaxed font-semibold">
+                夏夜的花火在抬頭瞬間綻放，你一直期待的好消息也正悄悄靠近。
+              </p>
+              <div class="pt-1 border-t border-slate-700/15 flex items-center justify-between text-[11px] text-slate-800">
+                <span id="revealLuckyItem" class="font-bold text-red-800">幸運物：彈珠汽水</span>
+                <span id="revealWish" class="text-slate-700">願望：心想事成</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 顯影進度條與操作按鈕區 -->
+      <div class="w-full max-w-sm mt-2 flex flex-col items-center gap-3">
+        <!-- 水彩滲透進度條 -->
+        <div id="progressWrapper" class="hidden w-full">
+          <div class="flex justify-between text-xs text-cyan-200 mb-1">
+            <span>和紙吸水暈染度</span>
+            <span id="revealPercentText">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden border border-cyan-300/20">
+            <div id="revealProgressBar" class="h-full bg-gradient-to-r from-cyan-300 via-amber-200 to-rose-300 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 撈起晾乾按鈕（完全顯現後出現） -->
+        <button id="liftAndDryBtn" class="hidden w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-200 to-amber-400 text-slate-950 font-bold text-base shadow-[0_0_25px_rgba(255,207,112,0.5)] hover:scale-[1.02] active:scale-95 transition cursor-pointer flex items-center justify-center gap-2">
+          <span>✨ 輕輕撈起晾乾並蓋上祭典朱印</span>
+        </button>
+
+        <button id="backToPickBtn" class="text-xs text-slate-400 hover:text-amber-200 underline underline-offset-4 cursor-pointer">
+          重新返回籤架挑選
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 階段三：晾乾蓋印與收入御朱印帳 ==================== -->
+    <section id="stageDry" class="hidden w-full flex-col items-center">
+      <div class="text-center mb-3">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-red-600/30 border border-red-400/40 text-amber-200 text-xs mb-1">
+          和紙已沐浴夏風晾乾・御朱印蓋印完成
+        </span>
+        <h2 class="text-lg sm:text-xl font-serif-jp font-bold text-amber-100">
+          屬於你的夏夜水占卜籤詩
+        </h2>
+      </div>
+
+      <!-- 乾燥後的完整精緻籤詩卡片 -->
+      <div id="driedCardContainer" class="washi-texture w-full max-w-[320px] rounded-2xl border-2 border-amber-600/40 p-5 text-slate-900 shadow-2xl relative overflow-hidden">
+        <!-- 右下角夏祭限定圓形朱印 -->
+        <div class="absolute bottom-3 right-3 w-16 h-16 rounded-full border-2 border-red-600/80 flex flex-col items-center justify-center text-red-700 font-serif-jp font-black text-[10px] leading-tight rotate-[-12deg] opacity-85 pointer-events-none select-none bg-red-50/30">
+          <span>夏祭限定</span>
+          <span class="text-xs">花火神明</span>
+          <span id="driedDateStamp" class="text-[8px] font-normal mt-0.5">令和八年夏</span>
+        </div>
+
+        <!-- 頂部資訊 -->
+        <div class="flex items-center justify-between border-b-2 border-red-800/20 pb-2.5">
+          <div>
+            <div class="text-xs tracking-widest text-amber-900/70 font-bold">星夜神社 奉納</div>
+            <div id="driedTitle" class="text-base font-serif-jp font-bold text-red-900 mt-0.5">花火映夏夜</div>
+          </div>
+          <div id="driedFortune" class="hanko-stamp px-3 py-1 rounded-md text-2xl font-serif-jp font-black bg-red-50">
+            大吉
+          </div>
+        </div>
+
+        <!-- 和風幸運插畫 -->
+        <div id="driedIllustration" class="my-3 flex items-center justify-center h-32 bg-amber-100/40 rounded-xl border border-amber-900/10 p-2">
+          <!-- SVG 插畫 -->
+        </div>
+
+        <!-- 籤詩正文 -->
+        <div class="space-y-2.5 relative z-10 pr-4">
+          <p id="driedPoem" class="font-serif-jp text-sm leading-relaxed text-slate-800 font-semibold">
+            籤詩內容
+          </p>
+          <div class="bg-amber-900/5 rounded-xl p-2.5 space-y-1 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-red-700 font-bold">✦ 開運小物：</span>
+              <span id="driedLuckyItem" class="text-slate-800 font-medium">彈珠汽水</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-red-700 font-bold">✦ 夏夜指引：</span>
+              <span id="driedAdvice" class="text-slate-700">抬頭看看夜空吧！</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部操作按鈕 -->
+      <div class="w-full max-w-[320px] mt-5 flex flex-col gap-2.5">
+        <button id="saveToBookBtn" class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-amber-100 font-bold text-base shadow-lg border border-amber-300/40 active:scale-95 transition cursor-pointer flex items-center justify-center gap-2">
+          <span>📖 收入「夏夜御朱印帳」</span>
+        </button>
+        <button id="drawAnotherBtn" class="w-full py-2.5 px-5 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 text-amber-200 text-sm font-medium border border-amber-200/25 active:scale-95 transition cursor-pointer">
+          再抽一張水占卜籤
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 彈出視窗：夏夜御朱印帳（收藏圖鑑） ==================== -->
+  <div id="bookModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="goshuin-cover w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden relative">
+      
+      <!-- 御朱印帳書封標題列 -->
+      <div class="px-5 py-4 bg-slate-950/65 border-b border-amber-400/30 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="px-2.5 py-1 rounded bg-amber-100 text-slate-900 font-serif-jp font-black text-xs sm:text-sm tracking-widest border border-amber-600">
+            夏夜御朱印帳
+          </div>
+          <div class="text-xs sm:text-sm text-amber-200">
+            已收集 <span id="modalCountText" class="font-bold text-amber-300 text-base">0</span> / 9 款夏祭水占
+          </div>
+        </div>
+        <button id="closeBookBtn" class="w-9 h-9 rounded-full bg-slate-800/90 text-amber-200 hover:bg-red-700 hover:text-white flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- 圖鑑網格內容區 -->
+      <div id="bookGridContainer" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 flex-1">
+        <!-- 由 JS 動態生成 9 張收藏卡位 -->
+      </div>
+
+      <!-- 底部說明與重置按鈕 -->
+      <div class="px-5 py-3 bg-slate-950/65 border-t border-amber-400/20 flex items-center justify-between text-xs text-amber-200/75">
+        <span>點擊已收集的籤詩可展開細細品讀 ✨</span>
+        <button id="clearCollectionBtn" class="text-slate-400 hover:text-rose-300 underline cursor-pointer">
+          清空印章紀錄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 單張收藏籤詩放大檢視 Modal ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative w-full max-w-[330px] flex flex-col items-center">
+      <div id="detailCardBody" class="washi-texture w-full rounded-2xl border-2 border-amber-500/60 p-5 text-slate-900 shadow-2xl relative overflow-hidden">
+        <!-- 動態填入單張詳情 -->
+      </div>
+      <button id="closeDetailBtn" class="mt-4 px-6 py-2 rounded-full bg-amber-300 text-slate-950 font-bold text-sm shadow-lg hover:bg-amber-200 transition cursor-pointer">
+        返回御朱印帳
+      </button>
+    </div>
+  </div>
+
+  <!-- 輕量浮動提示 Toast -->
+  <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-2.5 rounded-full bg-slate-900/95 text-amber-200 border border-amber-300/40 text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+    已收入夏夜御朱印帳！
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. Web Audio API 療癒和風音效引擎 (無需外部音檔)
+     * =========================================================================
+     */
+    class ShrineAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      // 清脆風鈴聲 (選籤 / 搖籤筒)
+      playWindChime() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const freqs = [1567.98, 2093.00, 2637.02]; // G6, C7, E7 五聲音階泛音
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.04);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.09 / (idx + 1), now + idx * 0.04 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.04 + 1.4);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.04);
+          osc.stop(now + idx * 0.04 + 1.45);
+        });
+      }
+
+      // 紙張沙沙聲 (抽籤 / 撈起)
+      playPaperRustle() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.25;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800, now);
+        filter.Q.setValueAtTime(1.5, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // 水滴落入御手洗水盆的清脆水波聲
+      playWaterDrop(pitchOffset = 0) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        const baseFreq = 520 + pitchOffset + Math.random() * 140;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.1, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+
+      // 蓋印與翻頁的溫暖和弦提示音
+      playStampChime() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+
+          gain.gain.setValueAtTime(0.001, now + i * 0.07);
+          gain.gain.linearRampToValueAtTime(0.08, now + i * 0.07 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.8);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.85);
+        });
+      }
+    }
+
+    const shrineAudio = new ShrineAudioEngine();
+
+    /**
+     * =========================================================================
+     * 2. 9款精緻和風幸運籤詩資料庫（含專屬可愛 SVG 插畫）
+     * =========================================================================
+     */
+    const FORTUNE_DATA = [
+      {
+        id: 'hanabi',
+        fortune: '大吉',
+        title: '星夜大輪花火',
+        poem: '仰望夜空的瞬間，最燦爛的光芒正為你綻放。長久以來的努力將迎來華麗回報，請帶著自信大步前行。',
+        luckyItem: '七彩糖葫蘆',
+        wish: '心願皆能燦爛實現',
+        advice: '今晚不妨抬頭看看夜空，靈感就在微風裡。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <circle cx="60" cy="50" r="38" fill="#1e293b"/>
+          <g stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round">
+            <line x1="60" y1="22" x2="60" y2="34"/><line x1="60" y1="66" x2="60" y2="78"/>
+            <line x1="32" y1="50" x2="44" y2="50"/><line x1="76" y1="50" x2="88" y2="50"/>
+            <line x1="40" y1="30" x2="49" y2="39"/><line x1="71" y1="61" x2="80" y2="70"/>
+            <line x1="80" y1="30" x2="71" y2="39"/><line x1="49" y1="61" x2="40" y2="70"/>
+          </g>
+          <g stroke="#fb7185" stroke-width="2" stroke-linecap="round">
+            <line x1="60" y1="14" x2="60" y2="19"/><line x1="60" y1="81" x2="60" y2="86"/>
+            <line x1="24" y1="50" x2="29" y2="50"/><line x1="91" y1="50" x2="96" y2="50"/>
+            <line x1="34" y1="24" x2="38" y2="28"/><line x1="82" y1="72" x2="86" y2="76"/>
+            <line x1="86" y1="24" x2="82" y2="28"/><line x1="38" y1="72" x2="34" y2="76"/>
+          </g>
+          <circle cx="60" cy="50" r="5" fill="#fef08a"/>
+        </svg>`
+      },
+      {
+        id: 'manekineko',
+        fortune: '大吉',
+        title: '金鈴招福白貓',
+        poem: '軟綿綿的貓掌輕輕一招，意想不到的好運與貴人正朝你小跑而來。保持微笑，幸福就會主動靠過來！',
+        luckyItem: '抹茶紅豆鯛魚燒',
+        wish: '財運與良緣雙雙報到',
+        advice: '對身邊的人說聲謝謝，好運會加倍回來。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <path d="M38 40 L33 18 L50 30 Z" fill="#fff" stroke="#334155" stroke-width="2"/>
+          <path d="M82 40 L87 18 L70 30 Z" fill="#fff" stroke="#334155" stroke-width="2"/>
+          <path d="M40 36 L36 22 L47 30 Z" fill="#fda4af"/>
+          <path d="M80 36 L84 22 L73 30 Z" fill="#fda4af"/>
+          <ellipse cx="60" cy="56" rx="28" ry="25" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+          <path d="M46 50 Q50 45 54 50" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M66 50 Q70 45 74 50" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="43" cy="57" r="4" fill="#fda4af" opacity="0.7"/>
+          <circle cx="77" cy="57" r="4" fill="#fda4af" opacity="0.7"/>
+          <path d="M56 56 Q60 60 64 56" stroke="#334155" stroke-width="2" fill="none"/>
+          <path d="M38 74 Q60 82 82 74" stroke="#e11d48" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="78" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+          <circle cx="92" cy="44" r="9" fill="#fff" stroke="#334155" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        id: 'kingyo',
+        fortune: '中吉',
+        title: '琉璃水波金魚',
+        poem: '如同在清涼水盆中悠游的紅白金魚，近期的煩惱都將隨水波輕輕散去，生活迎來愜意自在的節奏。',
+        luckyItem: '柚子氣泡飲',
+        wish: '煩憂消散、心情舒暢',
+        advice: '放慢腳步享受當下，好點子會在放鬆時浮現。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <circle cx="60" cy="50" r="38" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M72 50 Q92 32 96 44 Q86 50 96 56 Q92 68 72 50 Z" fill="#fb7185"/>
+          <ellipse cx="56" cy="50" rx="20" ry="13" fill="#f43f5e"/>
+          <ellipse cx="52" cy="47" rx="9" ry="6" fill="#fff" opacity="0.9"/>
+          <circle cx="43" cy="47" r="2.5" fill="#0f172a"/>
+          <circle cx="28" cy="36" r="3" fill="#7dd3fc"/><circle cx="22" cy="46" r="2" fill="#7dd3fc"/>
+        </svg>`
+      },
+      {
+        id: 'fujisan',
+        fortune: '大吉',
+        title: '朝霞赤富士雲海',
+        poem: '雲霧散盡後露出壯麗山巔，你所堅持的方向正穩步通往高處。貴人如雲海托起朝陽，前途一片光明。',
+        luckyItem: '富士山造型羊羹',
+        wish: '學業事業步步高升',
+        advice: '把大目標拆成小步驟，今天先完成最簡單的一件。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <circle cx="84" cy="28" r="11" fill="#fb7185" opacity="0.85"/>
+          <path d="M18 80 L48 30 L72 30 L102 80 Z" fill="#3b82f6"/>
+          <path d="M48 30 L72 30 L79 42 L68 39 L60 45 L52 39 L41 42 Z" fill="#ffffff"/>
+          <ellipse cx="32" cy="78" rx="18" ry="6" fill="#f8fafc" opacity="0.9"/>
+          <ellipse cx="86" cy="79" rx="20" ry="6" fill="#f8fafc" opacity="0.9"/>
+        </svg>`
+      },
+      {
+        id: 'daruma',
+        fortune: '中吉',
+        title: '不倒開運紅達摩',
+        poem: '圓滾滾的達摩無論搖晃幾次都能穩穩站立。即使遇到小小插曲，也會化為讓你更閃耀的養分。',
+        luckyItem: '草莓大福',
+        wish: '毅力十足、順利達陣',
+        advice: '為自己點亮一顆許願星，相信自己的韌性。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <ellipse cx="60" cy="54" rx="30" ry="32" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <ellipse cx="60" cy="44" rx="21" ry="15" fill="#fef3c7"/>
+          <path d="M46 39 Q51 35 56 39" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+          <path d="M64 39 Q69 35 74 39" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+          <circle cx="51" cy="45" r="3.5" fill="#0f172a"/>
+          <circle cx="69" cy="45" r="3.5" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+          <path d="M53 53 Q60 50 67 53" stroke="#1e293b" stroke-width="2" fill="none"/>
+          <text x="60" y="74" text-anchor="middle" font-size="13" fill="#fde047" font-weight="bold">福</text>
+        </svg>`
+      },
+      {
+        id: 'kitsune',
+        fortune: '吉',
+        title: '鳥居月下白狐仙',
+        poem: '神社的稻荷白狐在月光下捎來神秘信箋。保持敏銳的直覺與溫柔的心意，美好的相遇就在轉角處。',
+        luckyItem: '豆皮壽司便當',
+        wish: '直覺敏銳、遇見知音',
+        advice: '相信第一眼讓你心動的小事物。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <path d="M36 44 L32 16 L50 32 Z" fill="#fff" stroke="#475569" stroke-width="2"/>
+          <path d="M84 44 L88 16 L70 32 Z" fill="#fff" stroke="#475569" stroke-width="2"/>
+          <path d="M38 40 L35 21 L47 32 Z" fill="#ef4444"/>
+          <path d="M82 40 L85 21 L73 32 Z" fill="#ef4444"/>
+          <path d="M32 52 Q60 26 88 52 Q76 80 60 84 Q44 80 32 52 Z" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+          <path d="M44 54 Q50 50 54 55" stroke="#dc2626" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M76 54 Q70 50 66 55" stroke="#dc2626" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="70" r="3" fill="#1e293b"/>
+        </svg>`
+      },
+      {
+        id: 'furin',
+        fortune: '小吉',
+        title: '青空琉璃風鈴音',
+        poem: '微風拂過屋簷，清脆的風鈴聲替你吹散夏日的燥熱。生活裡微小的幸福正一點一滴累積成甘甜果實。',
+        luckyItem: '蘇打藍海冰淇淋',
+        wish: '心情平靜、日常順遂',
+        advice: '聽一首喜歡的輕音樂，讓思緒好好深呼吸。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <line x1="60" y1="8" x2="60" y2="22" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M38 46 A22 22 0 1 1 82 46 Q76 54 44 54 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="2" opacity="0.85"/>
+          <path d="M44 46 Q60 40 76 46" stroke="#f43f5e" stroke-width="2.5" fill="none"/>
+          <line x1="60" y1="48" x2="60" y2="64" stroke="#64748b" stroke-width="1.5"/>
+          <rect x="52" y="64" width="16" height="26" rx="2" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+          <text x="60" y="80" text-anchor="middle" font-size="9" fill="#b91c1c" font-weight="bold">夏風</text>
+        </svg>`
+      },
+      {
+        id: 'omamori',
+        fortune: '吉',
+        title: '櫻結緣御守錦囊',
+        poem: '金線編織的二重叶結緊緊繫住你的真心。無論友情、愛情或對夢想的熱愛，都將獲得溫柔的回應。',
+        luckyItem: '白桃果凍',
+        wish: '人際和睦、結下良緣',
+        advice: '主動傳個訊息問候久未聯繫的朋友吧。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <polygon points="44,18 76,18 84,32 84,82 36,82 36,32" fill="#f43f5e" stroke="#9f1239" stroke-width="2"/>
+          <rect x="47" y="42" width="26" height="30" rx="3" fill="#fffbeb"/>
+          <text x="60" y="55" text-anchor="middle" font-size="10" fill="#be123c" font-weight="bold">良</text>
+          <text x="60" y="67" text-anchor="middle" font-size="10" fill="#be123c" font-weight="bold">緣</text>
+          <path d="M36 33 Q60 42 84 33" stroke="#fde047" stroke-width="3" fill="none"/>
+          <circle cx="60" cy="34" r="4" fill="#fde047"/>
+        </svg>`
+      },
+      {
+        id: 'usagi',
+        fortune: '末吉',
+        title: '滿月玉兔搗麻糬',
+        poem: '圓月之下，玉兔正細心搗著香甜的月見糰子。現在正是靜心蓄力的好時機，好運正在醞釀發酵中！',
+        luckyItem: '黑糖黃豆粉蕨餅',
+        wish: '蓄勢待發、後勢看漲',
+        advice: '早點休息睡個好覺，明天會有滿滿活力。',
+        svg: `<svg viewBox="0 0 120 100" class="w-28 h-24">
+          <circle cx="60" cy="48" r="34" fill="#fef08a" opacity="0.9"/>
+          <ellipse cx="52" cy="36" rx="4" ry="13" fill="#ffffff" transform="rotate(-12 52 36)"/>
+          <ellipse cx="64" cy="35" rx="4" ry="13" fill="#ffffff" transform="rotate(10 64 35)"/>
+          <circle cx="58" cy="52" r="12" fill="#ffffff"/>
+          <ellipse cx="62" cy="67" rx="14" ry="11" fill="#ffffff"/>
+          <circle cx="54" cy="50" r="1.8" fill="#ef4444"/>
+        </svg>`
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. 遊戲狀態管理與 LocalStorage 持久化
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'shrine_mizumikuji_collection_v1';
+    let collectedIds = [];
+    let currentFortune = null;
+    let isSoaking = false;
+    let revealProgress = 0; // 0 ~ 100
+    let soakTimer = null;
+
+    function loadCollection() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) collectedIds = parsed;
+        }
+      } catch (e) {
+        collectedIds = [];
+      }
+      updateCollectionBadge();
+    }
+
+    function saveCollection() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectedIds));
+      } catch (e) {
+        // 忽略無痕模式儲存限制
+      }
+      updateCollectionBadge();
+    }
+
+    function updateCollectionBadge() {
+      const badge = document.getElementById('collectionBadge');
+      const modalCount = document.getElementById('modalCountText');
+      if (badge) badge.textContent = `${collectedIds.length}/${FORTUNE_DATA.length}`;
+      if (modalCount) modalCount.textContent = `${collectedIds.length}`;
+    }
+
+    /**
+     * =========================================================================
+     * 4. 階段切換與互動流程控制
+     * =========================================================================
+     */
+    const stagePick = document.getElementById('stagePick');
+    const stageWater = document.getElementById('stageWater');
+    const stageDry = document.getElementById('stageDry');
+
+    function setActiveStage(stageNum) {
+      stagePick.classList.add('hidden');
+      stageWater.classList.add('hidden');
+      stageDry.classList.add('hidden');
+      stageWater.classList.remove('flex');
+      stageDry.classList.remove('flex');
+
+      const b1 = document.getElementById('stepBadge1');
+      const b2 = document.getElementById('stepBadge2');
+      const b3 = document.getElementById('stepBadge3');
+      [b1, b2, b3].forEach(b => {
+        b.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-slate-400 transition';
+      });
+
+      if (stageNum === 1) {
+        stagePick.classList.remove('hidden');
+        b1.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/25 text-amber-200 font-bold transition';
+      } else if (stageNum === 2) {
+        stageWater.classList.remove('hidden');
+        stageWater.classList.add('flex');
+        b2.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-400/25 text-cyan-200 font-bold transition';
+      } else if (stageNum === 3) {
+        stageDry.classList.remove('hidden');
+        stageDry.classList.add('flex');
+        b3.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-400/25 text-amber-200 font-bold transition';
+      }
+    }
+
+    // 渲染木架上的 5 張全白和紙籤
+    function renderPaperRack() {
+      const rack = document.getElementById('paperRack');
+      rack.innerHTML = '';
+      const labels = ['一之籤', '二之籤', '三之籤', '四之籤', '五之籤'];
+      labels.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'slip-pick-card washi-texture h-32 sm:h-40 rounded-xl border border-amber-300/80 p-2 flex flex-col items-center justify-between cursor-pointer relative overflow-hidden';
+        btn.innerHTML = `
+          <span class="text-[10px] text-red-800/75 font-bold tracking-widest border-b border-red-800/20 pb-1 w-full text-center">水占</span>
+          <span class="font-serif-jp text-xs sm:text-sm text-amber-950/75 font-bold writing-vertical">${label}</span>
+          <span class="w-2 h-2 rounded-full bg-red-600/40"></span>
+        `;
+        btn.addEventListener('click', () => {
+          shrineAudio.playWindChime();
+          shrineAudio.playPaperRustle();
+          pickRandomFortune();
+        });
+        rack.appendChild(btn);
+      });
+    }
+
+    // 抽取籤詩（優先抽取尚未收集的款式，增添收藏樂趣）
+    function pickRandomFortune() {
+      const uncollected = FORTUNE_DATA.filter(item => !collectedIds.includes(item.id));
+      const pool = uncollected.length > 0 ? uncollected : FORTUNE_DATA;
+      currentFortune = pool[Math.floor(Math.random() * pool.length)];
+      prepareWaterStage();
+      setActiveStage(2);
+    }
+
+    // 搖動籤筒按鈕
+    document.getElementById('shakeTubeBtn').addEventListener('click', () => {
+      const tube = document.getElementById('omikujiTubeSvg');
+      tube.classList.remove('shaking');
+      void tube.offsetWidth; // 觸發重繪
+      tube.classList.add('shaking');
+      shrineAudio.playWindChime();
+      shrineAudio.playPaperRustle();
+      setTimeout(() => {
+        pickRandomFortune();
+      }, 520);
+    });
+
+    // 準備階段二：御手洗水盆狀態重置
+    function prepareWaterStage() {
+      clearInterval(soakTimer);
+      isSoaking = false;
+      revealProgress = 0;
+
+      document.getElementById('unsoakedPaperPrompt').classList.remove('hidden');
+      document.getElementById('soakedPaperSheet').classList.add('hidden');
+      document.getElementById('progressWrapper').classList.add('hidden');
+      document.getElementById('liftAndDryBtn').classList.add('hidden');
+
+      document.getElementById('waterGuideText').textContent = '點擊或將全白籤紙放入「御手洗水盆」中，靜候水彩暈染浮現⋯⋯';
+      document.getElementById('waterSubText').textContent = '小提示：輕點水面或滑動手指撥水，可加快神明字跡顯現速度 ✨';
+
+      // 填入隱藏文字與插畫，但初始 opacity = 0
+      document.getElementById('revealTitle').textContent = currentFortune.title;
+      document.getElementById('revealFortune').textContent = currentFortune.fortune;
+      document.getElementById('revealIllustration').innerHTML = currentFortune.svg;
+      document.getElementById('revealPoem').textContent = currentFortune.poem;
+      document.getElementById('revealLuckyItem').textContent = `幸運物：${currentFortune.luckyItem}`;
+      document.getElementById('revealWish').textContent = `願望：${currentFortune.wish}`;
+
+      updateRevealVisuals(0);
+    }
+
+    // 將白籤放入水中
+    function dropPaperIntoWater() {
+      if (isSoaking) return;
+      isSoaking = true;
+      shrineAudio.playWaterDrop(0);
+      shrineAudio.playPaperRustle();
+
+      // 在水盆中央產生大水波紋
+      spawnWaterRipple(waterCanvas.width / 2, waterCanvas.height / 2, true);
+
+      document.getElementById('unsoakedPaperPrompt').classList.add('hidden');
+      document.getElementById('soakedPaperSheet').classList.remove('hidden');
+      document.getElementById('progressWrapper').classList.remove('hidden');
+
+      document.getElementById('waterGuideText').textContent = '和紙正在慢慢吸水變透明，文字如水彩般暈染開來⋯⋯';
+
+      // 自動緩慢滲透計時器
+      soakTimer = setInterval(() => {
+        advanceSoakProgress(2.2);
+      }, 100);
+    }
+
+    // 推進水彩暈染顯影進度
+    function advanceSoakProgress(amount) {
+      if (!isSoaking) return;
+      revealProgress = Math.min(100, revealProgress + amount);
+      updateRevealVisuals(revealProgress);
+
+      if (revealProgress >= 100) {
+        clearInterval(soakTimer);
+        document.getElementById('waterGuideText').textContent = '✨ 籤詩已完全浮現！請輕輕撈起晾乾吧';
+        document.getElementById('waterSubText').textContent = '撈起後將蓋上「夏祭限定・花火神明」朱紅印章';
+        document.getElementById('liftAndDryBtn').classList.remove('hidden');
+        shrineAudio.playWindChime();
+      }
+    }
+
+    // 根據進度調整水彩暈染透明度與模糊度
+    function updateRevealVisuals(pct) {
+      const bar = document.getElementById('revealProgressBar');
+      const pctText = document.getElementById('revealPercentText');
+      bar.style.width = `${Math.round(pct)}%`;
+      pctText.textContent = `${Math.round(pct)}%`;
+
+      const ratio = pct / 100;
+      const blurPx = Math.max(0, (1 - ratio) * 6);
+
+      const titleEl = document.getElementById('revealTitle');
+      const fortuneEl = document.getElementById('revealFortune');
+      const illusEl = document.getElementById('revealIllustration');
+      const poemEl = document.getElementById('revealPoemBox');
+
+      // 分層次漸顯：先浮現插畫與吉凶，再浮現詩籤文字
+      const illusOpacity = Math.min(1, ratio * 1.35);
+      const stampOpacity = Math.min(1, Math.max(0, (ratio - 0.15) * 1.3));
+      const textOpacity = Math.min(1, Math.max(0, (ratio - 0.3) * 1.45));
+
+      illusEl.style.opacity = illusOpacity;
+      illusEl.style.filter = `blur(${blurPx}px)`;
+
+      titleEl.style.opacity = stampOpacity;
+      fortuneEl.style.opacity = stampOpacity;
+      fortuneEl.style.filter = `blur(${blurPx * 0.8}px)`;
+
+      poemEl.style.opacity = textOpacity;
+      poemEl.style.filter = `blur(${blurPx}px)`;
+    }
+
+    // 點擊未浸水白籤放入水中
+    document.getElementById('unsoakedPaperPrompt').addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropPaperIntoWater();
+    });
+
+    // 點擊或滑動水盆產生漣漪並加速顯影
+    const waterBasinEl = document.getElementById('waterBasin');
+    let lastRippleTime = 0;
+
+    function handleBasinInteract(clientX, clientY, boostAmount) {
+      const rect = waterBasinEl.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * waterCanvas.width;
+      const y = ((clientY - rect.top) / rect.height) * waterCanvas.height;
+
+      if (!isSoaking) {
+        dropPaperIntoWater();
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastRippleTime > 90) {
+        spawnWaterRipple(x, y, false);
+        shrineAudio.playWaterDrop(revealProgress * 1.5);
+        lastRippleTime = now;
+      }
+      if (revealProgress < 100) {
+        advanceSoakProgress(boostAmount);
+      }
+    }
+
+    waterBasinEl.addEventListener('click', (e) => {
+      handleBasinInteract(e.clientX, e.clientY, 11);
+    });
+
+    waterBasinEl.addEventListener('mousemove', (e) => {
+      if (isSoaking && revealProgress < 100) {
+        handleBasinInteract(e.clientX, e.clientY, 1.4);
+      }
+    });
+
+    waterBasinEl.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0 && isSoaking) {
+        const touch = e.touches[0];
+        handleBasinInteract(touch.clientX, touch.clientY, 2.2);
+      }
+    }, { passive: true });
+
+    // 撈起晾乾按鈕 -> 進入階段三
+    document.getElementById('liftAndDryBtn').addEventListener('click', () => {
+      shrineAudio.playPaperRustle();
+      shrineAudio.playStampChime();
+
+      document.getElementById('driedTitle').textContent = currentFortune.title;
+      document.getElementById('driedFortune').textContent = currentFortune.fortune;
+      document.getElementById('driedIllustration').innerHTML = currentFortune.svg;
+      document.getElementById('driedPoem').textContent = currentFortune.poem;
+      document.getElementById('driedLuckyItem').textContent = currentFortune.luckyItem;
+      document.getElementById('driedAdvice').textContent = currentFortune.advice;
+
+      const today = new Date();
+      document.getElementById('driedDateStamp').textContent = `${today.getMonth() + 1}月${today.getDate()}日祭`;
+
+      const saveBtn = document.getElementById('saveToBookBtn');
+      if (collectedIds.includes(currentFortune.id)) {
+        saveBtn.innerHTML = '<span>📖 已收藏於「夏夜御朱印帳」（打開查看）</span>';
+      } else {
+        saveBtn.innerHTML = '<span>📖 收入「夏夜御朱印帳」</span>';
+      }
+
+      setActiveStage(3);
+    });
+
+    // 返回選籤
+    document.getElementById('backToPickBtn').addEventListener('click', () => {
+      clearInterval(soakTimer);
+      setActiveStage(1);
+    });
+
+    document.getElementById('drawAnotherBtn').addEventListener('click', () => {
+      shrineAudio.playWindChime();
+      setActiveStage(1);
+    });
+
+    // 收入夏夜御朱印帳
+    document.getElementById('saveToBookBtn').addEventListener('click', () => {
+      if (currentFortune && !collectedIds.includes(currentFortune.id)) {
+        collectedIds.push(currentFortune.id);
+        saveCollection();
+        shrineAudio.playStampChime();
+        showToast(`✨ 「${currentFortune.title}」已蓋印收入夏夜御朱印帳！`);
+      } else {
+        shrineAudio.playPaperRustle();
+      }
+      openGoshuinBook();
+    });
+
+    /**
+     * =========================================================================
+     * 5. 夏夜御朱印帳（收藏圖鑑 Modal 與單張詳情檢視）
+     * =========================================================================
+     */
+    const bookModal = document.getElementById('bookModal');
+    const detailModal = document.getElementById('detailModal');
+
+    function openGoshuinBook() {
+      renderBookGrid();
+      bookModal.classList.remove('hidden');
+      shrineAudio.playPaperRustle();
+    }
+
+    function renderBookGrid() {
+      const container = document.getElementById('bookGridContainer');
+      container.innerHTML = '';
+
+      FORTUNE_DATA.forEach((item, index) => {
+        const isUnlocked = collectedIds.includes(item.id);
+        const card = document.createElement('div');
+
+        if (isUnlocked) {
+          card.className = 'washi-texture rounded-2xl border-2 border-amber-500/50 p-3 flex flex-col justify-between text-slate-900 shadow-lg hover:scale-[1.03] transition cursor-pointer relative overflow-hidden';
+          card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-red-800/15 pb-1">
+              <span class="text-[10px] text-amber-900/60 font-bold">第 ${index + 1} 葉</span>
+              <span class="hanko-stamp px-1.5 py-0.2 rounded text-xs font-serif-jp font-black">${item.fortune}</span>
+            </div>
+            <div class="my-1.5 flex items-center justify-center h-20">
+              ${item.svg}
+            </div>
+            <div class="text-center">
+              <div class="font-serif-jp font-bold text-xs sm:text-sm text-red-900 truncate">${item.title}</div>
+              <div class="text-[10px] text-slate-600 mt-0.5">點擊品讀籤詩</div>
+            </div>
+          `;
+          card.addEventListener('click', () => openDetailModal(item));
+        } else {
+          card.className = 'rounded-2xl border border-dashed border-amber-300/25 bg-slate-900/50 p-3 flex flex-col items-center justify-center text-center min-h-[168px] text-amber-200/40';
+          card.innerHTML = `
+            <div class="w-10 h-10 rounded-full border border-amber-300/20 flex items-center justify-center text-sm font-serif-jp mb-2">
+              ${index + 1}
+            </div>
+            <div class="text-xs font-serif-jp">尚未顯影之籤</div>
+            <div class="text-[10px] mt-1 opacity-70">前往水盆占卜解鎖</div>
+          `;
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function openDetailModal(item) {
+      shrineAudio.playPaperRustle();
+      const body = document.getElementById('detailCardBody');
+      body.innerHTML = `
+        <div class="absolute bottom-3 right-3 w-14 h-14 rounded-full border-2 border-red-600/75 flex flex-col items-center justify-center text-red-700 font-serif-jp font-black text-[9px] leading-tight rotate-[-12deg] opacity-80 pointer-events-none">
+          <span>夏祭限定</span>
+          <span class="text-[11px]">花火神明</span>
+        </div>
+        <div class="flex items-center justify-between border-b-2 border-red-800/20 pb-2">
+          <div>
+            <div class="text-[11px] text-amber-900/70 font-bold">星夜神社・御朱印收藏</div>
+            <div class="text-base font-serif-jp font-bold text-red-900 mt-0.5">${item.title}</div>
+          </div>
+          <div class="hanko-stamp px-2.5 py-0.5 rounded text-xl font-serif-jp font-black bg-red-50">
+            ${item.fortune}
+          </div>
+        </div>
+        <div class="my-3 flex items-center justify-center h-32 bg-amber-100/40 rounded-xl p-2">
+          ${item.svg}
+        </div>
+        <div class="space-y-2 pr-3">
+          <p class="font-serif-jp text-sm leading-relaxed text-slate-800 font-semibold">${item.poem}</p>
+          <div class="bg-amber-900/5 rounded-xl p-2.5 space-y-1 text-xs">
+            <div><span class="text-red-700 font-bold">✦ 開運小物：</span>${item.luckyItem}</div>
+            <div><span class="text-red-700 font-bold">✦ 夏夜指引：</span>${item.advice}</div>
+          </div>
+        </div>
+      `;
+      detailModal.classList.remove('hidden');
+    }
+
+    document.getElementById('openBookBtn').addEventListener('click', openGoshuinBook);
+    document.getElementById('closeBookBtn').addEventListener('click', () => {
+      bookModal.classList.add('hidden');
+    });
+    document.getElementById('closeDetailBtn').addEventListener('click', () => {
+      detailModal.classList.add('hidden');
+    });
+
+    document.getElementById('clearCollectionBtn').addEventListener('click', () => {
+      collectedIds = [];
+      saveCollection();
+      renderBookGrid();
+      showToast('已清空御朱印帳紀錄，重新展開夏夜之旅吧！');
+    });
+
+    // 音效開關按鈕
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      const muted = shrineAudio.toggleMute();
+      document.getElementById('soundOnIcon').classList.toggle('hidden', muted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !muted);
+      if (!muted) {
+        shrineAudio.playWindChime();
+        showToast('已開啟神社療癒音效 🔔');
+      }
+    });
+
+    // 輕量 Toast 提示訊息
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    /**
+     * =========================================================================
+     * 6. 御手洗水盆水波紋與漂浮楓葉/花瓣 Canvas 動畫
+     * =========================================================================
+     */
+    const waterCanvas = document.getElementById('waterCanvas');
+    const wCtx = waterCanvas.getContext('2d');
+    let ripples = [];
+    let petals = [];
+
+    function initWaterCanvas() {
+      waterCanvas.width = 400;
+      waterCanvas.height = 400;
+      petals = Array.from({ length: 7 }, (_, i) => ({
+        x: 60 + Math.random() * 280,
+        y: 60 + Math.random() * 280,
+        angle: Math.random() * Math.PI * 2,
+        speed: 0.15 + Math.random() * 0.2,
+        size: 6 + Math.random() * 4,
+        color: i % 2 === 0 ? '#fda4af' : '#fdba74'
+      }));
+    }
+
+    function spawnWaterRipple(x, y, isLarge) {
+      ripples.push({
+        x,
+        y,
+        r: isLarge ? 14 : 6,
+        maxR: isLarge ? 190 : 120,
+        alpha: isLarge ? 0.75 : 0.55,
+        speed: isLarge ? 2.4 : 1.9
+      });
+    }
+
+    function animateWater() {
+      wCtx.clearRect(0, 0, waterCanvas.width, waterCanvas.height);
+
+      // 繪製漂浮櫻花瓣與夏楓葉
+      petals.forEach(p => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.angle += 0.012;
+
+        // 邊界微調回水盆內
+        const dx = p.x - 200;
+        const dy = p.y - 200;
+        if (Math.hypot(dx, dy) > 165) {
+          p.angle += Math.PI * 0.75;
+        }
+
+        wCtx.save();
+        wCtx.translate(p.x, p.y);
+        wCtx.rotate(p.angle);
+        wCtx.fillStyle = p.color;
+        wCtx.globalAlpha = 0.75;
+        wCtx.beginPath();
+        wCtx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+        wCtx.fill();
+        wCtx.restore();
+      });
+
+      // 繪製擴散水波紋
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += rp.speed;
+        rp.alpha -= 0.008;
+
+        if (rp.alpha <= 0 || rp.r >= rp.maxR) {
+          ripples.splice(i, 1);
+          continue;
+        }
+
+        wCtx.beginPath();
+        wCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        wCtx.strokeStyle = `rgba(224, 242, 254, ${rp.alpha})`;
+        wCtx.lineWidth = 2;
+        wCtx.stroke();
+
+        if (rp.r > 18) {
+          wCtx.beginPath();
+          wCtx.arc(rp.x, rp.y, rp.r - 12, 0, Math.PI * 2);
+          wCtx.strokeStyle = `rgba(186, 230, 253, ${rp.alpha * 0.5})`;
+          wCtx.lineWidth = 1.2;
+          wCtx.stroke();
+        }
+      }
+
+      requestAnimationFrame(animateWater);
+    }
+
+    /**
+     * =========================================================================
+     * 7. 背景夏夜花火與螢火蟲光點 Canvas 動畫
+     * =========================================================================
+     */
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let fireflies = [];
+    let fireworks = [];
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+
+    function initBgParticles() {
+      resizeBgCanvas();
+      fireflies = Array.from({ length: 32 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: 1.5 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -0.15 - Math.random() * 0.35,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function launchFirework() {
+      const cx = bgCanvas.width * (0.15 + Math.random() * 0.7);
+      const cy = bgCanvas.height * (0.12 + Math.random() * 0.32);
+      const palette = ['#fde047', '#fb7185', '#7dd3fc', '#f472b6', '#a7f3d0'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const count = 28;
+      const sparks = [];
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = 1.2 + Math.random() * 1.6;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color
+        });
+      }
+      fireworks.push(sparks);
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      // 繪製飄舞螢火蟲光點
+      fireflies.forEach(f => {
+        f.x += f.vx;
+        f.y += f.vy;
+        f.phase += 0.035;
+
+        if (f.y < -10) f.y = bgCanvas.height + 10;
+        if (f.x < -10) f.x = bgCanvas.width + 10;
+        if (f.x > bgCanvas.width + 10) f.x = -10;
+
+        const glowAlpha = 0.25 + (Math.sin(f.phase) + 1) * 0.35;
+        bgCtx.beginPath();
+        bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(254, 240, 138, ${glowAlpha})`;
+        bgCtx.shadowBlur = 10;
+        bgCtx.shadowColor = '#fde047';
+        bgCtx.fill();
+        bgCtx.shadowBlur = 0;
+      });
+
+      // 偶爾在遠方夜空綻放柔美花火
+      if (Math.random() < 0.012 && fireworks.length < 3) {
+        launchFirework();
+      }
+
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const group = fireworks[i];
+        let alive = false;
+        group.forEach(s => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.025; // 微重力下墜
+          s.alpha -= 0.014;
+          if (s.alpha > 0) {
+            alive = true;
+            bgCtx.beginPath();
+            bgCtx.arc(s.x, s.y, 1.8, 0, Math.PI * 2);
+            bgCtx.fillStyle = s.color;
+            bgCtx.globalAlpha = Math.max(0, s.alpha);
+            bgCtx.fill();
+            bgCtx.globalAlpha = 1;
+          }
+        });
+        if (!alive) fireworks.splice(i, 1);
+      }
+
+      requestAnimationFrame(animateBg);
+    }
+
+    // 啟動初始化
+    window.addEventListener('resize', resizeBgCanvas);
+    window.onload = function () {
+      loadCollection();
+      renderPaperRack();
+      initWaterCanvas();
+      initBgParticles();
+      animateWater();
+      animateBg();
+      // 開場綻放一朵歡迎花火
+      setTimeout(launchFirework, 400);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>花火緣日・迴轉壽司屋台 | 祭り回転寿司</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --indigo-night: #0d1326;
+      --indigo-mid: #1a2447;
+      --lantern-red: #e63946;
+      --lantern-gold: #ffb703;
+      --wood-light: #d4a373;
+      --wood-mid: #a97142;
+      --wood-dark: #5c3a21;
+      --cream-paper: #fff8eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #090d1c 0%, #162044 55%, #272952 100%);
+      color: #3d2516;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* 煙火背景畫布 */
+    #fireworksCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      cursor: crosshair;
+    }
+
+    /* 暖簾與木質屋台材質 */
+    .noren-cloth {
+      background: repeating-linear-gradient(
+        90deg,
+        #1d3557 0px,
+        #1d3557 18px,
+        #26466d 18px,
+        #26466d 36px
+      );
+      border-bottom: 4px solid #f4a261;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .wood-counter {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 2px,
+          rgba(0, 0, 0, 0.05) 2px,
+          rgba(0, 0, 0, 0.05) 6px
+        ),
+        linear-gradient(180deg, #e0b17e 0%, #c68b53 45%, #9c6230 100%);
+      border-top: 5px solid #f5d0a2;
+      border-bottom: 8px solid #593315;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .wood-panel {
+      background: linear-gradient(180deg, #fffaf0 0%, #f7ebd2 100%);
+      border: 3px solid #8c5227;
+      box-shadow: 0 6px 0 #5c3314, 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 提燈搖曳動畫 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-3.5deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+
+    .lantern {
+      transform-origin: top center;
+      animation: lanternSway 3.6s ease-in-out infinite;
+    }
+    .lantern:nth-child(2n) {
+      animation-delay: -1.4s;
+      animation-duration: 4.1s;
+    }
+    .lantern:nth-child(3n) {
+      animation-delay: -2.2s;
+      animation-duration: 3.3s;
+    }
+
+    /* 迴轉壽司輸送帶軌道 */
+    .belt-track {
+      background: linear-gradient(180deg, #3c2f2f 0%, #241b1b 100%);
+      border-top: 4px solid #8c6239;
+      border-bottom: 4px solid #6b4423;
+      box-shadow: inset 0 6px 12px rgba(0,0,0,0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .belt-slats {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 26px,
+        rgba(255, 224, 178, 0.14) 26px,
+        rgba(255, 224, 178, 0.14) 30px
+      );
+      animation: beltMove 1.4s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes beltMove {
+      from { background-position-x: 0px; }
+      to { background-position-x: 30px; }
+    }
+
+    /* 新幹線特急軌道 */
+    .shinkansen-rail {
+      background: linear-gradient(180deg, #4b5563 0%, #1f2937 100%);
+      border-top: 2px solid #9ca3af;
+      border-bottom: 3px solid #111827;
+    }
+
+    /* 壽司盤子懸停與彈跳 */
+    .sushi-plate-btn {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+    }
+    .sushi-plate-btn:hover {
+      transform: translateY(-8px) scale(1.08);
+      filter: drop-shadow(0 10px 10px rgba(255, 215, 0, 0.45));
+      z-index: 30;
+    }
+    .sushi-plate-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 可愛按鈕立體感 */
+    .festival-btn {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(74, 37, 12, 0.85);
+    }
+    .festival-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+    .festival-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(74, 37, 12, 0.85);
+    }
+
+    /* 客人需求氣泡浮動 */
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .craving-bubble {
+      animation: bubbleFloat 2.2s ease-in-out infinite;
+    }
+
+    /* 扭蛋機搖晃動畫 */
+    @keyframes gachaShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.06); }
+      40% { transform: rotate(10deg) scale(1.06); }
+      60% { transform: rotate(-8deg) scale(1.04); }
+      80% { transform: rotate(8deg) scale(1.04); }
+    }
+    .gacha-shaking {
+      animation: gachaShake 0.65s ease-in-out infinite;
+    }
+
+    /* 漂浮得分文字 */
+    @keyframes floatScore {
+      0% { opacity: 1; transform: translateY(0) scale(0.85); }
+      40% { opacity: 1; transform: translateY(-24px) scale(1.12); }
+      100% { opacity: 0; transform: translateY(-54px) scale(0.95); }
+    }
+    .floating-popup {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-weight: 900;
+      text-shadow: 0 2px 0 #fff, 0 -2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 4px 8px rgba(0,0,0,0.35);
+      animation: floatScore 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 蒸氣上升動畫 */
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(4px) scale(0.8); }
+      50% { opacity: 0.75; }
+      100% { opacity: 0; transform: translateY(-18px) scale(1.3); }
+    }
+    .steam-particle {
+      animation: steamRise 1.8s ease-out infinite;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f3e5c8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b07443;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col justify-between min-h-screen">
+
+  <!-- 背景花火夜空畫布 (點擊夜空可施放煙火！) -->
+  <canvas id="fireworksCanvas" title="點擊夜空施放專屬煙火！"></canvas>
+
+  <!-- 頂部祭典暖簾與提燈裝飾 -->
+  <header class="relative z-20 w-full pointer-events-none">
+    <!-- 屋簷木條 -->
+    <div class="h-3 bg-gradient-to-b from-[#3b1f0e] to-[#5e3419] border-b border-amber-500/40"></div>
+
+    <!-- 祭典暖簾與燈籠列 -->
+    <div class="max-w-6xl mx-auto px-2 sm:px-4 flex items-start justify-between">
+      <!-- 左側燈籠群 -->
+      <div class="flex gap-2 sm:gap-4 pt-1">
+        <div class="lantern flex flex-col items-center">
+          <div class="w-1 h-3 bg-amber-950"></div>
+          <div class="w-9 h-12 sm:w-11 sm:h-14 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-red-800 border-2 border-amber-300 shadow-[0_0_20px_rgba(255,107,53,0.85)] flex items-center justify-center text-amber-100 font-black text-base sm:text-lg">
+            祭
+          </div>
+          <div class="w-5 h-1.5 bg-stone-900 rounded-b"></div>
+        </div>
+        <div class="lantern flex flex-col items-center hidden xs:flex sm:flex">
+          <div class="w-1 h-4 bg-amber-950"></div>
+          <div class="w-9 h-12 sm:w-11 sm:h-14 rounded-2xl bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 border-2 border-yellow-200 shadow-[0_0_20px_rgba(255,190,11,0.85)] flex items-center justify-center text-red-950 font-black text-base sm:text-lg">
+            鮨
+          </div>
+          <div class="w-5 h-1.5 bg-stone-900 rounded-b"></div>
+        </div>
+      </div>
+
+      <!-- 中央屋台看板與控制列 -->
+      <div class="pointer-events-auto flex flex-col items-center mt-1 sm:mt-2">
+        <div class="bg-gradient-to-b from-[#fff7e6] to-[#f4dfb6] border-4 border-[#6e3b18] rounded-2xl px-3 sm:px-6 py-1.5 sm:py-2 shadow-[0_6px_18px_rgba(0,0,0,0.5)] flex flex-col items-center">
+          <div class="flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-red-700 tracking-widest">✨ 夏夜緣日屋台 ✨</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl md:text-3xl font-black text-[#47240c] tracking-wide flex items-center gap-1.5">
+            <span>🎆</span>
+            <span>花火迴轉壽司</span>
+            <span>🍣</span>
+          </h1>
+        </div>
+
+        <!-- 狀態與功能按鈕列 -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-2">
+          <!-- 模式切換 -->
+          <button id="btnModeToggle" class="festival-btn bg-gradient-to-b from-amber-300 to-amber-500 text-amber-950 font-black text-xs sm:text-sm px-3 py-1.5 rounded-full border-2 border-amber-800 flex items-center gap-1 cursor-pointer">
+            <span id="modeIcon">⏱️</span>
+            <span id="modeLabel">祭典限時挑戰</span>
+          </button>
+
+          <!-- 壽司圖鑑與扭蛋櫃 -->
+          <button id="btnEncyclopedia" class="festival-btn bg-gradient-to-b from-rose-400 to-rose-600 text-white font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full border-2 border-rose-900 flex items-center gap-1 cursor-pointer">
+            <span>📖</span>
+            <span>圖鑑＆扭蛋 (<span id="unlockedCount">0</span>/8)</span>
+          </button>
+
+          <!-- 施放煙火按鈕 -->
+          <button id="btnLaunchFirework" class="festival-btn bg-gradient-to-b from-indigo-500 to-purple-700 text-amber-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full border-2 border-indigo-950 flex items-center gap-1 cursor-pointer">
+            <span>🎇</span>
+            <span class="hidden sm:inline">施放花火</span>
+          </button>
+
+          <!-- 音效開關 -->
+          <button id="btnSoundToggle" class="festival-btn bg-gradient-to-b from-stone-100 to-stone-300 text-stone-800 font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-full border-2 border-stone-700 cursor-pointer" title="音效開關">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- 右側燈籠群 -->
+      <div class="flex gap-2 sm:gap-4 pt-1">
+        <div class="lantern flex flex-col items-center hidden sm:flex">
+          <div class="w-1 h-4 bg-amber-950"></div>
+          <div class="w-9 h-12 sm:w-11 sm:h-14 rounded-2xl bg-gradient-to-b from-amber-400 via-orange-500 to-red-600 border-2 border-yellow-200 shadow-[0_0_20px_rgba(255,190,11,0.85)] flex items-center justify-center text-red-950 font-black text-base sm:text-lg">
+            縁
+          </div>
+          <div class="w-5 h-1.5 bg-stone-900 rounded-b"></div>
+        </div>
+        <div class="lantern flex flex-col items-center">
+          <div class="w-1 h-3 bg-amber-950"></div>
+          <div class="w-9 h-12 sm:w-11 sm:h-14 rounded-2xl bg-gradient-to-b from-red-500 via-red-600 to-red-800 border-2 border-amber-300 shadow-[0_0_20px_rgba(255,107,53,0.85)] flex items-center justify-center text-amber-100 font-black text-base sm:text-lg">
+            花
+          </div>
+          <div class="w-5 h-1.5 bg-stone-900 rounded-b"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 遊戲主舞台區域 -->
+  <main class="relative z-10 flex-1 flex flex-col justify-between max-w-6xl w-full mx-auto px-2 sm:px-4 pt-2 pb-3 gap-2">
+
+    <!-- 儀表板資訊列 (計分、連擊、時間 / 悠閒狀態、提示訊息) -->
+    <section class="grid grid-cols-3 sm:grid-cols-4 gap-2 items-center bg-[#18203d]/85 backdrop-blur-md border-2 border-amber-400/50 rounded-2xl px-3 py-2 text-amber-50 shadow-lg">
+      <!-- 營業額 / 祭典積分 -->
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-lg">🪙</div>
+        <div>
+          <div class="text-[10px] sm:text-xs text-amber-200/80">祭典營收</div>
+          <div id="scoreDisplay" class="text-sm sm:text-lg font-black text-amber-300">0 円</div>
+        </div>
+      </div>
+
+      <!-- 連擊 Combo -->
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-500/20 border border-rose-400 flex items-center justify-center text-lg">🔥</div>
+        <div>
+          <div class="text-[10px] sm:text-xs text-rose-200/80">熱情連擊</div>
+          <div id="comboDisplay" class="text-sm sm:text-lg font-black text-rose-300">0 Combo</div>
+        </div>
+      </div>
+
+      <!-- 剩餘時間 / 自由模式 -->
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-500/20 border border-sky-400 flex items-center justify-center text-lg">⏳</div>
+        <div>
+          <div id="timerLabel" class="text-[10px] sm:text-xs text-sky-200/80">剩餘時間</div>
+          <div id="timerDisplay" class="text-sm sm:text-lg font-black text-sky-300">90 秒</div>
+        </div>
+      </div>
+
+      <!-- 屋台小幫手提示廣播 (桌機版顯示於右側，手機版可點擊查看) -->
+      <div class="col-span-3 sm:col-span-1 bg-amber-950/70 border border-amber-500/40 rounded-xl px-2.5 py-1 text-xs text-amber-100 flex items-center gap-1.5 truncate">
+        <span class="text-base shrink-0">🏮</span>
+        <span id="statusBanner" class="truncate font-medium">點擊輸送帶上的壽司端給客人吧！</span>
+      </div>
+    </section>
+
+    <!-- 祭典訪客席位區 (3位可愛動物/浴衣客人) -->
+    <section aria-label="祭典客人席位" class="grid grid-cols-3 gap-2 sm:gap-4 pt-1">
+      <!-- 客人席位將由 JS 動態渲染 -->
+      <div id="seat-0" class="relative flex flex-col items-center justify-end min-h-[168px] sm:min-h-[195px]"></div>
+      <div id="seat-1" class="relative flex flex-col items-center justify-end min-h-[168px] sm:min-h-[195px]"></div>
+      <div id="seat-2" class="relative flex flex-col items-center justify-end min-h-[168px] sm:min-h-[195px]"></div>
+    </section>
+
+    <!-- 屋台核心檯面：新幹線特急軌 + 迴轉壽司主軌道 + 互動道具區 -->
+    <section class="wood-counter rounded-3xl p-2.5 sm:p-4 flex flex-col gap-2.5 relative">
+
+      <!-- 上層：新幹線特急送餐軌 (Express Shinkansen Lane) -->
+      <div class="relative rounded-2xl shinkansen-rail h-12 sm:h-14 flex items-center px-3 overflow-hidden">
+        <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-amber-300/90 z-10 bg-slate-900/80 px-2.5 py-1 rounded-full border border-amber-400/40">
+          <span>🚄</span>
+          <span>新幹線特急直送軌</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-gradient-to-r from-amber-400/40 via-sky-300/70 to-amber-400/40 mx-2"></div>
+        <span class="text-[10px] sm:text-xs text-slate-300 hidden md:inline">點選下方平板點餐，特快車立即送達！</span>
+
+        <!-- 動態行駛的特急列車容器 -->
+        <div id="shinkansenContainer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      </div>
+
+      <!-- 中層：迴轉壽司主輸送帶 -->
+      <div class="relative rounded-2xl belt-track h-28 sm:h-32 flex items-center select-none">
+        <div class="belt-slats"></div>
+        <!-- 輸送帶上的動態壽司盤容器 -->
+        <div id="conveyorBelt" class="relative w-full h-full overflow-hidden"></div>
+
+        <!-- 手持端盤指示浮標 (當玩家點選或準備送餐時的視覺回饋) -->
+        <div id="beltHintBadge" class="absolute top-1.5 right-2.5 bg-black/55 text-amber-200 text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full pointer-events-none backdrop-blur-sm border border-amber-400/30">
+          點擊盤子直接上菜 / 品嚐 ✨
+        </div>
+      </div>
+
+      <!-- 下層：屋台互動控制台 (抹茶水龍頭 + 扭蛋回收槽 + 平板快速點餐機) -->
+      <div class="grid grid-cols-12 gap-2 sm:gap-3 items-stretch pt-0.5">
+
+        <!-- 1. 抹茶粉茶水龍頭 (3 cols) -->
+        <div class="col-span-4 sm:col-span-3 wood-panel rounded-2xl p-2 sm:p-2.5 flex flex-col items-center justify-between text-center relative">
+          <div class="text-[11px] sm:text-xs font-black text-emerald-900 flex items-center gap-1">
+            <span>🍵</span>
+            <span>現沖宇治抹茶</span>
+          </div>
+
+          <button id="btnBrewTea" class="festival-btn my-1 w-full py-1.5 sm:py-2 px-2 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-700 text-white font-black text-xs sm:text-sm border-2 border-emerald-950 flex flex-col items-center justify-center relative cursor-pointer">
+            <div class="flex items-center gap-1">
+              <span class="text-base sm:text-lg">🫖</span>
+              <span>壓出水龍頭</span>
+            </div>
+            <span class="text-[10px] text-emerald-100 font-normal">安撫耐心 + 小費</span>
+          </button>
+
+          <div id="teaStatus" class="text-[10px] font-bold text-emerald-800">
+            熱水沸騰中♨️
+          </div>
+        </div>
+
+        <!-- 2. 祭典平板點餐機 (5 cols on mobile, 6 cols on desktop) -->
+        <div class="col-span-8 sm:col-span-6 wood-panel rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] sm:text-xs font-black text-amber-950 flex items-center gap-1">
+              <span>📱</span>
+              <span>屋台特急點餐平板 (直送現場客需)</span>
+            </span>
+            <span class="text-[10px] bg-red-600 text-white px-1.5 py-0.5 rounded font-bold">0秒免等</span>
+          </div>
+
+          <!-- 可快速呼叫的壽司按鈕列 -->
+          <div id="tabletMenuGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+            <!-- JS 動態生成 12 款壽司快速點餐鈕 -->
+          </div>
+        </div>
+
+        <!-- 3. 盤子投入口 & 祭典扭蛋機 (12 cols on mobile, 3 cols on desktop) -->
+        <div class="col-span-12 sm:col-span-3 wood-panel rounded-2xl p-2 sm:p-2.5 flex sm:flex-col items-center justify-between gap-2 relative overflow-hidden">
+          <div class="flex items-center sm:justify-center gap-1.5">
+            <span class="text-lg">🔮</span>
+            <div>
+              <div class="text-xs font-black text-purple-950 leading-tight">盤子回收扭蛋機</div>
+              <div class="text-[10px] text-purple-800">每集滿 <span class="font-black text-red-600">5</span> 盤抽獎！</div>
+            </div>
+          </div>
+
+          <!-- 盤子堆疊進度條 -->
+          <div class="flex items-center gap-1.5 my-0.5">
+            <div id="plateStackVisual" class="flex items-center gap-1">
+              <span class="w-4 h-4 rounded-full border-2 border-amber-700 bg-stone-200 inline-block"></span>
+              <span class="w-4 h-4 rounded-full border-2 border-amber-700 bg-stone-200 inline-block"></span>
+              <span class="w-4 h-4 rounded-full border-2 border-amber-700 bg-stone-200 inline-block"></span>
+              <span class="w-4 h-4 rounded-full border-2 border-amber-700 bg-stone-200 inline-block"></span>
+              <span class="w-4 h-4 rounded-full border-2 border-amber-700 bg-stone-200 inline-block"></span>
+            </div>
+            <span id="plateCountLabel" class="text-xs font-black text-amber-900 ml-1">0/5</span>
+          </div>
+
+          <!-- 扭蛋機視覺圖示與手動測試/狀態 -->
+          <div id="gachaMachineBox" class="flex items-center gap-1.5 bg-gradient-to-r from-red-500 to-amber-500 text-white px-2.5 py-1 rounded-xl border-2 border-amber-900 shadow-inner">
+            <span id="gachaGlobeIcon" class="text-base">🏮</span>
+            <span id="gachaStatusText" class="text-[11px] font-bold">收盤自動轉蛋</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- 扭蛋中獎彈窗 Modal -->
+  <div id="gachaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="wood-panel max-w-sm w-full rounded-3xl p-6 text-center relative transform transition-all scale-100">
+      <div class="text-xs font-black tracking-widest text-red-600 mb-1">🎉 びっくらポン！祭典大獎 🎉</div>
+      <h2 class="text-2xl font-black text-amber-950 mb-3">獲得祭典紀念扭蛋！</h2>
+
+      <div class="w-28 h-28 mx-auto my-3 rounded-full bg-gradient-to-b from-amber-200 via-yellow-100 to-rose-200 border-4 border-amber-600 shadow-lg flex items-center justify-center text-6xl animate-bounce" id="gachaPrizeEmoji">
+        🦊
+      </div>
+
+      <div id="gachaPrizeName" class="text-xl font-black text-rose-700 mb-1">花火狐狸面具</div>
+      <p id="gachaPrizeDesc" class="text-xs sm:text-sm text-amber-900/90 mb-4 leading-relaxed">
+        在神社夜市中閃閃發光的彩繪狐狸面具，戴上它彷彿能聽見夏夜笛聲。
+      </p>
+
+      <div id="gachaNewBadge" class="inline-block bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
+        ✨ 新收藏登錄圖鑑！
+      </div>
+
+      <button id="btnCloseGacha" class="festival-btn w-full py-2.5 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-amber-950 font-black text-base border-2 border-amber-900 cursor-pointer">
+        太棒了！收進紀念櫃
+      </button>
+    </div>
+  </div>
+
+  <!-- 壽司圖鑑與扭蛋收藏櫃 Modal -->
+  <div id="encyclopediaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-5">
+    <div class="wood-panel max-w-3xl w-full max-h-[88vh] rounded-3xl p-4 sm:p-6 flex flex-col relative">
+      <div class="flex items-center justify-between border-b-2 border-amber-800/20 pb-3 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏮</span>
+          <div>
+            <h2 class="text-lg sm:text-2xl font-black text-amber-950">花火屋台・壽司圖鑑與扭蛋櫃</h2>
+            <p class="text-xs text-amber-800">探索 12 道職人祭典壽司，並收集全部 8 款緣日扭蛋紀念品！</p>
+          </div>
+        </div>
+        <button id="btnCloseEncyclopedia" class="festival-btn bg-red-600 text-white w-9 h-9 rounded-full font-black text-lg border-2 border-red-950 flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="overflow-y-auto pr-1 space-y-5">
+        <!-- 扭蛋紀念品收藏區 -->
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-purple-950 mb-2 flex items-center gap-1.5">
+            <span>🔮</span>
+            <span>祭典扭蛋紀念櫃 (<span id="modalUnlockedCount">0</span>/8)</span>
+          </h3>
+          <div id="prizeCollectionGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <!-- JS 動態生成 -->
+          </div>
+        </div>
+
+        <!-- 12 款祭典壽司品項表 -->
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-amber-950 mb-2 flex items-center gap-1.5">
+            <span>🍣</span>
+            <span>職人嚴選・祭典迴轉菜單 (12品)</span>
+          </h3>
+          <div id="sushiMenuCatalog" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- JS 動態生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 限時挑戰結算畫面 Modal -->
+  <div id="gameOverModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="wood-panel max-w-md w-full rounded-3xl p-6 text-center">
+      <div class="text-sm font-black text-amber-700 tracking-widest">🎆 祭典煙火大會閉幕 🎆</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mt-1 mb-2">今日屋台營業結算</h2>
+      <div id="finalRankBadge" class="inline-block bg-gradient-to-r from-amber-400 to-rose-500 text-white font-black text-sm px-4 py-1 rounded-full shadow mb-4">
+        🏆 祭典人氣壽司職人
+      </div>
+
+      <div class="bg-amber-950/10 rounded-2xl p-4 space-y-2 mb-5 text-sm sm:text-base">
+        <div class="flex justify-between">
+          <span class="font-bold text-amber-900">總營業額：</span>
+          <span id="finalScore" class="font-black text-rose-700 text-lg">0 円</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-bold text-amber-900">招待滿意客數：</span>
+          <span id="finalServed" class="font-black text-amber-950">0 位</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-bold text-amber-900">最高熱情連擊：</span>
+          <span id="finalMaxCombo" class="font-black text-amber-950">0 Combo</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-bold text-amber-900">累積獲得扭蛋：</span>
+          <span id="finalPrizes" class="font-black text-purple-800">0 / 8 款</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="btnRestartChallenge" class="festival-btn py-2.5 rounded-2xl bg-gradient-to-b from-rose-500 to-red-600 text-white font-black text-sm sm:text-base border-2 border-red-950 cursor-pointer">
+          🔥 再戰 90 秒
+        </button>
+        <button id="btnSwitchRelaxFromEnd" class="festival-btn py-2.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-black text-sm sm:text-base border-2 border-emerald-950 cursor-pointer">
+          🍵 切換悠閒放題
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲主程式邏輯 -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 祭典和風音效合成器 (無需任何外部音訊檔案)
+     * ============================================================================
+     */
+    class FestivalAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.2, volume = 0.15, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      // 拿起盤子清脆聲
+      playPlatePick() {
+        this.playTone(880, 'triangle', 0.12, 0.16, 0);
+        this.playTone(1318.5, 'sine', 0.16, 0.12, 0.04);
+      }
+
+      // 成功上菜（和風五聲音階上揚：へいお待ち！）
+      playServeSuccess(combo = 1) {
+        const pitchBoost = Math.min(combo * 18, 180);
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n + pitchBoost, 'triangle', 0.22, 0.15, idx * 0.055);
+        });
+      }
+
+      // 新幹線特急鳴笛與出發音效
+      playShinkansen() {
+        this.playTone(587.33, 'sine', 0.18, 0.14, 0);
+        this.playTone(783.99, 'sine', 0.28, 0.16, 0.12);
+        this.playTone(1046.5, 'triangle', 0.32, 0.12, 0.24);
+      }
+
+      // 倒熱抹茶水聲與叮鈴聲
+      playTeaPour() {
+        for (let i = 0; i < 5; i++) {
+          this.playTone(320 + Math.random() * 140, 'sine', 0.09, 0.08, i * 0.06);
+        }
+        this.playTone(1174.66, 'sine', 0.25, 0.12, 0.32);
+      }
+
+      // 扭蛋機轉動與開獎音效
+      playGachaWin() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5];
+        fanfare.forEach((f, i) => {
+          this.playTone(f, 'triangle', 0.24, 0.18, i * 0.08);
+        });
+      }
+
+      // 超級芥末惡作劇音效
+      playWasabiShock() {
+        this.playTone(380, 'sawtooth', 0.14, 0.14, 0);
+        this.playTone(260, 'sawtooth', 0.22, 0.14, 0.1);
+        this.playTone(620, 'square', 0.18, 0.1, 0.22);
+      }
+
+      // 煙火綻放低沉鼓聲與星塵閃爍
+      playFireworkBurst() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 低音太鼓砰聲
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.35);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+
+        // 星火花閃爍高音
+        [1567.98, 2093.0, 2637.0].forEach((freq, idx) => {
+          this.playTone(freq, 'sine', 0.18, 0.05, 0.08 + idx * 0.05);
+        });
+      }
+    }
+
+    const sfx = new FestivalAudio();
+
+    /**
+     * ============================================================================
+     * 2. 祭典壽司菜單 (12品)、扭蛋紀念品 (8款) 與可愛祭典訪客資料
+     * ============================================================================
+     */
+    const SUSHI_MENU = [
+      {
+        id: 'salmon',
+        name: '極鮮鮭魚握壽司',
+        jp: 'サーモン',
+        price: 150,
+        tier: 'red',
+        color: '#ff7b54',
+        accent: '#ffd6c9',
+        desc: '油脂豐厚、入口即化的經典人氣王，祭典大人小孩都愛吃！',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <ellipse cx="32" cy="34" rx="20" ry="9" fill="#fffdf9" stroke="#e2d5c1" stroke-width="1.5"/>
+          <path d="M11 27 C14 14, 50 14, 53 27 C53 33, 11 33, 11 27 Z" fill="#ff784f" stroke="#d94e28" stroke-width="1.5"/>
+          <path d="M18 19 L23 29 M27 17 L32 29 M36 17 L41 29 M44 19 L48 28" stroke="#ffd5c2" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'tamago',
+        name: '厚燒甜蜜玉子燒',
+        jp: '玉子焼き',
+        price: 100,
+        tier: 'blue',
+        color: '#ffd166',
+        accent: '#fff3b0',
+        desc: '高湯煎製層層鬆軟金黃蛋捲，繫上香脆海苔腰帶。',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <ellipse cx="32" cy="34" rx="19" ry="8.5" fill="#fffdf9" stroke="#e2d5c1" stroke-width="1.5"/>
+          <rect x="13" y="16" width="38" height="15" rx="5" fill="#ffca3a" stroke="#d49b00" stroke-width="1.5"/>
+          <rect x="27" y="15.5" width="10" height="22" rx="1.5" fill="#1f362d"/>
+        </svg>`
+      },
+      {
+        id: 'otoro',
+        name: '黑鮪魚大腹握壽司',
+        jp: '本マグロ大トロ',
+        price: 250,
+        tier: 'gold',
+        color: '#e63946',
+        accent: '#ffb3c1',
+        desc: '粉嫩霜降油花宛如花火般在舌尖綻放的頂級黑鮪魚！',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <ellipse cx="32" cy="34" rx="20" ry="9" fill="#fffdf9" stroke="#e2d5c1" stroke-width="1.5"/>
+          <path d="M11 27 C13 13, 51 13, 53 27 C53 33, 11 33, 11 27 Z" fill="#e63946" stroke="#9e1928" stroke-width="1.5"/>
+          <path d="M19 18 L24 29 M29 16 L34 29 M39 17 L44 29" stroke="#ffc2d1" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'ikura',
+        name: '晶瑩鮭魚卵軍艦',
+        jp: 'いくら軍艦',
+        price: 250,
+        tier: 'gold',
+        color: '#f77f00',
+        accent: '#fcbf49',
+        desc: '顆顆飽滿剔透的琥珀鮭魚卵，在口中嗶啵作響如煙火！',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <rect x="15" y="19" width="34" height="19" rx="6" fill="#1d352c" stroke="#0f1f19" stroke-width="1.5"/>
+          <circle cx="22" cy="19" r="4.5" fill="#ff6b00"/><circle cx="20.5" cy="17.5" r="1.3" fill="#fff"/>
+          <circle cx="30" cy="18" r="4.8" fill="#ff5400"/><circle cx="28.5" cy="16.5" r="1.4" fill="#fff"/>
+          <circle cx="38" cy="18.5" r="4.6" fill="#ff6b00"/><circle cx="36.5" cy="17" r="1.3" fill="#fff"/>
+          <circle cx="26" cy="22" r="4.2" fill="#ff8500"/>
+          <circle cx="35" cy="22" r="4.2" fill="#ff7b00"/>
+        </svg>`
+      },
+      {
+        id: 'ebi',
+        name: '彈牙鮮甜熟蝦壽司',
+        jp: '蒸しエビ',
+        price: 100,
+        tier: 'blue',
+        color: '#ff9ebb',
+        accent: '#ffe5ec',
+        desc: '紅白相間的喜慶色澤，宛如祭典紅白燈籠般討喜！',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <ellipse cx="30" cy="34" rx="18" ry="8.5" fill="#fffdf9" stroke="#e2d5c1" stroke-width="1.5"/>
+          <path d="M12 27 C15 16, 44 16, 48 26 L56 20 L53 30 L46 28 C38 32, 14 32, 12 27 Z" fill="#ff758f" stroke="#c9184a" stroke-width="1.5"/>
+          <path d="M21 19 L21 29 M30 18 L30 29 M39 19 L39 28" stroke="#fff0f3" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        id: 'unagi',
+        name: '炭烤蒲燒鰻魚壽司',
+        jp: 'うなぎ蒲焼',
+        price: 250,
+        tier: 'gold',
+        color: '#8d5524',
+        accent: '#e0ac69',
+        desc: '刷上秘傳甘甜醬汁炭火直烤，香氣四溢的屋台名物。',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <ellipse cx="32" cy="34" rx="19" ry="8.5" fill="#fffdf9" stroke="#e2d5c1" stroke-width="1.5"/>
+          <path d="M12 27 C15 15, 49 15, 52 27 C52 32, 12 32, 12 27 Z" fill="#7f4f24" stroke="#432818" stroke-width="1.5"/>
+          <rect x="28" y="16" width="8" height="21" rx="1" fill="#1f362d"/>
+          <circle cx="20" cy="22" r="1" fill="#ffe8a3"/><circle cx="43" cy="22" r="1" fill="#ffe8a3"/>
+        </svg>`
+      },
+      {
+        id: 'seared_salmon',
+        name: '焦糖炙燒起司鮭魚',
+        jp: '炙りチーズサーモン',
+        price: 150,
+        tier: 'red',
+        color: '#ffb703',
+        accent: '#fff3b0',
+        desc: '噴槍炙燒出微焦香濃起司與美乃滋，年輕訪客最愛！',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <ellipse cx="32" cy="34" rx="20" ry="9" fill="#fffdf9" stroke="#e2d5c1" stroke-width="1.5"/>
+          <path d="M11 27 C14 14, 50 14, 53 27 Z" fill="#ff8c61"/>
+          <path d="M15 22 Q22 14 28 21 T41 21 T50 23" fill="none" stroke="#ffe169" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="24" cy="18" r="1.5" fill="#7c2d12"/><circle cx="38" cy="19" r="1.5" fill="#7c2d12"/>
+        </svg>`
+      },
+      {
+        id: 'takoyaki_sushi',
+        name: '祭典章魚燒軍艦',
+        jp: 'たこ焼き軍艦',
+        price: 150,
+        tier: 'red',
+        color: '#bc6c25',
+        accent: '#dda15e',
+        desc: '把屋台熱騰騰章魚燒放上壽司！淋滿章魚燒醬與柴魚海苔粉。',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <rect x="16" y="21" width="32" height="17" rx="5" fill="#1d352c"/>
+          <circle cx="32" cy="18" r="10" fill="#d98a3c" stroke="#8c4a19" stroke-width="1.5"/>
+          <path d="M24 14 Q32 10 40 14" stroke="#4a2008" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="29" cy="13" r="1.2" fill="#2d6a4f"/><circle cx="35" cy="13" r="1.2" fill="#2d6a4f"/>
+        </svg>`
+      },
+      {
+        id: 'cucumber_roll',
+        name: '河童脆口小黃瓜卷',
+        jp: 'かっぱ巻き',
+        price: 100,
+        tier: 'blue',
+        color: '#52b788',
+        accent: '#d8f3dc',
+        desc: '清爽解膩的翠綠小黃瓜細卷，是河童祭典客人的靈魂美食！',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <circle cx="23" cy="26" r="11" fill="#1b332a"/><circle cx="23" cy="26" r="8" fill="#fffdf9"/><circle cx="23" cy="26" r="4" fill="#40916c"/>
+          <circle cx="41" cy="26" r="11" fill="#1b332a"/><circle cx="41" cy="26" r="8" fill="#fffdf9"/><circle cx="41" cy="26" r="4" fill="#40916c"/>
+        </svg>`
+      },
+      {
+        id: 'inari',
+        name: '狐狸祝福豆皮壽司',
+        jp: 'いなり寿司',
+        price: 100,
+        tier: 'blue',
+        color: '#e09f3e',
+        accent: '#fff3b0',
+        desc: '甜鹹多汁的黄金油豆腐皮包裹醋飯，稻荷狐狸使者最推薦！',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <rect x="13" y="18" width="17" height="19" rx="6" fill="#d4882a" stroke="#8f5410" stroke-width="1.5"/>
+          <rect x="34" y="18" width="17" height="19" rx="6" fill="#e09838" stroke="#8f5410" stroke-width="1.5"/>
+          <circle cx="21" cy="25" r="1" fill="#3d2516"/><circle cx="42" cy="25" r="1" fill="#3d2516"/>
+        </svg>`
+      },
+      {
+        id: 'hanabi_temaki',
+        name: '花火特盛海鮮手卷',
+        jp: '花火特盛手巻き',
+        price: 250,
+        tier: 'gold',
+        color: '#9b5de5',
+        accent: '#f15bb5',
+        desc: '鮪魚、鮭魚卵、玉子與星形蘿蔔花綻放如夜空大玉煙火！',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <polygon points="18,16 46,16 32,42" fill="#1d352c" stroke="#0e1c17" stroke-width="1.5"/>
+          <circle cx="25" cy="15" r="5" fill="#ff6b6b"/>
+          <circle cx="33" cy="14" r="5.5" fill="#ff9f1c"/>
+          <circle cx="40" cy="15" r="4.5" fill="#ffd166"/>
+        </svg>`
+      },
+      {
+        id: 'matcha_parfait',
+        name: '宇治抹茶三色糰子聖代',
+        jp: '抹茶団子パフェ',
+        price: 150,
+        tier: 'red',
+        color: '#74c69d',
+        accent: '#ffccd5',
+        desc: '看完煙火必吃的和風甜點！濃郁抹茶霜淇淋搭配粉白綠三色糰子。',
+        svg: `<svg viewBox="0 0 64 48" class="w-11 h-8 sm:w-12 sm:h-9">
+          <path d="M22 22 L42 22 L37 39 L27 39 Z" fill="#d8f3dc" stroke="#52b788" stroke-width="1.5"/>
+          <path d="M23 22 C23 13, 41 13, 41 22 Z" fill="#40916c"/>
+          <circle cx="43" cy="11" r="3" fill="#ff8fa3"/>
+          <circle cx="39" cy="15" r="3" fill="#fff8eb"/>
+          <circle cx="35" cy="19" r="3" fill="#74c69d"/>
+        </svg>`
+      }
+    ];
+
+    const GACHA_PRIZES = [
+      { id: 'fox_mask', emoji: '🦊', name: '花火狐狸面具', desc: '在神社夜市中閃閃發光的彩繪狐狸面具，戴上它彷彿能聽見夏夜笛聲。' },
+      { id: 'goldfish', emoji: '🐠', name: '金魚撈網吊飾', desc: '裝著水波與紅白小金魚的透明水球吊飾，清涼又夢幻！' },
+      { id: 'daruma', emoji: '🎎', name: '招福祭典達摩', desc: '祈求生意興隆與好運連連的可愛小達摩，肚子上寫著「大吉」。' },
+      { id: 'ramune', emoji: '🍾', name: '西瓜彈珠汽水', desc: '玻璃彈珠清脆作響！夏夜花火大會最消暑的經典飲品。' },
+      { id: 'uchiwa', emoji: '🪭', name: '金魚花火團扇', desc: '繪有大輪煙火的竹製和風團扇，輕輕一扇便吹來涼爽晚風。' },
+      { id: 'dango', emoji: '🍡', name: '祭典三色花見糰子', desc: '粉紅、純白、翠綠串成一串的軟糯糰子，象徵四季平安。' },
+      { id: 'lantern_mini', emoji: '🏮', name: '迷你緣日紅燈籠', desc: '會散發溫暖微光的掌心小提燈，照亮回家的夜路。' },
+      { id: 'golden_tuna', emoji: '🏆', name: '黃金黑鮪魚勳章', desc: '頒發給頂級迴轉壽司職人的傳說級純金紀念徽章！' }
+    ];
+
+    const FESTIVAL_GUESTS = [
+      {
+        name: '浴衣三花貓・小玉',
+        avatar: '🐱',
+        accessory: '🎀',
+        yukataColor: 'from-rose-400 to-pink-600',
+        favorites: ['salmon', 'seared_salmon', 'matcha_parfait'],
+        greeting: '喵～看煙火前想吃鮭魚！'
+      },
+      {
+        name: '祭典柴犬・豆助',
+        avatar: '🐶',
+        accessory: '🎐',
+        yukataColor: 'from-amber-400 to-orange-600',
+        favorites: ['otoro', 'unagi', 'takoyaki_sushi'],
+        greeting: '汪！大腹跟章魚燒最棒了！'
+      },
+      {
+        name: '稻荷小狐狸・白雪',
+        avatar: '🦊',
+        accessory: '⛩️',
+        yukataColor: 'from-red-500 to-rose-700',
+        favorites: ['inari', 'tamago', 'hanabi_temaki'],
+        greeting: '請給我香甜的豆皮壽司～'
+      },
+      {
+        name: '納涼小河童・綠丸',
+        avatar: '🐸',
+        accessory: '🥒',
+        yukataColor: 'from-emerald-400 to-teal-600',
+        favorites: ['cucumber_roll', 'ebi', 'ikura'],
+        greeting: '小黃瓜卷脆脆的真好吃！'
+      },
+      {
+        name: '太鼓小狸貓・ポン太',
+        avatar: '🦝',
+        accessory: '🥁',
+        yukataColor: 'from-indigo-400 to-purple-600',
+        favorites: ['tamago', 'takoyaki_sushi', 'matcha_parfait'],
+        greeting: '敲完太鼓肚子好餓呀！'
+      },
+      {
+        name: '星夜白兔・月見',
+        avatar: '🐰',
+        accessory: '🌙',
+        yukataColor: 'from-sky-400 to-blue-600',
+        favorites: ['ikura', 'hanabi_temaki', 'ebi'],
+        greeting: '鮭魚卵亮晶晶的好像星星！'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. 遊戲核心狀態管理
+     * ============================================================================
+     */
+    const state = {
+      mode: 'challenge', // 'challenge' (90秒限時挑戰) | 'relax' (悠閒放題)
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      servedCount: 0,
+      timeLeft: 90,
+      isGameOver: false,
+      plateStack: 0,
+      unlockedPrizes: new Set(),
+      seats: [null, null, null],
+      beltPlates: [],
+      nextPlateId: 1,
+      teaCooldown: false,
+      lastTick: performance.now(),
+      timerAccumulator: 0,
+      spawnAccumulator: 0
+    };
+
+    // 讀取本地儲存的扭蛋收藏（若環境允許）
+    try {
+      const saved = localStorage.getItem('hanabi_sushi_prizes');
+      if (saved) {
+        JSON.parse(saved).forEach(id => state.unlockedPrizes.add(id));
+      }
+    } catch (e) {
+      // 忽略沙盒環境 localStorage 限制
+    }
+
+    function savePrizes() {
+      try {
+        localStorage.setItem('hanabi_sushi_prizes', JSON.stringify([...state.unlockedPrizes]));
+      } catch (e) {}
+    }
+
+    /**
+     * ============================================================================
+     * 4. UI 輔助函式：漂浮提示文字、狀態廣播、盤子樣式
+     * ============================================================================
+     */
+    function showFloatingText(text, x, y, color = '#ffd166') {
+      const el = document.createElement('div');
+      el.className = 'floating-popup text-base sm:text-xl';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1150);
+    }
+
+    function setBanner(msg) {
+      const banner = document.getElementById('statusBanner');
+      if (banner) banner.textContent = msg;
+    }
+
+    function getPlateRimClasses(tier, isWasabi = false) {
+      if (isWasabi) {
+        return 'bg-gradient-to-b from-lime-200 to-green-400 border-4 border-green-700 ring-2 ring-lime-300';
+      }
+      switch (tier) {
+        case 'gold':
+          return 'bg-gradient-to-b from-amber-100 via-yellow-200 to-amber-400 border-4 border-amber-600 shadow-[0_4px_10px_rgba(245,158,11,0.5)]';
+        case 'red':
+          return 'bg-gradient-to-b from-rose-50 via-red-100 to-rose-300 border-4 border-rose-600 shadow-[0_4px_8px_rgba(225,29,72,0.35)]';
+        default: // blue
+          return 'bg-gradient-to-b from-sky-50 via-blue-100 to-sky-300 border-4 border-sky-600 shadow-[0_4px_8px_rgba(2,132,199,0.35)]';
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById('scoreDisplay').textContent = `${state.score.toLocaleString()} 円`;
+      document.getElementById('comboDisplay').textContent = `${state.combo} Combo`;
+      document.getElementById('unlockedCount').textContent = state.unlockedPrizes.size;
+      document.getElementById('modalUnlockedCount').textContent = state.unlockedPrizes.size;
+
+      const timerLabel = document.getElementById('timerLabel');
+      const timerDisplay = document.getElementById('timerDisplay');
+      if (state.mode === 'challenge') {
+        timerLabel.textContent = '剩餘時間';
+        timerDisplay.textContent = `${Math.ceil(state.timeLeft)} 秒`;
+        timerDisplay.className = state.timeLeft <= 15
+          ? 'text-sm sm:text-lg font-black text-rose-400 animate-pulse'
+          : 'text-sm sm:text-lg font-black text-sky-300';
+      } else {
+        timerLabel.textContent = '營業模式';
+        timerDisplay.textContent = '無限暢享 ∞';
+        timerDisplay.className = 'text-sm sm:text-lg font-black text-emerald-300';
+      }
+
+      // 更新盤子回收槽進度
+      const dots = document.getElementById('plateStackVisual').children;
+      for (let i = 0; i < 5; i++) {
+        if (i < state.plateStack) {
+          dots[i].className = 'w-4 h-4 rounded-full border-2 border-amber-900 bg-gradient-to-tr from-rose-500 to-amber-300 inline-block scale-110 transition-transform';
+        } else {
+          dots[i].className = 'w-4 h-4 rounded-full border-2 border-amber-700/50 bg-stone-200 inline-block transition-transform';
+        }
+      }
+      document.getElementById('plateCountLabel').textContent = `${state.plateStack}/5`;
+    }
+
+    /**
+     * ============================================================================
+     * 5. 客人席位系統 (生成客人、需求氣泡、耐心值、上菜結算)
+     * ============================================================================
+     */
+    function spawnGuestAtSeat(seatIndex) {
+      const template = FESTIVAL_GUESTS[Math.floor(Math.random() * FESTIVAL_GUESTS.length)];
+      // 挑選 1~2 道想吃的壽司（限時模式隨時間增加難度）
+      const orderCount = (state.mode === 'challenge' && state.score >= 1200 && Math.random() < 0.45) ? 2 : 1;
+      const cravings = [];
+      for (let i = 0; i < orderCount; i++) {
+        // 70% 機率點喜歡的壽司，30% 隨機點菜單
+        if (Math.random() < 0.7) {
+          const favId = template.favorites[Math.floor(Math.random() * template.favorites.length)];
+          cravings.push(favId);
+        } else {
+          const randItem = SUSHI_MENU[Math.floor(Math.random() * SUSHI_MENU.length)];
+          cravings.push(randItem.id);
+        }
+      }
+
+      const maxPatience = state.mode === 'challenge' ? 28 : 9999;
+      state.seats[seatIndex] = {
+        ...template,
+        cravings,
+        patience: maxPatience,
+        maxPatience,
+        teaServed: false,
+        happyAnim: false
+      };
+      renderSeats();
+    }
+
+    function renderSeats() {
+      for (let i = 0; i < 3; i++) {
+        const container = document.getElementById(`seat-${i}`);
+        const guest = state.seats[i];
+        if (!guest) {
+          container.innerHTML = `
+            <div class="bg-slate-900/50 border border-dashed border-amber-400/40 rounded-2xl px-3 py-2 text-xs text-amber-200/70 mb-2">
+              等待下一位祭典客人...
+            </div>
+          `;
+          continue;
+        }
+
+        const patiencePct = state.mode === 'challenge'
+          ? Math.max(0, Math.min(100, (guest.patience / guest.maxPatience) * 100))
+          : 100;
+        const barColor = patiencePct > 50 ? 'bg-emerald-400' : (patiencePct > 25 ? 'bg-amber-400' : 'bg-rose-500');
+
+        const cravingsHtml = guest.cravings.map(sushiId => {
+          const item = SUSHI_MENU.find(s => s.id === sushiId);
+          return `
+            <div class="flex flex-col items-center bg-amber-50 border border-amber-400 rounded-xl px-1.5 py-1 shadow-sm" title="${item.name}">
+              <div class="scale-75 sm:scale-90 -my-1">${item.svg}</div>
+              <span class="text-[9px] sm:text-[10px] font-black text-amber-950 leading-none mt-0.5 truncate max-w-[58px]">${item.name.replace(/握壽司|軍艦|壽司/g, '')}</span>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <!-- 點餐需求氣泡 -->
+          <div class="craving-bubble relative bg-white/95 border-2 border-amber-700 rounded-2xl p-1.5 sm:p-2 shadow-lg mb-1.5 z-10 max-w-full">
+            <div class="flex items-center justify-center gap-1 sm:gap-1.5">
+              ${cravingsHtml}
+            </div>
+            <!-- 氣泡小尖角 -->
+            <div class="w-3 h-3 bg-white border-r-2 border-b-2 border-amber-700 rotate-45 mx-auto -mb-3 mt-0.5"></div>
+          </div>
+
+          <!-- 可愛動物與浴衣造型 -->
+          <div class="relative flex flex-col items-center ${guest.happyAnim ? 'animate-bounce' : ''}">
+            <!-- 頭飾與動物頭像 -->
+            <div class="relative text-4xl sm:text-5xl drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)]">
+              <span>${guest.avatar}</span>
+              <span class="absolute -top-1 -right-2 text-lg sm:text-xl">${guest.accessory}</span>
+              ${guest.teaServed ? `<span class="absolute -bottom-1 -left-3 text-base sm:text-lg" title="已享用暖心抹茶">🍵</span>` : ''}
+            </div>
+
+            <!-- 浴衣半身與名牌 -->
+            <div class="w-24 sm:w-32 bg-gradient-to-b ${guest.yukataColor} border-2 border-amber-100 rounded-t-2xl px-2 py-1 text-center shadow-md -mt-1">
+              <div class="text-[10px] sm:text-xs font-black text-white truncate drop-shadow">${guest.name}</div>
+              ${state.mode === 'challenge' ? `
+                <div class="w-full h-1.5 bg-black/35 rounded-full overflow-hidden mt-1">
+                  <div class="h-full ${barColor} transition-all duration-200" style="width: ${patiencePct}%"></div>
+                </div>
+              ` : `
+                <div class="text-[9px] text-amber-100 font-bold">悠閒賞煙火中 ✨</div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. 迴轉壽司輸送帶生成、移動與點擊互動
+     * ============================================================================
+     */
+    function spawnBeltPlate(customSushiId = null) {
+      const beltEl = document.getElementById('conveyorBelt');
+      if (!beltEl) return;
+
+      // 優先提高目前客人想吃的壽司出現機率，讓遊戲節奏流暢爽快
+      let chosenSushi;
+      const wantedIds = state.seats.filter(Boolean).flatMap(g => g.cravings);
+
+      if (customSushiId) {
+        chosenSushi = SUSHI_MENU.find(s => s.id === customSushiId);
+      } else if (wantedIds.length > 0 && Math.random() < 0.62) {
+        const targetId = wantedIds[Math.floor(Math.random() * wantedIds.length)];
+        chosenSushi = SUSHI_MENU.find(s => s.id === targetId);
+      } else {
+        chosenSushi = SUSHI_MENU[Math.floor(Math.random() * SUSHI_MENU.length)];
+      }
+
+      // 8% 機率出現「超級芥末俄羅斯輪盤」趣味盤（僅在悠閒模式或未指定品項時偶爾出現）
+      const isWasabi = !customSushiId && Math.random() < 0.08;
+
+      const plateObj = {
+        uid: state.nextPlateId++,
+        sushi: chosenSushi,
+        isWasabi,
+        x: -95, // 從左側進入軌道
+        el: null
+      };
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `sushi-plate-btn absolute top-1/2 -translate-y-1/2 w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center cursor-pointer ${getPlateRimClasses(chosenSushi.tier, isWasabi)}`;
+      btn.style.left = `${plateObj.x}px`;
+
+      btn.innerHTML = `
+        <div class="pointer-events-none flex flex-col items-center">
+          ${isWasabi ? `<span class="text-[10px] font-black bg-green-800 text-lime-200 px-1.5 rounded-full -mt-1 mb-0.5">🌿爆量芥末</span>` : ''}
+          ${chosenSushi.svg}
+          <span class="text-[10px] sm:text-[11px] font-black text-amber-950 leading-tight mt-0.5 max-w-[74px] truncate">${chosenSushi.name.replace(/握壽司|軍艦|壽司/g, '')}</span>
+          <span class="text-[9px] font-bold text-amber-900/80">${chosenSushi.price}円</span>
+        </div>
+      `;
+
+      btn.addEventListener('click', (e) => handlePlateClick(plateObj, e));
+
+      plateObj.el = btn;
+      beltEl.appendChild(btn);
+      state.beltPlates.push(plateObj);
+    }
+
+    function handlePlateClick(plateObj, event) {
+      if (state.isGameOver) return;
+
+      const rect = plateObj.el.getBoundingClientRect();
+      const clickX = event.clientX || (rect.left + rect.width / 2);
+      const clickY = event.clientY || rect.top;
+
+      // 移除輸送帶上的該盤子
+      plateObj.el.remove();
+      state.beltPlates = state.beltPlates.filter(p => p.uid !== plateObj.uid);
+
+      // 若點到「爆量芥末盤」的趣味彩蛋
+      if (plateObj.isWasabi) {
+        sfx.playWasabiShock();
+        showFloatingText('🌿 哇啊啊！超嗆芥末直衝腦門！！', clickX - 80, clickY - 20, '#80ed99');
+        setBanner('🌿 誤食爆量芥末！趕快喝口宇治抹茶解辣吧！');
+        launchFirework(clickX, clickY - 120, '#70e000');
+        addPlateToStack();
+        return;
+      }
+
+      // 檢查是否有客人正在點這道壽司
+      const matchingSeatIdx = state.seats.findIndex(g => g && g.cravings.includes(plateObj.sushi.id));
+
+      if (matchingSeatIdx !== -1) {
+        serveSushiToGuest(matchingSeatIdx, plateObj.sushi, clickX, clickY, false);
+      } else if (state.mode === 'relax') {
+        // 悠閒放題模式：沒有客人點這道時，玩家自己直接大快朵頤！
+        sfx.playPlatePick();
+        state.score += plateObj.sushi.price;
+        showFloatingText(`😋 美味品嚐！+${plateObj.sushi.price}円`, clickX - 50, clickY - 15, '#ffd166');
+        setBanner(`🍣 悠閒享用了一盤「${plateObj.sushi.name}」！`);
+        addPlateToStack();
+        updateHUD();
+      } else {
+        // 限時挑戰模式：沒有客人點這道壽司
+        sfx.playPlatePick();
+        state.combo = 0;
+        showFloatingText('目前沒有客人點這道喔！', clickX - 60, clickY - 15, '#ff8fa3');
+        setBanner(`💡 看看客人頭上的氣泡，點選對應的壽司上菜吧！`);
+        updateHUD();
+      }
+    }
+
+    function serveSushiToGuest(seatIdx, sushiItem, fxX, fxY, isExpress = false) {
+      const guest = state.seats[seatIdx];
+      if (!guest) return;
+
+      // 移除該客人需求列表中的這道壽司
+      const itemPos = guest.cravings.indexOf(sushiItem.id);
+      if (itemPos !== -1) {
+        guest.cravings.splice(itemPos, 1);
+      }
+
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const comboBonus = Math.min(state.combo * 25, 250);
+      const expressBonus = isExpress ? 50 : 0;
+      const teaBonus = guest.teaServed ? 40 : 0;
+      const earned = sushiItem.price + comboBonus + expressBonus + teaBonus;
+
+      state.score += earned;
+      sfx.playServeSuccess(state.combo);
+
+      const seatEl = document.getElementById(`seat-${seatIdx}`);
+      const sRect = seatEl.getBoundingClientRect();
+      const popX = fxX || (sRect.left + sRect.width / 2 - 40);
+      const popY = fxY || (sRect.top + 30);
+
+      showFloatingText(`+${earned}円 (${state.combo}連擊!)`, popX, popY, '#ffd166');
+      addPlateToStack();
+
+      // 檢查該位客人是否已吃飽所有想吃的品項
+      if (guest.cravings.length === 0) {
+        state.servedCount += 1;
+        guest.happyAnim = true;
+        setBanner(`🎉 「${guest.name}」心滿意足地離開了！獲得豐厚祭典小費！`);
+        // 施放慶祝小煙火
+        launchFirework(sRect.left + sRect.width / 2, Math.max(90, sRect.top - 40));
+        renderSeats();
+
+        setTimeout(() => {
+          spawnGuestAtSeat(seatIdx);
+        }, 750);
+      } else {
+        setBanner(`🍣 已送上「${sushiItem.name}」，${guest.name}還在等下一道喔！`);
+        renderSeats();
+      }
+
+      updateHUD();
+    }
+
+    /**
+     * ============================================================================
+     * 7. 盤子回收槽與祭典扭蛋機 (每 5 盤自動轉蛋)
+     * ============================================================================
+     */
+    function addPlateToStack() {
+      state.plateStack += 1;
+      updateHUD();
+
+      if (state.plateStack >= 5) {
+        state.plateStack = 0;
+        triggerGachapon();
+      }
+    }
+
+    function triggerGachapon() {
+      const box = document.getElementById('gachaMachineBox');
+      const statusText = document.getElementById('gachaStatusText');
+      box.classList.add('gacha-shaking');
+      statusText.textContent = '轉動扭蛋中...';
+      sfx.playGachaWin();
+
+      setTimeout(() => {
+        box.classList.remove('gacha-shaking');
+        statusText.textContent = '收盤自動轉蛋';
+        updateHUD();
+
+        // 優先抽尚未解鎖的扭蛋，若全解鎖則隨機贈送
+        const locked = GACHA_PRIZES.filter(p => !state.unlockedPrizes.has(p.id));
+        const pool = locked.length > 0 ? locked : GACHA_PRIZES;
+        const prize = pool[Math.floor(Math.random() * pool.length)];
+
+        const isNew = !state.unlockedPrizes.has(prize.id);
+        state.unlockedPrizes.add(prize.id);
+        savePrizes();
+        updateHUD();
+
+        // 顯示扭蛋中獎彈窗
+        document.getElementById('gachaPrizeEmoji').textContent = prize.emoji;
+        document.getElementById('gachaPrizeName').textContent = prize.name;
+        document.getElementById('gachaPrizeDesc').textContent = prize.desc;
+        const newBadge = document.getElementById('gachaNewBadge');
+        if (isNew) {
+          newBadge.textContent = '✨ 新收藏登錄圖鑑！';
+          newBadge.className = 'inline-block bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4';
+        } else {
+          newBadge.textContent = '🎁 獲得重複紀念品（額外 +300 円）';
+          newBadge.className = 'inline-block bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4';
+          state.score += 300;
+          updateHUD();
+        }
+
+        // 夜空施放雙重煙火慶祝
+        launchFirework(window.innerWidth * 0.35, window.innerHeight * 0.22);
+        launchFirework(window.innerWidth * 0.65, window.innerHeight * 0.25);
+
+        const modal = document.getElementById('gachaModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }, 750);
+    }
+
+    /**
+     * ============================================================================
+     * 8. 新幹線特急點餐平板 & 宇治抹茶水龍頭互動
+     * ============================================================================
+     */
+    function initTabletMenu() {
+      const grid = document.getElementById('tabletMenuGrid');
+      grid.innerHTML = SUSHI_MENU.map(item => `
+        <button
+          type="button"
+          data-sushi-id="${item.id}"
+          class="tablet-order-btn festival-btn bg-amber-50 hover:bg-amber-100 border border-amber-700/60 rounded-xl p-1 flex flex-col items-center justify-center cursor-pointer"
+          title="新幹線直送：${item.name} (${item.price}円)"
+        >
+          <div class="scale-75 -my-1.5 pointer-events-none">${item.svg}</div>
+          <span class="text-[9px] font-black text-amber-950 truncate w-full text-center pointer-events-none">
+            ${item.name.replace(/握壽司|軍艦|壽司/g, '')}
+          </span>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.tablet-order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.isGameOver) return;
+          const sushiId = btn.getAttribute('data-sushi-id');
+          dispatchShinkansenOrder(sushiId);
+        });
+      });
+    }
+
+    function dispatchShinkansenOrder(sushiId) {
+      const sushiItem = SUSHI_MENU.find(s => s.id === sushiId);
+      if (!sushiItem) return;
+
+      sfx.playShinkansen();
+
+      // 產生一列迷你木製祭典新幹線列車飛馳過上層軌道
+      const container = document.getElementById('shinkansenContainer');
+      const train = document.createElement('div');
+      train.className = 'absolute top-1/2 -translate-y-1/2 flex items-center gap-1 bg-gradient-to-r from-red-600 via-white to-amber-400 border-2 border-amber-900 rounded-full px-3 py-1 shadow-lg whitespace-nowrap';
+      train.style.left = '-220px';
+      train.style.transition = 'transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+      train.innerHTML = `
+        <span class="text-sm">🚄</span>
+        <span class="text-xs font-black text-slate-900">${sushiItem.name}</span>
+        <span class="text-xs">✨</span>
+      `;
+      container.appendChild(train);
+
+      requestAnimationFrame(() => {
+        train.style.transform = `translateX(${container.offsetWidth + 260}px)`;
+      });
+      setTimeout(() => train.remove(), 900);
+
+      // 檢查是否有客人正需要這道壽司
+      const seatIdx = state.seats.findIndex(g => g && g.cravings.includes(sushiId));
+      if (seatIdx !== -1) {
+        setTimeout(() => {
+          serveSushiToGuest(seatIdx, sushiItem, null, null, true);
+        }, 420);
+      } else {
+        // 若無客人點這道，則直接降落到主迴轉輸送帶上供隨時拿取
+        setTimeout(() => {
+          spawnBeltPlate(sushiId);
+          setBanner(`🚄 新幹線已將「${sushiItem.name}」送達迴轉軌道！`);
+        }, 420);
+      }
+    }
+
+    function handleBrewTea() {
+      if (state.isGameOver || state.teaCooldown) return;
+      sfx.playTeaPour();
+
+      state.teaCooldown = true;
+      const btn = document.getElementById('btnBrewTea');
+      const status = document.getElementById('teaStatus');
+      btn.classList.add('opacity-60');
+      status.textContent = '沖泡清香抹茶中...';
+
+      // 為所有在座客人恢復耐心值並標記已奉茶
+      let servedAny = false;
+      state.seats.forEach((guest, idx) => {
+        if (guest) {
+          servedAny = true;
+          guest.patience = Math.min(guest.maxPatience, guest.patience + guest.maxPatience * 0.45);
+          guest.teaServed = true;
+          const seatEl = document.getElementById(`seat-${idx}`);
+          const rect = seatEl.getBoundingClientRect();
+          showFloatingText('🍵 暖心奉茶！耐心回復', rect.left + 20, rect.top + 25, '#80ed99');
+        }
+      });
+
+      if (servedAny) {
+        renderSeats();
+        setBanner('🍵 熱騰騰的宇治抹茶端上桌，客人們都很開心！');
+      } else {
+        setBanner('🍵 泡了一壺香濃宇治抹茶，等待客人入座！');
+      }
+
+      setTimeout(() => {
+        state.teaCooldown = false;
+        btn.classList.remove('opacity-60');
+        status.textContent = '熱水沸騰中♨️';
+      }, 3500);
+    }
+
+    /**
+     * ============================================================================
+     * 9. 圖鑑與扭蛋櫃渲染與遊戲模式切換
+     * ============================================================================
+     */
+    function renderEncyclopediaModal() {
+      const prizeGrid = document.getElementById('prizeCollectionGrid');
+      prizeGrid.innerHTML = GACHA_PRIZES.map(prize => {
+        const unlocked = state.unlockedPrizes.has(prize.id);
+        return `
+          <div class="rounded-2xl p-2.5 border-2 text-center flex flex-col items-center justify-between ${
+            unlocked
+              ? 'bg-gradient-to-b from-amber-50 to-amber-100 border-amber-500 shadow-sm'
+              : 'bg-stone-200/70 border-stone-400/50 opacity-65'
+          }">
+            <div class="text-3xl my-1">${unlocked ? prize.emoji : '❓'}</div>
+            <div class="text-xs font-black text-amber-950">${unlocked ? prize.name : '尚未獲得'}</div>
+            <p class="text-[10px] text-amber-900/80 mt-1 line-clamp-2">
+              ${unlocked ? prize.desc : '每收集 5 個壽司盤即可轉動扭蛋機解鎖！'}
+            </p>
+          </div>
+        `;
+      }).join('');
+
+      const catalog = document.getElementById('sushiMenuCatalog');
+      catalog.innerHTML = SUSHI_MENU.map(item => `
+        <div class="rounded-2xl p-2.5 bg-white/85 border border-amber-700/30 flex items-center gap-2.5">
+          <div class="w-14 h-14 shrink-0 rounded-full flex items-center justify-center ${getPlateRimClasses(item.tier)}">
+            <div class="scale-90">${item.svg}</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-black text-amber-950 truncate">${item.name}</div>
+            <div class="text-[10px] font-bold text-rose-700">${item.jp} ・ ${item.price}円</div>
+            <p class="text-[10px] text-stone-700 mt-0.5 line-clamp-2">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetGame(newMode = state.mode) {
+      state.mode = newMode;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.servedCount = 0;
+      state.timeLeft = 90;
+      state.isGameOver = false;
+      state.plateStack = 0;
+
+      // 清空輸送帶並預先放置幾盤壽司
+      const beltEl = document.getElementById('conveyorBelt');
+      beltEl.innerHTML = '';
+      state.beltPlates = [];
+
+      for (let i = 0; i < 3; i++) {
+        spawnGuestAtSeat(i);
+      }
+
+      // 更新模式按鈕顯示
+      const modeIcon = document.getElementById('modeIcon');
+      const modeLabel = document.getElementById('modeLabel');
+      if (state.mode === 'challenge') {
+        modeIcon.textContent = '⏱️';
+        modeLabel.textContent = '祭典限時挑戰';
+        setBanner('🔥 90秒限時挑戰開始！快為祭典訪客送上想吃的壽司！');
+      } else {
+        modeIcon.textContent = '🍵';
+        modeLabel.textContent = '悠閒放題模式';
+        setBanner('✨ 悠閒放題模式：無時間壓力，可自由上菜、自己品嚐或集盤抽扭蛋！');
+      }
+
+      // 預先生成 4 盤壽司在輸送帶不同位置
+      for (let i = 0; i < 4; i++) {
+        spawnBeltPlate();
+        const p = state.beltPlates[state.beltPlates.length - 1];
+        p.x = 60 + i * 170;
+        p.el.style.left = `${p.x}px`;
+      }
+
+      document.getElementById('gameOverModal').classList.add('hidden');
+      document.getElementById('gameOverModal').classList.remove('flex');
+      updateHUD();
+    }
+
+    function triggerGameOver() {
+      state.isGameOver = true;
+      sfx.playGachaWin();
+
+      let rank = '🍙 見習祭典學徒';
+      if (state.score >= 3500) rank = '👑 傳說級花火壽司大將';
+      else if (state.score >= 2200) rank = '🏆 祭典人氣壽司職人';
+      else if (state.score >= 1200) rank = '🏮 屋台熟練師傅';
+
+      document.getElementById('finalRankBadge').textContent = rank;
+      document.getElementById('finalScore').textContent = `${state.score.toLocaleString()} 円`;
+      document.getElementById('finalServed').textContent = `${state.servedCount} 位`;
+      document.getElementById('finalMaxCombo').textContent = `${state.maxCombo} Combo`;
+      document.getElementById('finalPrizes').textContent = `${state.unlockedPrizes.size} / 8 款`;
+
+      const modal = document.getElementById('gameOverModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // 閉幕豪華煙火連發
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          launchFirework(
+            window.innerWidth * (0.2 + Math.random() * 0.6),
+            window.innerHeight * (0.15 + Math.random() * 0.25)
+          );
+        }, i * 260);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 10. 遊戲主迴圈 (輸送帶流動、客人耐心倒數、時間計時)
+     * ============================================================================
+     */
+    function gameLoop(now) {
+      const dt = Math.min((now - state.lastTick) / 1000, 0.1);
+      state.lastTick = now;
+
+      if (!state.isGameOver) {
+        const beltEl = document.getElementById('conveyorBelt');
+        const beltWidth = beltEl ? beltEl.offsetWidth : 900;
+
+        // 1. 輸送帶盤子平滑移動
+        const speed = state.mode === 'challenge' ? 92 : 76; // px/sec
+        for (let i = state.beltPlates.length - 1; i >= 0; i--) {
+          const p = state.beltPlates[i];
+          p.x += speed * dt;
+          p.el.style.left = `${p.x}px`;
+
+          if (p.x > beltWidth + 100) {
+            p.el.remove();
+            state.beltPlates.splice(i, 1);
+          }
+        }
+
+        // 2. 定時補充新壽司盤
+        state.spawnAccumulator += dt;
+        const spawnInterval = state.mode === 'challenge' ? 1.55 : 1.75;
+        if (state.spawnAccumulator >= spawnInterval) {
+          state.spawnAccumulator = 0;
+          // 避免與最左側剛出來的盤子重疊
+          const tooClose = state.beltPlates.some(p => p.x < 35);
+          if (!tooClose) {
+            spawnBeltPlate();
+          }
+        }
+
+        // 3. 限時挑戰模式倒數與客人耐心值更新
+        if (state.mode === 'challenge') {
+          state.timeLeft -= dt;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            updateHUD();
+            triggerGameOver();
+          } else {
+            state.timerAccumulator += dt;
+            let needSeatRender = false;
+            state.seats.forEach((guest, idx) => {
+              if (!guest) return;
+              guest.patience -= dt;
+              if (guest.patience <= 0) {
+                // 客人等太久離開
+                state.combo = 0;
+                setBanner(`💦 「${guest.name}」等太久先去逛其他攤位了...`);
+                spawnGuestAtSeat(idx);
+              } else if (state.timerAccumulator >= 0.25) {
+                needSeatRender = true;
+              }
+            });
+
+            if (state.timerAccumulator >= 0.25) {
+              state.timerAccumulator = 0;
+              updateHUD();
+              if (needSeatRender) renderSeats();
+            }
+          }
+        }
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * ============================================================================
+     * 11. 夏夜花火大會 Canvas 動畫系統 (支援自動施放與點擊夜空綻放)
+     * ============================================================================
+     */
+    const fwCanvas = document.getElementById('fireworksCanvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let fwParticles = [];
+    let fwStars = [];
+
+    function resizeFireworksCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+      fwStars = Array.from({ length: 65 }, () => ({
+        x: Math.random() * fwCanvas.width,
+        y: Math.random() * (fwCanvas.height * 0.65),
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    const FIREWORK_PALETTES = [
+      ['#ffbe0b', '#fb5607', '#ff006e'],
+      ['#00f5d4', '#00bbf9', '#fee440'],
+      ['#ff70a6', '#ff9770', '#ffd670'],
+      ['#b5179e', '#7209b7', '#4cc9f0'],
+      ['#ffd166', '#ffffff', '#ef476f']
+    ];
+
+    function launchFirework(targetX, targetY, customColor = null) {
+      const x = targetX ?? (fwCanvas.width * (0.15 + Math.random() * 0.7));
+      const y = targetY ?? (fwCanvas.height * (0.1 + Math.random() * 0.32));
+      const palette = customColor
+        ? [customColor, '#ffffff', '#ffd166']
+        : FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+
+      const count = 48;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = 1.6 + Math.random() * 3.4;
+        fwParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          color: palette[i % palette.length],
+          size: 2 + Math.random() * 1.8
+        });
+      }
+      sfx.playFireworkBurst();
+    }
+
+    function animateFireworks() {
+      // 半透明深藍夜空殘影，營造煙火拖尾光軌
+      fwCtx.fillStyle = 'rgba(11, 16, 36, 0.24)';
+      fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      // 繪製閃爍夏夜星點
+      const t = performance.now() * 0.002;
+      fwStars.forEach(s => {
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(t + s.phase));
+        fwCtx.fillStyle = `rgba(255, 248, 220, ${twinkle})`;
+        fwCtx.beginPath();
+        fwCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        fwCtx.fill();
+      });
+
+      // 更新並繪製煙火粒子
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045; // 微弱重力下墜
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.fillStyle = p.color;
+        fwCtx.shadowBlur = 10;
+        fwCtx.shadowColor = p.color;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      // 偶爾自動施放背景煙火
+      if (Math.random() < 0.014) {
+        launchFirework();
+      }
+
+      requestAnimationFrame(animateFireworks);
+    }
+
+    /**
+     * ============================================================================
+     * 12. 事件綁定與啟動初始化
+     * ============================================================================
+     */
+    window.addEventListener('resize', resizeFireworksCanvas);
+
+    // 點擊夜空施放專屬花火
+    fwCanvas.addEventListener('click', (e) => {
+      launchFirework(e.clientX, e.clientY);
+    });
+
+    document.getElementById('btnLaunchFirework').addEventListener('click', () => {
+      launchFirework(
+        window.innerWidth * (0.2 + Math.random() * 0.6),
+        window.innerHeight * (0.12 + Math.random() * 0.25)
+      );
+    });
+
+    document.getElementById('btnSoundToggle').addEventListener('click', (e) => {
+      sfx.muted = !sfx.muted;
+      e.currentTarget.textContent = sfx.muted ? '🔇' : '🔊';
+      if (!sfx.muted) sfx.playPlatePick();
+    });
+
+    document.getElementById('btnModeToggle').addEventListener('click', () => {
+      sfx.playPlatePick();
+      const nextMode = state.mode === 'challenge' ? 'relax' : 'challenge';
+      resetGame(nextMode);
+    });
+
+    document.getElementById('btnBrewTea').addEventListener('click', handleBrewTea);
+
+    document.getElementById('btnEncyclopedia').addEventListener('click', () => {
+      sfx.playPlatePick();
+      renderEncyclopediaModal();
+      const modal = document.getElementById('encyclopediaModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+
+    document.getElementById('btnCloseEncyclopedia').addEventListener('click', () => {
+      sfx.playPlatePick();
+      const modal = document.getElementById('encyclopediaModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('btnCloseGacha').addEventListener('click', () => {
+      sfx.playPlatePick();
+      const modal = document.getElementById('gachaModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('btnRestartChallenge').addEventListener('click', () => {
+      sfx.playPlatePick();
+      resetGame('challenge');
+    });
+
+    document.getElementById('btnSwitchRelaxFromEnd').addEventListener('click', () => {
+      sfx.playPlatePick();
+      resetGame('relax');
+    });
+
+    // 啟動遊戲
+    window.onload = function () {
+      resizeFireworksCanvas();
+      initTabletMenu();
+      resetGame('challenge');
+      launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.2);
+      animateFireworks();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>

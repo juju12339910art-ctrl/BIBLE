@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>夏祭り・達摩落 だるま落とし</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --festival-red: #d93829;
+      --festival-gold: #f5b82e;
+      --festival-cream: #fff7e6;
+      --wood-dark: #4a2511;
+      --wood-mid: #7c4121;
+      --night-sky: #121633;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--night-sky);
+      font-family: 'Mochiy Pop One', 'Noto Sans TC', sans-serif;
+      color: var(--festival-cream);
+      touch-action: none;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #242b5e 0%, #141838 60%, #0b0d21 100%);
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* 頂部紅白幕與燈籠裝飾層 */
+    .kohaku-curtain {
+      position: relative;
+      z-index: 10;
+      height: 26px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #d93829 0px,
+        #d93829 36px,
+        #fff7e6 36px,
+        #fff7e6 72px
+      );
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      border-bottom: 3px solid #9e2217;
+    }
+
+    .kohaku-curtain::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: radial-gradient(circle at 18px 0, rgba(0,0,0,0.35) 14px, transparent 15px);
+      background-size: 36px 8px;
+    }
+
+    /* 燈籠晃動動畫 */
+    @keyframes sway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .lantern-sway {
+      transform-origin: top center;
+      animation: sway 3.4s ease-in-out infinite;
+    }
+
+    .lantern-sway-delay {
+      transform-origin: top center;
+      animation: sway 3.8s ease-in-out 1.2s infinite;
+    }
+
+    /* 昭和和風按鈕與面板 */
+    .yatai-panel {
+      background: linear-gradient(180deg, #fff8eb 0%, #f5e5c6 100%);
+      border: 4px solid #5c2d16;
+      box-shadow: 0 6px 0 #3b1b0b, 0 10px 20px rgba(0, 0, 0, 0.5);
+      color: #4a2511;
+      border-radius: 18px;
+    }
+
+    .yatai-btn {
+      background: linear-gradient(180deg, #ef473a 0%, #cb2d20 100%);
+      border: 3px solid #fff3d6;
+      box-shadow: 0 5px 0 #7a1810, 0 8px 15px rgba(0, 0, 0, 0.4);
+      color: #fff9eb;
+      border-radius: 999px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .yatai-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .yatai-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #7a1810, 0 3px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .yatai-btn-gold {
+      background: linear-gradient(180deg, #ffd15c 0%, #e69d19 100%);
+      border: 3px solid #5c2d16;
+      box-shadow: 0 5px 0 #4a220d, 0 8px 15px rgba(0, 0, 0, 0.4);
+      color: #4a220d;
+    }
+
+    .yatai-btn-gold:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #4a220d, 0 3px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* 印章蓋下動畫 */
+    @keyframes stampDrop {
+      0% { transform: scale(2.8) rotate(-25deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-12deg); opacity: 1; }
+      82% { transform: scale(1.05) rotate(-14deg); }
+      100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+    }
+
+    .hanko-stamp {
+      animation: stampDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 煙火狂熱閃爍文字 */
+    @keyframes feverPulse {
+      0%, 100% { transform: scale(1) rotate(-2deg); text-shadow: 0 0 10px #ffcf40, 0 0 20px #ff5722; }
+      50% { transform: scale(1.08) rotate(2deg); text-shadow: 0 0 18px #fff176, 0 0 32px #ff3d00; }
+    }
+
+    .fever-badge {
+      animation: feverPulse 0.65s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- 畫布層：背景煙火、攤位木桌、達摩與木塊、小木槌、粒子特效 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 頂部祭典布幔與 HUD -->
+    <header class="relative z-20 w-full pointer-events-none">
+      <div class="kohaku-curtain"></div>
+
+      <!-- 懸掛燈籠（左右兩側） -->
+      <div class="flex justify-between px-3 sm:px-8 -mt-1">
+        <div class="flex gap-2 sm:gap-5">
+          <!-- 左燈籠 1 -->
+          <div class="lantern-sway flex flex-col items-center">
+            <div class="w-1 h-3 bg-amber-950"></div>
+            <div class="w-10 h-12 sm:w-12 sm:h-14 rounded-2xl bg-gradient-to-b from-amber-300 via-orange-500 to-red-600 border-2 border-amber-950 shadow-[0_0_22px_rgba(255,180,40,0.85)] flex items-center justify-center relative">
+              <div class="w-6 h-1.5 bg-stone-900 absolute -top-1 rounded-full"></div>
+              <span class="text-stone-950 font-black text-base sm:text-lg leading-none">祭</span>
+              <div class="w-6 h-1.5 bg-stone-900 absolute -bottom-1 rounded-full"></div>
+            </div>
+          </div>
+          <!-- 左燈籠 2 -->
+          <div class="lantern-sway-delay hidden sm:flex flex-col items-center">
+            <div class="w-1 h-5 bg-amber-950"></div>
+            <div class="w-11 h-13 rounded-2xl bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-500 border-2 border-amber-950 shadow-[0_0_20px_rgba(255,210,70,0.8)] flex items-center justify-center relative">
+              <div class="w-5 h-1.5 bg-stone-900 absolute -top-1 rounded-full"></div>
+              <span class="text-red-800 font-black text-base leading-none">夏</span>
+              <div class="w-5 h-1.5 bg-stone-900 absolute -bottom-1 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央分數與關卡狀態板 -->
+        <div class="pointer-events-auto mt-2 flex items-center gap-2 sm:gap-3 bg-stone-950/75 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl px-3 py-1.5 sm:px-5 sm:py-2 shadow-lg">
+          <div class="text-center pr-2 sm:pr-3 border-r border-amber-400/30">
+            <div class="text-[10px] sm:text-xs text-amber-300 tracking-wider">關卡</div>
+            <div id="hud-level" class="text-sm sm:text-lg font-black text-white">第 1 攤</div>
+          </div>
+          <div class="text-center pr-2 sm:pr-3 border-r border-amber-400/30">
+            <div class="text-[10px] sm:text-xs text-amber-300 tracking-wider">得分</div>
+            <div id="hud-score" class="text-sm sm:text-lg font-black text-amber-300">0</div>
+          </div>
+          <div class="text-center pr-1 sm:pr-2">
+            <div class="text-[10px] sm:text-xs text-amber-300 tracking-wider">連擊</div>
+            <div id="hud-combo" class="text-sm sm:text-lg font-black text-rose-400">0 COMBO</div>
+          </div>
+          <!-- 音效開關與圖鑑按鈕 -->
+          <div class="flex items-center gap-1.5 ml-1">
+            <button id="btn-prizes" title="祭典獎品圖鑑" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-500/20 hover:bg-amber-500/40 border border-amber-300/60 flex items-center justify-center text-base sm:text-lg transition cursor-pointer">
+              🎁
+            </button>
+            <button id="btn-mute" title="切換音效" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-500/20 hover:bg-amber-500/40 border border-amber-300/60 flex items-center justify-center text-base sm:text-lg transition cursor-pointer">
+              🔊
+            </button>
+            <button id="btn-download" title="下載單一 HTML 遊戲檔" class="hidden sm:flex w-9 h-9 rounded-full bg-amber-500/20 hover:bg-amber-500/40 border border-amber-300/60 items-center justify-center text-base transition cursor-pointer">
+              💾
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 sm:gap-5">
+          <!-- 右燈籠 2 -->
+          <div class="lantern-sway-delay hidden sm:flex flex-col items-center">
+            <div class="w-1 h-5 bg-amber-950"></div>
+            <div class="w-11 h-13 rounded-2xl bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-500 border-2 border-amber-950 shadow-[0_0_20px_rgba(255,210,70,0.8)] flex items-center justify-center relative">
+              <div class="w-5 h-1.5 bg-stone-900 absolute -top-1 rounded-full"></div>
+              <span class="text-red-800 font-black text-base leading-none">祝</span>
+              <div class="w-5 h-1.5 bg-stone-900 absolute -bottom-1 rounded-full"></div>
+            </div>
+          </div>
+          <!-- 右燈籠 1 -->
+          <div class="lantern-sway flex flex-col items-center">
+            <div class="w-1 h-3 bg-amber-950"></div>
+            <div class="w-10 h-12 sm:w-12 sm:h-14 rounded-2xl bg-gradient-to-b from-amber-300 via-orange-500 to-red-600 border-2 border-amber-950 shadow-[0_0_22px_rgba(255,180,40,0.85)] flex items-center justify-center relative">
+              <div class="w-6 h-1.5 bg-stone-900 absolute -top-1 rounded-full"></div>
+              <span class="text-stone-950 font-black text-base sm:text-lg leading-none">福</span>
+              <div class="w-6 h-1.5 bg-stone-900 absolute -bottom-1 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 穩定度與祭典狂熱提示列 -->
+      <div class="mt-2 flex flex-col items-center gap-1.5 px-4">
+        <div class="flex items-center gap-2 bg-stone-950/65 px-3 py-1 rounded-full border border-amber-200/30">
+          <span class="text-[11px] sm:text-xs text-amber-200">達摩重心</span>
+          <div class="w-28 sm:w-40 h-2.5 bg-stone-800 rounded-full overflow-hidden border border-stone-600 relative">
+            <div class="absolute inset-y-0 left-1/2 w-0.5 bg-white/60 z-10"></div>
+            <div id="balance-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%;"></div>
+          </div>
+          <span id="balance-text" class="text-[11px] sm:text-xs font-bold text-emerald-300">穩如泰山</span>
+        </div>
+        <div id="fever-indicator" class="hidden fever-badge px-3 py-0.5 rounded-full bg-gradient-to-r from-red-600 via-amber-500 to-red-600 text-white text-xs sm:text-sm font-black border border-yellow-200 shadow-lg">
+          🎆 祭典狂熱！分數 ×2 煙火連發 🎆
+        </div>
+      </div>
+    </header>
+
+    <!-- 底部操作控制區（支援手機與電腦快捷揮槌） -->
+    <footer class="relative z-20 w-full pb-4 sm:pb-6 px-4 flex flex-col items-center pointer-events-none">
+      <div id="controls-bar" class="pointer-events-auto flex items-center gap-3 sm:gap-5">
+        <button id="btn-strike" class="yatai-btn px-7 py-3 sm:px-10 sm:py-3.5 text-base sm:text-xl font-black tracking-wider flex items-center gap-2">
+          <span>🔨</span>
+          <span>果斷揮槌！</span>
+        </button>
+      </div>
+      <p class="mt-2 text-[11px] sm:text-xs text-amber-100/80 text-center drop-shadow">
+        移動滑鼠/觸控瞄準木塊，抓準金色節奏條點擊木塊或按 <span class="px-1.5 py-0.5 bg-white/15 rounded text-amber-300">空白鍵</span> 橫向敲飛！
+      </p>
+    </footer>
+
+    <!-- 覆蓋彈窗：開始畫面 / 過關結算 / 失敗重來 / 獎品圖鑑 -->
+    <div id="modal-overlay" class="fixed inset-0 z-30 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <!-- 1. 主標題開始卡片 -->
+      <div id="start-card" class="yatai-panel max-w-md w-full p-6 sm:p-7 text-center relative overflow-hidden">
+        <div class="inline-block px-3 py-1 rounded-full bg-red-600 text-amber-100 text-xs font-bold tracking-widest mb-2 border border-amber-300">
+          昭和懷舊 × 夏祭夜市攤位
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-red-700 tracking-tight mb-1 drop-shadow-sm">
+          達摩落
+        </h1>
+        <div class="text-sm sm:text-base font-bold text-amber-800 mb-4">
+          〜 だるま落とし・重心微操挑戰 〜
+        </div>
+
+        <!-- 可愛達摩插畫 SVG -->
+        <div class="mx-auto w-28 h-28 mb-4 flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+            <!-- 身體底 -->
+            <path d="M22,95 C15,65 25,22 60,22 C95,22 105,65 98,95 C92,108 28,108 22,95 Z" fill="#d93829" stroke="#4a2511" stroke-width="4"/>
+            <!-- 臉部奶油框 -->
+            <ellipse cx="60" cy="56" rx="28" ry="22" fill="#fff3d6" stroke="#4a2511" stroke-width="3"/>
+            <!-- 粗眉毛 -->
+            <path d="M38,47 Q47,39 55,46" fill="none" stroke="#2b1608" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M65,46 Q73,39 82,47" fill="none" stroke="#2b1608" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- 眼睛 -->
+            <circle cx="47" cy="56" r="5.5" fill="#1f1209"/>
+            <circle cx="45.5" cy="54.5" r="1.8" fill="#ffffff"/>
+            <circle cx="73" cy="56" r="5.5" fill="#1f1209"/>
+            <circle cx="71.5" cy="54.5" r="1.8" fill="#ffffff"/>
+            <!-- 腮紅與小嘴 -->
+            <ellipse cx="38" cy="63" rx="4" ry="2.5" fill="#ff8a80" opacity="0.8"/>
+            <ellipse cx="82" cy="63" rx="4" ry="2.5" fill="#ff8a80" opacity="0.8"/>
+            <path d="M53,66 Q60,62 67,66" fill="none" stroke="#2b1608" stroke-width="3" stroke-linecap="round"/>
+            <!-- 金色肚子花紋 -->
+            <path d="M40,86 Q60,96 80,86" fill="none" stroke="#f5b82e" stroke-width="4" stroke-linecap="round"/>
+            <text x="60" y="95" text-anchor="middle" font-size="13" font-weight="900" fill="#f5b82e">福</text>
+          </svg>
+        </div>
+
+        <div class="bg-amber-900/10 rounded-xl p-3.5 text-left text-xs sm:text-sm text-stone-800 space-y-1.5 mb-5 border border-amber-900/20">
+          <div class="font-bold text-red-800">🎯 攤位玩法秘訣：</div>
+          <p>1. 瞄準要敲掉的木塊（建議從最底層開始！）。</p>
+          <p>2. 觀察小木槌旁的<span class="font-bold text-amber-700">「力道節奏條」</span>，在金色區域果斷揮槌！</p>
+          <p>3. 速度夠快就能利用慣性讓達摩頭穩穩垂直落下，不傾倒即過關！</p>
+        </div>
+
+        <button id="btn-start-game" class="yatai-btn w-full py-3.5 text-lg sm:text-xl font-black tracking-wider">
+          🏮 開始挑戰祭典攤位！
+        </button>
+      </div>
+
+      <!-- 2. 過關 / 失敗結算卡片 -->
+      <div id="result-card" class="hidden yatai-panel max-w-md w-full p-6 sm:p-7 text-center relative">
+        <!-- 紅色和風印章 -->
+        <div id="result-stamp" class="hanko-stamp absolute top-4 right-4 w-20 h-20 rounded-full border-4 border-red-600 text-red-600 flex flex-col items-center justify-center font-black rotate-[-12deg] bg-red-50/80 shadow-md">
+          <span id="stamp-top" class="text-xs tracking-widest">祭典認定</span>
+          <span id="stamp-main" class="text-2xl leading-none">見事！</span>
+        </div>
+
+        <div id="result-subtitle" class="text-xs sm:text-sm font-bold text-amber-800 mb-1">第 1 攤・練習攤位</div>
+        <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-red-700 mb-3">挑戰成功！</h2>
+
+        <div class="bg-amber-900/10 rounded-xl p-4 mb-4 border border-amber-900/20 space-y-2">
+          <div class="flex justify-between text-sm sm:text-base">
+            <span class="text-stone-700">目前總得分</span>
+            <span id="result-score" class="font-black text-red-700">1,250 分</span>
+          </div>
+          <div class="flex justify-between text-sm sm:text-base">
+            <span class="text-stone-700">最高連擊數</span>
+            <span id="result-combo" class="font-black text-amber-700">4 COMBO</span>
+          </div>
+          <div id="prize-unlock-box" class="hidden pt-2 border-t border-amber-900/15 flex items-center justify-center gap-3">
+            <span id="unlocked-prize-icon" class="text-3xl">🍎</span>
+            <div class="text-left">
+              <div class="text-xs text-red-700 font-bold">獲得祭典攤位小獎品！</div>
+              <div id="unlocked-prize-name" class="text-sm font-black text-stone-900">亮晶晶蘋果糖</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="btn-retry" class="yatai-btn-gold flex-1 py-3 text-base font-black rounded-full cursor-pointer">
+            🔄 再玩一次
+          </button>
+          <button id="btn-next-level" class="yatai-btn flex-1 py-3 text-base font-black">
+            🎆 下一攤挑戰
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 祭典獎品圖鑑卡片 -->
+      <div id="prizes-card" class="hidden yatai-panel max-w-md w-full p-6 text-center">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xl font-black text-red-700">🎁 夏祭戰利品圖鑑</h3>
+          <button id="btn-close-prizes" class="w-8 h-8 rounded-full bg-amber-900/15 hover:bg-amber-900/25 font-bold text-stone-800 cursor-pointer">✕</button>
+        </div>
+        <p class="text-xs text-stone-700 mb-4">通過不同難度的達摩落攤位，收集全部昭和祭典小物！</p>
+        <div id="prizes-grid" class="grid grid-cols-2 gap-3 mb-5 text-left">
+          <!-- 動態產生獎品卡片 -->
+        </div>
+        <button id="btn-close-prizes-bottom" class="yatai-btn w-full py-2.5 text-base font-black">
+          回到攤位
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 昭和夏祭音效合成器（無外部音檔，純波形與濾波器合成）
+     * ============================================================================
+     */
+    class FestivalAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      // 清脆木槌敲擊木塊聲（「カコン！」雙頻木頭共振）
+      playWoodHit(isPerfect = true) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        const freqs = isPerfect ? [520, 880, 1340] : [360, 580];
+        freqs.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.09);
+
+          gain.gain.setValueAtTime(isPerfect ? 0.32 / (idx + 1) : 0.22 / (idx + 1), now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        });
+      }
+
+      // 達摩頭與塔身穩穩落地的「咚！」厚實木頭低音
+      playLandThud() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(58, now + 0.16);
+
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      // 連擊成功祭典哨子與太鼓聲（「ソイヤ！」）
+      playComboCheer(combo) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        // 和風竹笛/祭典哨音（五聲音階上揚）
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        const baseFreq = scale[Math.min(combo - 1, scale.length - 1)];
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.setValueAtTime(baseFreq * 1.25, now + 0.07);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      // 煙火爆炸低頻悶響與閃爍高音
+      playFirework() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        // 噪音緩衝區模擬煙火炸裂
+        const bufferSize = this.ctx.sampleRate * 0.45;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.12));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now);
+        filter.frequency.exponentialRampToValueAtTime(180, now + 0.4);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // 過關和風三味線/太鼓祝賀音
+      playWinFanfare() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.25, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.36);
+        });
+      }
+
+      // 達摩倒塌滑稽下滑音
+      playFailSlide() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.55);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 900;
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+    }
+
+    const audio = new FestivalAudio();
+
+    /**
+     * ============================================================================
+     * 2. 關卡與祭典獎品資料設定
+     * ============================================================================
+     */
+    const LEVELS = [
+      {
+        level: 1,
+        name: '第 1 攤・練習攤位',
+        layers: 4,
+        swaySpeed: 0,
+        swayAmp: 0,
+        meterSpeed: 2.3,
+        prizeId: 'apple'
+      },
+      {
+        level: 2,
+        name: '第 2 攤・祭典熱鬧',
+        layers: 5,
+        swaySpeed: 0.9,
+        swayAmp: 4,
+        meterSpeed: 2.9,
+        prizeId: 'takoyaki'
+      },
+      {
+        level: 3,
+        name: '第 3 攤・花火大會',
+        layers: 6,
+        swaySpeed: 1.5,
+        swayAmp: 8,
+        meterSpeed: 3.5,
+        prizeId: 'foxmask'
+      },
+      {
+        level: 4,
+        name: '第 4 攤・達摩大師',
+        layers: 7,
+        swaySpeed: 2.1,
+        swayAmp: 12,
+        meterSpeed: 4.1,
+        prizeId: 'goldfish'
+      }
+    ];
+
+    const PRIZES = [
+      { id: 'apple', icon: '🍎', name: '亮晶晶蘋果糖', desc: '第 1 攤過關紀念！裹滿麥芽糖衣的祭典經典。' },
+      { id: 'takoyaki', icon: '🐙', name: '熱呼呼章魚燒', desc: '第 2 攤過關紀念！撒滿柴魚片與海苔粉。' },
+      { id: 'foxmask', icon: '🦊', name: '祭典狐狸面具', desc: '第 3 攤過關紀念！昭和神社夜市的神秘護身符。' },
+      { id: 'goldfish', icon: '🐠', name: '撈金魚戰利品', desc: '第 4 攤過關紀念！達摩大師認證的平衡達人！' }
+    ];
+
+    // 和風木塊色彩與傳統紋樣類型
+    const BLOCK_STYLES = [
+      { name: '松綠麻葉', bg: '#2c6e49', border: '#183d28', accent: '#a7e8bd', pattern: 'asanoha', friction: 1.0 },
+      { name: '金黃七寶', bg: '#e09f24', border: '#6e4706', accent: '#fff2b2', pattern: 'shippo', friction: 1.25 }, // 金箔木塊較滑，需要更果斷！
+      { name: '靛藍青海波', bg: '#264b77', border: '#10243d', accent: '#90cdf4', pattern: 'seigaiha', friction: 1.0 },
+      { name: '櫻粉梅花', bg: '#d65a7a', border: '#6b1d33', accent: '#ffd6e0', pattern: 'ume', friction: 0.9 },
+      { name: '朱紅漆器', bg: '#b8291d', border: '#4f0e08', accent: '#ffcf70', pattern: 'stripes', friction: 1.3 } // 漆器木塊超滑！
+    ];
+
+    /**
+     * ============================================================================
+     * 3. 遊戲核心狀態與物理引擎變數
+     * ============================================================================
+     */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const state = {
+      screen: 'START', // START, PLAYING, COLLAPSING, VICTORY, GAMEOVER
+      currentLevelIdx: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      unlockedPrizes: new Set(),
+
+      // 物理與達摩塔狀態
+      tableY: 0,
+      towerCenterX: 0,
+      blockWidth: 132,
+      blockHeight: 40,
+      blocks: [],         // 疊在桌上的木塊陣列（由下而上 index 0 為最底層）
+      flyingBlocks: [],   // 被敲飛出去的木塊
+      daruma: {
+        xOffset: 0,
+        vx: 0,
+        y: 0,
+        vy: 0,
+        angle: 0,
+        vAngle: 0,
+        squashX: 1,
+        squashY: 1,
+        expression: 'normal', // normal, shock, happy, dizzy
+        expressionTimer: 0
+      },
+
+      // 小木槌與力道節奏條
+      hammer: {
+        targetIndex: 0,
+        x: 0,
+        y: 0,
+        swingProgress: 0, // 0 = 待機, >0 = 揮擊動畫中
+        isSwinging: false,
+        direction: 1,     // 1 = 從左側往右敲, -1 = 從右側往左敲
+        meterPhase: 0,    // 0 ~ 1 節奏條游標
+        lastHitQuality: null // 'PERFECT', 'GOOD', 'WEAK'
+      },
+
+      // 視覺特效陣列
+      fireworks: [],
+      particles: [],
+      floatingTexts: [],
+      stars: [],
+      shakeTimer: 0,
+      shakeIntensity: 0,
+      time: 0
+    };
+
+    /**
+     * ============================================================================
+     * 4. 畫面尺寸適配與初始化
+     * ============================================================================
+     */
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 根據螢幕尺寸調整攤位木桌與木塊大小
+      state.tableY = height * 0.77;
+      state.towerCenterX = width * 0.5;
+      state.blockWidth = Math.min(Math.max(width * 0.28, 112), 156);
+      state.blockHeight = Math.min(Math.max(height * 0.052, 34), 44);
+
+      repositionTowerTargets();
+    }
+
+    function initStars() {
+      state.stars = [];
+      for (let i = 0; i < 45; i++) {
+        state.stars.push({
+          x: Math.random() * width,
+          y: Math.random() * (height * 0.65),
+          size: Math.random() * 2 + 0.8,
+          blinkSpeed: Math.random() * 2 + 1,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function setupLevel(levelIdx) {
+      state.currentLevelIdx = levelIdx;
+      const cfg = LEVELS[levelIdx];
+      state.blocks = [];
+      state.flyingBlocks = [];
+      state.floatingTexts = [];
+      state.combo = 0;
+
+      // 產生木塊疊層（由下往上）
+      for (let i = 0; i < cfg.layers; i++) {
+        let stylePool = BLOCK_STYLES;
+        if (levelIdx === 0) {
+          // 第一關使用標準穩定木塊
+          stylePool = [BLOCK_STYLES[0], BLOCK_STYLES[2], BLOCK_STYLES[3]];
+        }
+        const style = stylePool[(i + levelIdx) % stylePool.length];
+        const targetY = state.tableY - (i + 1) * state.blockHeight;
+
+        state.blocks.push({
+          id: i,
+          xOffset: 0,
+          vx: 0,
+          y: targetY,
+          targetY: targetY,
+          vy: 0,
+          angle: 0,
+          squashX: 1,
+          squashY: 1,
+          style: style
+        });
+      }
+
+      // 初始化頂部達摩頭
+      const topY = state.tableY - cfg.layers * state.blockHeight;
+      state.daruma = {
+        xOffset: 0,
+        vx: 0,
+        y: topY,
+        vy: 0,
+        angle: 0,
+        vAngle: 0,
+        squashX: 1,
+        squashY: 1,
+        expression: 'normal',
+        expressionTimer: 0
+      };
+
+      state.hammer.targetIndex = 0;
+      state.hammer.isSwinging = false;
+      state.hammer.swingProgress = 0;
+      state.screen = 'PLAYING';
+      updateHUD();
+    }
+
+    function repositionTowerTargets() {
+      if (!state.blocks.length && state.screen !== 'VICTORY') return;
+      state.blocks.forEach((b, idx) => {
+        b.targetY = state.tableY - (idx + 1) * state.blockHeight;
+        if (Math.abs(b.y - b.targetY) < 2) b.y = b.targetY;
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 5. 玩家輸入與揮槌敲擊物理核心
+     * ============================================================================
+     */
+    function updateHammerTargetFromY(clientY) {
+      if (state.screen !== 'PLAYING' || state.blocks.length === 0) return;
+
+      let closestIdx = 0;
+      let minDist = Infinity;
+      state.blocks.forEach((b, idx) => {
+        const centerY = b.y + state.blockHeight * 0.5;
+        const dist = Math.abs(clientY - centerY);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+      state.hammer.targetIndex = closestIdx;
+    }
+
+    function triggerHammerStrike() {
+      if (state.screen !== 'PLAYING' || state.hammer.isSwinging || state.blocks.length === 0) {
+        return;
+      }
+
+      audio.init();
+      const targetIdx = Math.min(state.hammer.targetIndex, state.blocks.length - 1);
+      const targetBlock = state.blocks[targetIdx];
+
+      // 計算節奏條精準度（0.5 為正中心金色完美點）
+      const cursor = state.hammer.meterPhase; // 0 ~ 1
+      const distFromCenter = Math.abs(cursor - 0.5);
+
+      let quality = 'GOOD';
+      let speedFactor = 1.0;
+
+      if (distFromCenter <= 0.14) {
+        quality = 'PERFECT';
+        speedFactor = 1.35;
+      } else if (distFromCenter <= 0.30) {
+        quality = 'GOOD';
+        speedFactor = 1.0;
+      } else {
+        quality = 'WEAK';
+        speedFactor = 0.62;
+      }
+
+      state.hammer.isSwinging = true;
+      state.hammer.swingProgress = 0.01;
+      state.hammer.lastHitQuality = quality;
+
+      // 1. 移除被敲擊的木塊並加入飛出動畫陣列
+      const removed = state.blocks.splice(targetIdx, 1)[0];
+      const flyDir = state.hammer.direction;
+      state.flyingBlocks.push({
+        ...removed,
+        x: state.towerCenterX + removed.xOffset,
+        vx: flyDir * (quality === 'PERFECT' ? 22 : quality === 'GOOD' ? 16 : 10),
+        vy: -3.5 - Math.random() * 2,
+        vAngle: flyDir * (quality === 'PERFECT' ? 0.24 : 0.15),
+        alpha: 1
+      });
+
+      // 2. 計算上方所有木塊與達摩頭受到的水平慣性位移（摩擦力 × 力道反比）
+      const friction = removed.style.friction;
+      let impulse = (16 / speedFactor) * friction;
+      if (quality === 'PERFECT') impulse *= 0.28; // 完美高速敲擊幾乎不帶動上方重心！
+      else if (quality === 'GOOD') impulse *= 0.72;
+      else impulse *= 1.35; // 力道太弱會把上方整疊拖歪！
+
+      // 施加水平位移與速度給上方殘留木塊
+      for (let i = targetIdx; i < state.blocks.length; i++) {
+        const b = state.blocks[i];
+        // 越靠近敲擊點的木塊受摩擦力影響越大
+        const layerDecay = Math.pow(0.85, i - targetIdx);
+        b.xOffset += flyDir * impulse * layerDecay;
+        b.vx += flyDir * (impulse * 0.12) * layerDecay;
+        b.squashX = 1.14;
+        b.squashY = 0.86;
+      }
+
+      // 達摩頭也會受到慣性牽引
+      const topDecay = Math.pow(0.85, state.blocks.length - targetIdx);
+      state.daruma.xOffset += flyDir * impulse * topDecay;
+      state.daruma.vx += flyDir * (impulse * 0.14) * topDecay;
+      state.daruma.vAngle += flyDir * (impulse * 0.0045);
+      state.daruma.expression = 'shock';
+      state.daruma.expressionTimer = 0.55;
+      state.daruma.squashX = 1.18;
+      state.daruma.squashY = 0.82;
+
+      // 更新目標高度讓上方木塊產生重力自由落體
+      repositionTowerTargets();
+
+      // 3. 音效、粒子、連擊與分數結算
+      const hitX = state.towerCenterX + removed.xOffset - flyDir * (state.blockWidth * 0.45);
+      const hitY = removed.y + state.blockHeight * 0.5;
+      spawnHitParticles(hitX, hitY, quality);
+
+      if (quality === 'PERFECT') {
+        audio.playWoodHit(true);
+        state.combo++;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        const mult = state.combo >= 3 ? 2 : 1;
+        const pts = (200 + state.combo * 50) * mult;
+        state.score += pts;
+        addFloatingText(state.towerCenterX, removed.y - 10, `見事！+${pts}`, '#ffd54f', 22);
+        if (state.combo >= 2) {
+          audio.playComboCheer(state.combo);
+        }
+        if (state.combo >= 3) {
+          launchFirework(width * (0.2 + Math.random() * 0.6), height * (0.18 + Math.random() * 0.25));
+        }
+        state.shakeTimer = 0.12;
+        state.shakeIntensity = 5;
+      } else if (quality === 'GOOD') {
+        audio.playWoodHit(true);
+        state.combo++;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        const pts = 120 + state.combo * 20;
+        state.score += pts;
+        addFloatingText(state.towerCenterX, removed.y - 10, `好球！+${pts}`, '#a7f3d0', 19);
+        state.shakeTimer = 0.08;
+        state.shakeIntensity = 3;
+      } else {
+        audio.playWoodHit(false);
+        state.combo = 0;
+        state.score += 40;
+        addFloatingText(state.towerCenterX, removed.y - 10, `力道太弱！重心偏移！`, '#fca5a5', 18);
+        state.shakeTimer = 0.16;
+        state.shakeIntensity = 7;
+      }
+
+      // 下一次自動對準新的最底層，方便連續爽快敲擊
+      state.hammer.targetIndex = 0;
+      // 交替或保持方向
+      state.hammer.direction *= -1;
+      updateHUD();
+    }
+
+    /**
+     * ============================================================================
+     * 6. 物理模擬與重心平衡判定
+     * ============================================================================
+     */
+    function updatePhysics(dt) {
+      state.time += dt;
+      const cfg = LEVELS[state.currentLevelIdx];
+
+      // 節奏條游標來回擺動
+      if (state.screen === 'PLAYING') {
+        state.hammer.meterPhase = 0.5 + 0.5 * Math.sin(state.time * cfg.meterSpeed);
+      }
+
+      // 小木槌揮擊動畫推進
+      if (state.hammer.isSwinging) {
+        state.hammer.swingProgress += dt * 7.5;
+        if (state.hammer.swingProgress >= 1) {
+          state.hammer.swingProgress = 0;
+          state.hammer.isSwinging = false;
+        }
+      }
+
+      // 關卡微風/底座輕微晃動（高難度關卡）
+      const envSway = (state.screen === 'PLAYING' && cfg.swayAmp > 0)
+        ? Math.sin(state.time * cfg.swaySpeed) * cfg.swayAmp
+        : 0;
+
+      // 更新桌上木塊的重力下落與彈性果凍回彈
+      let anyFalling = false;
+      state.blocks.forEach((b, idx) => {
+        if (b.y < b.targetY) {
+          b.vy += 1850 * dt; // 重力加速度
+          b.y += b.vy * dt;
+          anyFalling = true;
+          if (b.y >= b.targetY) {
+            b.y = b.targetY;
+            if (b.vy > 180) {
+              audio.playLandThud();
+              b.squashX = 1.12;
+              b.squashY = 0.88;
+            }
+            b.vy = 0;
+          }
+        }
+        // 水平阻尼與彈性恢復
+        b.xOffset += b.vx * dt * 60;
+        b.vx *= 0.82;
+        b.squashX += (1 - b.squashX) * 14 * dt;
+        b.squashY += (1 - b.squashY) * 14 * dt;
+      });
+
+      // 更新頂部達摩頭位置與重心
+      const darumaTargetY = state.tableY - state.blocks.length * state.blockHeight;
+
+      if (state.screen === 'PLAYING') {
+        if (state.daruma.y < darumaTargetY) {
+          state.daruma.vy += 1850 * dt;
+          state.daruma.y += state.daruma.vy * dt;
+          anyFalling = true;
+          if (state.daruma.y >= darumaTargetY) {
+            state.daruma.y = darumaTargetY;
+            if (state.daruma.vy > 180) {
+              audio.playLandThud();
+              state.daruma.squashX = 1.16;
+              state.daruma.squashY = 0.84;
+            }
+            state.daruma.vy = 0;
+          }
+        }
+
+        state.daruma.xOffset += state.daruma.vx * dt * 60;
+        state.daruma.vx *= 0.84;
+
+        // 計算總重心偏移（達摩相對於底部支撐或桌面的偏移）
+        const supportX = state.blocks.length > 0 ? state.blocks[0].xOffset : 0;
+        const relativeOffset = (state.daruma.xOffset + envSway * 0.4) - supportX * 0.45;
+        const maxSafeOffset = state.blockWidth * 0.46;
+        const stabilityRatio = Math.max(0, 1 - Math.abs(relativeOffset) / maxSafeOffset);
+
+        // 達摩頭隨著重心偏移微微傾斜
+        const targetAngle = (relativeOffset / maxSafeOffset) * 0.28;
+        state.daruma.angle += (targetAngle - state.daruma.angle) * 10 * dt;
+
+        state.daruma.squashX += (1 - state.daruma.squashX) * 14 * dt;
+        state.daruma.squashY += (1 - state.daruma.squashY) * 14 * dt;
+
+        if (state.daruma.expressionTimer > 0) {
+          state.daruma.expressionTimer -= dt;
+          if (state.daruma.expressionTimer <= 0 && state.screen === 'PLAYING') {
+            state.daruma.expression = stabilityRatio < 0.35 ? 'shock' : 'normal';
+          }
+        }
+
+        updateBalanceUI(stabilityRatio);
+
+        // 判定是否重心失衡倒塌！
+        if (Math.abs(relativeOffset) > maxSafeOffset) {
+          triggerCollapse(relativeOffset >= 0 ? 1 : -1);
+          return;
+        }
+
+        // 判定是否所有木塊皆已清空且達摩穩穩落地 -> 過關！
+        if (state.blocks.length === 0 && !anyFalling && Math.abs(state.daruma.y - state.tableY) < 2) {
+          triggerVictory();
+        }
+      } else if (state.screen === 'COLLAPSING') {
+        // 倒塌滾落動畫
+        state.daruma.vy += 1400 * dt;
+        state.daruma.y += state.daruma.vy * dt;
+        state.daruma.xOffset += state.daruma.vx * dt * 60;
+        state.daruma.angle += state.daruma.vAngle * dt * 60;
+
+        state.blocks.forEach((b) => {
+          b.vy += 1200 * dt;
+          b.y += b.vy * dt;
+          b.xOffset += b.vx * dt * 60;
+          b.angle += b.vAngle * dt * 60;
+        });
+
+        if (state.daruma.y > height + 120) {
+          state.screen = 'GAMEOVER';
+          showResultModal(false);
+        }
+      }
+
+      // 更新飛出去的木塊
+      for (let i = state.flyingBlocks.length - 1; i >= 0; i--) {
+        const fb = state.flyingBlocks[i];
+        fb.x += fb.vx * dt * 60;
+        fb.y += fb.vy * dt * 60;
+        fb.vy += 0.45 * dt * 60;
+        fb.angle += fb.vAngle * dt * 60;
+        fb.alpha -= dt * 1.1;
+        if (fb.alpha <= 0 || fb.x < -200 || fb.x > width + 200) {
+          state.flyingBlocks.splice(i, 1);
+        }
+      }
+
+      // 震動計時器
+      if (state.shakeTimer > 0) {
+        state.shakeTimer -= dt;
+      }
+
+      // 背景自動煙火生成（狂熱模式煙火更多）
+      const fwChance = state.combo >= 3 || state.screen === 'VICTORY' ? 0.045 : 0.012;
+      if (Math.random() < fwChance) {
+        launchFirework(
+          width * (0.12 + Math.random() * 0.76),
+          height * (0.14 + Math.random() * 0.34)
+        );
+      }
+
+      updateFireworksAndParticles(dt);
+    }
+
+    function triggerCollapse(dir) {
+      state.screen = 'COLLAPSING';
+      state.daruma.expression = 'dizzy';
+      state.daruma.vx = dir * 5.5;
+      state.daruma.vy = -240;
+      state.daruma.vAngle = dir * 0.14;
+
+      state.blocks.forEach((b, idx) => {
+        b.vx = dir * (2.5 + idx * 0.8);
+        b.vy = -120 - idx * 30;
+        b.vAngle = dir * (0.06 + idx * 0.02);
+      });
+
+      audio.playFailSlide();
+      state.shakeTimer = 0.35;
+      state.shakeIntensity = 12;
+    }
+
+    function triggerVictory() {
+      state.screen = 'VICTORY';
+      state.daruma.expression = 'happy';
+      state.daruma.angle = 0;
+      state.daruma.squashX = 1.2;
+      state.daruma.squashY = 0.8;
+
+      const cfg = LEVELS[state.currentLevelIdx];
+      state.score += 500 * cfg.level;
+      state.unlockedPrizes.add(cfg.prizeId);
+      updateHUD();
+
+      audio.playWinFanfare();
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          launchFirework(width * (0.2 + i * 0.15), height * (0.18 + (i % 2) * 0.12));
+        }, i * 180);
+      }
+
+      setTimeout(() => {
+        showResultModal(true);
+      }, 950);
+    }
+
+    /**
+     * ============================================================================
+     * 7. 煙火與粒子特效系統
+     * ============================================================================
+     */
+    function launchFirework(x, y) {
+      const palettes = [
+        ['#ff5252', '#ffeb3b', '#ffffff'],
+        ['#40c4ff', '#e040fb', '#fff59d'],
+        ['#69f0ae', '#ffd740', '#ff6e40'],
+        ['#ff80ab', '#ffd180', '#ffffff']
+      ];
+      const colors = palettes[Math.floor(Math.random() * palettes.length)];
+      const count = 34;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.1;
+        const speed = 1.8 + Math.random() * 3.4;
+        state.fireworks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: colors[i % colors.length],
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.01,
+          size: 2.2 + Math.random() * 1.8
+        });
+      }
+      if (state.screen === 'PLAYING' || state.screen === 'VICTORY') {
+        audio.playFirework();
+      }
+    }
+
+    function spawnHitParticles(x, y, quality) {
+      const count = quality === 'PERFECT' ? 22 : 12;
+      const colors = quality === 'PERFECT'
+        ? ['#ffd54f', '#fff59d', '#ff7043', '#ffffff']
+        : ['#ffe082', '#d7ccc8'];
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 6;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          color: colors[i % colors.length],
+          alpha: 1,
+          size: quality === 'PERFECT' ? 3 + Math.random() * 3 : 2 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color, size = 20) {
+      state.floatingTexts.push({
+        x,
+        y,
+        vy: -1.4,
+        text,
+        color,
+        size,
+        alpha: 1
+      });
+    }
+
+    function updateFireworksAndParticles(dt) {
+      for (let i = state.fireworks.length - 1; i >= 0; i--) {
+        const f = state.fireworks[i];
+        f.x += f.vx * dt * 60;
+        f.y += f.vy * dt * 60;
+        f.vy += 0.04 * dt * 60;
+        f.vx *= 0.97;
+        f.vy *= 0.97;
+        f.alpha -= f.decay * dt * 60;
+        if (f.alpha <= 0) state.fireworks.splice(i, 1);
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt * 60;
+        p.y += p.vy * dt * 60;
+        p.vy += 0.25 * dt * 60;
+        p.alpha -= 0.035 * dt * 60;
+        if (p.alpha <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y += ft.vy * dt * 60;
+        ft.alpha -= 0.018 * dt * 60;
+        if (ft.alpha <= 0) state.floatingTexts.splice(i, 1);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. 精緻民俗向量繪製引擎（背景煙火、攤位木桌、和柄木塊、達摩頭、小木槌）
+     * ============================================================================
+     */
+    function render() {
+      ctx.save();
+
+      // 畫面微震效果
+      if (state.shakeTimer > 0) {
+        const dx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+        const dy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+        ctx.translate(dx, dy);
+      }
+
+      ctx.clearRect(-20, -20, width + 40, height + 40);
+
+      // 1. 夜空星光與遠方剪影
+      drawNightSkyAndFireworks();
+
+      // 2. 夜市攤位木桌與祭典小擺飾
+      drawYataiTable();
+
+      // 3. 繪製疊在桌上的木塊（含傳統和柄紋樣）
+      const cfg = LEVELS[state.currentLevelIdx];
+      const envSway = (state.screen === 'PLAYING' && cfg.swayAmp > 0)
+        ? Math.sin(state.time * cfg.swaySpeed) * cfg.swayAmp
+        : 0;
+
+      state.blocks.forEach((b, idx) => {
+        const swayFactor = (idx + 1) / (cfg.layers + 1);
+        const drawX = state.towerCenterX + b.xOffset + envSway * swayFactor;
+        const isTargeted = (state.screen === 'PLAYING' && idx === state.hammer.targetIndex);
+        drawDarumaBlock(drawX, b.y, state.blockWidth, state.blockHeight, b, isTargeted);
+      });
+
+      // 4. 繪製被敲飛出去的木塊
+      state.flyingBlocks.forEach((fb) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fb.alpha);
+        drawDarumaBlock(fb.x, fb.y, state.blockWidth, state.blockHeight, fb, false);
+        ctx.restore();
+      });
+
+      // 5. 繪製頂部圓滾滾達摩頭
+      const darumaDrawX = state.towerCenterX + state.daruma.xOffset + envSway;
+      drawDarumaHead(darumaDrawX, state.daruma.y, state.daruma);
+
+      // 6. 繪製瞄準虛線、力道節奏條與日式小木槌
+      if (state.screen === 'PLAYING' && state.blocks.length > 0) {
+        drawHammerAndMeter(envSway);
+      }
+
+      // 7. 前景火花與浮動文字
+      drawForegroundEffects();
+
+      ctx.restore();
+    }
+
+    function drawNightSkyAndFireworks() {
+      // 閃爍星星
+      state.stars.forEach((s) => {
+        const alpha = 0.35 + 0.55 * Math.sin(state.time * s.blinkSpeed + s.phase);
+        ctx.fillStyle = `rgba(255, 248, 220, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 煙火粒子
+      state.fireworks.forEach((f) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, f.alpha);
+        ctx.fillStyle = f.color;
+        ctx.shadowColor = f.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 遠處祭典鳥居剪影
+      const toriiX = width * 0.16;
+      const toriiY = state.tableY;
+      ctx.fillStyle = 'rgba(12, 14, 34, 0.72)';
+      ctx.fillRect(toriiX - 38, toriiY - 95, 10, 95);
+      ctx.fillRect(toriiX + 28, toriiY - 95, 10, 95);
+      ctx.fillRect(toriiX - 54, toriiY - 98, 108, 10);
+      ctx.fillRect(toriiX - 46, toriiY - 78, 92, 7);
+    }
+
+    function drawYataiTable() {
+      const y = state.tableY;
+      const tableH = height - y;
+
+      // 木桌桌面高光層
+      const topGrad = ctx.createLinearGradient(0, y, 0, y + 24);
+      topGrad.addColorStop(0, '#a85a2a');
+      topGrad.addColorStop(1, '#6e3514');
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(0, y, width, 24);
+
+      // 桌面邊緣線
+      ctx.strokeStyle = '#3b1906';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+
+      // 桌身深木色
+      const bodyGrad = ctx.createLinearGradient(0, y + 24, 0, height);
+      bodyGrad.addColorStop(0, '#59290e');
+      bodyGrad.addColorStop(1, '#2b1104');
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(0, y + 24, width, tableH - 24);
+
+      // 桌面中央紅色和風墊布（毛氈）
+      const matW = state.blockWidth * 1.65;
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.roundRect(state.towerCenterX - matW / 2, y - 3, matW, 14, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 桌面左右兩側可愛祭典小擺飾（和風團扇與招財達摩小擺件）
+      if (width >= 420) {
+        drawUchiwaFan(state.towerCenterX - matW * 0.85, y + 2);
+        drawMiniManeki(state.towerCenterX + matW * 0.85, y);
+      }
+    }
+
+    // 繪製和風團扇擺飾
+    function drawUchiwaFan(x, y) {
+      ctx.save();
+      ctx.translate(x, y - 28);
+      ctx.rotate(-0.22);
+      // 竹柄
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-3, 14, 6, 22);
+      // 扇面
+      ctx.fillStyle = '#fff7ed';
+      ctx.strokeStyle = '#4a2511';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 22, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // 扇面紅日與波浪
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(0, -3, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 繪製可愛招財貓小擺飾
+    function drawMiniManeki(x, y) {
+      ctx.save();
+      ctx.translate(x, y - 22);
+      // 身體
+      ctx.fillStyle = '#fffbeb';
+      ctx.strokeStyle = '#4a2511';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 15, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // 耳朵
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(-12, -8); ctx.lineTo(-8, -20); ctx.lineTo(-2, -11);
+      ctx.moveTo(12, -8); ctx.lineTo(8, -20); ctx.lineTo(2, -11);
+      ctx.fill();
+      // 金幣小判
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.ellipse(0, 9, 5, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 繪製單塊木塊與日式傳統和柄紋樣
+    function drawDarumaBlock(centerX, topY, w, h, block, isTargeted) {
+      ctx.save();
+      ctx.translate(centerX, topY + h * 0.5);
+      ctx.rotate(block.angle || 0);
+      ctx.scale(block.squashX || 1, block.squashY || 1);
+
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      const st = block.style;
+
+      // 選中發光外框
+      if (isTargeted) {
+        ctx.shadowColor = '#fde047';
+        ctx.shadowBlur = 16;
+      }
+
+      // 木塊主體圓角矩形
+      ctx.fillStyle = st.bg;
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, w, h, 8);
+      ctx.fill();
+
+      // 裁切內部繪製和柄花紋
+      ctx.save();
+      ctx.clip();
+
+      ctx.strokeStyle = st.accent;
+      ctx.fillStyle = st.accent;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 2;
+
+      if (st.pattern === 'shippo') {
+        // 七寶紋（交疊圓圈）
+        for (let px = -hw; px <= hw + 24; px += 24) {
+          ctx.beginPath();
+          ctx.arc(px, 0, 14, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (st.pattern === 'seigaiha') {
+        // 青海波紋
+        for (let px = -hw; px <= hw + 26; px += 26) {
+          for (let r = 6; r <= 18; r += 6) {
+            ctx.beginPath();
+            ctx.arc(px, hh, r, Math.PI, 0);
+            ctx.stroke();
+          }
+        }
+      } else if (st.pattern === 'asanoha') {
+        // 麻葉幾何紋
+        for (let px = -hw; px <= hw + 28; px += 28) {
+          ctx.beginPath();
+          ctx.moveTo(px, -hh);
+          ctx.lineTo(px + 14, 0);
+          ctx.lineTo(px, hh);
+          ctx.lineTo(px - 14, 0);
+          ctx.closePath();
+          ctx.stroke();
+        }
+      } else {
+        // 祭典斜條紋與圓點
+        for (let px = -hw - 20; px <= hw + 20; px += 22) {
+          ctx.beginPath();
+          ctx.moveTo(px, -hh);
+          ctx.lineTo(px + 14, hh);
+          ctx.stroke();
+        }
+      }
+
+      // 頂部木頭高光與底部立體陰影
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-hw, -hh, w, 5);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(-hw, hh - 6, w, 6);
+      ctx.restore();
+
+      // 木塊外框線
+      ctx.strokeStyle = isTargeted ? '#fef08a' : st.border;
+      ctx.lineWidth = isTargeted ? 3.5 : 3;
+      ctx.beginPath();
+      ctx.roundRect(-hw, -hh, w, h, 8);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // 繪製可愛圓滾滾達摩頭（隨狀態變換表情）
+    function drawDarumaHead(centerX, bottomY, daruma) {
+      const headW = state.blockWidth * 1.04;
+      const headH = headW * 0.94;
+
+      ctx.save();
+      ctx.translate(centerX, bottomY - headH * 0.5);
+      ctx.rotate(daruma.angle);
+      ctx.scale(daruma.squashX, daruma.squashY);
+
+      const hw = headW * 0.5;
+      const hh = headH * 0.5;
+
+      // 達摩紅色圓滾滾外殼
+      const bodyGrad = ctx.createRadialGradient(-hw * 0.25, -hh * 0.3, 8, 0, 0, hw * 1.15);
+      bodyGrad.addColorStop(0, '#f04e3e');
+      bodyGrad.addColorStop(0.7, '#d93829');
+      bodyGrad.addColorStop(1, '#9e1f14');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = '#4a2511';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.86, hh * 0.88);
+      ctx.bezierCurveTo(-hw * 1.08, hh * 0.2, -hw * 0.88, -hh * 0.98, 0, -hh * 0.98);
+      ctx.bezierCurveTo(hw * 0.88, -hh * 0.98, hw * 1.08, hh * 0.2, hw * 0.86, hh * 0.88);
+      ctx.quadraticCurveTo(0, hh * 1.04, -hw * 0.86, hh * 0.88);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 金色頭頂與兩側裝飾花紋
+      ctx.strokeStyle = '#f5b82e';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -hh * 0.68, hw * 0.22, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
+      // 臉部奶油色區域
+      ctx.fillStyle = '#fff5dc';
+      ctx.strokeStyle = '#4a2511';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, -hh * 0.05, hw * 0.66, hh * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 粗眉毛（鶴翼眉）
+      ctx.strokeStyle = '#261206';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.44, -hh * 0.22);
+      ctx.quadraticCurveTo(-hw * 0.25, -hh * 0.40, -hw * 0.09, -hh * 0.24);
+      ctx.moveTo(hw * 0.09, -hh * 0.24);
+      ctx.quadraticCurveTo(hw * 0.25, -hh * 0.40, hw * 0.44, -hh * 0.22);
+      ctx.stroke();
+
+      // 臉部表情繪製（normal / shock / happy / dizzy）
+      const eyeY = -hh * 0.04;
+      const eyeOffsetX = hw * 0.26;
+
+      if (daruma.expression === 'normal') {
+        // 專注可愛圓眼
+        ctx.fillStyle = '#1f1007';
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeY, 6.5, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        // 眼神高光
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX - 2, eyeY - 2, 2.2, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX - 2, eyeY - 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (daruma.expression === 'shock') {
+        // 驚訝睜大白眼！
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#1f1007';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeY, 8.5, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeY, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1f1007';
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeY, 3, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeY, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (daruma.expression === 'happy') {
+        // 過關彎彎笑眼 ^ ^
+        ctx.strokeStyle = '#1f1007';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeY + 3, 7, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(eyeOffsetX, eyeY + 3, 7, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+      } else if (daruma.expression === 'dizzy') {
+        // 倒塌暈眩眼 > <
+        ctx.strokeStyle = '#1f1007';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-eyeOffsetX - 5, eyeY - 5);
+        ctx.lineTo(-eyeOffsetX + 4, eyeY);
+        ctx.lineTo(-eyeOffsetX - 5, eyeY + 5);
+
+        ctx.moveTo(eyeOffsetX + 5, eyeY - 5);
+        ctx.lineTo(eyeOffsetX - 4, eyeY);
+        ctx.lineTo(eyeOffsetX + 5, eyeY + 5);
+        ctx.stroke();
+      }
+
+      // 可愛腮紅
+      ctx.fillStyle = 'rgba(255, 110, 110, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(-hw * 0.42, hh * 0.12, 6.5, 3.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(hw * 0.42, hh * 0.12, 6.5, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 嘴巴與小鬍子
+      ctx.strokeStyle = '#261206';
+      ctx.lineWidth = 3;
+      if (daruma.expression === 'shock') {
+        ctx.fillStyle = '#d93829';
+        ctx.beginPath();
+        ctx.arc(0, hh * 0.2, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (daruma.expression === 'happy') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(0, hh * 0.14, 8, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-hw * 0.16, hh * 0.22);
+        ctx.quadraticCurveTo(0, hh * 0.13, hw * 0.16, hh * 0.22);
+        ctx.stroke();
+      }
+
+      // 下巴金色吉祥紋
+      ctx.fillStyle = '#f5b82e';
+      ctx.font = '900 13px "Mochiy Pop One", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('福', 0, hh * 0.78);
+
+      ctx.restore();
+    }
+
+    // 繪製小木槌與節奏力道條
+    function drawHammerAndMeter(envSway) {
+      const targetIdx = Math.min(state.hammer.targetIndex, state.blocks.length - 1);
+      const targetBlock = state.blocks[targetIdx];
+      if (!targetBlock) return;
+
+      const cfg = LEVELS[state.currentLevelIdx];
+      const swayFactor = (targetIdx + 1) / (cfg.layers + 1);
+      const blockX = state.towerCenterX + targetBlock.xOffset + envSway * swayFactor;
+      const blockY = targetBlock.y + state.blockHeight * 0.5;
+
+      const dir = state.hammer.direction; // 1 = 從左側準備往右敲, -1 = 從右側準備往左敲
+      const baseHammerX = blockX - dir * (state.blockWidth * 0.5 + 48);
+
+      // 1. 繪製水平瞄準虛線
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(baseHammerX + dir * 24, blockY);
+      ctx.lineTo(blockX - dir * (state.blockWidth * 0.52), blockY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 計算揮擊位移與角度
+      let swingOffsetX = 0;
+      let swingAngle = -dir * 0.35; // 蓄力後仰角度
+      if (state.hammer.isSwinging) {
+        const p = state.hammer.swingProgress;
+        if (p < 0.35) {
+          const t = p / 0.35;
+          swingOffsetX = dir * t * 44;
+          swingAngle = -dir * 0.35 + dir * t * 0.55;
+        } else {
+          const t = (p - 0.35) / 0.65;
+          swingOffsetX = dir * 44 * (1 - t);
+          swingAngle = dir * 0.2 * (1 - t);
+        }
+      }
+
+      // 3. 繪製精緻日式小木槌
+      ctx.save();
+      ctx.translate(baseHammerX + swingOffsetX, blockY);
+      ctx.rotate(swingAngle);
+
+      // 木槌握柄
+      ctx.fillStyle = '#eab308';
+      ctx.strokeStyle = '#4a2511';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-5, 6, 10, 46, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // 紅色握把纏繩裝飾
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-5, 32, 10, 10);
+
+      // 木槌槌頭（圓柱木頭質感）
+      const headGrad = ctx.createLinearGradient(-22, -16, 22, 16);
+      headGrad.addColorStop(0, '#fde68a');
+      headGrad.addColorStop(0.5, '#d97706');
+      headGrad.addColorStop(1, '#92400e');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.roundRect(-24, -14, 48, 28, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // 槌頭兩端撞擊面
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(-24, -11, 5, 22);
+      ctx.fillRect(19, -11, 5, 22);
+
+      // 槌身「祭」字印記
+      ctx.fillStyle = '#7c2d12';
+      ctx.font = '900 13px "Mochiy Pop One", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('祭', 0, 5);
+
+      ctx.restore();
+
+      // 4. 在小木槌上方繪製「力道與時機節奏條」
+      const meterW = 86;
+      const meterH = 12;
+      const meterX = baseHammerX - meterW * 0.5;
+      const meterY = blockY - 40;
+
+      ctx.save();
+      // 外框底色
+      ctx.fillStyle = 'rgba(24, 24, 27, 0.85)';
+      ctx.strokeStyle = '#fffbeb';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(meterX, meterY, meterW, meterH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // 綠色普通區間
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(meterX + meterW * 0.2, meterY + 2, meterW * 0.6, meterH - 4);
+
+      // 中央金色「見事！完美區間」
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(meterX + meterW * 0.36, meterY + 2, meterW * 0.28, meterH - 4);
+
+      // 移動游標針
+      const needleX = meterX + state.hammer.meterPhase * meterW;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(needleX - 3, meterY - 3, 6, meterH + 6, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawForegroundEffects() {
+      // 撞擊火花
+      state.particles.forEach((p) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 飄浮得分與評語文字
+      state.floatingTexts.forEach((ft) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = `900 ${ft.size}px "Mochiy Pop One", "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#3b1906';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 9. UI 狀態同步與彈窗控制
+     * ============================================================================
+     */
+    function updateHUD() {
+      const cfg = LEVELS[state.currentLevelIdx];
+      document.getElementById('hud-level').textContent = `第 ${cfg.level} 攤`;
+      document.getElementById('hud-score').textContent = state.score.toLocaleString();
+      document.getElementById('hud-combo').textContent = `${state.combo} COMBO`;
+
+      const feverEl = document.getElementById('fever-indicator');
+      if (state.combo >= 3) {
+        feverEl.classList.remove('hidden');
+      } else {
+        feverEl.classList.add('hidden');
+      }
+    }
+
+    function updateBalanceUI(ratio) {
+      const bar = document.getElementById('balance-bar');
+      const txt = document.getElementById('balance-text');
+      const pct = Math.round(ratio * 100);
+      bar.style.width = `${pct}%`;
+
+      if (ratio > 0.65) {
+        bar.className = 'h-full bg-emerald-400 transition-all duration-150';
+        txt.className = 'text-[11px] sm:text-xs font-bold text-emerald-300';
+        txt.textContent = '穩如泰山';
+      } else if (ratio > 0.35) {
+        bar.className = 'h-full bg-amber-400 transition-all duration-150';
+        txt.className = 'text-[11px] sm:text-xs font-bold text-amber-300';
+        txt.textContent = '微微晃動';
+      } else {
+        bar.className = 'h-full bg-rose-500 transition-all duration-150';
+        txt.className = 'text-[11px] sm:text-xs font-bold text-rose-400';
+        txt.textContent = '快倒啦！';
+      }
+    }
+
+    function showResultModal(isWin) {
+      const overlay = document.getElementById('modal-overlay');
+      const startCard = document.getElementById('start-card');
+      const resultCard = document.getElementById('result-card');
+      const prizesCard = document.getElementById('prizes-card');
+
+      startCard.classList.add('hidden');
+      prizesCard.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+
+      const cfg = LEVELS[state.currentLevelIdx];
+      document.getElementById('result-subtitle').textContent = cfg.name;
+      document.getElementById('result-score').textContent = `${state.score.toLocaleString()} 分`;
+      document.getElementById('result-combo').textContent = `${state.maxCombo} COMBO`;
+
+      const stamp = document.getElementById('result-stamp');
+      const stampTop = document.getElementById('stamp-top');
+      const stampMain = document.getElementById('stamp-main');
+      const title = document.getElementById('result-title');
+      const prizeBox = document.getElementById('prize-unlock-box');
+      const nextBtn = document.getElementById('btn-next-level');
+
+      // 重新觸發印章動畫
+      stamp.classList.remove('hanko-stamp');
+      void stamp.offsetWidth;
+      stamp.classList.add('hanko-stamp');
+
+      if (isWin) {
+        stamp.className = 'hanko-stamp absolute top-4 right-4 w-20 h-20 rounded-full border-4 border-red-600 text-red-600 flex flex-col items-center justify-center font-black rotate-[-12deg] bg-red-50/90 shadow-md';
+        stampTop.textContent = '祭典認定';
+        stampMain.textContent = '見事！';
+        title.textContent = '達摩穩穩落地！';
+        title.className = 'text-2xl sm:text-3xl font-black text-red-700 mb-3';
+
+        const prize = PRIZES.find((p) => p.id === cfg.prizeId);
+        if (prize) {
+          prizeBox.classList.remove('hidden');
+          document.getElementById('unlocked-prize-icon').textContent = prize.icon;
+          document.getElementById('unlocked-prize-name').textContent = prize.name;
+        }
+
+        nextBtn.classList.remove('hidden');
+        if (state.currentLevelIdx < LEVELS.length - 1) {
+          nextBtn.textContent = '🎆 下一攤挑戰';
+        } else {
+          nextBtn.textContent = '🏆 再巡迴一輪！';
+        }
+      } else {
+        stamp.className = 'hanko-stamp absolute top-4 right-4 w-20 h-20 rounded-full border-4 border-stone-600 text-stone-700 flex flex-col items-center justify-center font-black rotate-[-12deg] bg-stone-100/90 shadow-md';
+        stampTop.textContent = '重心失衡';
+        stampMain.textContent = '殘念！';
+        title.textContent = '達摩滾落攤位了…';
+        title.className = 'text-2xl sm:text-3xl font-black text-stone-800 mb-3';
+        prizeBox.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    function openPrizesModal() {
+      const overlay = document.getElementById('modal-overlay');
+      const startCard = document.getElementById('start-card');
+      const resultCard = document.getElementById('result-card');
+      const prizesCard = document.getElementById('prizes-card');
+      const grid = document.getElementById('prizes-grid');
+
+      grid.innerHTML = '';
+      PRIZES.forEach((p) => {
+        const unlocked = state.unlockedPrizes.has(p.id);
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-xl border-2 ${
+          unlocked
+            ? 'bg-amber-50 border-amber-500 text-stone-900'
+            : 'bg-stone-200/70 border-stone-400/60 text-stone-500 opacity-75'
+        }`;
+        card.innerHTML = `
+          <div class="text-3xl mb-1">${unlocked ? p.icon : '❓'}</div>
+          <div class="text-xs sm:text-sm font-black">${unlocked ? p.name : '尚未解鎖'}</div>
+          <div class="text-[11px] leading-snug mt-0.5">${p.desc}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      startCard.classList.add('hidden');
+      resultCard.classList.add('hidden');
+      prizesCard.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 10. 事件綁定與主遊戲迴圈啟動
+     * ============================================================================
+     */
+    // 滑鼠與觸控互動
+    canvas.addEventListener('pointermove', (e) => {
+      updateHammerTargetFromY(e.clientY);
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      updateHammerTargetFromY(e.clientY);
+      triggerHammerStrike();
+    });
+
+    // 鍵盤操作（上下選擇木塊、空白鍵揮槌）
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.screen === 'PLAYING') {
+          triggerHammerStrike();
+        }
+      } else if (e.code === 'ArrowUp') {
+        if (state.screen === 'PLAYING' && state.blocks.length > 0) {
+          state.hammer.targetIndex = Math.min(state.hammer.targetIndex + 1, state.blocks.length - 1);
+        }
+      } else if (e.code === 'ArrowDown') {
+        if (state.screen === 'PLAYING' && state.blocks.length > 0) {
+          state.hammer.targetIndex = Math.max(state.hammer.targetIndex - 1, 0);
+        }
+      }
+    });
+
+    // 按鈕事件
+    document.getElementById('btn-strike').addEventListener('click', () => {
+      triggerHammerStrike();
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      audio.init();
+      document.getElementById('modal-overlay').classList.add('hidden');
+      state.score = 0;
+      setupLevel(0);
+    });
+
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      setupLevel(state.currentLevelIdx);
+    });
+
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      const nextIdx = (state.currentLevelIdx + 1) % LEVELS.length;
+      setupLevel(nextIdx);
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', (e) => {
+      const isMuted = audio.toggleMute();
+      e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('btn-prizes').addEventListener('click', () => {
+      openPrizesModal();
+    });
+
+    const closePrizesHandler = () => {
+      document.getElementById('prizes-card').classList.add('hidden');
+      if (state.screen === 'PLAYING') {
+        document.getElementById('modal-overlay').classList.add('hidden');
+      } else if (state.screen === 'START') {
+        document.getElementById('start-card').classList.remove('hidden');
+      } else {
+        document.getElementById('result-card').classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('btn-close-prizes').addEventListener('click', closePrizesHandler);
+    document.getElementById('btn-close-prizes-bottom').addEventListener('click', closePrizesHandler);
+
+    // 下載單一完整 HTML 檔案按鈕
+    document.getElementById('btn-download').addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'daruma_otoshi_matsuri.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // 主動畫迴圈
+    let lastTimestamp = 0;
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      updatePhysics(dt);
+      render();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      initStars();
+      // 預先擺好第一關背景展示達摩
+      setupLevel(0);
+      state.screen = 'START';
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>

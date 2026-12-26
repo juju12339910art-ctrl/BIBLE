@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本夏季煙火祭・金魚すくい雙模式豪華版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 15%, #1e294b 0%, #0b1126 60%, #050814 100%);
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      color: #fff8eb;
+      overflow-x: hidden;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .lantern {
+      transform-origin: top center;
+      animation: lanternSway 3.4s ease-in-out infinite;
+    }
+    .lantern:nth-child(even) {
+      animation-delay: -1.7s;
+    }
+    .lantern-red {
+      background: radial-gradient(circle at 35% 35%, #ff8585, #dc2626 62%, #7f1d1d);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.75);
+    }
+    .lantern-gold {
+      background: radial-gradient(circle at 35% 35%, #ffffff, #fde047 65%, #ca8a04);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.7);
+    }
+
+    .wood-texture {
+      background-color: #4a2009;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 2px,
+        transparent 2px,
+        transparent 14px
+      ), linear-gradient(to bottom, #6b3010, #381605);
+    }
+
+    .matsuri-btn {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 2px solid #fde047;
+      box-shadow: 0 4px 0 #7f1d1d, 0 8px 16px rgba(0, 0, 0, 0.45);
+      transition: all 0.12s ease;
+    }
+    .matsuri-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .matsuri-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7f1d1d;
+    }
+
+    .gold-btn {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 2px solid #fef9c3;
+      color: #451a03;
+      box-shadow: 0 4px 0 #92400e, 0 8px 16px rgba(0, 0, 0, 0.45);
+      transition: all 0.12s ease;
+    }
+    .gold-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .gold-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #92400e;
+    }
+
+    .sky-btn {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border: 2px solid #e0f2fe;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #075985, 0 8px 16px rgba(0, 0, 0, 0.45);
+      transition: all 0.12s ease;
+    }
+    .sky-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .sky-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #075985;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+      70% { transform: scale(1.1) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .trophy-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .hide-cursor {
+      cursor: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+  <!-- 全局夜空與動態粒子煙火畫布 -->
+  <canvas id="globalFireworksCanvas" class="fixed inset-0 w-full h-full z-0 pointer-events-none"></canvas>
+
+  <!-- 遠景富士山與鳥居剪影 -->
+  <div class="fixed bottom-0 inset-x-0 pointer-events-none z-0 opacity-40 overflow-hidden">
+    <svg viewBox="0 0 1440 220" class="w-full h-32 md:h-44" preserveAspectRatio="none">
+      <path d="M0,220 L0,165 Q240,120 480,160 L720,45 L960,160 Q1200,125 1440,155 L1440,220 Z" fill="#0d152c"/>
+      <path d="M720,45 L665,92 L688,88 L705,100 L720,86 L738,98 L754,87 L775,92 Z" fill="#334155"/>
+      <rect x="0" y="185" width="1440" height="35" fill="#050814"/>
+      <g transform="translate(110, 92)" fill="#1a162e">
+        <rect x="22" y="18" width="10" height="80"/>
+        <rect x="78" y="18" width="10" height="80"/>
+        <path d="M5,12 Q55,22 105,12 L110,20 Q55,30 0,20 Z"/>
+        <rect x="12" y="34" width="86" height="7"/>
+        <rect x="51" y="20" width="8" height="16"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 頂部祭典標題與全局控制列 -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b-2 border-amber-500/55 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="GoldfishMasterApp.returnToMenu()">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 via-amber-500 to-cyan-600 border-2 border-amber-300 flex items-center justify-center shadow-md text-xl">
+          🎏
+        </div>
+        <div>
+          <h1 class="font-serif-jp font-black text-base sm:text-xl tracking-wider text-amber-300 leading-tight">
+            金魚すくい・撈金魚達人豪華整合版
+          </h1>
+          <p class="text-[11px] sm:text-xs text-amber-100/80">快手街機版 × 匠心經典物理版（含無盡練習）</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <button id="headerMenuBtn" onclick="GoldfishMasterApp.returnToMenu()" class="hidden px-3 py-1.5 rounded-xl bg-amber-900/95 hover:bg-amber-800 border border-amber-400 text-amber-100 font-bold text-xs items-center gap-1 cursor-pointer shadow">
+          <span>🏮</span>
+          <span>切換玩法模式</span>
+        </button>
+
+        <!-- 祭典背景音樂選曲器（共 3 首可切換） -->
+        <div class="flex items-center bg-slate-900/95 border border-amber-500/45 rounded-xl p-0.5 shadow-inner">
+          <button onclick="audio.nextTrack()" class="px-2.5 py-1 rounded-lg hover:bg-slate-800 text-amber-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition" title="點擊切換下一首祭典背景音樂">
+            <span>🎵</span>
+            <span id="bgmTrackName" class="max-w-[95px] sm:max-w-[130px] truncate">① 夏夜篠笛祭</span>
+            <span class="text-[10px] text-amber-400">🔄</span>
+          </button>
+          <button id="soundToggleBtn" onclick="audio.toggle()" class="w-8 h-8 rounded-lg hover:bg-slate-800 flex items-center justify-center text-sm transition cursor-pointer" title="音效與背景音樂靜音切換">
+            🔊
+          </button>
+        </div>
+
+        <div class="bg-amber-950/95 border border-amber-400/50 rounded-xl px-2.5 py-1 text-right">
+          <span class="text-[10px] text-amber-300/80 block leading-none">快手最高</span>
+          <span id="bestArcadeDisplay" class="font-black text-xs text-yellow-300">0 分</span>
+        </div>
+
+        <div class="bg-sky-950/95 border border-sky-400/50 rounded-xl px-2.5 py-1 text-right">
+          <span class="text-[10px] text-sky-300/80 block leading-none">經典最高</span>
+          <span id="bestClassicDisplay" class="font-black text-xs text-emerald-300">0 分</span>
+        </div>
+
+        <button onclick="fireworks.launchCelebration()" class="matsuri-btn px-2.5 py-1.5 rounded-xl font-black text-xs text-amber-100 flex items-center gap-1 cursor-pointer" title="施放煙火">
+          <span>🎆</span>
+          <span class="hidden md:inline">放煙火</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 搖曳紅白提燈串 -->
+    <div class="w-full overflow-hidden pointer-events-none h-6 flex justify-around items-start px-4 border-t border-red-900/40 bg-gradient-to-b from-red-950/45 to-transparent">
+      <div class="lantern flex flex-col items-center"><div class="w-2.5 h-1 bg-stone-900"></div><div class="w-4 h-4 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[8px] font-serif-jp font-bold text-amber-100">金</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-2.5 h-1 bg-stone-900"></div><div class="w-4 h-4 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[8px] font-serif-jp font-bold text-red-800">魚</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-2.5 h-1 bg-stone-900"></div><div class="w-4 h-4 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[8px] font-serif-jp font-bold text-amber-100">す</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-2.5 h-1 bg-stone-900"></div><div class="w-4 h-4 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[8px] font-serif-jp font-bold text-red-800">く</div></div>
+      <div class="lantern flex flex-col items-center"><div class="w-2.5 h-1 bg-stone-900"></div><div class="w-4 h-4 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[8px] font-serif-jp font-bold text-amber-100">い</div></div>
+      <div class="lantern hidden sm:flex flex-col items-center"><div class="w-2.5 h-1 bg-stone-900"></div><div class="w-4 h-4 rounded-full lantern-gold border-y border-stone-900 flex items-center justify-center text-[8px] font-serif-jp font-bold text-red-800">縁</div></div>
+      <div class="lantern hidden sm:flex flex-col items-center"><div class="w-2.5 h-1 bg-stone-900"></div><div class="w-4 h-4 rounded-full lantern-red border-y border-stone-900 flex items-center justify-center text-[8px] font-serif-jp font-bold text-amber-100">日</div></div>
+    </div>
+  </header>
+
+  <!-- 遊戲主舞台：左側主水槽 + 右側戰利品水碗展示區 -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col justify-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+
+      <!-- ============================================================== -->
+      <!-- 左側（主水槽遊戲區）：佔 8 欄                                  -->
+      <!-- ============================================================== -->
+      <div class="lg:col-span-8 flex flex-col">
+        <!-- 屋台暖簾頂棚 -->
+        <div class="wood-texture border-2 border-amber-500/70 rounded-t-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+          <div class="flex items-center gap-2">
+            <div class="grid grid-cols-4 gap-1 w-32 sm:w-40">
+              <div class="bg-red-700 border border-amber-300/60 rounded-b-lg py-0.5 text-center font-serif-jp font-black text-xs text-amber-100 shadow">金</div>
+              <div class="bg-amber-700 border border-amber-300/60 rounded-b-lg py-0.5 text-center font-serif-jp font-black text-xs text-amber-100 shadow">魚</div>
+              <div class="bg-red-700 border border-amber-300/60 rounded-b-lg py-0.5 text-center font-serif-jp font-black text-xs text-amber-100 shadow">す</div>
+              <div class="bg-amber-700 border border-amber-300/60 rounded-b-lg py-0.5 text-center font-serif-jp font-black text-xs text-amber-100 shadow">く</div>
+            </div>
+            <span id="currentModeBadge" class="px-2.5 py-0.5 rounded-full bg-black/50 border border-amber-400/50 text-[11px] font-bold text-amber-200">
+              🏮 請選擇玩法模式
+            </span>
+          </div>
+
+          <div id="legendBar" class="flex items-center gap-2 text-[11px] text-amber-200 font-bold">
+            <span>5種和風金魚圖鑑・即時飛入右側水碗！</span>
+          </div>
+        </div>
+
+        <!-- 遊戲畫布外框 -->
+        <div class="relative rounded-b-2xl overflow-hidden border-x-2 border-b-2 border-cyan-400/60 bg-slate-950 shadow-2xl flex flex-col h-[460px] sm:h-[530px]">
+          <!-- 動態 HUD 列 -->
+          <div class="bg-slate-900/95 px-3.5 py-2 border-b border-amber-500/30 flex items-center justify-between text-xs sm:text-sm">
+            <div class="flex items-center gap-3 sm:gap-4">
+              <span class="font-black text-yellow-300 text-sm sm:text-base">得分：<span id="hudScore">0</span></span>
+              <span id="hudTimeWrap" class="font-black text-rose-400 text-sm sm:text-base">時間：<span id="hudTime">45</span>s</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="hudNetsWrap" class="hidden font-bold text-sky-300 bg-sky-950/90 border border-sky-400/40 px-2 py-0.5 rounded-lg text-xs">
+                紙網：<span id="hudNets">3</span> 支
+              </span>
+              <span class="font-bold text-amber-200">耐久：<span id="hudDurText">100%</span></span>
+              <div class="w-16 sm:w-24 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+                <div id="hudDurBar" class="h-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all duration-100" style="width:100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 撈金魚主畫布 -->
+          <canvas id="mainGameCanvas" class="w-full flex-1 block touch-none"></canvas>
+
+          <!-- 操作提示條 -->
+          <div id="bottomHintBar" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 pointer-events-none bg-slate-950/75 backdrop-blur-xs border border-amber-400/35 px-3.5 py-1 rounded-full text-[11px] sm:text-xs text-amber-100 whitespace-nowrap">
+            操作提示
+          </div>
+
+          <!-- ==================== 模式選擇主選單覆蓋層 ==================== -->
+          <div id="menuOverlay" class="absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 overflow-y-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-red-900/80 border border-amber-400/50 text-amber-200 text-xs font-bold mb-2">
+              <span>🏮 夏夜祭典・雙引擎整合版</span>
+            </div>
+            <h2 class="font-serif-jp font-black text-2xl sm:text-3xl text-amber-300 mb-1.5">
+              選擇您的撈金魚玩法
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-lg mb-3">
+              無論哪種模式，撈起的金魚都會以拋物線飛入右側「和風玻璃水碗」中悠游展示並統計圖鑑！
+            </p>
+
+            <!-- 祭典背景音樂快速選曲列（3首可選） -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 mb-4 bg-slate-900/90 border border-amber-400/35 px-3 py-1.5 rounded-2xl text-xs">
+              <span class="text-amber-300 font-bold mr-1">🎶 祭典BGM：</span>
+              <button onclick="audio.selectTrack(0, true)" id="menuTrack-0" class="px-2.5 py-1 rounded-xl font-bold bg-amber-500/25 border border-amber-400 text-amber-200 cursor-pointer">① 夏夜篠笛祭</button>
+              <button onclick="audio.selectTrack(1, true)" id="menuTrack-1" class="px-2.5 py-1 rounded-xl font-bold bg-slate-800 border border-white/15 text-slate-300 hover:border-amber-400/60 cursor-pointer">② 水邊風鈴曲</button>
+              <button onclick="audio.selectTrack(2, true)" id="menuTrack-2" class="px-2.5 py-1 rounded-xl font-bold bg-slate-800 border border-white/15 text-slate-300 hover:border-amber-400/60 cursor-pointer">③ 櫻花盆踊舞</button>
+            </div>
+
+            <!-- 三大模式卡片 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl w-full mb-2 text-left">
+              <!-- 模式 1：快手街機版 -->
+              <div class="bg-slate-900/95 border-2 border-cyan-400/60 rounded-2xl p-3.5 flex flex-col justify-between shadow-lg">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-2xl">⚡</span>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">45秒快撈</span>
+                  </div>
+                  <h3 class="font-serif-jp font-black text-base text-cyan-200 mb-1">快手街機版</h3>
+                  <p class="text-[11px] text-slate-300 leading-relaxed mb-3">
+                    點擊水面直接下網快撈！小赤(100)、黑出目金(180)、黃金錦鯉(350)，破網自動 1.5 秒換新網。
+                  </p>
+                </div>
+                <button onclick="GoldfishMasterApp.startMode('arcade')" class="sky-btn w-full py-2 rounded-xl font-black text-xs sm:text-sm cursor-pointer">
+                  ⚡ 開始快手模式
+                </button>
+              </div>
+
+              <!-- 模式 2：匠心經典物理版 -->
+              <div class="bg-slate-900/95 border-2 border-amber-400/80 rounded-2xl p-3.5 flex flex-col justify-between shadow-lg">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-2xl">🔥</span>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-500/25 text-amber-200 border border-amber-400/50">60秒・3支網</span>
+                  </div>
+                  <h3 class="font-serif-jp font-black text-base text-amber-300 mb-1">經典物理版</h3>
+                  <p class="text-[11px] text-slate-300 leading-relaxed mb-3">
+                    真實檜木圓盆、和紙浸潤變薄與水阻物理！按住下潛、放開上抬撈起 5 種和風金魚（含蘭壽與更紗）。
+                  </p>
+                </div>
+                <button onclick="GoldfishMasterApp.startMode('classic')" class="matsuri-btn w-full py-2 rounded-xl font-black text-xs sm:text-sm text-white cursor-pointer">
+                  🔥 開始經典挑戰
+                </button>
+              </div>
+
+              <!-- 模式 3：無盡練習模式 -->
+              <div class="bg-slate-900/95 border-2 border-emerald-400/60 rounded-2xl p-3.5 flex flex-col justify-between shadow-lg">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-2xl">♾️</span>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">無限練習</span>
+                  </div>
+                  <h3 class="font-serif-jp font-black text-base text-emerald-300 mb-1">無盡練習版</h3>
+                  <p class="text-[11px] text-slate-300 leading-relaxed mb-3">
+                    採用經典物理引擎，不限時間、無限紙網自動補充，適合悠閒練習控網技巧與收集全圖鑑！
+                  </p>
+                </div>
+                <button onclick="GoldfishMasterApp.startMode('endless')" class="gold-btn w-full py-2 rounded-xl font-black text-xs sm:text-sm cursor-pointer">
+                  ♾️ 開始無盡練習
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 結算畫面覆蓋層 ==================== -->
+          <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center z-20">
+            <div class="text-5xl mb-1.5">🎆</div>
+            <div id="endReasonBadge" class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold mb-1">
+              時間到！
+            </div>
+            <h2 class="font-serif-jp font-black text-2xl sm:text-3xl text-amber-300 mb-1">祭典戰績結算</h2>
+            <div id="endRankTitle" class="text-base sm:text-lg font-serif-jp font-black text-yellow-300 mb-2">
+              🏮 祭典撈魚達人
+            </div>
+            <div id="endNewRecordBadge" class="hidden mb-2 px-3 py-0.5 rounded-full bg-rose-600 text-amber-100 text-xs font-black animate-bounce">
+              🏆 刷新本模式最高紀錄！
+            </div>
+            <div class="bg-amber-950/80 border border-amber-400/50 rounded-2xl px-7 py-3 mb-4 text-sm space-y-1">
+              <div>本局總積分：<span id="endTotalScore" class="font-black text-2xl sm:text-3xl text-yellow-300">0 分</span></div>
+              <div class="text-xs text-amber-200/85">水碗戰利品總計：<span id="endTotalFish" class="font-bold text-emerald-300">0</span> 尾金魚</div>
+            </div>
+            <div class="flex gap-3">
+              <button onclick="GoldfishMasterApp.returnToMenu()" class="px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-200 font-bold text-xs sm:text-sm cursor-pointer">
+                🏮 切換其他模式
+              </button>
+              <button onclick="GoldfishMasterApp.restartMode()" class="matsuri-btn px-7 py-2.5 rounded-2xl font-black text-sm sm:text-base text-white cursor-pointer">
+                🔄 再玩一局
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- 右側（戰利品水碗與全魚種戰績區）：佔 4 欄                      -->
+      <!-- ============================================================== -->
+      <aside class="lg:col-span-4 wood-texture border-2 border-amber-500/70 rounded-2xl p-3.5 shadow-2xl flex flex-col justify-between gap-2.5">
+        <!-- 戰利品區標題 -->
+        <div class="flex items-center justify-between border-b border-amber-400/30 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🥣</span>
+            <div>
+              <h2 class="font-serif-jp font-black text-base text-amber-200 leading-tight">戰利品和風水碗</h2>
+              <p class="text-[11px] text-amber-100/75">撈起的金魚會飛入水碗悠游！</p>
+            </div>
+          </div>
+          <div class="bg-black/45 border border-amber-400/50 rounded-xl px-2.5 py-1 text-center">
+            <span class="text-[10px] text-amber-300 block leading-none">總收穫</span>
+            <span id="trophyTotalCount" class="font-black text-sm text-yellow-300">0 尾</span>
+          </div>
+        </div>
+
+        <!-- 動態和風玻璃水碗畫布 -->
+        <div class="relative rounded-2xl overflow-hidden border-2 border-sky-300/50 bg-gradient-to-b from-slate-900 to-sky-950 h-[200px] sm:h-[225px] shadow-inner">
+          <canvas id="trophyBowlCanvas" class="w-full h-full block"></canvas>
+          <div id="trophyEmptyHint" class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+            <span class="text-3xl opacity-60 mb-1">💧</span>
+            <span class="text-xs text-sky-200/75 font-bold">水碗目前空空的，快去撈金魚吧！</span>
+          </div>
+        </div>
+
+        <!-- 5 種和風金魚數量明細卡 -->
+        <div class="grid grid-cols-5 gap-1 text-center">
+          <div class="bg-slate-950/80 border border-red-400/40 rounded-xl py-1.5 px-1">
+            <div class="w-3.5 h-3.5 mx-auto rounded-full bg-red-500 border border-white/60 mb-0.5"></div>
+            <div class="text-[10px] font-bold text-red-300 truncate">和金/小赤</div>
+            <div id="cnt-wakin" class="font-black text-xs text-white">0 尾</div>
+          </div>
+          <div class="bg-slate-950/80 border border-orange-400/40 rounded-xl py-1.5 px-1">
+            <div class="w-3.5 h-3.5 mx-auto rounded-full bg-gradient-to-tr from-orange-500 to-white border border-orange-300 mb-0.5"></div>
+            <div class="text-[10px] font-bold text-orange-300 truncate">更紗</div>
+            <div id="cnt-sarasa" class="font-black text-xs text-white">0 尾</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-400/40 rounded-xl py-1.5 px-1">
+            <div class="w-3.5 h-3.5 mx-auto rounded-full bg-slate-800 border border-amber-400 mb-0.5"></div>
+            <div class="text-[10px] font-bold text-slate-300 truncate">出目金</div>
+            <div id="cnt-demekin" class="font-black text-xs text-white">0 尾</div>
+          </div>
+          <div class="bg-slate-950/80 border border-rose-400/40 rounded-xl py-1.5 px-1">
+            <div class="w-3.5 h-3.5 mx-auto rounded-full bg-gradient-to-b from-red-600 to-amber-400 border border-amber-200 mb-0.5"></div>
+            <div class="text-[10px] font-bold text-rose-300 truncate">蘭壽</div>
+            <div id="cnt-ranchu" class="font-black text-xs text-white">0 尾</div>
+          </div>
+          <div class="bg-slate-950/80 border border-amber-400/60 rounded-xl py-1.5 px-1">
+            <div class="w-3.5 h-3.5 mx-auto rounded-full bg-gradient-to-tr from-yellow-400 via-amber-200 to-yellow-500 border border-white mb-0.5"></div>
+            <div class="text-[10px] font-bold text-yellow-300 truncate">黃金鯉</div>
+            <div id="cnt-golden" class="font-black text-xs text-yellow-300">0 尾</div>
+          </div>
+        </div>
+
+        <!-- 戰利品獲得紀錄捲軸 -->
+        <div class="bg-slate-950/80 border border-amber-500/30 rounded-xl p-2.5 flex-1 flex flex-col min-h-[100px]">
+          <div class="text-[11px] font-bold text-amber-300/90 mb-1.5 flex items-center justify-between">
+            <span>📜 最新撈獲戰利品清單</span>
+            <span class="text-[10px] text-slate-400">依序排列</span>
+          </div>
+          <div id="trophyLogList" class="flex flex-wrap gap-1.5 overflow-y-auto max-h-[82px] no-scrollbar content-start">
+            <span class="text-[11px] text-slate-500 italic">尚未撈起任何金魚...</span>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. Web Audio API 祭典和風音效與 3 首可切換背景音樂引擎
+       ========================================================================== */
+    class MatsuriAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmTimer = null;
+        this.beatStep = 0;
+        this.trackIndex = 0;
+        this.tracks = [
+          {
+            id: 'festival',
+            name: '① 夏夜篠笛祭',
+            tempoMs: 240,
+            wave: 'sine',
+            vol: 0.045,
+            drumStyle: 'taiko',
+            // 傳統祭典都節/陽旋法五聲音階 (D5, E5, G5, A5, B5, D6)
+            melody: [587.33, 0, 659.25, 783.99, 880.0, 783.99, 659.25, 0, 587.33, 783.99, 880.0, 1174.66, 987.77, 880.0, 783.99, 0]
+          },
+          {
+            id: 'windchime',
+            name: '② 水邊風鈴曲',
+            tempoMs: 310,
+            wave: 'triangle',
+            vol: 0.055,
+            drumStyle: 'suzu',
+            // 清涼治癒系琉球/五聲水晶風鈴琶音 (C5, E5, G5, B5, C6, G5, E5, D5)
+            melody: [523.25, 659.25, 783.99, 987.77, 1046.50, 0, 783.99, 659.25, 587.33, 783.99, 987.77, 1174.66, 1046.50, 783.99, 659.25, 0]
+          },
+          {
+            id: 'bonodori',
+            name: '③ 櫻花盆踊舞',
+            tempoMs: 215,
+            wave: 'triangle',
+            vol: 0.05,
+            drumStyle: 'bon',
+            // 歡快活潑的夏日盆踊節慶舞曲 (A4, C5, D5, E5, G5, A5)
+            melody: [440.0, 523.25, 587.33, 659.25, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25]
+          }
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        const btn = document.getElementById('soundToggleBtn');
+        if (btn) btn.textContent = this.enabled ? '🔊' : '🔇';
+        if (this.enabled) {
+          this.init();
+          this.playPop(560);
+          this.startBGM();
+        } else {
+          this.stopBGM();
+        }
+      }
+
+      nextTrack() {
+        const nextIdx = (this.trackIndex + 1) % this.tracks.length;
+        this.selectTrack(nextIdx, true);
+      }
+
+      selectTrack(idx, previewPlay = false) {
+        this.trackIndex = idx % this.tracks.length;
+        const track = this.tracks[this.trackIndex];
+        const label = document.getElementById('bgmTrackName');
+        if (label) label.textContent = track.name;
+
+        // 同步主選單三首樂曲按鈕高亮狀態
+        this.tracks.forEach((_, i) => {
+          const btn = document.getElementById(`menuTrack-${i}`);
+          if (btn) {
+            btn.className = i === this.trackIndex
+              ? 'px-2.5 py-1 rounded-xl font-bold bg-amber-500/25 border border-amber-400 text-amber-200 cursor-pointer'
+              : 'px-2.5 py-1 rounded-xl font-bold bg-slate-800 border border-white/15 text-slate-300 hover:border-amber-400/60 cursor-pointer';
+          }
+        });
+
+        if (previewPlay) {
+          if (!this.enabled) {
+            this.enabled = true;
+            const sBtn = document.getElementById('soundToggleBtn');
+            if (sBtn) sBtn.textContent = '🔊';
+          }
+          this.init();
+          this.playPop(680);
+          this.startBGM();
+        } else if (this.bgmTimer) {
+          this.startBGM();
+        }
+      }
+
+      playPop(freq = 640) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.28, now + 0.1);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      playSplash(intensity = 1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const duration = 0.24 * Math.min(1.5, intensity);
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(550, now);
+        filter.frequency.exponentialRampToValueAtTime(1400, now + duration);
+        filter.Q.value = 1.4;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.2 * intensity, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playCatch(isRare = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = isRare ? [587.33, 783.99, 987.77, 1174.66] : [587.33, 880];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = isRare ? 'triangle' : 'sine';
+          const t = now + idx * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(isRare ? 0.24 : 0.19, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.38);
+        });
+      }
+
+      playRip() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const duration = 0.34;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(1600, now);
+        filter.frequency.linearRampToValueAtTime(600, now + duration);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      startBGM() {
+        this.stopBGM();
+        if (!this.enabled) return;
+        this.init();
+        this.beatStep = 0;
+        const track = this.tracks[this.trackIndex];
+
+        this.bgmTimer = setInterval(() => {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const step = this.beatStep % 16;
+
+          // 伴奏打擊樂層（依曲風切換和太鼓、清脆風鈴或盆踊雙擊鼓）
+          if (track.drumStyle === 'taiko') {
+            if (step % 4 === 0 || step === 14) {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(135, now);
+              osc.frequency.exponentialRampToValueAtTime(48, now + 0.18);
+              gain.gain.setValueAtTime(0.14, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(now); osc.stop(now + 0.22);
+            } else if (step % 4 === 2) {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(420, now);
+              osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+              gain.gain.setValueAtTime(0.06, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(now); osc.stop(now + 0.08);
+            }
+          } else if (track.drumStyle === 'suzu') {
+            // 水邊風鈴曲：清脆高音神樂鈴伴奏
+            if (step % 4 === 0) {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(1567.98, now);
+              gain.gain.setValueAtTime(0.035, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(now); osc.stop(now + 0.36);
+            }
+          } else if (track.drumStyle === 'bon') {
+            // 櫻花盆踊舞：熱鬧「咚・咚・咔」盆踊節拍
+            if (step % 4 === 0 || step % 4 === 1) {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(150, now);
+              osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+              gain.gain.setValueAtTime(0.13, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(now); osc.stop(now + 0.18);
+            } else if (step % 4 === 2) {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(520, now);
+              osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+              gain.gain.setValueAtTime(0.045, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(now); osc.stop(now + 0.07);
+            }
+          }
+
+          // 主旋律線
+          const freq = track.melody[step];
+          if (freq > 0) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = track.wave;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(track.vol, now + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + (track.tempoMs / 1000) * 1.15);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + (track.tempoMs / 1000) * 1.2);
+          }
+          this.beatStep++;
+        }, track.tempoMs);
+      }
+
+      stopBGM() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+    }
+
+    const audio = new MatsuriAudio();
+
+    /* ==========================================================================
+       2. 背景夏夜煙火氛圍系統
+       ========================================================================== */
+    class BackgroundFireworks {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.rockets = [];
+        this.particles = [];
+        this.stars = [];
+        this.resize();
+        this.initStars();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      initStars() {
+        this.stars = Array.from({ length: 55 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight * 0.6,
+          r: Math.random() * 1.5 + 0.4,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      launch(targetX = null, targetY = null) {
+        const sx = targetX !== null ? targetX : window.innerWidth * (0.15 + Math.random() * 0.7);
+        const ty = targetY !== null ? targetY : window.innerHeight * (0.12 + Math.random() * 0.28);
+        const palettes = [
+          ['#ff4d4d', '#ffd700', '#ffffff'],
+          ['#38bdf8', '#818cf8', '#f472b6'],
+          ['#34d399', '#fde047', '#fb923c']
+        ];
+        const colors = palettes[Math.floor(Math.random() * palettes.length)];
+        this.rockets.push({
+          x: sx, y: this.canvas.height, tx: sx, ty,
+          vy: (ty - this.canvas.height) / 34, colors
+        });
+      }
+
+      launchCelebration() {
+        this.launch(this.canvas.width * 0.22, this.canvas.height * 0.2);
+        setTimeout(() => this.launch(this.canvas.width * 0.78, this.canvas.height * 0.18), 220);
+        setTimeout(() => this.launch(this.canvas.width * 0.5, this.canvas.height * 0.15), 420);
+      }
+
+      updateAndDraw() {
+        const ctx = this.ctx;
+        ctx.fillStyle = 'rgba(6, 9, 24, 0.25)';
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        const now = Date.now() * 0.002;
+        this.stars.forEach(s => {
+          const a = 0.25 + 0.65 * Math.abs(Math.sin(now + s.phase));
+          ctx.fillStyle = `rgba(254, 249, 195, ${a})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (Math.random() < 0.01) this.launch();
+
+        for (let i = this.rockets.length - 1; i >= 0; i--) {
+          const r = this.rockets[i];
+          r.y += r.vy;
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (r.y <= r.ty) {
+            for (let j = 0; j < 48; j++) {
+              const ang = (Math.PI * 2 * j) / 48;
+              const spd = 2.8 * (0.5 + Math.random() * 0.7);
+              this.particles.push({
+                x: r.x, y: r.y,
+                vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+                color: r.colors[j % r.colors.length],
+                alpha: 1, decay: 0.015 + Math.random() * 0.01
+              });
+            }
+            this.rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx; p.y += p.vy;
+          p.vy += 0.04;
+          p.vx *= 0.985; p.vy *= 0.985;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) { this.particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(() => this.updateAndDraw());
+      }
+    }
+
+    /* ==========================================================================
+       3. 五種和風金魚圖鑑與共用精緻繪製引擎
+       ========================================================================== */
+    const FISH_SPECIES = {
+      wakin: {
+        id: 'wakin',
+        name: '小紅和金',
+        emoji: '🐠',
+        arcadeScore: 100,
+        classicScore: 15,
+        arcadeDamage: 10,
+        weight: 12,
+        radius: 16,
+        baseSpeed: 1.55,
+        burstChance: 0.005,
+        primaryColor: '#ef4444',
+        secondaryColor: '#fca5a5',
+        tailType: 'normal',
+        spawnWeight: 42
+      },
+      sarasa: {
+        id: 'sarasa',
+        name: '橘白更紗',
+        emoji: '🐟',
+        arcadeScore: 150,
+        classicScore: 25,
+        arcadeDamage: 14,
+        weight: 18,
+        radius: 19,
+        baseSpeed: 1.9,
+        burstChance: 0.012,
+        primaryColor: '#f97316',
+        secondaryColor: '#ffffff',
+        tailType: 'flowing',
+        spawnWeight: 26
+      },
+      demekin: {
+        id: 'demekin',
+        name: '黑出目金',
+        emoji: '👁️',
+        arcadeScore: 180,
+        classicScore: 35,
+        arcadeDamage: 18,
+        weight: 25,
+        radius: 21,
+        baseSpeed: 1.55,
+        burstChance: 0.025,
+        primaryColor: '#1e293b',
+        secondaryColor: '#64748b',
+        tailType: 'butterfly',
+        hasPopEyes: true,
+        spawnWeight: 16
+      },
+      ranchu: {
+        id: 'ranchu',
+        name: '長尾蘭壽',
+        emoji: '👑',
+        arcadeScore: 250,
+        classicScore: 50,
+        arcadeDamage: 24,
+        weight: 34,
+        radius: 25,
+        baseSpeed: 1.35,
+        burstChance: 0.008,
+        primaryColor: '#dc2626',
+        secondaryColor: '#fef08a',
+        tailType: 'royal',
+        hasCrown: true,
+        spawnWeight: 11
+      },
+      golden: {
+        id: 'golden',
+        name: '黃金錦鯉',
+        emoji: '✨',
+        arcadeScore: 350,
+        classicScore: 100,
+        arcadeDamage: 34,
+        weight: 30,
+        radius: 23,
+        baseSpeed: 2.75,
+        burstChance: 0.03,
+        primaryColor: '#facc15',
+        secondaryColor: '#fef9c3',
+        tailType: 'royal',
+        isGolden: true,
+        spawnWeight: 5
+      }
+    };
+
+    function drawGoldfishArt(ctx, x, y, angle, swimPhase, species, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      const r = species.radius;
+      const tailWag = Math.sin(swimPhase) * (species.tailType === 'royal' ? 0.38 : 0.28);
+
+      if (species.isGolden) {
+        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 1.9);
+        glow.addColorStop(0, 'rgba(254, 240, 138, 0.65)');
+        glow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(7, 45, 75, 0.26)';
+      ctx.beginPath();
+      ctx.ellipse(-2, 6, r * 1.05, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(-r * 0.85, 0);
+      ctx.rotate(tailWag);
+      ctx.fillStyle = species.secondaryColor;
+      ctx.globalAlpha = 0.88;
+      if (species.tailType === 'butterfly' || species.tailType === 'royal') {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-r * 0.9, -r * 0.95, -r * 1.35, -r * 0.35);
+        ctx.quadraticCurveTo(-r * 0.8, 0, -r * 1.35, r * 0.35);
+        ctx.quadraticCurveTo(-r * 0.9, r * 0.95, 0, 0);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-r * 0.7, -r * 0.65, -r * 1.15, -r * 0.25);
+        ctx.lineTo(-r * 0.85, 0);
+        ctx.lineTo(-r * 1.15, r * 0.25);
+        ctx.quadraticCurveTo(-r * 0.7, r * 0.65, 0, 0);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const finWag = Math.sin(swimPhase + 1) * 0.2;
+      ctx.fillStyle = species.secondaryColor;
+      ctx.globalAlpha = 0.85;
+      [-1, 1].forEach(side => {
+        ctx.save();
+        ctx.translate(r * 0.15, side * r * 0.42);
+        ctx.rotate(side * (0.45 + finWag));
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.15, side * r * 0.22, r * 0.35, r * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.globalAlpha = 1;
+
+      const bodyGrad = ctx.createLinearGradient(0, -r * 0.55, 0, r * 0.55);
+      bodyGrad.addColorStop(0, species.primaryColor);
+      bodyGrad.addColorStop(0.5, species.primaryColor);
+      bodyGrad.addColorStop(1, species.secondaryColor);
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, r * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (species.id === 'sarasa') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-r * 0.25, -r * 0.1, r * 0.28, 0, Math.PI * 2);
+        ctx.arc(r * 0.35, r * 0.12, r * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (species.hasCrown) {
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath();
+        ctx.arc(r * 0.58, 0, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const eyeOffsetX = r * 0.62;
+      const eyeOffsetY = species.hasPopEyes ? r * 0.52 : r * 0.34;
+      const eyeRadius = species.hasPopEyes ? r * 0.22 : r * 0.14;
+      [-1, 1].forEach(side => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(eyeOffsetX, side * eyeOffsetY, eyeRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(eyeOffsetX + eyeRadius * 0.25, side * eyeOffsetY, eyeRadius * 0.58, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       4. 右側「戰利品和風玻璃水碗」動態展示系統
+       ========================================================================== */
+    class TrophyBowlRenderer {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.bowlFishes = [];
+        this.splashes = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        if (!this.canvas) return;
+        const r = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = r.width;
+        this.canvas.height = r.height;
+      }
+
+      reset() {
+        this.bowlFishes = [];
+        this.splashes = [];
+        const hint = document.getElementById('trophyEmptyHint');
+        if (hint) hint.classList.remove('hidden');
+      }
+
+      addFish(species) {
+        const hint = document.getElementById('trophyEmptyHint');
+        if (hint) hint.classList.add('hidden');
+        const w = this.canvas.width || 280;
+        const h = this.canvas.height || 220;
+        const cx = w / 2, cy = h / 2 + 4;
+        this.bowlFishes.push({
+          species,
+          x: cx + (Math.random() - 0.5) * 35,
+          y: cy + (Math.random() - 0.5) * 35,
+          angle: Math.random() * Math.PI * 2,
+          swimPhase: Math.random() * Math.PI * 2
+        });
+        this.splashes.push({ x: cx, y: cy, r: 8, alpha: 0.95 });
+      }
+
+      updateAndDraw(dt) {
+        if (!this.canvas || !this.ctx) return;
+        const w = this.canvas.width, h = this.canvas.height;
+        const ctx = this.ctx;
+        const cx = w / 2, cy = h / 2 + 4;
+        const bowlR = Math.min(w, h) * 0.41;
+
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + bowlR + 6, bowlR * 0.78, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, bowlR + 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const waterGrad = ctx.createRadialGradient(cx - bowlR * 0.25, cy - bowlR * 0.25, 8, cx, cy, bowlR);
+        waterGrad.addColorStop(0, '#7dd3fc');
+        waterGrad.addColorStop(0.65, '#0284c7');
+        waterGrad.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = waterGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, bowlR, 0, Math.PI * 2);
+        ctx.fill();
+
+        [
+          { dx: -0.35, dy: 0.38, r: 7, c: '#f43f5e' },
+          { dx: -0.22, dy: 0.46, r: 5, c: '#fde047' },
+          { dx: 0.32, dy: 0.40, r: 6.5, c: '#34d399' },
+          { dx: 0.42, dy: 0.28, r: 5, c: '#f8fafc' }
+        ].forEach(p => {
+          ctx.fillStyle = p.c;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.arc(cx + bowlR * p.dx, cy + bowlR * p.dy, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, bowlR - 2, 0, Math.PI * 2);
+        ctx.clip();
+
+        this.bowlFishes.forEach(bf => {
+          bf.swimPhase += 6 * dt;
+          bf.angle += (Math.random() - 0.5) * 2.5 * dt;
+          bf.x += Math.cos(bf.angle) * 20 * dt;
+          bf.y += Math.sin(bf.angle) * 20 * dt;
+
+          const maxR = bowlR - bf.species.radius * 0.65 - 6;
+          const dist = Math.hypot(bf.x - cx, bf.y - cy);
+          if (dist > maxR && maxR > 5) {
+            const toCenter = Math.atan2(cy - bf.y, cx - bf.x);
+            bf.angle = toCenter + (Math.random() - 0.5) * 0.6;
+            bf.x = cx - Math.cos(toCenter) * maxR;
+            bf.y = cy - Math.sin(toCenter) * maxR;
+          }
+          drawGoldfishArt(ctx, bf.x, bf.y, bf.angle, bf.swimPhase, bf.species, 0.72);
+        });
+
+        for (let i = this.splashes.length - 1; i >= 0; i--) {
+          const sp = this.splashes[i];
+          sp.r += 1.4;
+          sp.alpha -= 0.03;
+          if (sp.alpha <= 0) { this.splashes.splice(i, 1); continue; }
+          ctx.strokeStyle = `rgba(255, 255, 255, ${sp.alpha})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, bowlR - 5, -Math.PI * 0.82, -Math.PI * 0.52);
+        ctx.stroke();
+      }
+    }
+
+    /* ==========================================================================
+       5. 雙模式整合核心控制器 (快手街機版 + 經典物理版 + 無盡練習)
+       ========================================================================== */
+    const GoldfishMasterApp = {
+      storageKeyArcade: 'goldfish_integrated_arcade_best',
+      storageKeyClassic: 'goldfish_integrated_classic_best',
+      state: {
+        status: 'menu',
+        mode: 'arcade',
+        score: 0,
+        bestArcade: 0,
+        bestClassic: 0,
+        timeLeft: 45,
+        netsRemaining: 3,
+        caughtStats: { wakin: 0, sarasa: 0, demekin: 0, ranchu: 0, golden: 0 }
+      },
+      basin: { x: 0, y: 0, radius: 220 },
+      poi: {
+        x: 240, y: 220, prevX: 240, prevY: 220,
+        radius: 42, durability: 100, wetness: 0,
+        isSubmerged: false, scoopAnim: 0, isBroken: false,
+        repairTimer: 0, holes: []
+      },
+      fishes: [],
+      ripples: [],
+      floatingTexts: [],
+      flyingFishes: [],
+      lastTime: 0,
+
+      init() {
+        try {
+          this.state.bestArcade = parseInt(localStorage.getItem(this.storageKeyArcade) || '0', 10) || 0;
+          this.state.bestClassic = parseInt(localStorage.getItem(this.storageKeyClassic) || '0', 10) || 0;
+        } catch (e) {}
+        this.updateBestDisplays();
+
+        this.canvas = document.getElementById('mainGameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.trophyBowl = new TrophyBowlRenderer('trophyBowlCanvas');
+
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.bindEvents();
+
+        for (let i = 0; i < 15; i++) this.spawnFish(true);
+        this.lastTime = performance.now();
+        requestAnimationFrame((t) => this.loop(t));
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = rect.width;
+        this.canvas.height = Math.max(320, rect.height - 42);
+
+        const w = this.canvas.width, h = this.canvas.height;
+        this.basin.x = w * 0.5;
+        this.basin.y = h * 0.5;
+        this.basin.radius = Math.min(w * 0.44, h * 0.44, 245);
+        this.poi.radius = Math.max(36, Math.min(this.basin.radius * 0.18, 44));
+        if (this.trophyBowl) this.trophyBowl.resize();
+      },
+
+      updateBestDisplays() {
+        document.getElementById('bestArcadeDisplay').textContent = `${this.state.bestArcade.toLocaleString()} 分`;
+        document.getElementById('bestClassicDisplay').textContent = `${this.state.bestClassic.toLocaleString()} 分`;
+      },
+
+      pickSpecies() {
+        const list = Object.values(FISH_SPECIES);
+        const totalW = list.reduce((s, item) => s + item.spawnWeight, 0);
+        let r = Math.random() * totalW;
+        for (const sp of list) {
+          if (r < sp.spawnWeight) return sp;
+          r -= sp.spawnWeight;
+        }
+        return FISH_SPECIES.wakin;
+      },
+
+      spawnFish(randomInside = false) {
+        const sp = this.pickSpecies();
+        const w = this.canvas.width, h = this.canvas.height;
+        const isBasinMode = (this.state.mode === 'classic' || this.state.mode === 'endless') && this.state.status === 'playing';
+
+        let x, y;
+        if (isBasinMode) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = randomInside ? Math.random() * (this.basin.radius - sp.radius - 20) : (this.basin.radius - sp.radius - 16);
+          x = this.basin.x + Math.cos(ang) * dist;
+          y = this.basin.y + Math.sin(ang) * dist;
+        } else {
+          x = 35 + Math.random() * (w - 70);
+          y = 35 + Math.random() * (h - 70);
+        }
+
+        const angle = Math.random() * Math.PI * 2;
+        this.fishes.push({
+          species: sp,
+          x, y,
+          angle,
+          targetAngle: angle,
+          speed: sp.baseSpeed * (0.85 + Math.random() * 0.3),
+          swimPhase: Math.random() * Math.PI * 2,
+          burstTimer: 0,
+          scaredTimer: 0
+        });
+      },
+
+      startMode(mode) {
+        audio.init();
+        audio.playPop(580);
+        this.resize();
+        this.trophyBowl.reset();
+
+        this.state.status = 'playing';
+        this.state.mode = mode;
+        this.state.score = 0;
+        this.state.timeLeft = mode === 'arcade' ? 45 : 60;
+        this.state.netsRemaining = mode === 'classic' ? 3 : 99;
+        this.state.caughtStats = { wakin: 0, sarasa: 0, demekin: 0, ranchu: 0, golden: 0 };
+
+        this.resetPoi();
+        this.fishes = [];
+        this.ripples = [];
+        this.floatingTexts = [];
+        this.flyingFishes = [];
+        for (let i = 0; i < 18; i++) this.spawnFish(true);
+
+        this.updateTrophyUI();
+        this.updateHUD();
+
+        document.getElementById('menuOverlay').classList.add('hidden');
+        document.getElementById('endOverlay').classList.add('hidden');
+        const retBtn = document.getElementById('headerMenuBtn');
+        retBtn.classList.remove('hidden'); retBtn.classList.add('flex');
+        this.canvas.classList.add('hide-cursor');
+
+        const badge = document.getElementById('currentModeBadge');
+        const hint = document.getElementById('bottomHintBar');
+        const legend = document.getElementById('legendBar');
+        const timeWrap = document.getElementById('hudTimeWrap');
+        const netsWrap = document.getElementById('hudNetsWrap');
+
+        hint.classList.remove('hidden');
+
+        if (mode === 'arcade') {
+          badge.textContent = '⚡ 快手街機版（45秒）';
+          hint.textContent = '移動紙網・點擊水面直接快撈！紙網破裂自動 1.5 秒換新網';
+          legend.innerHTML = '<span>小赤 100</span><span>・更紗 150</span><span>・出目金 180</span><span>・蘭壽 250</span><span>・黃金鯉 350</span>';
+          timeWrap.classList.remove('hidden');
+          netsWrap.classList.add('hidden');
+        } else if (mode === 'classic') {
+          badge.textContent = '🔥 經典物理版（60秒・3支網）';
+          hint.textContent = '按住滑鼠/手指下潛水中，放開上抬撈起！小心水阻與和紙浸水變薄';
+          legend.innerHTML = '<span>和金 15</span><span>・更紗 25</span><span>・出目金 35</span><span>・蘭壽 50</span><span>・黃金鯉 100</span>';
+          timeWrap.classList.remove('hidden');
+          netsWrap.classList.remove('hidden');
+        } else {
+          badge.textContent = '♾️ 無盡練習版（無限紙網）';
+          hint.textContent = '按住下潛、放開上抬撈起！不限時間與紙網數量，悠閒練習控網技巧';
+          legend.innerHTML = '<span>和金 15</span><span>・更紗 25</span><span>・出目金 35</span><span>・蘭壽 50</span><span>・黃金鯉 100</span>';
+          timeWrap.classList.add('hidden');
+          netsWrap.classList.remove('hidden');
+        }
+
+        audio.startBGM();
+      },
+
+      restartMode() {
+        this.startMode(this.state.mode);
+      },
+
+      returnToMenu() {
+        this.state.status = 'menu';
+        this.canvas.classList.remove('hide-cursor');
+        document.getElementById('endOverlay').classList.add('hidden');
+        document.getElementById('menuOverlay').classList.remove('hidden');
+        document.getElementById('bottomHintBar').classList.add('hidden');
+        const retBtn = document.getElementById('headerMenuBtn');
+        retBtn.classList.add('hidden'); retBtn.classList.remove('flex');
+        document.getElementById('currentModeBadge').textContent = '🏮 請選擇玩法模式';
+      },
+
+      resetPoi() {
+        this.poi.durability = 100;
+        this.poi.wetness = 0;
+        this.poi.isSubmerged = false;
+        this.poi.scoopAnim = 0;
+        this.poi.isBroken = false;
+        this.poi.repairTimer = 0;
+        this.poi.holes = [];
+      },
+
+      breakPoi() {
+        if (this.poi.isBroken) return;
+        this.poi.isBroken = true;
+        this.poi.isSubmerged = false;
+        this.poi.durability = 0;
+        audio.playRip();
+
+        this.poi.holes = [];
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+          const dist = Math.random() * this.poi.radius * 0.55;
+          this.poi.holes.push({
+            x: Math.cos(angle) * dist,
+            y: Math.sin(angle) * dist,
+            r: 8 + Math.random() * 13
+          });
+        }
+
+        this.addFloatingText(this.poi.x, this.poi.y - 28, '💥 嘶啦！紙網破掉了！', '#f87171', 18);
+        this.updateHUD();
+
+        if (this.state.mode === 'arcade') {
+          this.poi.repairTimer = 1.5;
+        } else {
+          setTimeout(() => {
+            if (this.state.status !== 'playing') return;
+            if (this.state.mode === 'classic') {
+              this.state.netsRemaining--;
+              if (this.state.netsRemaining <= 0) {
+                this.finishGame('3 支紙網全數用盡！');
+              } else {
+                this.resetPoi();
+                this.addFloatingText(this.poi.x, this.poi.y - 32, `換上新紙網！(剩餘 ${this.state.netsRemaining} 支)`, '#fde047', 16);
+                this.updateHUD();
+              }
+            } else {
+              this.resetPoi();
+              this.addFloatingText(this.poi.x, this.poi.y - 32, '練習模式：已自動更換新網！', '#6ee7b7', 16);
+              this.updateHUD();
+            }
+          }, 950);
+        }
+      },
+
+      bindEvents() {
+        const getPos = (e) => {
+          const r = this.canvas.getBoundingClientRect();
+          const cx = e.touches ? e.touches[0].clientX : e.clientX;
+          const cy = e.touches ? e.touches[0].clientY : e.clientY;
+          return { x: cx - r.left, y: cy - r.top };
+        };
+
+        this.canvas.addEventListener('pointermove', (e) => {
+          const p = getPos(e);
+          this.poi.prevX = this.poi.x;
+          this.poi.prevY = this.poi.y;
+          this.poi.x = p.x;
+          this.poi.y = p.y;
+        });
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+          if (this.state.status !== 'playing' || this.poi.isBroken) return;
+          const p = getPos(e);
+          this.poi.x = p.x;
+          this.poi.y = p.y;
+          this.poi.prevX = p.x;
+          this.poi.prevY = p.y;
+
+          if (this.state.mode === 'arcade') {
+            this.performArcadeScoop();
+          } else {
+            const dist = Math.hypot(this.poi.x - this.basin.x, this.poi.y - this.basin.y);
+            if (dist <= this.basin.radius + this.poi.radius * 0.4) {
+              this.poi.isSubmerged = true;
+              this.addRipple(this.poi.x, this.poi.y, 50, 0.7);
+              audio.playSplash(0.8);
+              this.fishes.forEach(f => {
+                const d = Math.hypot(f.x - this.poi.x, f.y - this.poi.y);
+                if (d < this.poi.radius * 2.4 && d > this.poi.radius * 0.7) {
+                  f.scaredTimer = 0.7;
+                  f.targetAngle = Math.atan2(f.y - this.poi.y, f.x - this.poi.x);
+                }
+              });
+            }
+          }
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (this.state.status !== 'playing') return;
+          if (this.state.mode !== 'arcade' && this.poi.isSubmerged && !this.poi.isBroken) {
+            this.performClassicScoop();
+          }
+          this.poi.isSubmerged = false;
+        });
+      },
+
+      performArcadeScoop() {
+        if (this.poi.isBroken || this.poi.scoopAnim > 0) return;
+        this.poi.scoopAnim = 0.22;
+        this.addRipple(this.poi.x, this.poi.y, 55, 0.85);
+
+        const moveDist = Math.hypot(this.poi.x - this.poi.prevX, this.poi.y - this.poi.prevY);
+        const speedPenalty = moveDist > 25 ? 8 : 2;
+
+        let caughtAny = false;
+        for (let i = this.fishes.length - 1; i >= 0; i--) {
+          const f = this.fishes[i];
+          if (Math.hypot(f.x - this.poi.x, f.y - this.poi.y) < this.poi.radius + f.species.radius * 0.35) {
+            caughtAny = true;
+            this.poi.durability = Math.max(0, this.poi.durability - f.species.arcadeDamage - speedPenalty);
+            if (this.poi.durability > 0) {
+              const pts = f.species.arcadeScore;
+              this.state.score += pts;
+              this.state.caughtStats[f.species.id]++;
+              this.launchFishToBowl(f);
+              this.updateTrophyUI(f.species);
+              audio.playCatch(f.species.isGolden);
+              if (f.species.isGolden) fireworks.launch(f.x, 120);
+              this.addFloatingText(f.x, f.y - 16, `+${pts} ${f.species.name}`, '#fde047', 16);
+              this.fishes.splice(i, 1);
+              this.spawnFish(false);
+            } else {
+              this.breakPoi();
+            }
+            break;
+          }
+        }
+
+        if (!caughtAny) {
+          this.poi.durability = Math.max(0, this.poi.durability - speedPenalty);
+          audio.playPop(340);
+          if (this.poi.durability <= 0) this.breakPoi();
+        }
+        this.updateHUD();
+      },
+
+      performClassicScoop() {
+        this.poi.scoopAnim = 0.32;
+        this.addRipple(this.poi.x, this.poi.y, 60, 0.8);
+        audio.playSplash(1.1);
+
+        const caught = [];
+        for (let i = this.fishes.length - 1; i >= 0; i--) {
+          const f = this.fishes[i];
+          if (Math.hypot(f.x - this.poi.x, f.y - this.poi.y) <= this.poi.radius - f.species.radius * 0.2) {
+            caught.push({ index: i, fish: f });
+          }
+        }
+
+        if (caught.length === 0) {
+          this.poi.durability = Math.max(0, this.poi.durability - 4);
+          if (this.poi.durability <= 0) this.breakPoi();
+          this.updateHUD();
+          return;
+        }
+
+        const totalWeight = caught.reduce((s, item) => s + item.fish.species.weight, 0);
+        const wetMult = 1 + (this.poi.wetness / 100) * 0.9;
+        this.poi.durability -= totalWeight * wetMult;
+
+        if (this.poi.durability <= 0) {
+          caught.forEach(item => {
+            item.fish.scaredTimer = 1.0;
+            item.fish.targetAngle = Math.random() * Math.PI * 2;
+          });
+          this.breakPoi();
+          return;
+        }
+
+        let earned = 0;
+        let hasGolden = false;
+        caught.sort((a, b) => b.index - a.index).forEach(item => {
+          const f = item.fish;
+          this.fishes.splice(item.index, 1);
+          earned += f.species.classicScore;
+          this.state.caughtStats[f.species.id]++;
+          if (f.species.isGolden) hasGolden = true;
+          this.launchFishToBowl(f);
+          this.updateTrophyUI(f.species);
+          this.spawnFish(false);
+        });
+
+        this.state.score += earned;
+        audio.playCatch(hasGolden || caught.length >= 2);
+        if (hasGolden) fireworks.launch(this.poi.x, 120);
+        const label = caught.length >= 2 ? `雙重連撈！+${earned}` : `+${earned} 分！`;
+        this.addFloatingText(this.poi.x, this.poi.y - 24, label, hasGolden ? '#fef08a' : '#6ee7b7', hasGolden ? 20 : 16);
+        this.updateHUD();
+      },
+
+      launchFishToBowl(f) {
+        const w = this.canvas.width;
+        this.flyingFishes.push({
+          species: f.species,
+          startX: f.x,
+          startY: f.y,
+          targetX: w - 20,
+          targetY: 60,
+          progress: 0
+        });
+      },
+
+      addRipple(x, y, maxR = 45, alpha = 0.55) {
+        this.ripples.push({ x, y, r: 6, maxR, alpha });
+      },
+
+      addFloatingText(x, y, text, color = '#fde047', size = 15) {
+        this.floatingTexts.push({ x, y, text, color, size, life: 1.0 });
+      },
+
+      updateTrophyUI(newSpecies = null) {
+        const st = this.state.caughtStats;
+        const total = Object.values(st).reduce((a, b) => a + b, 0);
+        document.getElementById('trophyTotalCount').textContent = `${total} 尾`;
+        Object.keys(st).forEach(k => {
+          const el = document.getElementById(`cnt-${k}`);
+          if (el) el.textContent = `${st[k]} 尾`;
+        });
+
+        const logList = document.getElementById('trophyLogList');
+        if (total === 0) {
+          logList.innerHTML = `<span class="text-[11px] text-slate-500 italic">尚未撈起任何金魚...</span>`;
+          return;
+        }
+        if (newSpecies) {
+          if (total === 1) logList.innerHTML = '';
+          const tag = document.createElement('span');
+          tag.className = 'trophy-pop inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-amber-400/50 bg-slate-900/95 text-amber-100 text-[11px] font-bold';
+          tag.textContent = `${newSpecies.emoji} ${newSpecies.name}`;
+          logList.prepend(tag);
+        }
+      },
+
+      updateHUD() {
+        document.getElementById('hudScore').textContent = this.state.score.toLocaleString();
+        document.getElementById('hudTime').textContent = Math.max(0, Math.ceil(this.state.timeLeft));
+        document.getElementById('hudNets').textContent = this.state.mode === 'classic' ? this.state.netsRemaining : '∞';
+
+        const dur = Math.max(0, Math.round(this.poi.durability));
+        document.getElementById('hudDurText').textContent = dur > 0 ? `${dur}%` : (this.state.mode === 'arcade' ? '換網中' : '破損');
+        const bar = document.getElementById('hudDurBar');
+        bar.style.width = `${dur}%`;
+        if (dur > 55) bar.className = 'h-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all duration-100';
+        else if (dur > 25) bar.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-100';
+        else bar.className = 'h-full bg-gradient-to-r from-rose-600 to-red-400 transition-all duration-100';
+      },
+
+      finishGame(reason) {
+        if (this.state.status !== 'playing') return;
+        this.state.status = 'gameover';
+        this.canvas.classList.remove('hide-cursor');
+
+        let isNewBest = false;
+        if (this.state.mode === 'arcade' && this.state.score > this.state.bestArcade) {
+          this.state.bestArcade = this.state.score;
+          isNewBest = true;
+          try { localStorage.setItem(this.storageKeyArcade, String(this.state.bestArcade)); } catch (e) {}
+        } else if (this.state.mode === 'classic' && this.state.score > this.state.bestClassic) {
+          this.state.bestClassic = this.state.score;
+          isNewBest = true;
+          try { localStorage.setItem(this.storageKeyClassic, String(this.state.bestClassic)); } catch (e) {}
+        }
+        this.updateBestDisplays();
+
+        const totalFish = Object.values(this.state.caughtStats).reduce((a, b) => a + b, 0);
+        document.getElementById('endReasonBadge').textContent = reason;
+        document.getElementById('endTotalScore').textContent = `${this.state.score.toLocaleString()} 分`;
+        document.getElementById('endTotalFish').textContent = totalFish;
+
+        const threshold = this.state.mode === 'arcade' ? [2500, 1500, 800, 300] : [450, 280, 150, 60];
+        let rank = '🌱 祭典見習生';
+        if (this.state.score >= threshold[0]) rank = '👑 傳說・金魚すくい大師';
+        else if (this.state.score >= threshold[1]) rank = '🔥 昭和夜市神手';
+        else if (this.state.score >= threshold[2]) rank = '🏮 祭典撈魚達人';
+        else if (this.state.score >= threshold[3]) rank = '✨ 熟練撈魚玩家';
+        document.getElementById('endRankTitle').textContent = rank;
+
+        const badge = document.getElementById('endNewRecordBadge');
+        if (isNewBest && this.state.score > 0) badge.classList.remove('hidden');
+        else badge.classList.add('hidden');
+
+        document.getElementById('endOverlay').classList.remove('hidden');
+        audio.playCatch(true);
+        fireworks.launchCelebration();
+      },
+
+      loop(ts) {
+        const dt = Math.min(0.05, (ts - this.lastTime) / 1000);
+        this.lastTime = ts;
+        const timeSec = ts / 1000;
+
+        this.update(dt);
+        this.render(timeSec);
+        if (this.trophyBowl) this.trophyBowl.updateAndDraw(dt);
+
+        requestAnimationFrame((t) => this.loop(t));
+      },
+
+      update(dt) {
+        const w = this.canvas.width, h = this.canvas.height;
+        const isBasinMode = (this.state.mode === 'classic' || this.state.mode === 'endless') && this.state.status === 'playing';
+
+        for (let i = this.ripples.length - 1; i >= 0; i--) {
+          const rp = this.ripples[i];
+          rp.r += 48 * dt;
+          rp.alpha -= 0.55 * dt;
+          if (rp.alpha <= 0 || rp.r >= rp.maxR) this.ripples.splice(i, 1);
+        }
+
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.y -= 38 * dt;
+          ft.life -= 0.95 * dt;
+          if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+        }
+
+        for (let i = this.flyingFishes.length - 1; i >= 0; i--) {
+          const ff = this.flyingFishes[i];
+          ff.progress += 2.8 * dt;
+          if (ff.progress >= 1) {
+            this.trophyBowl.addFish(ff.species);
+            this.flyingFishes.splice(i, 1);
+          }
+        }
+
+        if (this.state.status === 'playing') {
+          if (this.state.mode !== 'endless') {
+            this.state.timeLeft -= dt;
+            if (this.state.timeLeft <= 0) {
+              this.state.timeLeft = 0;
+              this.updateHUD();
+              this.finishGame('祭典計時結束！');
+              return;
+            }
+          }
+
+          if (this.poi.scoopAnim > 0) this.poi.scoopAnim = Math.max(0, this.poi.scoopAnim - dt);
+
+          if (this.state.mode === 'arcade' && this.poi.isBroken) {
+            this.poi.repairTimer -= dt;
+            if (this.poi.repairTimer <= 0) {
+              this.resetPoi();
+              audio.playPop(600);
+            }
+          }
+
+          if (this.state.mode !== 'arcade' && this.poi.isSubmerged && !this.poi.isBroken) {
+            const moveDist = Math.hypot(this.poi.x - this.poi.prevX, this.poi.y - this.poi.prevY);
+            const speedPx = moveDist / Math.max(dt, 0.001);
+            this.poi.prevX = this.poi.x;
+            this.poi.prevY = this.poi.y;
+
+            this.poi.wetness = Math.min(100, this.poi.wetness + 10 * dt);
+            this.poi.durability -= 3.0 * dt;
+            if (speedPx > 280) {
+              this.poi.durability -= ((speedPx - 280) / 100) * (11 + this.poi.wetness * 0.16) * dt;
+              if (Math.random() < 0.3) this.addRipple(this.poi.x, this.poi.y, 30, 0.4);
+            }
+            if (this.poi.durability <= 0) this.breakPoi();
+          }
+
+          this.updateHUD();
+        }
+
+        this.fishes.forEach(f => {
+          f.swimPhase += (f.scaredTimer > 0 ? 15 : 8) * dt;
+          if (f.scaredTimer > 0) f.scaredTimer -= dt;
+          else if (f.burstTimer > 0) f.burstTimer -= dt;
+          else {
+            if (Math.random() < f.species.burstChance) f.burstTimer = 0.8 + Math.random() * 0.6;
+            if (Math.random() < 0.03) f.targetAngle += (Math.random() - 0.5) * 2.1;
+          }
+
+          let diff = f.targetAngle - f.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          f.angle += diff * 4.5 * dt;
+
+          const spd = f.speed * 56 * (f.scaredTimer > 0 ? 2.0 : f.burstTimer > 0 ? 1.7 : 1.0);
+          f.x += Math.cos(f.angle) * spd * dt;
+          f.y += Math.sin(f.angle) * spd * dt;
+
+          if (isBasinMode) {
+            const maxD = this.basin.radius - f.species.radius - 12;
+            const d = Math.hypot(f.x - this.basin.x, f.y - this.basin.y);
+            if (d > maxD) {
+              const toC = Math.atan2(this.basin.y - f.y, this.basin.x - f.x);
+              f.targetAngle = toC + (Math.random() - 0.5) * 0.8;
+              f.x = this.basin.x - Math.cos(toC) * maxD;
+              f.y = this.basin.y - Math.sin(toC) * maxD;
+            }
+          } else {
+            const pad = f.species.radius + 12;
+            if (f.x < pad) { f.x = pad; f.targetAngle = 0 + (Math.random() - 0.5); f.angle = f.targetAngle; }
+            if (f.x > w - pad) { f.x = w - pad; f.targetAngle = Math.PI + (Math.random() - 0.5); f.angle = f.targetAngle; }
+            if (f.y < pad) { f.y = pad; f.targetAngle = Math.PI * 0.5 + (Math.random() - 0.5); f.angle = f.targetAngle; }
+            if (f.y > h - pad) { f.y = h - pad; f.targetAngle = -Math.PI * 0.5 + (Math.random() - 0.5); f.angle = f.targetAngle; }
+          }
+        });
+      },
+
+      render(timeSec) {
+        const w = this.canvas.width, h = this.canvas.height;
+        const ctx = this.ctx;
+        const isBasinMode = (this.state.mode === 'classic' || this.state.mode === 'endless') && this.state.status === 'playing';
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (isBasinMode) {
+          ctx.fillStyle = '#1c120c';
+          ctx.fillRect(0, 0, w, h);
+
+          const { x, y, radius } = this.basin;
+          const rimW = 18;
+          const woodGrad = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
+          woodGrad.addColorStop(0, '#a16207');
+          woodGrad.addColorStop(0.5, '#78350f');
+          woodGrad.addColorStop(1, '#451a03');
+          ctx.fillStyle = woodGrad;
+          ctx.beginPath();
+          ctx.arc(x, y, radius + rimW, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(x, y, radius + rimW - 2, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const wg = ctx.createRadialGradient(x - radius * 0.25, y - radius * 0.25, 20, x, y, radius);
+          wg.addColorStop(0, '#38bdf8');
+          wg.addColorStop(0.6, '#0284c7');
+          wg.addColorStop(1, '#0c4a6e');
+          ctx.fillStyle = wg;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.clip();
+          this.drawWaterDetails(ctx, w, h, timeSec);
+          ctx.restore();
+        } else {
+          const wg = ctx.createRadialGradient(w / 2, h / 2, 30, w / 2, h / 2, w * 0.72);
+          wg.addColorStop(0, '#38bdf8');
+          wg.addColorStop(0.55, '#0284c7');
+          wg.addColorStop(1, '#082f49');
+          ctx.fillStyle = wg;
+          ctx.fillRect(0, 0, w, h);
+          this.drawWaterDetails(ctx, w, h, timeSec);
+        }
+
+        this.flyingFishes.forEach(ff => {
+          const t = ff.progress;
+          const cx = ff.startX + (ff.targetX - ff.startX) * t;
+          const cy = ff.startY + (ff.targetY - ff.startY) * t - Math.sin(t * Math.PI) * 70;
+          const ang = Math.atan2(ff.targetY - ff.startY, ff.targetX - ff.startX);
+          drawGoldfishArt(ctx, cx, cy, ang, timeSec * 18, ff.species, 1 + Math.sin(t * Math.PI) * 0.35);
+        });
+
+        this.floatingTexts.forEach(ft => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life);
+          ctx.font = `900 ${ft.size}px "Zen Maru Gothic", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        });
+
+        if (this.state.status === 'playing') {
+          this.drawPoi(ctx);
+        }
+      },
+
+      drawWaterDetails(ctx, w, h, timeSec) {
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.13)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+          const rx = (w * (0.15 + i * 0.14)) + Math.sin(timeSec * 1.5 + i) * 18;
+          const ry = (h * (0.28 + (i % 3) * 0.22)) + Math.cos(timeSec * 1.2 + i) * 14;
+          ctx.beginPath();
+          ctx.ellipse(rx, ry, 42, 22, timeSec * 0.3 + i, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        this.ripples.forEach(rp => {
+          ctx.strokeStyle = `rgba(255,255,255,${rp.alpha})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        this.fishes.forEach(f => {
+          drawGoldfishArt(ctx, f.x, f.y, f.angle, f.swimPhase, f.species, 1);
+        });
+      },
+
+      drawPoi(ctx) {
+        const { x, y, radius, durability, wetness, isSubmerged, scoopAnim, isBroken } = this.poi;
+        ctx.save();
+        const sc = isSubmerged ? 0.92 : (scoopAnim > 0 ? 1.12 : 1);
+        ctx.translate(x, y);
+        ctx.scale(sc, sc);
+
+        ctx.save();
+        ctx.rotate(Math.PI * 0.24);
+        const hg = ctx.createLinearGradient(0, -6, 0, 6);
+        hg.addColorStop(0, '#fde68a');
+        hg.addColorStop(0.5, '#d97706');
+        hg.addColorStop(1, '#78350f');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.roundRect(radius - 2, -5.5, 62, 11, 5);
+        ctx.fill();
+        ctx.restore();
+
+        if (!isBroken) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.clip();
+
+          const alpha = Math.max(0.32, 0.92 - (wetness / 100) * 0.45 - ((100 - durability) / 100) * 0.2);
+          ctx.fillStyle = `rgba(255, 253, 245, ${alpha})`;
+          ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+          if (durability < 65) {
+            ctx.strokeStyle = `rgba(120, 113, 108, ${Math.min(0.85, (65 - durability) / 45)})`;
+            ctx.lineWidth = durability < 30 ? 2.2 : 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-radius * 0.4, -radius * 0.2);
+            ctx.lineTo(-radius * 0.05, radius * 0.05);
+            ctx.lineTo(radius * 0.35, -radius * 0.15);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.fillStyle = 'rgba(255, 253, 245, 0.35)';
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          this.poi.holes.forEach(h => {
+            ctx.moveTo(h.x + h.r, h.y);
+            ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2, true);
+          });
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = isBroken ? '#991b1b' : '#f43f5e';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fecdd3';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    };
+
+    let fireworks;
+    window.addEventListener('DOMContentLoaded', () => {
+      fireworks = new BackgroundFireworks('globalFireworksCanvas');
+      fireworks.updateAndDraw();
+      GoldfishMasterApp.init();
+    });
+  </script>
+</body>
+</html>

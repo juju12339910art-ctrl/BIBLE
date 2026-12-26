@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>日本夏日煙花季：花火職人 | Hanabi Craftsman</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --indigo-night: #060919;
+            --lantern-gold: #fbbf24;
+            --vermilion: #dc2626;
+            --washi-cream: #fefce8;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--indigo-night);
+            font-family: 'Noto Sans TC', sans-serif;
+            color: #f8fafc;
+        }
+
+        .font-serif-jp {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 和風麻葉紋理與細膩邊框 */
+        .washi-panel {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(9, 13, 28, 0.92));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(251, 191, 36, 0.06);
+        }
+
+        .jp-gold-border {
+            position: relative;
+        }
+        .jp-gold-border::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border: 1px solid rgba(251, 191, 36, 0.15);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        /* 燈籠微光動畫 */
+        @keyframes lanternSway {
+            0%, 100% { transform: rotate(-2.5deg); }
+            50% { transform: rotate(2.5deg); }
+        }
+        .lantern-sway {
+            transform-origin: top center;
+            animation: lanternSway 4s ease-in-out infinite;
+        }
+
+        /* 吆喝聲彈出動畫 */
+        @keyframes shoutPop {
+            0% { transform: translate(-50%, -20%) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.18); opacity: 1; }
+            40% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            85% { transform: translate(-50%, -65%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -85%) scale(0.95); opacity: 0; }
+        }
+        .animate-shout {
+            animation: shoutPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 發射按鈕質感 */
+        .launch-btn {
+            background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b);
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.4);
+            transition: transform 0.08s ease, box-shadow 0.15s ease;
+        }
+        .launch-btn:active {
+            transform: scale(0.92);
+            box-shadow: 0 0 12px rgba(220, 38, 38, 0.8), inset 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 自訂捲軸（針對小螢幕面板） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 顏色圓鈕選中光環 */
+        .color-swatch.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.8);
+        }
+
+        /* 形狀按鈕選中樣式 */
+        .shape-btn.active {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.45), rgba(153, 27, 27, 0.65));
+            border-color: #fbbf24;
+            color: #fef08a;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.3);
+        }
+
+        /* UI 隱藏模式過渡 */
+        .ui-fade {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .ui-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateY(15px);
+        }
+        .ui-hidden-top {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateY(-15px);
+        }
+    </style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+    <!-- 全螢幕煙花與祭典夜空畫布 -->
+    <canvas id="skyCanvas" class="fixed inset-0 w-full h-full block cursor-crosshair z-0"></canvas>
+
+    <!-- 頂部狀態與控制列 -->
+    <header id="topBar" class="ui-fade fixed top-0 left-0 right-0 z-20 px-3 py-2.5 sm:px-6 sm:py-3.5 flex items-center justify-between pointer-events-none">
+        <!-- 左側：標題與燈籠裝飾 -->
+        <div class="flex items-center gap-2.5 sm:gap-3.5 pointer-events-auto">
+            <!-- 燈籠 SVG -->
+            <div class="lantern-sway hidden xs:flex sm:flex flex-col items-center">
+                <div class="w-1 h-2 bg-amber-400/70"></div>
+                <div class="w-7 h-9 rounded-xl bg-gradient-to-b from-red-600 via-red-500 to-amber-600 border border-amber-300/80 shadow-[0_0_15px_rgba(239,68,68,0.7)] flex items-center justify-center">
+                    <span class="font-serif-jp text-[11px] font-black text-amber-100 leading-none">祭</span>
+                </div>
+            </div>
+            <div class="washi-panel px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl">
+                <div class="flex items-center gap-2">
+                    <h1 class="font-serif-jp text-base sm:text-xl font-bold tracking-wider text-amber-300 drop-shadow">
+                        花火職人
+                    </h1>
+                    <span class="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-red-700/80 text-amber-100 border border-amber-400/40 font-medium">
+                        夏日祭典
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-300 hidden sm:block mt-0.5">
+                    調配火藥・隨太鼓節奏施放專屬夜空煙花
+                </p>
+            </div>
+        </div>
+
+        <!-- 中央：分數與連擊數 (Combo) -->
+        <div id="scoreBoard" class="washi-panel px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-2xl flex items-center gap-3 sm:gap-5 pointer-events-auto">
+            <div class="text-center">
+                <div class="text-[10px] text-amber-300/80 tracking-widest">職人評價</div>
+                <div id="scoreDisplay" class="font-serif-jp text-sm sm:text-lg font-bold text-white">0</div>
+            </div>
+            <div class="h-6 w-[1px] bg-amber-400/25"></div>
+            <div class="text-center">
+                <div class="text-[10px] text-amber-300/80 tracking-widest">祭典連擊</div>
+                <div class="flex items-baseline justify-center gap-0.5">
+                    <span id="comboDisplay" class="font-serif-jp text-sm sm:text-lg font-bold text-amber-400">0</span>
+                    <span class="text-[10px] text-amber-200/80">連</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側：音效、節奏速度、純欣賞模式 -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 pointer-events-auto">
+            <!-- 節奏速度切換 -->
+            <button id="tempoToggleBtn" title="切換太鼓節奏速度"
+                class="washi-panel hover:border-amber-400/70 active:scale-95 transition px-2.5 py-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 text-amber-200">
+                <span class="text-sm">🥁</span>
+                <span id="tempoText">悠閒</span>
+            </button>
+
+            <!-- 聲音開關 -->
+            <button id="soundToggleBtn" title="開啟/靜音祭典音效"
+                class="washi-panel hover:border-amber-400/70 active:scale-95 transition p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium flex items-center gap-1 text-amber-200">
+                <span id="soundIcon" class="text-base">🔊</span>
+                <span class="hidden md:inline" id="soundText">音效開</span>
+            </button>
+
+            <!-- 隱藏 UI / 截圖純欣賞模式 -->
+            <button id="zenModeBtn" title="純欣賞 / 截圖留念模式"
+                class="washi-panel hover:border-amber-400/70 active:scale-95 transition p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium flex items-center gap-1 text-amber-200">
+                <span class="text-base">📷</span>
+                <span class="hidden md:inline">純欣賞</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 純欣賞模式退出浮動按鈕 -->
+    <button id="exitZenBtn"
+        class="hidden fixed bottom-5 right-5 z-30 washi-panel border-amber-400/60 hover:bg-slate-900 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-amber-300 shadow-lg flex items-center gap-2 transition active:scale-95">
+        <span>👁️</span>
+        <span>恢復操作介面</span>
+    </button>
+
+    <!-- 祭典吆喝聲與判定提示浮層 -->
+    <div id="judgmentLayer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+    <!-- 壓軸煙花秀播放中橫幅 -->
+    <div id="finaleBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div class="washi-panel border-amber-400 px-6 py-2.5 rounded-full shadow-[0_0_30px_rgba(251,191,36,0.45)] flex items-center gap-3">
+            <span class="text-lg animate-bounce">🎆</span>
+            <span class="font-serif-jp font-bold text-sm sm:text-base text-amber-300 tracking-widest">
+                壓軸煙花大會・盛大施放中
+            </span>
+            <span id="finaleProgress" class="text-xs px-2 py-0.5 rounded-full bg-red-600/80 text-white font-bold">1/8</span>
+        </div>
+    </div>
+
+    <!-- 底部操作區：火藥調配台 + 太鼓節奏發射器 + 壓軸施放清單 -->
+    <main id="bottomControlDock" class="ui-fade fixed bottom-0 left-0 right-0 z-20 p-2 sm:p-4 pointer-events-none flex flex-col items-center">
+        <div class="w-full max-w-5xl flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-2 sm:gap-3">
+            
+            <!-- 左側：火藥調配台 (顏色 & 開花形狀) -->
+            <section class="washi-panel jp-gold-border rounded-2xl p-2.5 sm:p-3.5 pointer-events-auto flex-1">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <h2 class="font-serif-jp text-xs sm:text-sm font-bold text-amber-300 tracking-wider">火藥調配台</h2>
+                    </div>
+                    <!-- 內外圈切換頁籤 -->
+                    <div class="flex items-center bg-slate-950/70 rounded-lg p-0.5 border border-amber-400/20 text-[11px]">
+                        <button id="layerOuterBtn" class="px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-300 font-bold transition">
+                            外圈主色
+                        </button>
+                        <button id="layerInnerBtn" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-amber-200 transition">
+                            花芯內色
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 傳統和色調色盤 -->
+                <div class="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar py-1 px-0.5" id="colorPalette">
+                    <!-- 由 JS 動態生成色彩按鈕 -->
+                </div>
+
+                <!-- 開花形狀選擇 -->
+                <div class="mt-2 pt-2 border-t border-amber-400/15">
+                    <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar" id="shapeSelector">
+                        <!-- 由 JS 動態生成形狀按鈕 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 中央：祭典太鼓節奏發射環 -->
+            <section class="washi-panel jp-gold-border rounded-2xl p-2.5 sm:p-3.5 pointer-events-auto flex items-center justify-between lg:justify-center gap-3 sm:gap-4 shrink-0">
+                <!-- 當前煙花預覽徽章 -->
+                <div class="flex flex-col items-center justify-center min-w-[64px]">
+                    <canvas id="previewBadge" width="52" height="52" class="rounded-full bg-slate-950/80 border border-amber-400/30"></canvas>
+                    <span id="currentRecipeLabel" class="text-[10px] text-amber-200/90 mt-1 truncate max-w-[74px]">江戶紫・菊花</span>
+                </div>
+
+                <!-- 太鼓節奏判定圓環與發射按鈕 -->
+                <div class="relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28">
+                    <!-- 節奏判定視覺 Canvas -->
+                    <canvas id="rhythmCanvas" width="120" height="120" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                    
+                    <!-- 中央發射實體鈕 -->
+                    <button id="launchBtn"
+                        class="launch-btn relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-amber-200 flex flex-col items-center justify-center text-white cursor-pointer">
+                        <span class="font-serif-jp font-black text-sm sm:text-base tracking-widest leading-none">發射</span>
+                        <span class="text-[9px] text-amber-200/90 mt-0.5">空白鍵</span>
+                    </button>
+                </div>
+
+                <!-- 加入壓軸清單按鈕 -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <button id="addToFinaleBtn"
+                        class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 active:scale-95 border border-amber-400/50 text-amber-200 text-xs font-bold transition flex flex-col items-center">
+                        <span>＋加入壓軸</span>
+                        <span class="text-[10px] text-amber-300/80 font-normal">施放清單</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右側：壓軸煙花秀 (Grand Finale) 清單 -->
+            <section class="washi-panel jp-gold-border rounded-2xl p-2.5 sm:p-3.5 pointer-events-auto flex-1 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs">🎇</span>
+                        <h2 class="font-serif-jp text-xs sm:text-sm font-bold text-amber-300 tracking-wider">
+                            壓軸煙花清單 (<span id="finaleCount">0</span>/8)
+                        </h2>
+                    </div>
+                    <button id="clearFinaleBtn" class="text-[11px] text-slate-400 hover:text-red-400 transition px-1.5 py-0.5">
+                        清空
+                    </button>
+                </div>
+
+                <!-- 8格煙花玉插槽 -->
+                <div id="finaleSlots" class="grid grid-cols-8 gap-1.5 my-1">
+                    <!-- 由 JS 動態渲染 8 個插槽 -->
+                </div>
+
+                <!-- 啟動煙花大會按鈕 -->
+                <button id="startFinaleBtn"
+                    class="mt-1.5 w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 hover:from-amber-500 hover:to-amber-500 text-slate-950 font-serif-jp font-black text-xs sm:text-sm tracking-wider shadow-[0_0_15px_rgba(245,158,11,0.4)] active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+                    <span>🏮</span>
+                    <span id="startFinaleText">開始壓軸煙花大會</span>
+                </button>
+            </section>
+        </div>
+    </main>
+
+    <!-- 首次進入祭典引導遮罩 (解鎖 Web Audio API) -->
+    <div id="welcomeOverlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="washi-panel jp-gold-border max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-700/30 border border-amber-400/60 mb-4 text-3xl shadow-[0_0_25px_rgba(220,38,38,0.5)]">
+                🎆
+            </div>
+            <h2 class="font-serif-jp text-2xl sm:text-3xl font-black text-amber-300 tracking-wider mb-2">
+                日本夏日煙花季
+            </h2>
+            <p class="font-serif-jp text-sm sm:text-base text-red-400 font-bold tracking-widest mb-4">
+                — 花火職人・夜空繪卷 —
+            </p>
+            <div class="text-left bg-slate-950/60 rounded-2xl p-4 border border-amber-400/20 text-xs sm:text-sm text-slate-200 space-y-2.5 mb-6 leading-relaxed">
+                <p>🎨 <strong class="text-amber-300">自由調配火藥</strong>：搭配和風傳統雙色與愛心、貓咪、笑臉、菊花等五種開花形狀。</p>
+                <p>🥁 <strong class="text-amber-300">太鼓節奏發射</strong>：配合「ドン・カッ」太鼓重拍，在光環重合時點擊發射或點擊夜空，施放巨型大玉煙花！</p>
+                <p>🏮 <strong class="text-amber-300">壓軸煙花大會</strong>：收藏最多 8 發得意之作，一鍵舉辦盛大連發煙花秀。</p>
+            </div>
+            <button id="enterFestivalBtn"
+                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-red-700 via-red-600 to-amber-600 hover:from-red-600 hover:to-amber-500 text-amber-100 font-serif-jp font-black text-base sm:text-lg tracking-widest shadow-[0_0_25px_rgba(220,38,38,0.65)] active:scale-95 transition cursor-pointer">
+                點燃引線・進入祭典
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 日本夏日煙花季：花火職人 (Hanabi Craftsman)
+         * 核心引擎：Web Audio 祭典太鼓合成器 + HTML5 Canvas 煙花物理與河面倒影渲染器
+         * ============================================================================
+         */
+
+        // --- 1. 和風傳統火藥色彩與形狀定義 ---
+        const HANABI_COLORS = [
+            { id: 'edo-purple', name: '江戶紫', hex: '#a855f7', glow: '#d8b4fe' },
+            { id: 'sakura-pink', name: '櫻花粉', hex: '#f472b6', glow: '#fbcfe8' },
+            { id: 'kiku-gold', name: '金菊黃', hex: '#fbbf24', glow: '#fef08a' },
+            { id: 'hisui-green', name: '翡翠綠', hex: '#34d399', glow: '#a7f3d0' },
+            { id: 'ruri-blue', name: '琉璃藍', hex: '#38bdf8', glow: '#bae6fd' },
+            { id: 'koubai-red', name: '紅梅赤', hex: '#f43f5e', glow: '#fecdd3' },
+            { id: 'rainbow', name: '七彩漸層', hex: 'rainbow', glow: '#ffffff' }
+        ];
+
+        const HANABI_SHAPES = [
+            { id: 'chrysanthemum', name: '菊花型', icon: '✺' },
+            { id: 'heart', name: '愛心型', icon: '♥' },
+            { id: 'smile', name: '笑臉型', icon: '☺' },
+            { id: 'cat', name: '貓咪頭', icon: '🐱' },
+            { id: 'double-ring', name: '雙同心圓', icon: '◎' }
+        ];
+
+        const RAINBOW_PALETTE = ['#f43f5e', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#a855f7', '#f472b6'];
+
+        // 遊戲全域狀態
+        const state = {
+            started: false,
+            soundEnabled: true,
+            tempoMode: 'relaxed', // 'relaxed' (88 BPM) 或 'lively' (116 BPM)
+            bpm: 88,
+            activeLayer: 'outer', // 'outer' | 'inner'
+            outerColor: HANABI_COLORS[0],
+            innerColor: HANABI_COLORS[2],
+            shape: HANABI_SHAPES[0],
+            score: 0,
+            combo: 0,
+            finaleQueue: [], // 最多 8 發
+            isFinalePlaying: false,
+            zenMode: false,
+            lastBeatTime: 0,
+            beatInterval: 60 / 88,
+            beatCount: 0
+        };
+
+        // --- 2. Web Audio API 祭典太鼓、三味線與煙花音效合成器 ---
+        class FestivalAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.schedulerTimer = null;
+                this.nextNoteTime = 0;
+                this.current16thNote = 0;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = state.soundEnabled ? 0.65 : 0;
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setMute(muted) {
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.65, this.ctx.currentTime, 0.05);
+                }
+            }
+
+            // 太鼓低音重拍「ドン (Don)」
+            playTaikoDon(time, accent = 1.0) {
+                if (!this.ctx || !state.soundEnabled) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(135 * accent, time);
+                osc.frequency.exponentialRampToValueAtTime(42, time + 0.35);
+
+                gain.gain.setValueAtTime(0.95 * accent, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.42);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+
+                osc.start(time);
+                osc.stop(time + 0.45);
+            }
+
+            // 太鼓木緣敲擊「カッ (Ka)」
+            playTaikoKa(time, volume = 0.45) {
+                if (!this.ctx || !state.soundEnabled) return;
+                // 短促噪音 + 高頻木頭共鳴
+                const bufferSize = this.ctx.sampleRate * 0.06;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1450, time);
+                filter.Q.value = 3.5;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(volume, time);
+                gain.gain.exponentialRampToValueAtTime(0.01, time + 0.06);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.masterGain);
+                noise.start(time);
+            }
+
+            // 日本都節音階三味線撥弦 (D, Eb, G, A, C)
+            playShamisenPluck(time, freq) {
+                if (!this.ctx || !state.soundEnabled) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, time);
+                // 輕微滑音韻味
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.992, time + 0.22);
+
+                gain.gain.setValueAtTime(0.16, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(time);
+                osc.stop(time + 0.26);
+            }
+
+            // 煙花升空哨音「ヒュルルル～」
+            playLaunchWhistle(duration = 1.1) {
+                if (!this.ctx || !state.soundEnabled) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(1350, now + duration * 0.85);
+                osc.frequency.exponentialRampToValueAtTime(980, now + duration);
+
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.09, now + duration * 0.3);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start(now);
+                osc.stop(now + duration);
+            }
+
+            // 煙花開花爆炸聲「ドーン！」+ 星塵劈啪聲
+            playFireworkBurst(isGreat = false) {
+                if (!this.ctx || !state.soundEnabled) return;
+                const now = this.ctx.currentTime;
+                const burstDur = isGreat ? 1.5 : 1.05;
+
+                // 1. 低頻氣浪轟鳴
+                const bufferSize = this.ctx.sampleRate * burstDur;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * (isGreat ? 0.38 : 0.25)));
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(isGreat ? 520 : 380, now);
+                filter.frequency.exponentialRampToValueAtTime(75, now + burstDur);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(isGreat ? 1.1 : 0.75, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + burstDur);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.masterGain);
+                noise.start(now);
+
+                // 2. 精準大玉額外清脆星塵閃爍聲
+                if (isGreat) {
+                    const notes = [587.33, 880, 1174.66]; // D5, A5, D6
+                    notes.forEach((f, idx) => {
+                        this.playShamisenPluck(now + 0.08 + idx * 0.06, f);
+                    });
+                }
+            }
+
+            // 啟動祭典節奏循環排程器
+            startRhythmLoop() {
+                if (!this.ctx) this.init();
+                this.nextNoteTime = this.ctx.currentTime + 0.05;
+                this.current16thNote = 0;
+
+                const miyakoBushi = [293.66, 311.13, 392.00, 440.00, 523.25, 587.33]; // D, Eb, G, A, C, D
+
+                const scheduler = () => {
+                    const secondsPerBeat = 60.0 / state.bpm;
+                    const secondsPer16th = secondsPerBeat / 4;
+
+                    while (this.nextNoteTime < this.ctx.currentTime + 0.1) {
+                        const step = this.current16thNote % 16;
+
+                        // 每 4 個 16 分音符為一個主拍 (Beat 0, 1, 2, 3)
+                        if (step % 4 === 0) {
+                            const beatIdx = step / 4;
+                            state.lastBeatTime = this.nextNoteTime;
+                            state.beatInterval = secondsPerBeat;
+                            state.beatCount++;
+
+                            // 祭典太鼓經典節奏：ドン・ドン・カッ・ドン
+                            if (beatIdx === 0) {
+                                this.playTaikoDon(this.nextNoteTime, 1.05);
+                            } else if (beatIdx === 1) {
+                                this.playTaikoDon(this.nextNoteTime, 0.9);
+                            } else if (beatIdx === 2) {
+                                this.playTaikoKa(this.nextNoteTime, 0.55);
+                            } else if (beatIdx === 3) {
+                                this.playTaikoDon(this.nextNoteTime, 0.95);
+                            }
+                        } else if (step === 6 || step === 14) {
+                            // 切分木緣點綴
+                            this.playTaikoKa(this.nextNoteTime, 0.32);
+                        }
+
+                        // 偶爾穿插三味線祭典旋律點綴
+                        if (step === 0 || step === 3 || step === 8 || step === 10 || step === 12) {
+                            if (Math.random() < 0.55) {
+                                const note = miyakoBushi[Math.floor(Math.random() * miyakoBushi.length)];
+                                this.playShamisenPluck(this.nextNoteTime, note);
+                            }
+                        }
+
+                        this.nextNoteTime += secondsPer16th;
+                        this.current16thNote++;
+                    }
+                    this.schedulerTimer = setTimeout(scheduler, 25);
+                };
+
+                if (this.schedulerTimer) clearTimeout(this.schedulerTimer);
+                scheduler();
+            }
+        }
+
+        const audioEngine = new FestivalAudioEngine();
+
+        // --- 3. 煙花物理與粒子引擎 ---
+        const skyCanvas = document.getElementById('skyCanvas');
+        const skyCtx = skyCanvas.getContext('2d');
+        const rhythmCanvas = document.getElementById('rhythmCanvas');
+        const rhythmCtx = rhythmCanvas.getContext('2d');
+        const previewBadge = document.getElementById('previewBadge');
+        const previewCtx = previewBadge.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let horizonY = height * 0.74; // 河岸地平線高度
+
+        // 背景靜態元素（星空、遠山、燈籠）
+        let stars = [];
+        let riverRipples = [];
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            skyCanvas.width = width * dpr;
+            skyCanvas.height = height * dpr;
+            skyCtx.scale(dpr, dpr);
+            horizonY = height * 0.74;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const starCount = Math.floor((width * horizonY) / 6500);
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * (horizonY * 0.88),
+                    size: Math.random() * 1.6 + 0.4,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.015 + Math.random() * 0.03
+                });
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // 升空煙花彈 (Rocket)
+        class FireworkRocket {
+            constructor(targetX, targetY, recipe, isGreat = false) {
+                this.startX = width * (0.25 + Math.random() * 0.5);
+                this.startY = horizonY;
+                this.x = this.startX;
+                this.y = this.startY;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.recipe = recipe;
+                this.isGreat = isGreat;
+
+                const dx = targetX - this.startX;
+                const dy = targetY - this.startY;
+                const dist = Math.hypot(dx, dy);
+                const flightFrames = Math.max(38, Math.min(58, dist / 10));
+
+                this.vx = dx / flightFrames;
+                this.vy = dy / flightFrames;
+                this.age = 0;
+                this.maxAge = flightFrames;
+                this.trail = [];
+                this.exploded = false;
+
+                audioEngine.playLaunchWhistle(flightFrames / 60);
+            }
+
+            update() {
+                this.age++;
+                this.trail.push({ x: this.x, y: this.y, alpha: 1 });
+                if (this.trail.length > 14) this.trail.shift();
+
+                // 輕微左右搖曳模擬真實煙花升空
+                const sway = Math.sin(this.age * 0.35) * 0.6;
+                this.x += this.vx + sway;
+                this.y += this.vy;
+
+                // 減速到達最高點
+                this.vy *= 0.992;
+
+                if (this.age >= this.maxAge || this.y <= this.targetY) {
+                    this.exploded = true;
+                    explodeFirework(this.x, this.y, this.recipe, this.isGreat);
+                }
+            }
+
+            draw(ctx) {
+                // 升空金色尾跡
+                for (let i = 0; i < this.trail.length; i++) {
+                    const pt = this.trail[i];
+                    const ratio = i / this.trail.length;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, ratio * 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(253, 224, 71, ${ratio * 0.75})`;
+                    ctx.fill();
+                }
+
+                // 彈頭亮點
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#fffbeb';
+                ctx.fill();
+            }
+        }
+
+        // 煙花綻放火花粒子 (Spark Particle)
+        class SparkParticle {
+            constructor(x, y, vx, vy, color, glowColor, options = {}) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.color = color;
+                this.glowColor = glowColor;
+                this.alpha = 1;
+                this.decay = options.decay || (0.011 + Math.random() * 0.008);
+                this.gravity = options.gravity !== undefined ? options.gravity : 0.048;
+                this.drag = options.drag || 0.962;
+                this.size = options.size || (Math.random() * 1.8 + 1.4);
+                this.twinkle = options.twinkle || false;
+                this.history = [];
+                this.maxHistory = options.maxHistory || 6;
+            }
+
+            update() {
+                this.history.push({ x: this.x, y: this.y });
+                if (this.history.length > this.maxHistory) this.history.shift();
+
+                this.vx *= this.drag;
+                this.vy *= this.drag;
+                this.vy += this.gravity;
+
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw(ctx) {
+                if (this.alpha <= 0) return;
+
+                let renderAlpha = this.alpha;
+                if (this.twinkle && this.alpha < 0.55) {
+                    renderAlpha *= (Math.random() > 0.35 ? 1 : 0.2);
+                }
+
+                // 繪製流光尾跡
+                if (this.history.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(this.history[0].x, this.history[0].y);
+                    for (let i = 1; i < this.history.length; i++) {
+                        ctx.lineTo(this.history[i].x, this.history[i].y);
+                    }
+                    ctx.strokeStyle = this.hexToRgba(this.color, renderAlpha * 0.55);
+                    ctx.lineWidth = this.size * 0.85;
+                    ctx.stroke();
+                }
+
+                // 繪製核心亮點
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.hexToRgba(this.glowColor, renderAlpha);
+                ctx.fill();
+            }
+
+            hexToRgba(hex, alpha) {
+                if (!hex || !hex.startsWith('#')) return `rgba(255,255,255,${alpha})`;
+                const bigint = parseInt(hex.slice(1), 16);
+                const r = (bigint >> 16) & 255;
+                const g = (bigint >> 8) & 255;
+                const b = bigint & 255;
+                return `rgba(${r}, ${g}, ${b}, ${Math.max(0, alpha)})`;
+            }
+        }
+
+        // 夜空閃光波紋
+        class SkyFlash {
+            constructor(x, y, color, radius) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.radius = radius;
+                this.alpha = 0.35;
+            }
+            update() {
+                this.alpha -= 0.025;
+            }
+            draw(ctx) {
+                if (this.alpha <= 0) return;
+                const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+                grad.addColorStop(0, `rgba(255, 255, 255, ${this.alpha})`);
+                grad.addColorStop(0.4, `rgba(251, 191, 36, ${this.alpha * 0.5})`);
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        let rockets = [];
+        let particles = [];
+        let flashes = [];
+
+        // 輔助：取得單色或七彩漸層色彩
+        function resolveColor(colorObj, index, total) {
+            if (colorObj.hex === 'rainbow') {
+                const idx = Math.floor((index / Math.max(1, total)) * RAINBOW_PALETTE.length) % RAINBOW_PALETTE.length;
+                return { hex: RAINBOW_PALETTE[idx], glow: '#ffffff' };
+            }
+            return { hex: colorObj.hex, glow: colorObj.glow };
+        }
+
+        // 根據形狀公式生成煙花爆炸粒子
+        function explodeFirework(x, y, recipe, isGreat) {
+            audioEngine.playFireworkBurst(isGreat);
+
+            const scale = isGreat ? 1.42 : 1.0;
+            const shapeId = recipe.shape.id;
+            const outerCfg = recipe.outerColor;
+            const innerCfg = recipe.innerColor;
+
+            // 夜空照亮光暈
+            const flashColor = outerCfg.hex === 'rainbow' ? '#fbbf24' : outerCfg.hex;
+            flashes.push(new SkyFlash(x, y, flashColor, 180 * scale));
+
+            // 河面產生對應色彩的倒影波光
+            riverRipples.push({
+                x: x,
+                y: horizonY + (horizonY - y) * 0.32,
+                color: flashColor,
+                radius: 75 * scale,
+                alpha: 0.75
+            });
+
+            if (shapeId === 'chrysanthemum') {
+                // 經典和風菊花型（多層放射 + 柳絮閃爍尾跡）
+                const outerCount = isGreat ? 130 : 85;
+                for (let i = 0; i < outerCount; i++) {
+                    const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.06;
+                    const speed = (5.2 + Math.random() * 1.4) * scale;
+                    const c = resolveColor(outerCfg, i, outerCount);
+                    particles.push(new SparkParticle(
+                        x, y,
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed,
+                        c.hex, c.glow,
+                        { twinkle: true, maxHistory: 8, decay: 0.011 }
+                    ));
+                }
+                // 內花芯
+                const innerCount = isGreat ? 55 : 36;
+                for (let i = 0; i < innerCount; i++) {
+                    const angle = (Math.PI * 2 * i) / innerCount;
+                    const speed = (2.7 + Math.random() * 0.6) * scale;
+                    const c = resolveColor(innerCfg, i, innerCount);
+                    particles.push(new SparkParticle(
+                        x, y,
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed,
+                        c.hex, c.glow,
+                        { decay: 0.014, maxHistory: 5 }
+                    ));
+                }
+            } else if (shapeId === 'heart') {
+                // 心形參數方程式
+                const count = isGreat ? 110 : 76;
+                for (let i = 0; i < count; i++) {
+                    const t = (Math.PI * 2 * i) / count;
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    const speedFactor = 0.34 * scale;
+                    const c = resolveColor(outerCfg, i, count);
+                    particles.push(new SparkParticle(
+                        x, y,
+                        hx * speedFactor,
+                        hy * speedFactor,
+                        c.hex, c.glow,
+                        { gravity: 0.025, drag: 0.965, decay: 0.011, maxHistory: 6 }
+                    ));
+                }
+                // 內層小愛心
+                const innerCount = 44;
+                for (let i = 0; i < innerCount; i++) {
+                    const t = (Math.PI * 2 * i) / innerCount;
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    const speedFactor = 0.18 * scale;
+                    const c = resolveColor(innerCfg, i, innerCount);
+                    particles.push(new SparkParticle(
+                        x, y,
+                        hx * speedFactor,
+                        hy * speedFactor,
+                        c.hex, c.glow,
+                        { gravity: 0.025, drag: 0.965, decay: 0.013 }
+                    ));
+                }
+            } else if (shapeId === 'smile') {
+                // 笑臉型：外圓輪廓 + 雙眼 + 微笑弧線
+                const ringCount = isGreat ? 80 : 60;
+                for (let i = 0; i < ringCount; i++) {
+                    const a = (Math.PI * 2 * i) / ringCount;
+                    const spd = 5.2 * scale;
+                    const c = resolveColor(outerCfg, i, ringCount);
+                    particles.push(new SparkParticle(x, y, Math.cos(a) * spd, Math.sin(a) * spd, c.hex, c.glow, { gravity: 0.022, drag: 0.966, decay: 0.011 }));
+                }
+                // 雙眼 (內色)
+                const eyes = [{ ex: -1.9, ey: -1.6 }, { ex: 1.9, ey: -1.6 }];
+                eyes.forEach(eye => {
+                    for (let i = 0; i < 14; i++) {
+                        const a = (Math.PI * 2 * i) / 14;
+                        const c = resolveColor(innerCfg, i, 14);
+                        particles.push(new SparkParticle(
+                            x, y,
+                            (eye.ex + Math.cos(a) * 0.45) * scale,
+                            (eye.ey + Math.sin(a) * 0.55) * scale,
+                            c.hex, c.glow,
+                            { gravity: 0.022, drag: 0.966, decay: 0.012 }
+                        ));
+                    }
+                });
+                // 微笑嘴巴弧線 (內色)
+                const mouthCount = 26;
+                for (let i = 0; i < mouthCount; i++) {
+                    const a = 0.22 * Math.PI + (0.56 * Math.PI * i) / (mouthCount - 1);
+                    const c = resolveColor(innerCfg, i, mouthCount);
+                    particles.push(new SparkParticle(
+                        x, y,
+                        Math.cos(a) * 2.7 * scale,
+                        Math.sin(a) * 2.7 * scale,
+                        c.hex, c.glow,
+                        { gravity: 0.022, drag: 0.966, decay: 0.012 }
+                    ));
+                }
+            } else if (shapeId === 'cat') {
+                // 貓咪頭型：圓臉輪廓 + 尖貓耳 + 鬍鬚 + 貓眼鼻
+                const pts = [];
+                // 臉部與耳朵極座標輪廓
+                const outlineSteps = isGreat ? 96 : 72;
+                for (let i = 0; i < outlineSteps; i++) {
+                    const theta = (Math.PI * 2 * i) / outlineSteps; // 0 在右側，-PI/2 在正上方
+                    let r = 4.6;
+                    // 左耳 (-2.35 rad) 與 右耳 (-0.78 rad) 尖角凸起
+                    const leftEarDist = Math.abs(Math.atan2(Math.sin(theta + 2.32), Math.cos(theta + 2.32)));
+                    const rightEarDist = Math.abs(Math.atan2(Math.sin(theta + 0.82), Math.cos(theta + 0.82)));
+                    if (leftEarDist < 0.36) {
+                        r += (0.36 - leftEarDist) * 6.8;
+                    }
+                    if (rightEarDist < 0.36) {
+                        r += (0.36 - rightEarDist) * 6.8;
+                    }
+                    // 臉頰微寬
+                    const rx = Math.cos(theta) * r * 1.12;
+                    const ry = Math.sin(theta) * r * 0.95;
+                    pts.push({ vx: rx, vy: ry, isInner: false });
+                }
+
+                // 左右三根貓鬍鬚 (內色)
+                [-1, 1].forEach(side => {
+                    [-0.4, 0.25, 0.9].forEach(wy => {
+                        for (let s = 0; s < 5; s++) {
+                            const wx = side * (3.6 + s * 0.55);
+                            const wyOffset = wy + (s * 0.12 * (wy === -0.4 ? -1 : 1));
+                            pts.push({ vx: wx, vy: wyOffset, isInner: true });
+                        }
+                    });
+                    // 貓咪眼睛
+                    for (let e = 0; e < 8; e++) {
+                        const ea = (Math.PI * 2 * e) / 8;
+                        pts.push({
+                            vx: side * 1.75 + Math.cos(ea) * 0.42,
+                            vy: -0.65 + Math.sin(ea) * 0.42,
+                            isInner: true
+                        });
+                    }
+                });
+                // 小貓鼻
+                pts.push({ vx: 0, vy: 0.35, isInner: true });
+                pts.push({ vx: -0.25, vy: 0.18, isInner: true });
+                pts.push({ vx: 0.25, vy: 0.18, isInner: true });
+
+                pts.forEach((p, idx) => {
+                    const c = p.isInner ? resolveColor(innerCfg, idx, pts.length) : resolveColor(outerCfg, idx, pts.length);
+                    particles.push(new SparkParticle(
+                        x, y,
+                        p.vx * scale,
+                        p.vy * scale,
+                        c.hex, c.glow,
+                        { gravity: 0.022, drag: 0.966, decay: 0.011, maxHistory: 5 }
+                    ));
+                });
+            } else if (shapeId === 'double-ring') {
+                // 雙重同心圓（和風牡丹雙重芯）
+                const outerCount = isGreat ? 90 : 64;
+                for (let i = 0; i < outerCount; i++) {
+                    const a = (Math.PI * 2 * i) / outerCount;
+                    const spd = 5.6 * scale;
+                    const c = resolveColor(outerCfg, i, outerCount);
+                    particles.push(new SparkParticle(x, y, Math.cos(a) * spd, Math.sin(a) * spd, c.hex, c.glow, { twinkle: true, decay: 0.011, maxHistory: 7 }));
+                }
+                const innerCount = isGreat ? 60 : 42;
+                for (let i = 0; i < innerCount; i++) {
+                    const a = (Math.PI * 2 * i) / innerCount;
+                    const spd = 3.2 * scale;
+                    const c = resolveColor(innerCfg, i, innerCount);
+                    particles.push(new SparkParticle(x, y, Math.cos(a) * spd, Math.sin(a) * spd, c.hex, c.glow, { decay: 0.012, maxHistory: 6 }));
+                }
+            }
+
+            // 若為「大玉（精準節奏命中）」，額外灑落金色星塵環
+            if (isGreat) {
+                for (let i = 0; i < 36; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const spd = 1.5 + Math.random() * 6.5;
+                    particles.push(new SparkParticle(
+                        x, y,
+                        Math.cos(a) * spd,
+                        Math.sin(a) * spd,
+                        '#fef08a', '#ffffff',
+                        { twinkle: true, size: 2.2, decay: 0.014, maxHistory: 4 }
+                    ));
+                }
+            }
+        }
+
+        // --- 4. 祭典夜空背景與河面倒影繪製 ---
+        function drawNightScenery(ctx, timeSec) {
+            // 1. 深邃夏夜漸層天空
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+            skyGrad.addColorStop(0, '#040714');
+            skyGrad.addColorStop(0.55, '#0b132b');
+            skyGrad.addColorStop(1, '#16213e');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, horizonY);
+
+            // 2. 閃爍夏夜繁星
+            stars.forEach(s => {
+                const twinkle = 0.45 + 0.55 * Math.sin(timeSec * 2.5 + s.phase);
+                ctx.fillStyle = `rgba(255, 252, 230, ${twinkle * 0.85})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 3. 遠方連綿山巒剪影
+            ctx.fillStyle = '#080d1e';
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY);
+            ctx.lineTo(0, horizonY - height * 0.09);
+            ctx.quadraticCurveTo(width * 0.22, horizonY - height * 0.16, width * 0.45, horizonY - height * 0.07);
+            ctx.quadraticCurveTo(width * 0.72, horizonY - height * 0.18, width, horizonY - height * 0.08);
+            ctx.lineTo(width, horizonY);
+            ctx.closePath();
+            ctx.fill();
+
+            // 4. 隅田川風情平靜河面
+            const riverGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+            riverGrad.addColorStop(0, '#091126');
+            riverGrad.addColorStop(0.4, '#060b19');
+            riverGrad.addColorStop(1, '#03050c');
+            ctx.fillStyle = riverGrad;
+            ctx.fillRect(0, horizonY, width, height - horizonY);
+
+            // 5. 河面烟花波光倒影 (動態水波紋反射)
+            for (let i = riverRipples.length - 1; i >= 0; i--) {
+                const rep = riverRipples[i];
+                rep.alpha -= 0.008;
+                if (rep.alpha <= 0) {
+                    riverRipples.splice(i, 1);
+                    continue;
+                }
+                const lines = 9;
+                for (let l = 0; l < lines; l++) {
+                    const yOffset = (l - lines / 2) * 6;
+                    const ry = rep.y + yOffset;
+                    if (ry <= horizonY + 2 || ry >= height) continue;
+                    const waveW = rep.radius * (1 - Math.abs(l - lines / 2) / (lines * 0.65)) * (0.85 + 0.15 * Math.sin(timeSec * 8 + l));
+                    ctx.strokeStyle = rep.color;
+                    ctx.globalAlpha = rep.alpha * 0.38;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(rep.x - waveW, ry);
+                    ctx.lineTo(rep.x + waveW, ry);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            // 6. 河岸堤防與和風建築剪影（鳥居、祭典屋台燈籠）
+            ctx.fillStyle = '#04060f';
+            ctx.fillRect(0, horizonY - 4, width, 8);
+
+            // 左側鳥居剪影
+            const toriiX = width * 0.14;
+            const toriiY = horizonY - 2;
+            const toriiScale = Math.min(1, width / 900) * 0.9 + 0.35;
+            ctx.save();
+            ctx.translate(toriiX, toriiY);
+            ctx.scale(toriiScale, toriiScale);
+            ctx.fillStyle = '#070a14';
+            // 兩根柱子
+            ctx.fillRect(-18, -46, 5, 46);
+            ctx.fillRect(13, -46, 5, 46);
+            // 貫 (下橫梁)
+            ctx.fillRect(-23, -34, 46, 3.5);
+            // 笠木 (頂部微翹橫梁)
+            ctx.beginPath();
+            ctx.moveTo(-29, -48);
+            ctx.quadraticCurveTo(0, -44, 29, -48);
+            ctx.lineTo(27, -43);
+            ctx.quadraticCurveTo(0, -40, -27, -43);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 右側祭典屋台與暖黃提燈點綴
+            const lanternCount = Math.min(9, Math.floor(width / 110));
+            const startLanternX = width * 0.56;
+            for (let i = 0; i < lanternCount; i++) {
+                const lx = startLanternX + i * 38;
+                if (lx > width - 30) break;
+                const ly = horizonY - 12 + Math.sin(timeSec * 3 + i) * 1.2;
+                // 燈籠光暈
+                const lGrad = ctx.createRadialGradient(lx, ly, 0, lx, ly, 14);
+                lGrad.addColorStop(0, 'rgba(251, 191, 36, 0.65)');
+                lGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = lGrad;
+                ctx.beginPath();
+                ctx.arc(lx, ly, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 燈籠實體
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.ellipse(lx, ly, 3.2, 4.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // --- 5. 太鼓節奏圓環與配方預覽繪製 ---
+        function drawRhythmRing() {
+            const w = rhythmCanvas.width;
+            const h = rhythmCanvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            rhythmCtx.clearRect(0, 0, w, h);
+
+            // 目標判定基準圓 (半徑 36)
+            const targetRadius = 36;
+            rhythmCtx.beginPath();
+            rhythmCtx.arc(cx, cy, targetRadius, 0, Math.PI * 2);
+            rhythmCtx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            rhythmCtx.lineWidth = 2.5;
+            rhythmCtx.stroke();
+
+            if (!state.started || !audioEngine.ctx) return;
+
+            // 計算距離下一個節拍的進度 (0.0 -> 1.0)
+            const now = audioEngine.ctx.currentTime;
+            const elapsed = (now - state.lastBeatTime) % state.beatInterval;
+            const progress = Math.max(0, Math.min(1, elapsed / state.beatInterval));
+
+            // 縮放光環從外圍 (56px) 收縮至目標圓 (36px)
+            const approachRadius = 56 - progress * (56 - targetRadius);
+            const isNearBeat = progress > 0.82 || progress < 0.16;
+
+            rhythmCtx.beginPath();
+            rhythmCtx.arc(cx, cy, approachRadius, 0, Math.PI * 2);
+            rhythmCtx.strokeStyle = isNearBeat ? '#fde047' : 'rgba(248, 113, 113, 0.8)';
+            rhythmCtx.lineWidth = isNearBeat ? 3.5 : 2;
+            rhythmCtx.stroke();
+        }
+
+        // 繪製當前調配煙花縮圖
+        function updateRecipePreview() {
+            const w = previewBadge.width;
+            const h = previewBadge.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            previewCtx.clearRect(0, 0, w, h);
+
+            const outerHex = state.outerColor.hex === 'rainbow' ? '#f43f5e' : state.outerColor.hex;
+            const innerHex = state.innerColor.hex === 'rainbow' ? '#38bdf8' : state.innerColor.hex;
+
+            // 外光暈
+            const grad = previewCtx.createRadialGradient(cx, cy, 2, cx, cy, 22);
+            grad.addColorStop(0, innerHex);
+            grad.addColorStop(0.55, outerHex);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            previewCtx.fillStyle = grad;
+            previewCtx.beginPath();
+            previewCtx.arc(cx, cy, 22, 0, Math.PI * 2);
+            previewCtx.fill();
+
+            // 中心形狀符號
+            previewCtx.fillStyle = '#ffffff';
+            previewCtx.font = 'bold 16px sans-serif';
+            previewCtx.textAlign = 'center';
+            previewCtx.textBaseline = 'middle';
+            previewCtx.fillText(state.shape.icon, cx, cy + 1);
+
+            document.getElementById('currentRecipeLabel').textContent =
+                `${state.outerColor.name}・${state.shape.name}`;
+        }
+
+        // --- 6. 主動畫迴圈 ---
+        function animateLoop(timestamp) {
+            const timeSec = timestamp * 0.001;
+
+            // 半透明殘影效果讓粒子更流暢
+            drawNightScenery(skyCtx, timeSec);
+
+            // 更新並繪製夜空閃光
+            for (let i = flashes.length - 1; i >= 0; i--) {
+                flashes[i].update();
+                flashes[i].draw(skyCtx);
+                if (flashes[i].alpha <= 0) flashes.splice(i, 1);
+            }
+
+            // 更新並繪製升空煙花彈
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                rockets[i].update();
+                rockets[i].draw(skyCtx);
+                if (rockets[i].exploded) rockets.splice(i, 1);
+            }
+
+            // 更新並繪製火花粒子（使用 lighter 混合模式讓重疊火花更璀璨）
+            skyCtx.save();
+            skyCtx.globalCompositeOperation = 'lighter';
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw(skyCtx);
+                if (particles[i].alpha <= 0) particles.splice(i, 1);
+            }
+            skyCtx.restore();
+
+            // 繪製節奏圓環
+            drawRhythmRing();
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // --- 7. 節奏判定與發射邏輯 ---
+        function showJudgmentShout(text, subText, tier, x, y) {
+            const layer = document.getElementById('judgmentLayer');
+            const el = document.createElement('div');
+            el.className = 'animate-shout absolute pointer-events-none text-center';
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+
+            let colorClass = 'text-amber-300';
+            if (tier === 'great') colorClass = 'text-yellow-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.9)]';
+            else if (tier === 'good') colorClass = 'text-sky-300 drop-shadow-[0_0_10px_rgba(56,189,248,0.8)]';
+            else colorClass = 'text-slate-300';
+
+            el.innerHTML = `
+                <div class="font-serif-jp font-black text-2xl sm:text-4xl tracking-widest ${colorClass}">
+                    ${text}
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-white/90 bg-slate-950/60 px-2.5 py-0.5 rounded-full border border-amber-400/30 mt-1 inline-block">
+                    ${subText}
+                </div>
+            `;
+            layer.appendChild(el);
+            setTimeout(() => el.remove(), 1100);
+        }
+
+        function triggerLaunch(customX = null, customY = null, customRecipe = null, forceGreat = false) {
+            if (!state.started) return;
+
+            const targetX = customX !== null ? customX : width * (0.2 + Math.random() * 0.6);
+            const targetY = customY !== null ? Math.min(customY, horizonY * 0.78) : height * (0.16 + Math.random() * 0.28);
+
+            const recipe = customRecipe || {
+                outerColor: state.outerColor,
+                innerColor: state.innerColor,
+                shape: state.shape
+            };
+
+            // 若為壓軸秀自動施放，直接施放大玉
+            if (forceGreat) {
+                rockets.push(new FireworkRocket(targetX, targetY, recipe, true));
+                return;
+            }
+
+            // 計算與太鼓重拍的時間差
+            let tier = 'good';
+            let shoutMain = '不錯！';
+            let shoutSub = '節奏穩健';
+            let isGreat = false;
+
+            if (audioEngine.ctx) {
+                const now = audioEngine.ctx.currentTime;
+                const elapsed = (now - state.lastBeatTime) % state.beatInterval;
+                const distToBeat = Math.min(elapsed, state.beatInterval - elapsed);
+
+                if (distToBeat <= 0.13) {
+                    tier = 'great';
+                    isGreat = true;
+                    state.combo++;
+                    state.score += 100 + state.combo * 15;
+                    const chants = ['玉屋〜！', '鍵屋〜！', '大成功！'];
+                    shoutMain = chants[Math.floor(Math.random() * chants.length)];
+                    shoutSub = `特大玉開花・${state.combo} 連擊！`;
+                } else if (distToBeat <= 0.24) {
+                    tier = 'good';
+                    state.combo++;
+                    state.score += 50 + state.combo * 5;
+                    shoutMain = '好球！';
+                    shoutSub = '漂亮綻放';
+                } else {
+                    tier = 'miss';
+                    state.combo = 0;
+                    state.score += 20;
+                    const isEarly = elapsed > state.beatInterval * 0.5;
+                    shoutMain = isEarly ? '稍微早了' : '稍微晚了';
+                    shoutSub = '跟著太鼓重拍試試！';
+                }
+            }
+
+            document.getElementById('scoreDisplay').textContent = state.score.toLocaleString();
+            document.getElementById('comboDisplay').textContent = state.combo;
+
+            // 顯示吆喝文字於點擊處或夜空中央上方
+            const shoutX = customX !== null ? customX : width * 0.5;
+            const shoutY = customY !== null ? Math.max(110, customY) : height * 0.32;
+            showJudgmentShout(shoutMain, shoutSub, tier, shoutX, shoutY);
+
+            rockets.push(new FireworkRocket(targetX, targetY, recipe, isGreat));
+        }
+
+        // --- 8. UI 互動綁定與動態生成 ---
+        function initUI() {
+            const paletteEl = document.getElementById('colorPalette');
+            const shapeEl = document.getElementById('shapeSelector');
+
+            // 渲染顏色按鈕
+            function renderPalette() {
+                paletteEl.innerHTML = '';
+                const currentSelected = state.activeLayer === 'outer' ? state.outerColor.id : state.innerColor.id;
+
+                HANABI_COLORS.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.className = `color-swatch shrink-0 flex flex-col items-center gap-1 p-1 rounded-xl transition cursor-pointer ${currentSelected === c.id ? 'active bg-slate-800/80' : 'opacity-85 hover:opacity-100'}`;
+                    const bgStyle = c.hex === 'rainbow'
+                        ? 'background: conic-gradient(#f43f5e, #facc15, #4ade80, #38bdf8, #a855f7, #f43f5e);'
+                        : `background-color: ${c.hex}; box-shadow: 0 0 8px ${c.hex}88;`;
+
+                    btn.innerHTML = `
+                        <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-white/50 block" style="${bgStyle}"></span>
+                        <span class="text-[10px] text-slate-200 whitespace-nowrap">${c.name}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        if (state.activeLayer === 'outer') state.outerColor = c;
+                        else state.innerColor = c;
+                        renderPalette();
+                        updateRecipePreview();
+                    });
+                    paletteEl.appendChild(btn);
+                });
+            }
+
+            // 渲染形狀按鈕
+            function renderShapes() {
+                shapeEl.innerHTML = '';
+                HANABI_SHAPES.forEach(s => {
+                    const btn = document.createElement('button');
+                    const isActive = state.shape.id === s.id;
+                    btn.className = `shape-btn shrink-0 flex-1 py-1.5 px-2 rounded-xl border border-amber-400/20 bg-slate-900/60 text-slate-300 hover:border-amber-400/50 transition flex items-center justify-center gap-1 text-xs cursor-pointer ${isActive ? 'active' : ''}`;
+                    btn.innerHTML = `
+                        <span class="text-sm">${s.icon}</span>
+                        <span class="whitespace-nowrap font-medium">${s.name}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        state.shape = s;
+                        renderShapes();
+                        updateRecipePreview();
+                    });
+                    shapeEl.appendChild(btn);
+                });
+            }
+
+            // 渲染壓軸煙花清單 (8格)
+            window.renderFinaleSlots = function () {
+                const slotsEl = document.getElementById('finaleSlots');
+                document.getElementById('finaleCount').textContent = state.finaleQueue.length;
+                slotsEl.innerHTML = '';
+
+                for (let i = 0; i < 8; i++) {
+                    const item = state.finaleQueue[i];
+                    const slot = document.createElement('div');
+                    if (item) {
+                        const bg = item.outerColor.hex === 'rainbow'
+                            ? 'background: conic-gradient(#f43f5e, #facc15, #4ade80, #38bdf8, #a855f7, #f43f5e);'
+                            : `background: radial-gradient(circle, ${item.innerColor.hex === 'rainbow' ? '#fff' : item.innerColor.hex} 20%, ${item.outerColor.hex} 85%);`;
+                        slot.className = 'aspect-square rounded-lg border border-amber-300/80 flex items-center justify-center text-xs text-white font-bold shadow cursor-pointer hover:scale-105 transition';
+                        slot.style = bg;
+                        slot.title = `${item.outerColor.name}・${item.shape.name}（點擊移除）`;
+                        slot.textContent = item.shape.icon;
+                        slot.addEventListener('click', () => {
+                            if (state.isFinalePlaying) return;
+                            state.finaleQueue.splice(i, 1);
+                            renderFinaleSlots();
+                        });
+                    } else {
+                        slot.className = 'aspect-square rounded-lg border border-dashed border-amber-400/25 bg-slate-950/40 flex items-center justify-center text-[10px] text-slate-600';
+                        slot.textContent = i + 1;
+                    }
+                    slotsEl.appendChild(slot);
+                }
+            };
+
+            // 內外圈頁籤切換
+            const outerBtn = document.getElementById('layerOuterBtn');
+            const innerBtn = document.getElementById('layerInnerBtn');
+            outerBtn.addEventListener('click', () => {
+                state.activeLayer = 'outer';
+                outerBtn.className = 'px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-300 font-bold transition';
+                innerBtn.className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-amber-200 transition';
+                renderPalette();
+            });
+            innerBtn.addEventListener('click', () => {
+                state.activeLayer = 'inner';
+                innerBtn.className = 'px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-300 font-bold transition';
+                outerBtn.className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-amber-200 transition';
+                renderPalette();
+            });
+
+            // 加入壓軸清單
+            document.getElementById('addToFinaleBtn').addEventListener('click', () => {
+                if (state.finaleQueue.length >= 8) {
+                    showJudgmentShout('清單已滿！', '最多可收藏 8 發煙花玉', 'good', width * 0.5, height * 0.45);
+                    return;
+                }
+                state.finaleQueue.push({
+                    outerColor: state.outerColor,
+                    innerColor: state.innerColor,
+                    shape: state.shape
+                });
+                renderFinaleSlots();
+                showJudgmentShout('已裝填！', `第 ${state.finaleQueue.length} 發壓軸煙花玉`, 'great', width * 0.5, height * 0.48);
+            });
+
+            // 清空壓軸清單
+            document.getElementById('clearFinaleBtn').addEventListener('click', () => {
+                if (state.isFinalePlaying) return;
+                state.finaleQueue = [];
+                renderFinaleSlots();
+            });
+
+            // 開始壓軸煙花大會 (Grand Finale)
+            document.getElementById('startFinaleBtn').addEventListener('click', () => {
+                if (state.isFinalePlaying) return;
+
+                // 若清單為空，自動貼心填入 6 發精選和風煙花
+                if (state.finaleQueue.length === 0) {
+                    const presets = [
+                        { outerColor: HANABI_COLORS[0], innerColor: HANABI_COLORS[2], shape: HANABI_SHAPES[0] },
+                        { outerColor: HANABI_COLORS[1], innerColor: HANABI_COLORS[5], shape: HANABI_SHAPES[1] },
+                        { outerColor: HANABI_COLORS[2], innerColor: HANABI_COLORS[4], shape: HANABI_SHAPES[3] },
+                        { outerColor: HANABI_COLORS[4], innerColor: HANABI_COLORS[3], shape: HANABI_SHAPES[4] },
+                        { outerColor: HANABI_COLORS[5], innerColor: HANABI_COLORS[2], shape: HANABI_SHAPES[2] },
+                        { outerColor: HANABI_COLORS[6], innerColor: HANABI_COLORS[2], shape: HANABI_SHAPES[0] }
+                    ];
+                    state.finaleQueue = presets;
+                    renderFinaleSlots();
+                }
+
+                state.isFinalePlaying = true;
+                const banner = document.getElementById('finaleBanner');
+                const progressEl = document.getElementById('finaleProgress');
+                const startBtnText = document.getElementById('startFinaleText');
+                banner.classList.remove('hidden');
+                startBtnText.textContent = '煙花大會施放中...';
+
+                const queueCopy = [...state.finaleQueue];
+                const total = queueCopy.length;
+
+                queueCopy.forEach((recipe, idx) => {
+                    setTimeout(() => {
+                        progressEl.textContent = `${idx + 1}/${total}`;
+                        const spreadX = width * (0.18 + ((idx % 4) * 0.21) + (Math.random() - 0.5) * 0.06);
+                        const spreadY = height * (0.18 + (idx % 2) * 0.12);
+                        triggerLaunch(spreadX, spreadY, recipe, true);
+
+                        // 最後一發追加雙重齊發壓軸高潮
+                        if (idx === total - 1) {
+                            setTimeout(() => {
+                                triggerLaunch(width * 0.3, height * 0.22, recipe, true);
+                                triggerLaunch(width * 0.7, height * 0.22, {
+                                    outerColor: HANABI_COLORS[6],
+                                    innerColor: HANABI_COLORS[2],
+                                    shape: HANABI_SHAPES[0]
+                                }, true);
+                                showJudgmentShout('玉屋〜！大圓滿！', '夏日壓軸煙花大會完美落幕', 'great', width * 0.5, height * 0.3);
+                            }, 450);
+
+                            setTimeout(() => {
+                                state.isFinalePlaying = false;
+                                banner.classList.add('hidden');
+                                startBtnText.textContent = '開始壓軸煙花大會';
+                            }, 2400);
+                        }
+                    }, idx * 780);
+                });
+            });
+
+            // 發射按鈕點擊
+            document.getElementById('launchBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerLaunch();
+            });
+
+            // 點擊夜空任意位置直接朝該處發射煙花
+            skyCanvas.addEventListener('pointerdown', (e) => {
+                if (!state.started) return;
+                // 避免點到太低的地平線以下
+                const clickY = Math.min(e.clientY, horizonY * 0.78);
+                triggerLaunch(e.clientX, clickY);
+            });
+
+            // 空白鍵發射
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && state.started) {
+                    e.preventDefault();
+                    triggerLaunch();
+                }
+            });
+
+            // 節奏速度切換
+            document.getElementById('tempoToggleBtn').addEventListener('click', () => {
+                if (state.tempoMode === 'relaxed') {
+                    state.tempoMode = 'lively';
+                    state.bpm = 114;
+                    document.getElementById('tempoText').textContent = '熱鬧';
+                } else {
+                    state.tempoMode = 'relaxed';
+                    state.bpm = 88;
+                    document.getElementById('tempoText').textContent = '悠閒';
+                }
+            });
+
+            // 音效開關
+            document.getElementById('soundToggleBtn').addEventListener('click', () => {
+                state.soundEnabled = !state.soundEnabled;
+                audioEngine.setMute(!state.soundEnabled);
+                document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+                document.getElementById('soundText').textContent = state.soundEnabled ? '音效開' : '靜音';
+            });
+
+            // 純欣賞 / 截圖留念模式
+            const topBar = document.getElementById('topBar');
+            const bottomDock = document.getElementById('bottomControlDock');
+            const exitZenBtn = document.getElementById('exitZenBtn');
+
+            document.getElementById('zenModeBtn').addEventListener('click', () => {
+                state.zenMode = true;
+                topBar.classList.add('ui-hidden-top');
+                bottomDock.classList.add('ui-hidden');
+                exitZenBtn.classList.remove('hidden');
+            });
+
+            exitZenBtn.addEventListener('click', () => {
+                state.zenMode = false;
+                topBar.classList.remove('ui-hidden-top');
+                bottomDock.classList.remove('ui-hidden');
+                exitZenBtn.classList.add('hidden');
+            });
+
+            // 進入祭典按鈕
+            document.getElementById('enterFestivalBtn').addEventListener('click', () => {
+                document.getElementById('welcomeOverlay').classList.add('hidden');
+                state.started = true;
+                audioEngine.init();
+                audioEngine.startRhythmLoop();
+
+                // 開場自動施放兩發迎賓煙花
+                setTimeout(() => {
+                    triggerLaunch(width * 0.36, height * 0.26, {
+                        outerColor: HANABI_COLORS[0],
+                        innerColor: HANABI_COLORS[2],
+                        shape: HANABI_SHAPES[0]
+                    }, true);
+                }, 350);
+                setTimeout(() => {
+                    triggerLaunch(width * 0.64, height * 0.24, {
+                        outerColor: HANABI_COLORS[1],
+                        innerColor: HANABI_COLORS[2],
+                        shape: HANABI_SHAPES[3]
+                    }, true);
+                }, 850);
+            });
+
+            renderPalette();
+            renderShapes();
+            renderFinaleSlots();
+            updateRecipePreview();
+        }
+
+        window.onload = function () {
+            initUI();
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>

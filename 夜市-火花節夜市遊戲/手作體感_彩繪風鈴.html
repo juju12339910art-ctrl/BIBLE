@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>神社夏祭屋台｜彩繪風鈴與寫短冊（風鈴絵付け）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 圓體與和風明朝體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --font-cute: 'Zen Maru Gothic', sans-serif;
+      --font-serif: 'Noto Serif TC', serif;
+    }
+
+    body {
+      font-family: var(--font-cute);
+      background: radial-gradient(ellipse at top, #1b2845 0%, #0f172a 55%, #090d16 100%);
+      color: #fff8eb;
+      overflow-x: hidden;
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-tc {
+      font-family: var(--font-serif);
+    }
+
+    /* 和紙質感紋理疊加 */
+    .washi-card {
+      background-color: rgba(255, 250, 240, 0.94);
+      background-image: 
+        radial-gradient(rgba(217, 119, 6, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(180, 83, 9, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      color: #432818;
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(251, 191, 36, 0.4);
+    }
+
+    /* 神社木造屋簷橫樑 */
+    .shrine-eaves {
+      background: linear-gradient(180deg, #3e1f14 0%, #5c2d1e 65%, #2b130b 100%);
+      border-bottom: 4px solid #b45309;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    /* 暖黃燈籠微光搖曳 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .lantern-swing {
+      transform-origin: top center;
+      animation: lanternSway 3.8s ease-in-out infinite;
+    }
+    .lantern-glow {
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.65), 0 0 50px rgba(239, 68, 68, 0.35);
+    }
+
+    /* 步驟按鈕發光 */
+    .step-pill.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* 直書樣式 */
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    /* 畫布游標 */
+    #paintCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.5);
+      border-radius: 999px;
+    }
+
+    /* 浮動提示訊息動畫 */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+    }
+    .toast-animate {
+      animation: toastPop 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-amber-300 selection:text-amber-950">
+
+  <!-- 背景夜空煙火與螢火蟲畫布 -->
+  <canvas id="skyCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- 頂部神社屋簷與懸掛風鈴互動區 -->
+  <header class="relative z-20">
+    <!-- 屋瓦裝飾頂邊 -->
+    <div class="h-3 w-full bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-amber-500/30"></div>
+    
+    <!-- 木造屋簷主體 -->
+    <div class="shrine-eaves px-3 sm:px-6 pt-2.5 pb-3">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <!-- 標題與屋台招牌 -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-red-600 flex items-center justify-center shadow-lg border border-amber-200/60 shrink-0">
+            <span class="text-xl">🎐</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-xl font-black tracking-wider text-amber-100 drop-shadow">
+                夏祭神社屋台・風鈴絵付け
+              </h1>
+              <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-red-600/80 text-amber-100 border border-amber-300/40 font-bold">
+                幸運籤與占卜系列
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-amber-200/80">
+              親手彩繪玻璃風鈴、寫下夏夜心願，掛上屋簷聆聽清脆叮噹聲
+            </p>
+          </div>
+        </div>
+
+        <!-- 屋簷互動控制按鈕 -->
+        <div class="flex items-center gap-2">
+          <button id="btnAudioToggle" onclick="toggleAudio()" title="開啟或靜音風鈴音效"
+            class="px-3 py-1.5 rounded-xl bg-amber-950/70 hover:bg-amber-900 text-amber-200 border border-amber-400/40 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95">
+            <span id="audioIcon">🔊</span>
+            <span class="hidden sm:inline" id="audioLabel">音效開啟</span>
+          </button>
+
+          <button onclick="triggerSummerBreeze()"
+            class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-400 hover:to-cyan-500 text-white shadow-lg shadow-cyan-950/50 border border-cyan-200/50 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition transform hover:-translate-y-0.5 active:scale-95">
+            <span>🍃</span>
+            <span>吹起夏夜微風</span>
+          </button>
+
+          <button onclick="launchManualFirework()"
+            class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white shadow-lg border border-amber-200/50 text-xs sm:text-sm font-bold flex items-center gap-1 transition active:scale-95">
+            <span>🎆</span>
+            <span class="hidden md:inline">施放煙火</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 裝飾燈籠（左右兩側） -->
+      <div class="hidden lg:flex flex-col items-center absolute left-4 -bottom-16 lantern-swing pointer-events-none">
+        <div class="w-1 h-3 bg-amber-950"></div>
+        <div class="w-11 h-14 rounded-2xl bg-gradient-to-b from-red-600 via-amber-500 to-red-600 lantern-glow border-2 border-amber-200/70 flex items-center justify-center">
+          <span class="font-serif-tc font-black text-amber-100 text-sm writing-vertical tracking-widest">夏祭</span>
+        </div>
+      </div>
+      <div class="hidden lg:flex flex-col items-center absolute right-4 -bottom-16 lantern-swing pointer-events-none" style="animation-delay: -1.6s;">
+        <div class="w-1 h-3 bg-amber-950"></div>
+        <div class="w-11 h-14 rounded-2xl bg-gradient-to-b from-red-600 via-amber-500 to-red-600 lantern-glow border-2 border-amber-200/70 flex items-center justify-center">
+          <span class="font-serif-tc font-black text-amber-100 text-sm writing-vertical tracking-widest">祈願</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 屋簷風鈴展示架（互動式 Canvas 物理搖擺區） -->
+    <div class="relative max-w-6xl mx-auto px-2 sm:px-6">
+      <div class="relative w-full h-56 sm:h-64 rounded-b-3xl bg-gradient-to-b from-slate-900/55 via-slate-900/25 to-transparent border-x border-b border-amber-300/15 backdrop-blur-[2px] overflow-hidden">
+        <!-- 提示標籤 -->
+        <div class="absolute top-2 left-3 z-10 flex items-center gap-1.5 bg-slate-950/60 px-2.5 py-1 rounded-full border border-amber-400/25 text-[11px] text-amber-200/90 pointer-events-none">
+          <span>✨ 點擊或滑過風鈴聆聽清脆聲響・查看心願短冊</span>
+        </div>
+        <div class="absolute top-2 right-3 z-10 bg-slate-950/60 px-2.5 py-1 rounded-full border border-amber-400/25 text-[11px] text-amber-300 pointer-events-none">
+          已懸掛：<span id="hungCount" class="font-bold text-white">3</span> / 6 盞
+        </div>
+
+        <!-- 屋簷風鈴互動畫布 -->
+        <canvas id="eavesCanvas" class="w-full h-full block cursor-pointer"></canvas>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主工作區：風鈴彩繪屋台 -->
+  <main class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-16">
+    
+    <!-- 步驟導覽列 -->
+    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-5">
+      <button onclick="setStep(1)" id="stepBtn1" class="step-pill active px-3.5 sm:px-5 py-2 rounded-2xl bg-slate-800/80 text-amber-100 border border-amber-400/30 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+        <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs">1</span>
+        <span>挑玻璃風鈴</span>
+      </button>
+      <span class="text-amber-400/60 text-xs">▸</span>
+      <button onclick="setStep(2)" id="stepBtn2" class="step-pill px-3.5 sm:px-5 py-2 rounded-2xl bg-slate-800/80 text-amber-100 border border-amber-400/30 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+        <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs">2</span>
+        <span>彩繪與貼圖</span>
+      </button>
+      <span class="text-amber-400/60 text-xs">▸</span>
+      <button onclick="setStep(3)" id="stepBtn3" class="step-pill px-3.5 sm:px-5 py-2 rounded-2xl bg-slate-800/80 text-amber-100 border border-amber-400/30 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+        <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs">3</span>
+        <span>寫心願短冊</span>
+      </button>
+      <span class="text-amber-400/60 text-xs">▸</span>
+      <button onclick="hangFurinToEaves()" id="stepBtn4" class="px-4 sm:px-5 py-2 rounded-2xl bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white shadow-lg shadow-red-950/50 border border-amber-200/60 font-black text-xs sm:text-sm flex items-center gap-1.5 transition transform hover:scale-105 active:scale-95">
+        <span>🎐</span>
+        <span>掛上神社屋簷！</span>
+      </button>
+    </div>
+
+    <!-- 雙欄創作台：左側即時預覽/彩繪畫布，右側步驟工具箱 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- 左側：風鈴與短冊即時創作舞台 (5欄) -->
+      <div class="lg:col-span-5 washi-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+        <!-- 屋台木紋頂條裝飾 -->
+        <div class="absolute top-0 inset-x-0 h-2.5 bg-gradient-to-r from-red-700 via-amber-500 to-red-700"></div>
+
+        <div class="flex items-center justify-between mt-1 mb-2">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-900/10 text-amber-900 border border-amber-800/20">
+            🎨 職人手作預覽台
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="testCurrentFurinSound()" class="text-xs px-2.5 py-1 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-bold shadow-sm transition active:scale-95">
+              🔔 試聽鈴聲
+            </button>
+            <button onclick="openPostcardModal()" class="text-xs px-2.5 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-sm transition active:scale-95">
+              📸 紀念明信片
+            </button>
+          </div>
+        </div>
+
+        <!-- 互動繪畫與預覽組合區 -->
+        <div class="relative flex flex-col items-center justify-center rounded-2xl bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 p-3 shadow-inner border-2 border-amber-900/20">
+          <!-- 頂部掛繩結裝飾 -->
+          <div class="w-3 h-3 rounded-full border-2 border-red-500 -mb-1 z-10"></div>
+          <div class="w-0.5 h-4 bg-red-500"></div>
+
+          <!-- 風鈴玻璃球體彩繪畫布 (260x240 邏輯解析度) -->
+          <div class="relative w-[240px] h-[225px] sm:w-[260px] sm:h-[240px] flex items-center justify-center">
+            <canvas id="paintCanvas" width="260" height="240" class="w-full h-full rounded-2xl"></canvas>
+            <!-- 提示浮標（僅在步驟2顯示） -->
+            <div id="canvasHint" class="hidden absolute bottom-1.5 inset-x-2 text-center pointer-events-none">
+              <span class="text-[11px] bg-black/65 text-amber-200 px-2.5 py-0.5 rounded-full border border-amber-400/30">
+                在玻璃球上塗鴉或點擊蓋上和風印章 ✨
+              </span>
+            </div>
+          </div>
+
+          <!-- 舌（風鈴內部小鈴鐺）與垂線 -->
+          <div class="w-0.5 h-5 bg-amber-200/80 -mt-2"></div>
+
+          <!-- 下方垂掛短冊即時預覽 (可點擊切換至步驟3) -->
+          <div onclick="setStep(3)" title="點擊編輯短冊心願"
+            id="tanzakuPreviewBox"
+            class="cursor-pointer group relative w-24 sm:w-28 min-h-[168px] sm:min-h-[185px] rounded-md shadow-xl transition-transform duration-300 hover:scale-105 flex flex-col items-center justify-between p-2.5 border border-amber-300/60"
+            style="background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%); color: #881337;">
+            <!-- 短冊打孔與紅線 -->
+            <div class="w-2.5 h-2.5 rounded-full bg-slate-900 border border-amber-400/80 shrink-0"></div>
+            
+            <!-- 短冊裝飾花紋層 -->
+            <div id="tanzakuPatternOverlay" class="absolute inset-0 pointer-events-none opacity-35 rounded-md overflow-hidden"></div>
+
+            <!-- 心願文字區 -->
+            <div id="tanzakuTextPreview" class="relative z-10 flex-1 flex items-center justify-center my-1.5 text-center font-bold text-sm sm:text-base leading-snug tracking-wider writing-vertical max-h-[120px] overflow-hidden">
+              願今年夏天也能一起看煙火
+            </div>
+
+            <!-- 御神籤小印章 -->
+            <div id="tanzakuOmikujiBadge" class="relative z-10 px-1.5 py-0.5 rounded text-[10px] font-black border border-current/40 bg-white/60 tracking-widest">
+              花火大吉
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部快速操作列 -->
+        <div class="mt-3 flex items-center justify-between text-xs text-amber-900/75">
+          <span>💡 提示：點擊短冊可直接修改願望</span>
+          <button onclick="resetAllCurrent()" class="text-rose-700 hover:text-rose-900 font-bold underline">
+            全部重設
+          </button>
+        </div>
+      </div>
+
+      <!-- 右側：步驟操作面板 (7欄) -->
+      <div class="lg:col-span-7 washi-card rounded-3xl p-4 sm:p-6 min-h-[470px] flex flex-col justify-between">
+        
+        <!-- ================= 步驟一：挑選玻璃風鈴造型與底色 ================= -->
+        <div id="panelStep1" class="space-y-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-amber-950 flex items-center gap-2">
+              <span class="text-2xl">🎐</span> 第一步：挑選透明玻璃風鈴造型
+            </h2>
+            <p class="text-xs sm:text-sm text-amber-900/75 mt-0.5">
+              不同形狀與玻璃色澤的風鈴，隨風搖曳時會發出不同音高的清脆叮噹聲喔！
+            </p>
+          </div>
+
+          <!-- 風鈴形狀選擇網格 -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-900/80 mb-2">
+              1. 選擇玻璃外型（決定音色共鳴）
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="shapeSelector">
+              <!-- 由 JS 動態生成卡片 -->
+            </div>
+          </div>
+
+          <!-- 玻璃底色選擇 -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-900/80 mb-2">
+              2. 選擇琉璃透光底色
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="tintSelector">
+              <!-- 由 JS 動態生成色卡 -->
+            </div>
+          </div>
+
+          <!-- 音色介紹小卡 -->
+          <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-600/20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🎶</span>
+              <div>
+                <div class="text-xs font-bold text-amber-950" id="soundInfoTitle">經典江戶風鈴・清亮高音</div>
+                <div class="text-xs text-amber-900/75" id="soundInfoDesc">圓潤的玻璃球體共鳴出最道地的夏夜江戶清響。</div>
+              </div>
+            </div>
+            <button onclick="testCurrentFurinSound()" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-800 hover:bg-amber-700 text-amber-50 text-xs font-bold transition">
+              試聽音色
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= 步驟二：彩繪風鈴與和風印章 ================= -->
+        <div id="panelStep2" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-amber-950 flex items-center gap-2">
+                <span class="text-2xl">🖌️</span> 第二步：彩繪玻璃風鈴（風鈴絵付け）
+              </h2>
+              <p class="text-xs text-amber-900/75">在左側風鈴球體上自由手繪，或蓋上可愛和風印章！</p>
+            </div>
+            <!-- 復原與清空 -->
+            <div class="flex items-center gap-1.5">
+              <button onclick="undoPaint()" class="px-2.5 py-1.5 rounded-xl bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 text-xs font-bold transition">
+                ↩️ 復原
+              </button>
+              <button onclick="clearPaintLayer()" class="px-2.5 py-1.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 text-rose-800 text-xs font-bold transition">
+                🗑️ 清空圖案
+              </button>
+            </div>
+          </div>
+
+          <!-- 模式切換分頁：手繪畫筆 vs 和風印章 -->
+          <div class="flex p-1 rounded-2xl bg-amber-950/10 border border-amber-900/15">
+            <button onclick="setPaintMode('brush')" id="modeBrushBtn" class="flex-1 py-2 rounded-xl bg-white text-amber-950 shadow-sm font-bold text-xs sm:text-sm transition">
+              🎨 職人手繪畫筆
+            </button>
+            <button onclick="setPaintMode('stamp')" id="modeStampBtn" class="flex-1 py-2 rounded-xl text-amber-900/70 hover:text-amber-950 font-bold text-xs sm:text-sm transition">
+              💮 可愛和風貼圖印章
+            </button>
+          </div>
+
+          <!-- 子面板 A：手繪畫筆工具 -->
+          <div id="toolBrushBox" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-amber-900/80 mb-1.5">和風傳統顏料</label>
+              <div class="flex flex-wrap gap-2" id="colorPalette">
+                <!-- JS 動態生成 -->
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-bold text-amber-900/80 mb-1">
+                  筆刷粗細：<span id="brushSizeVal" class="text-amber-700">6</span> px
+                </label>
+                <input type="range" id="brushSizeInput" min="2" max="22" value="6"
+                  oninput="brushSize = Number(this.value); document.getElementById('brushSizeVal').textContent = this.value;"
+                  class="w-full accent-amber-600 cursor-pointer">
+              </div>
+
+              <div class="flex items-end gap-2">
+                <button onclick="toggleEraser()" id="eraserBtn"
+                  class="w-full py-2 px-3 rounded-xl border-2 border-amber-900/20 bg-white/70 hover:bg-white text-amber-950 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                  <span>🧼</span>
+                  <span id="eraserLabel">切換橡皮擦</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 子面板 B：和風可愛貼圖印章 -->
+          <div id="toolStampBox" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-amber-900/80 mb-1.5">
+                點選印章後，直接在左側風鈴上點擊即可蓋章！
+              </label>
+              <div class="grid grid-cols-4 sm:grid-cols-4 gap-2" id="stampGrid">
+                <!-- JS 動態生成精緻和風圖案按鈕 -->
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-amber-900/5 p-2.5 rounded-xl">
+              <div>
+                <label class="block text-[11px] font-bold text-amber-900/80 mb-1">
+                  印章大小：<span id="stampScaleVal">1.0</span>x
+                </label>
+                <input type="range" min="0.6" max="1.6" step="0.1" value="1.0"
+                  oninput="stampScale = Number(this.value); document.getElementById('stampScaleVal').textContent = Number(this.value).toFixed(1);"
+                  class="w-full accent-rose-600 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-amber-900/80 mb-1">
+                  印章角度：<span id="stampRotVal">0</span>°
+                </label>
+                <input type="range" min="-60" max="60" step="15" value="0"
+                  oninput="stampRotation = Number(this.value); document.getElementById('stampRotVal').textContent = this.value;"
+                  class="w-full accent-rose-600 cursor-pointer">
+              </div>
+            </div>
+          </div>
+
+          <!-- 一鍵套用推薦彩繪範本（手殘黨救星） -->
+          <div class="pt-2 border-t border-amber-900/15">
+            <span class="block text-[11px] font-bold text-amber-900/70 mb-1.5">✨ 職人靈感快速彩繪（一鍵繪製預設圖樣）：</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="applyPresetArt('goldfish')" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-900 text-xs font-bold transition">
+                🐟 琉璃金魚水波
+              </button>
+              <button onclick="applyPresetArt('fireworks')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-950 text-xs font-bold transition">
+                🎆 夜空燦爛花火
+              </button>
+              <button onclick="applyPresetArt('morningglory')" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-950 text-xs font-bold transition">
+                🌺 涼夏牽牛花
+              </button>
+              <button onclick="applyPresetArt('cat')" class="px-2.5 py-1 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-pink-950 text-xs font-bold transition">
+                🐱 招福三花貓
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= 步驟三：書寫心願短冊與御神籤 ================= -->
+        <div id="panelStep3" class="hidden space-y-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-amber-950 flex items-center gap-2">
+              <span class="text-2xl">🎋</span> 第三步：書寫夏夜心願短冊（短冊）
+            </h2>
+            <p class="text-xs text-amber-900/75">挑選和紙短冊樣式，寫下祈願並抽取今日的神社幸運御神籤！</p>
+          </div>
+
+          <!-- 短冊和紙樣式選擇 -->
+          <div>
+            <label class="block text-xs font-bold text-amber-900/80 mb-1.5">1. 選擇和紙短冊樣式</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="tanzakuStyleSelector">
+              <!-- JS 動態生成 -->
+            </div>
+          </div>
+
+          <!-- 心願文字輸入與預設靈感 -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-amber-900/80">2. 寫下你的夏夜心願（最多 18 字）</label>
+              <div class="flex items-center gap-1">
+                <button onclick="setWritingDir('vertical')" id="dirVertBtn" class="px-2 py-0.5 rounded bg-amber-800 text-white text-[11px] font-bold">直書</button>
+                <button onclick="setWritingDir('horizontal')" id="dirHorizBtn" class="px-2 py-0.5 rounded bg-amber-900/15 text-amber-900 text-[11px] font-bold">橫書</button>
+              </div>
+            </div>
+            <input type="text" id="wishInput" maxlength="18" value="願今年夏天也能一起看煙火"
+              oninput="updateWishText(this.value)"
+              placeholder="輸入夏夜祈願..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-amber-900/20 focus:border-amber-600 focus:outline-none text-amber-950 font-bold text-sm shadow-inner">
+
+            <!-- 快速願望靈感 -->
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button onclick="pickWishPreset('願今年夏天也能一起看煙火')" class="text-[11px] px-2 py-1 rounded-lg bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 font-bold">🎆 一起看煙火</button>
+              <button onclick="pickWishPreset('家人朋友平安健康每一天')" class="text-[11px] px-2 py-1 rounded-lg bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 font-bold">🍀 平安健康</button>
+              <button onclick="pickWishPreset('良緣降臨・戀愛心想事成')" class="text-[11px] px-2 py-1 rounded-lg bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 font-bold">💘 良緣祈願</button>
+              <button onclick="pickWishPreset('金運滿滿・好運連連來')" class="text-[11px] px-2 py-1 rounded-lg bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 font-bold">🐱 金運招福</button>
+            </div>
+          </div>
+
+          <!-- 神社幸運御神籤抽籤區 -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-red-600/10 via-amber-500/15 to-red-600/10 border border-red-700/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-red-600 text-amber-100 flex flex-col items-center justify-center shadow shrink-0 border border-amber-300">
+                <span class="text-[10px] leading-none">御神籤</span>
+                <span class="text-sm font-black mt-0.5">吉凶</span>
+              </div>
+              <div>
+                <div class="text-xs font-black text-red-900 flex items-center gap-1.5">
+                  <span>當前加持籤運：</span>
+                  <span id="omikujiResultTitle" class="px-2 py-0.5 rounded bg-red-600 text-white text-xs">花火大吉</span>
+                </div>
+                <p id="omikujiResultPoem" class="text-xs text-amber-950/80 mt-1">
+                  「夏夜星火照前程，所願皆如清風拂鈴般順心如意。」
+                </p>
+              </div>
+            </div>
+            <button onclick="drawOmikuji()" class="shrink-0 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow transition active:scale-95 flex items-center gap-1">
+              <span>🎋</span>
+              <span>搖籤筒求籤</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 底部步驟切換按鈕列 -->
+        <div class="pt-4 mt-4 border-t border-amber-900/15 flex items-center justify-between">
+          <button onclick="prevStep()" id="prevStepBtn" class="invisible px-4 py-2 rounded-xl bg-amber-950/10 hover:bg-amber-950/20 text-amber-950 font-bold text-xs sm:text-sm transition">
+            ← 上一步
+          </button>
+
+          <button onclick="nextStep()" id="nextStepBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-black text-xs sm:text-sm shadow-md transition flex items-center gap-1.5">
+            <span>下一步：彩繪風鈴</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 彈窗 1：檢視屋簷上的風鈴與祈願短冊 -->
+  <div id="inspectModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeInspectModal()">
+    <div class="washi-card rounded-3xl max-w-sm w-full p-6 relative text-center shadow-2xl border-2 border-amber-400/80">
+      <button onclick="closeInspectModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 font-bold">✕</button>
+      
+      <div class="inline-block px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black mb-2" id="inspectOmikuji">
+        花火大吉
+      </div>
+      <h3 class="text-lg font-black text-amber-950" id="inspectAuthor">巫女小雪的祈願風鈴</h3>
+      
+      <!-- 預覽小圖 -->
+      <div class="my-3 flex justify-center">
+        <div class="w-36 h-36 rounded-2xl bg-slate-900 flex items-center justify-center p-2 shadow-inner border border-amber-500/40">
+          <img id="inspectFurinImg" alt="風鈴預覽" class="max-h-full max-w-full object-contain" />
+        </div>
+      </div>
+
+      <!-- 短冊心願展示 -->
+      <div class="p-4 rounded-2xl bg-white/80 border border-amber-900/15 shadow-inner mb-3">
+        <div class="text-[11px] text-amber-800/70 font-bold mb-1">短冊心願</div>
+        <p class="text-base font-black text-amber-950 font-serif-tc" id="inspectWish">願今年夏天也能一起看煙火</p>
+        <p class="text-xs text-red-800/80 mt-2 italic" id="inspectPoem">「夏夜星火照前程，所願皆如清風拂鈴般順心如意。」</p>
+      </div>
+
+      <div class="flex items-center justify-center gap-2">
+        <button id="inspectRingBtn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow transition">
+          🔔 輕撥聽鈴聲
+        </button>
+        <button id="inspectDeleteBtn" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow transition">
+          🗑️ 取下此風鈴
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：夏祭紀念明信片生成與下載（升級版：含4款和風背景與自訂祝福語） -->
+  <div id="postcardModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closePostcardModal()">
+    <div class="washi-card rounded-3xl max-w-3xl w-full p-4 sm:p-6 relative shadow-2xl border-2 border-amber-400 my-auto">
+      <button onclick="closePostcardModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 font-bold z-10">✕</button>
+      
+      <div class="text-center sm:text-left mb-4">
+        <h3 class="text-lg sm:text-xl font-black text-amber-950 flex items-center justify-center sm:justify-start gap-2">
+          <span>🎐</span>
+          <span>夏祭風鈴祈願紀念明信片</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-red-600 text-white font-bold">限定版</span>
+        </h3>
+        <p class="text-xs text-amber-900/75 mt-0.5">挑選和風背景並題上夏夜祝福語，即時合成專屬高畫質紀念明信片！</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+        <!-- 左側：明信片高畫質即時畫布預覽 (5欄) -->
+        <div class="md:col-span-5 flex flex-col items-center">
+          <div class="rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-800/35 bg-slate-900 w-full max-w-[260px] sm:max-w-[280px]">
+            <canvas id="postcardCanvas" width="640" height="900" class="w-full h-auto block"></canvas>
+          </div>
+          <span class="text-[11px] text-amber-900/70 mt-2">✨ 所見即所得・支援高解析度 PNG 下載</span>
+        </div>
+
+        <!-- 右側：明信片背景款式與祝福語客製化面板 (7欄) -->
+        <div class="md:col-span-7 space-y-4 text-left">
+          <!-- 1. 四款精緻和風背景切換 -->
+          <div>
+            <label class="block text-xs font-black text-amber-950 mb-1.5">
+              1. 選擇明信片和風背景主題
+            </label>
+            <div class="grid grid-cols-2 gap-2" id="postcardBgSelector">
+              <!-- 由 JS 動態生成 4 款背景按鈕 -->
+            </div>
+          </div>
+
+          <!-- 2. 客製化祝福語（最多兩行） -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-black text-amber-950">
+                2. 題寫明信片祝福語（可分兩行，最多 26 字）
+              </label>
+              <span class="text-[11px] text-amber-800/75" id="blessingCharCount">22 / 26</span>
+            </div>
+            <textarea id="postcardBlessingInput" rows="2" maxlength="26"
+              oninput="updatePostcardBlessing(this.value)"
+              placeholder="輸入想傳達的夏夜祝福語..."
+              class="w-full px-3 py-2 rounded-xl bg-white border-2 border-amber-900/25 focus:border-amber-600 focus:outline-none text-amber-950 font-bold text-xs sm:text-sm shadow-inner resize-none leading-relaxed">願夏夜的微風與花火
+為你帶來一整年的好運</textarea>
+
+            <!-- 6 組精選和風祝福語快速按鈕 -->
+            <div class="mt-2">
+              <span class="block text-[11px] font-bold text-amber-900/70 mb-1">💌 精選夏夜祝福語（點擊一鍵填入）：</span>
+              <div class="flex flex-wrap gap-1.5" id="blessingPresetsContainer">
+                <!-- 由 JS 動態生成 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 贈禮署名（選填） -->
+          <div>
+            <label class="block text-xs font-black text-amber-950 mb-1">
+              3. 參拜者署名（選填，最多 8 字）
+            </label>
+            <input type="text" id="postcardSignatureInput" maxlength="8" value="夏祭旅人 敬上"
+              oninput="updatePostcardSignature(this.value)"
+              placeholder="例如：小雪 敬上"
+              class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-amber-900/25 focus:border-amber-600 focus:outline-none text-amber-950 font-bold text-xs sm:text-sm shadow-inner">
+          </div>
+
+          <!-- 下載按鈕列 -->
+          <div class="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-amber-900/15">
+            <button onclick="closePostcardModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-950/10 hover:bg-amber-950/20 text-amber-950 font-bold text-xs sm:text-sm transition">
+              返回屋台
+            </button>
+            <button onclick="downloadPostcard('jpeg')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-black text-xs sm:text-sm shadow-lg flex items-center gap-1.5 transition transform hover:-translate-y-0.5 active:scale-95">
+              <span>🖼️</span>
+              <span>存成 JPG 檔</span>
+            </button>
+            <button onclick="downloadPostcard('png')" class="px-3.5 py-2.5 rounded-xl bg-amber-900/15 hover:bg-amber-900/25 text-amber-950 font-bold text-xs sm:text-sm flex items-center gap-1 transition active:scale-95">
+              <span>⬇️</span>
+              <span>PNG</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浮動提示訊息容器 -->
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    /* ============================================================================
+       1. 核心資料設定與狀態管理
+    ============================================================================ */
+    const FURIN_SHAPES = [
+      {
+        id: 'edo',
+        name: '經典江戶圓球',
+        icon: '🔮',
+        freqBase: 1760, // A6 清脆高音
+        title: '經典江戶風鈴・清亮高音',
+        desc: '圓潤的玻璃球體共鳴出最道地的夏夜江戶清響。'
+      },
+      {
+        id: 'cat',
+        name: '招福貓耳風鈴',
+        icon: '🐱',
+        freqBase: 1975.5, // B6 俏皮明亮音
+        title: '招福貓耳風鈴・俏皮鈴音',
+        desc: '可愛貓耳造型帶著輕快跳躍的高音頻，能招來好運！'
+      },
+      {
+        id: 'bellflower',
+        name: '水滴花苞風鈴',
+        icon: '🌷',
+        freqBase: 1567.98, // G6 溫潤悠揚音
+        title: '水滴花苞風鈴・溫柔悠揚',
+        desc: '修長優雅的花苞弧線，音色柔和宛如林間清泉。'
+      },
+      {
+        id: 'goldfish',
+        name: '琉璃金魚風鈴',
+        icon: '🐟',
+        freqBase: 2093.0, // C7 晶瑩剔透音
+        title: '琉璃金魚風鈴・晶瑩剔透',
+        desc: '尾鰭微翹的可愛金魚造型，發出如水滴落玉盤的清音。'
+      }
+    ];
+
+    const GLASS_TINTS = [
+      { id: 'clear', name: '清透無色', fill: 'rgba(224, 242, 254, 0.24)', stroke: 'rgba(255, 255, 255, 0.85)', glow: '#bae6fd', pitchOffset: 0 },
+      { id: 'sakura', name: '淡櫻花粉', fill: 'rgba(251, 207, 232, 0.34)', stroke: 'rgba(255, 228, 230, 0.9)', glow: '#fbcfe8', pitchOffset: 45 },
+      { id: 'aqua', name: '夏夜水藍', fill: 'rgba(125, 211, 252, 0.34)', stroke: 'rgba(224, 242, 254, 0.9)', glow: '#7dd3fc', pitchOffset: -30 },
+      { id: 'matcha', name: '琉璃薄荷', fill: 'rgba(167, 243, 208, 0.32)', stroke: 'rgba(209, 250, 229, 0.9)', glow: '#6ee7b7', pitchOffset: 25 },
+      { id: 'amber', name: '夕陽琥珀', fill: 'rgba(253, 230, 138, 0.36)', stroke: 'rgba(254, 243, 199, 0.9)', glow: '#fde68a', pitchOffset: -55 }
+    ];
+
+    const WAFU_COLORS = [
+      { name: '祭典朱紅', hex: '#ef4444' },
+      { name: '勝色靛藍', hex: '#1d4ed8' },
+      { name: '金箔燦黃', hex: '#fbbf24' },
+      { name: '胡粉純白', hex: '#ffffff' },
+      { name: '櫻花粉紅', hex: '#f472b6' },
+      { name: '若竹抹茶', hex: '#10b981' },
+      { name: '紫陽花紫', hex: '#8b5cf6' },
+      { name: '墨黑描線', hex: '#1e293b' }
+    ];
+
+    const WAFU_STAMPS = [
+      { id: 'goldfish_red', name: '紅白金魚', emoji: '🐟' },
+      { id: 'goldfish_black', name: '黑出目金', emoji: '🐠' },
+      { id: 'morning_glory', name: '牽牛花', emoji: '🌺' },
+      { id: 'firework', name: '夏夜花火', emoji: '🎆' },
+      { id: 'ripple', name: '清涼水波', emoji: '🌊' },
+      { id: 'cat_face', name: '招福小貓', emoji: '🐱' },
+      { id: 'sakura', name: '櫻花瓣', emoji: '🌸' },
+      { id: 'star', name: '金箔星芒', emoji: '✨' }
+    ];
+
+    const TANZAKU_STYLES = [
+      {
+        id: 'sakura_washi',
+        name: '櫻花和紙',
+        bg: 'linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%)',
+        text: '#881337',
+        border: '#fda4af',
+        pattern: 'sakura'
+      },
+      {
+        id: 'indigo_gold',
+        name: '金箔藍染',
+        bg: 'linear-gradient(180deg, #1e3a8a 0%, #172554 100%)',
+        text: '#fef3c7',
+        border: '#fbbf24',
+        pattern: 'gold'
+      },
+      {
+        id: 'mizutama',
+        name: '水玉波點',
+        bg: 'linear-gradient(180deg, #ecfeff 0%, #cffafe 100%)',
+        text: '#155e75',
+        border: '#67e8f9',
+        pattern: 'dots'
+      },
+      {
+        id: 'matsuri_firework',
+        name: '祭典煙火紋',
+        bg: 'linear-gradient(180deg, #451a03 0%, #7c2d12 100%)',
+        text: '#fde68a',
+        border: '#f59e0b',
+        pattern: 'firework'
+      }
+    ];
+
+    const OMIKUJI_LIST = [
+      { rank: '花火大吉', poem: '「夏夜星火照前程，所願皆如清風拂鈴般順心如意。」' },
+      { rank: '戀愛大吉', poem: '「燈火闌珊處緣分悄然靠近，鼓起勇氣傳達心意吧！」' },
+      { rank: '金運招福', poem: '「招財貓輕搖鈴鐺，意想不到的小確幸與好運即將降臨。」' },
+      { rank: '心願成就', poem: '「誠心寫下的夏夜祈願已隨風傳達至神社，必有回響。」' },
+      { rank: '涼風中吉', poem: '「保持從容與微笑，夏末之前將會迎來令人欣喜的好消息。」' },
+      { rank: '學業勝吉', poem: '「如金魚躍水般突破難關，努力終將綻放燦爛光芒。」' }
+    ];
+
+    const POSTCARD_BACKGROUNDS = [
+      {
+        id: 'hanabi_night',
+        name: '仲夏花火夜空',
+        icon: '🎆',
+        desc: '深邃夜空與河畔花火倒影',
+        isDark: true
+      },
+      {
+        id: 'shrine_torii',
+        name: '神社朱紅鳥居',
+        icon: '⛩️',
+        desc: '黃昏夕照、鳥居與暖黃提燈',
+        isDark: true
+      },
+      {
+        id: 'gold_washi',
+        name: '和風金箔和紙',
+        icon: '📜',
+        desc: '越前和紙纖維與青海波金箔',
+        isDark: false
+      },
+      {
+        id: 'starry_engawa',
+        name: '星河夏夜緣側',
+        icon: '🌌',
+        desc: '璀璨銀河星塵與水燈籠微光',
+        isDark: true
+      }
+    ];
+
+    const BLESSING_PRESETS = [
+      { label: '🎆 微風與花火', text: '願夏夜的微風與花火\n為你帶來一整年的好運' },
+      { label: '🎐 風鈴叮噹響', text: '風鈴叮噹響\n願所念皆如願，歲歲常歡愉' },
+      { label: '🌌 星河璀璨', text: '夏夜星河璀璨\n願你心想事成、平安喜樂' },
+      { label: '💘 良緣祈願', text: '願這抹夏夜鈴音\n為你牽起最美好的良緣' },
+      { label: '🍀 順遂安康', text: '清風拂過神社屋簷\n祈願你與家人健康順遂' },
+      { label: '✨ 夢想綻放', text: '如夜空盛開的花火般\n願你的夢想燦爛綻放！' }
+    ];
+
+    // 當前玩家編輯中的風鈴狀態
+    let currentStep = 1;
+    let currentShape = 'edo';
+    let currentTint = 'clear';
+    let paintMode = 'brush'; // 'brush' | 'stamp'
+    let brushColor = '#ef4444';
+    let brushSize = 6;
+    let isEraser = false;
+    let selectedStamp = 'goldfish_red';
+    let stampScale = 1.0;
+    let stampRotation = 0;
+
+    // 短冊狀態
+    let tanzakuStyle = 'sakura_washi';
+    let wishText = '願今年夏天也能一起看煙火';
+    let writingDir = 'vertical';
+    let currentOmikuji = OMIKUJI_LIST[0];
+
+    // 明信片客製化狀態
+    let postcardBgId = 'hanabi_night';
+    let postcardBlessing = '願夏夜的微風與花火\n為你帶來一整年的好運';
+    let postcardSignature = '夏祭旅人 敬上';
+
+    // 繪圖歷史堆疊（離屏畫布儲存純彩繪圖層）
+    const artLayer = document.createElement('canvas');
+    artLayer.width = 260;
+    artLayer.height = 240;
+    const artCtx = artLayer.getContext('2d');
+    let undoStack = [];
+
+    // 屋簷上懸掛的風鈴陣列（包含預設 NPC 示範風鈴與玩家作品）
+    let hungFurins = [];
+
+    /* ============================================================================
+       2. Web Audio API 合成清脆玻璃風鈴聲（零外部依賴）
+    ============================================================================ */
+    let audioCtx = null;
+    let isAudioEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleAudio() {
+      isAudioEnabled = !isAudioEnabled;
+      document.getElementById('audioIcon').textContent = isAudioEnabled ? '🔊' : '🔇';
+      document.getElementById('audioLabel').textContent = isAudioEnabled ? '音效開啟' : '已靜音';
+      if (isAudioEnabled) {
+        initAudio();
+        playFurinChime(1760, 0.35);
+      }
+    }
+
+    /**
+     * 合成療癒清脆的玻璃風鈴「チリン～（叮鈴）」聲響
+     * @param {number} baseFreq 基頻 (Hz)
+     * @param {number} volume 音量 (0~1)
+     */
+    function playFurinChime(baseFreq = 1760, volume = 0.45) {
+      if (!isAudioEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+
+        // 玻璃風鈴特有的非整數泛音比例，創造晶瑩清脆的金屬/玻璃共鳴感
+        const partials = [
+          { ratio: 1.0, gain: 0.55, decay: 1.9 },
+          { ratio: 2.32, gain: 0.28, decay: 1.1 },
+          { ratio: 3.85, gain: 0.14, decay: 0.65 },
+          { ratio: 5.42, gain: 0.06, decay: 0.35 }
+        ];
+
+        partials.forEach((p, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          // 加上極微小的頻率飄移模擬風吹搖晃的多普勒微顫
+          osc.frequency.setValueAtTime(baseFreq * p.ratio, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * p.ratio * 0.996, now + p.decay);
+
+          gainNode.gain.setValueAtTime(0.0001, now);
+          gainNode.gain.linearRampToValueAtTime(volume * p.gain, now + 0.012);
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + p.decay + 0.05);
+        });
+      } catch (e) {
+        // 忽略自動播放限制錯誤
+      }
+    }
+
+    function testCurrentFurinSound() {
+      const shapeObj = FURIN_SHAPES.find(s => s.id === currentShape);
+      const tintObj = GLASS_TINTS.find(t => t.id === currentTint);
+      const freq = (shapeObj ? shapeObj.freqBase : 1760) + (tintObj ? tintObj.pitchOffset : 0);
+      playFurinChime(freq, 0.5);
+      showToast('🔔 叮鈴～清脆的玻璃風鈴聲響起！');
+    }
+
+    /* ============================================================================
+       3. 風鈴幾何路徑與精緻玻璃渲染引擎
+    ============================================================================ */
+    /**
+     * 在指定 Canvas Context 上建立風鈴玻璃球體裁切路徑
+     */
+    function createFurinGlassPath(ctx, shape, cx, cy, scale = 1) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.beginPath();
+
+      if (shape === 'edo') {
+        // 經典江戶風鈴：圓潤球體，底部微收口
+        ctx.arc(0, -5, 78, Math.PI * 0.72, Math.PI * 0.28, false);
+        ctx.quadraticCurveTo(46, 68, 52, 74);
+        ctx.quadraticCurveTo(0, 82, -52, 74);
+        ctx.quadraticCurveTo(-46, 68, -46, 56);
+        ctx.closePath();
+      } else if (shape === 'cat') {
+        // 可愛貓咪耳造型風鈴
+        ctx.moveTo(-48, -52);
+        // 左貓耳
+        ctx.quadraticCurveTo(-66, -98, -24, -74);
+        // 頭頂
+        ctx.quadraticCurveTo(0, -82, 24, -74);
+        // 右貓耳
+        ctx.quadraticCurveTo(66, -98, 48, -52);
+        // 臉頰圓弧
+        ctx.bezierCurveTo(86, -24, 84, 42, 48, 72);
+        ctx.quadraticCurveTo(0, 82, -48, 72);
+        ctx.bezierCurveTo(-84, 42, -86, -24, -48, -52);
+        ctx.closePath();
+      } else if (shape === 'bellflower') {
+        // 水滴花苞造型
+        ctx.moveTo(0, -86);
+        ctx.bezierCurveTo(42, -62, 76, 4, 62, 66);
+        ctx.quadraticCurveTo(32, 82, 0, 72);
+        ctx.quadraticCurveTo(-32, 82, -62, 66);
+        ctx.bezierCurveTo(-76, 4, -42, -62, 0, -86);
+        ctx.closePath();
+      } else if (shape === 'goldfish') {
+        // 琉璃金魚造型（圓胖身體＋微翹可愛尾鰭）
+        ctx.moveTo(0, -78);
+        ctx.bezierCurveTo(62, -78, 86, -24, 64, 34);
+        // 右側小尾鰭
+        ctx.quadraticCurveTo(84, 58, 56, 72);
+        ctx.quadraticCurveTo(26, 64, 0, 74);
+        ctx.quadraticCurveTo(-26, 64, -56, 72);
+        // 左側小尾鰭
+        ctx.quadraticCurveTo(-84, 58, -64, 34);
+        ctx.bezierCurveTo(-86, -24, -62, -78, 0, -78);
+        ctx.closePath();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * 繪製完整單顆風鈴（包含琉璃底色、玩家手繪層、立體高光反光與內部小舌）
+     */
+    function renderFurinGlass(ctx, shape, tintId, sourceArtCanvas, cx, cy, scale = 1) {
+      const tint = GLASS_TINTS.find(t => t.id === tintId) || GLASS_TINTS[0];
+
+      ctx.save();
+      // 1. 柔和外發光
+      ctx.shadowColor = tint.glow;
+      ctx.shadowBlur = 14 * scale;
+
+      // 2. 玻璃琉璃底色填充
+      createFurinGlassPath(ctx, shape, cx, cy, scale);
+      ctx.fillStyle = tint.fill;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // 3. 內部小鈴鐺（舌）若隱若現
+      ctx.save();
+      createFurinGlassPath(ctx, shape, cx, cy, scale);
+      ctx.clip();
+
+      // 吊線與小玻璃珠舌
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 85 * scale);
+      ctx.lineTo(cx, cy + 45 * scale);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.75)';
+      ctx.beginPath();
+      ctx.arc(cx, cy + 45 * scale, 7 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. 貼上玩家的彩繪圖層
+      if (sourceArtCanvas) {
+        ctx.drawImage(
+          sourceArtCanvas,
+          cx - 130 * scale,
+          cy - 120 * scale,
+          260 * scale,
+          240 * scale
+        );
+      }
+
+      // 5. 精緻玻璃立體高光與反光弧線
+      // 左上月牙高光
+      const gradHighlight = ctx.createLinearGradient(cx - 65 * scale, cy - 65 * scale, cx + 20 * scale, cy + 20 * scale);
+      gradHighlight.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+      gradHighlight.addColorStop(0.5, 'rgba(255, 255, 255, 0.12)');
+      gradHighlight.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+      ctx.fillStyle = gradHighlight;
+      ctx.beginPath();
+      ctx.ellipse(cx - 34 * scale, cy - 26 * scale, 22 * scale, 42 * scale, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 右下微光反射
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.lineWidth = 3 * scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 58 * scale, 0.25, 1.15);
+      ctx.stroke();
+
+      ctx.restore(); // 結束 clip
+
+      // 6. 玻璃外輪廓高光邊線
+      createFurinGlassPath(ctx, shape, cx, cy, scale);
+      ctx.strokeStyle = tint.stroke;
+      ctx.lineWidth = 2.2 * scale;
+      ctx.stroke();
+
+      // 底部吹製玻璃開口加厚感
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 3 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - 44 * scale, cy + 72 * scale);
+      ctx.quadraticCurveTo(cx, cy + 80 * scale, cx + 44 * scale, cy + 72 * scale);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /* ============================================================================
+       4. 彩繪畫布互動與和風向量印章繪製
+    ============================================================================ */
+    const paintCanvas = document.getElementById('paintCanvas');
+    const paintCtx = paintCanvas.getContext('2d');
+    let isDrawing = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function saveUndoState() {
+      if (undoStack.length > 15) undoStack.shift();
+      undoStack.push(artCtx.getImageData(0, 0, artLayer.width, artLayer.height));
+    }
+
+    function undoPaint() {
+      if (undoStack.length === 0) {
+        showToast('已經沒有上一步可以復原囉！');
+        return;
+      }
+      const prev = undoStack.pop();
+      artCtx.putImageData(prev, 0, 0);
+      redrawPaintCanvas();
+    }
+
+    function clearPaintLayer() {
+      saveUndoState();
+      artCtx.clearRect(0, 0, artLayer.width, artLayer.height);
+      redrawPaintCanvas();
+      showToast('已清空風鈴上的彩繪圖案');
+    }
+
+    function redrawPaintCanvas() {
+      paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+      renderFurinGlass(paintCtx, currentShape, currentTint, artLayer, 130, 120, 1.0);
+    }
+
+    /**
+     * 繪製精緻和風手繪風貼圖印章至 artCtx
+     */
+    function drawWafuStamp(ctx, stampId, x, y, scale = 1, rotDeg = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((rotDeg * Math.PI) / 180);
+      ctx.scale(scale, scale);
+
+      if (stampId === 'goldfish_red' || stampId === 'goldfish_black') {
+        const isBlack = stampId === 'goldfish_black';
+        const bodyColor = isBlack ? '#1e293b' : '#ef4444';
+        const spotColor = isBlack ? '#475569' : '#ffffff';
+
+        // 飄逸尾鰭
+        ctx.fillStyle = isBlack ? 'rgba(30,41,59,0.8)' : 'rgba(248,113,113,0.85)';
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.quadraticCurveTo(28, -16, 34, -4);
+        ctx.quadraticCurveTo(24, 2, 34, 12);
+        ctx.quadraticCurveTo(20, 16, 10, 4);
+        ctx.fill();
+
+        // 圓滾身體
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.ellipse(-2, 0, 15, 10, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 紅白更紗斑紋
+        ctx.fillStyle = spotColor;
+        ctx.beginPath();
+        ctx.arc(-4, -3, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 可愛大眼睛
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-11, -3, isBlack ? 4.2 : 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-12, -3, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (stampId === 'morning_glory') {
+        // 牽牛花（朝顏）
+        const petals = 5;
+        ctx.fillStyle = '#6366f1';
+        ctx.beginPath();
+        for (let i = 0; i < petals * 2; i++) {
+          const r = i % 2 === 0 ? 20 : 14;
+          const a = (i * Math.PI) / petals;
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // 花心白色星形
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 10 : 3.5;
+          const a = (i * Math.PI) / 5;
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (stampId === 'firework') {
+        // 夏夜煙火火花
+        const colors = ['#fbbf24', '#f43f5e', '#38bdf8'];
+        for (let ring = 0; ring < 2; ring++) {
+          const count = ring === 0 ? 12 : 8;
+          const len = ring === 0 ? 22 : 12;
+          ctx.strokeStyle = colors[ring];
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          for (let i = 0; i < count; i++) {
+            const a = (i * Math.PI * 2) / count + ring * 0.2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 4, Math.sin(a) * 4);
+            ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * (len + 3), Math.sin(a) * (len + 3), 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (stampId === 'ripple') {
+        // 清涼水波紋
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2;
+        for (let r = 8; r <= 22; r += 7) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r, r * 0.45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (stampId === 'cat_face') {
+        // 招福小貓咪
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-14, -8);
+        ctx.lineTo(-16, -22);
+        ctx.lineTo(-4, -14);
+        ctx.lineTo(4, -14);
+        ctx.lineTo(16, -22);
+        ctx.lineTo(14, -8);
+        ctx.arc(0, 0, 16, -0.4, Math.PI + 0.4);
+        ctx.fill();
+
+        // 三花斑塊
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(-8, -11, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 笑眼與鬍鬚
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-6, -2, 3, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(6, -2, 3, Math.PI, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(0, 3, 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (stampId === 'sakura') {
+        // 櫻花
+        ctx.fillStyle = '#fbcfe8';
+        for (let i = 0; i < 5; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI * 2) / 5);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-8, -10, -6, -20, 0, -16);
+          ctx.bezierCurveTo(6, -20, 8, -10, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (stampId === 'star') {
+        // 金箔星芒
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? 16 : 5;
+          const a = (i * Math.PI) / 4;
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function getCanvasCoords(e) {
+      const rect = paintCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * paintCanvas.width,
+        y: ((clientY - rect.top) / rect.height) * paintCanvas.height
+      };
+    }
+
+    function handlePointerDown(e) {
+      e.preventDefault();
+      // 若玩家在步驟1直接點畫布，自動切換至步驟2方便繪畫
+      if (currentStep !== 2) {
+        setStep(2);
+      }
+      const { x, y } = getCanvasCoords(e);
+      saveUndoState();
+
+      if (paintMode === 'stamp') {
+        drawWafuStamp(artCtx, selectedStamp, x, y, stampScale, stampRotation);
+        redrawPaintCanvas();
+        playFurinChime(2349.3, 0.15); // 輕脆蓋章提示音
+        return;
+      }
+
+      isDrawing = true;
+      lastX = x;
+      lastY = y;
+
+      artCtx.save();
+      artCtx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+      artCtx.fillStyle = brushColor;
+      artCtx.beginPath();
+      artCtx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+      artCtx.fill();
+      artCtx.restore();
+      redrawPaintCanvas();
+    }
+
+    function handlePointerMove(e) {
+      if (!isDrawing || paintMode !== 'brush') return;
+      e.preventDefault();
+      const { x, y } = getCanvasCoords(e);
+
+      artCtx.save();
+      artCtx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+      artCtx.strokeStyle = brushColor;
+      artCtx.lineWidth = brushSize;
+      artCtx.lineCap = 'round';
+      artCtx.lineJoin = 'round';
+      artCtx.beginPath();
+      artCtx.moveTo(lastX, lastY);
+      artCtx.lineTo(x, y);
+      artCtx.stroke();
+      artCtx.restore();
+
+      lastX = x;
+      lastY = y;
+      redrawPaintCanvas();
+    }
+
+    function handlePointerUp() {
+      isDrawing = false;
+    }
+
+    paintCanvas.addEventListener('mousedown', handlePointerDown);
+    paintCanvas.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    paintCanvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+    paintCanvas.addEventListener('touchmove', handlePointerMove, { passive: false });
+    window.addEventListener('touchend', handlePointerUp);
+
+    /**
+     * 一鍵套用推薦和風彩繪範本
+     */
+    function applyPresetArt(preset) {
+      saveUndoState();
+      artCtx.clearRect(0, 0, artLayer.width, artLayer.height);
+
+      if (preset === 'goldfish') {
+        drawWafuStamp(artCtx, 'ripple', 110, 145, 1.3, 0);
+        drawWafuStamp(artCtx, 'ripple', 165, 95, 0.9, 10);
+        drawWafuStamp(artCtx, 'goldfish_red', 112, 132, 1.15, -18);
+        drawWafuStamp(artCtx, 'goldfish_black', 158, 105, 0.9, 160);
+      } else if (preset === 'fireworks') {
+        drawWafuStamp(artCtx, 'firework', 105, 95, 1.15, 0);
+        drawWafuStamp(artCtx, 'firework', 162, 130, 0.95, 25);
+        drawWafuStamp(artCtx, 'star', 88, 145, 0.8, 0);
+        drawWafuStamp(artCtx, 'star', 168, 82, 0.75, 15);
+      } else if (preset === 'morningglory') {
+        // 綠色藤蔓弧線
+        artCtx.strokeStyle = '#10b981';
+        artCtx.lineWidth = 3.5;
+        artCtx.beginPath();
+        artCtx.moveTo(75, 165);
+        artCtx.bezierCurveTo(105, 120, 155, 110, 185, 75);
+        artCtx.stroke();
+        drawWafuStamp(artCtx, 'morning_glory', 105, 135, 1.1, -15);
+        drawWafuStamp(artCtx, 'morning_glory', 155, 98, 0.95, 20);
+        drawWafuStamp(artCtx, 'star', 125, 85, 0.7, 0);
+      } else if (preset === 'cat') {
+        drawWafuStamp(artCtx, 'cat_face', 130, 118, 1.45, 0);
+        drawWafuStamp(artCtx, 'sakura', 85, 95, 0.85, -20);
+        drawWafuStamp(artCtx, 'sakura', 175, 145, 0.9, 15);
+      }
+
+      redrawPaintCanvas();
+      showToast('✨ 已為您繪製精緻和風圖樣！');
+    }
+
+    /* ============================================================================
+       5. 屋簷風鈴物理搖擺引擎與互動（上方 Canvas）
+    ============================================================================ */
+    const eavesCanvas = document.getElementById('eavesCanvas');
+    const eavesCtx = eavesCanvas.getContext('2d');
+
+    function resizeEavesCanvas() {
+      const rect = eavesCanvas.getBoundingClientRect();
+      eavesCanvas.width = rect.width * window.devicePixelRatio;
+      eavesCanvas.height = rect.height * window.devicePixelRatio;
+      eavesCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resizeEavesCanvas);
+
+    /**
+     * 建立預設可愛 NPC 示範風鈴，讓屋簷一開始就有夏祭氛圍
+     */
+    function createInitialNPCFurins() {
+      const presets = [
+        {
+          shape: 'edo',
+          tint: 'aqua',
+          presetArt: 'goldfish',
+          tanzakuStyle: 'mizutama',
+          wishText: '夏夜涼風吹散所有煩惱',
+          writingDir: 'vertical',
+          omikuji: OMIKUJI_LIST[4],
+          author: '神社巫女・小雪'
+        },
+        {
+          shape: 'cat',
+          tint: 'sakura',
+          presetArt: 'cat',
+          tanzakuStyle: 'sakura_washi',
+          wishText: '願大家都能遇見幸福貓咪',
+          writingDir: 'vertical',
+          omikuji: OMIKUJI_LIST[2],
+          author: '屋台老闆・阿福'
+        },
+        {
+          shape: 'bellflower',
+          tint: 'amber',
+          presetArt: 'fireworks',
+          tanzakuStyle: 'indigo_gold',
+          wishText: '花火綻放・歲歲年年平安',
+          writingDir: 'vertical',
+          omikuji: OMIKUJI_LIST[0],
+          author: '參拜旅人・悠真'
+        }
+      ];
+
+      presets.forEach((p, idx) => {
+        const tempArt = document.createElement('canvas');
+        tempArt.width = 260;
+        tempArt.height = 240;
+        const tCtx = tempArt.getContext('2d');
+
+        if (p.presetArt === 'goldfish') {
+          drawWafuStamp(tCtx, 'ripple', 120, 135, 1.2, 0);
+          drawWafuStamp(tCtx, 'goldfish_red', 125, 120, 1.15, -15);
+        } else if (p.presetArt === 'cat') {
+          drawWafuStamp(tCtx, 'cat_face', 130, 118, 1.4, 0);
+          drawWafuStamp(tCtx, 'sakura', 85, 100, 0.85, 0);
+        } else {
+          drawWafuStamp(tCtx, 'firework', 130, 115, 1.2, 0);
+        }
+
+        const shapeObj = FURIN_SHAPES.find(s => s.id === p.shape);
+        const tintObj = GLASS_TINTS.find(t => t.id === p.tint);
+
+        hungFurins.push({
+          id: 'npc_' + idx,
+          isPlayer: false,
+          author: p.author,
+          shape: p.shape,
+          tint: p.tint,
+          artCanvas: tempArt,
+          tanzakuStyle: p.tanzakuStyle,
+          wishText: p.wishText,
+          writingDir: p.writingDir,
+          omikuji: p.omikuji,
+          freq: shapeObj.freqBase + tintObj.pitchOffset,
+          angle: (idx - 1) * 0.08,
+          angularVel: 0,
+          lastChimeTime: 0,
+          hitBox: { x: 0, y: 0, r: 45 }
+        });
+      });
+      updateHungCount();
+    }
+
+    /**
+     * 將玩家親手製作的風鈴掛上神社屋簷！
+     */
+    function hangFurinToEaves() {
+      // 複製當前彩繪圖層
+      const snapshotArt = document.createElement('canvas');
+      snapshotArt.width = 260;
+      snapshotArt.height = 240;
+      snapshotArt.getContext('2d').drawImage(artLayer, 0, 0);
+
+      const shapeObj = FURIN_SHAPES.find(s => s.id === currentShape);
+      const tintObj = GLASS_TINTS.find(t => t.id === currentTint);
+
+      const newFurin = {
+        id: 'player_' + Date.now(),
+        isPlayer: true,
+        author: '我的手作風鈴 ✨',
+        shape: currentShape,
+        tint: currentTint,
+        artCanvas: snapshotArt,
+        tanzakuStyle: tanzakuStyle,
+        wishText: wishText.trim() || '夏夜心願成真',
+        writingDir: writingDir,
+        omikuji: currentOmikuji,
+        freq: shapeObj.freqBase + tintObj.pitchOffset,
+        angle: 0.42, // 剛掛上去帶有明顯搖擺
+        angularVel: -0.045,
+        highlightUntil: Date.now() + 3500, // 剛掛上時閃耀金色光環 3.5 秒
+        lastChimeTime: 0,
+        hitBox: { x: 0, y: 0, r: 45 }
+      };
+
+      // 最多同時懸掛 6 盞，超過則移除最舊的一盞
+      if (hungFurins.length >= 6) {
+        hungFurins.shift();
+      }
+      hungFurins.push(newFurin);
+      updateHungCount();
+
+      // 平滑捲動至頂部神社屋簷，讓玩家立即看見新掛上的風鈴與慶祝煙火
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // 播放風鈴聲、吹微風並施放慶祝煙火
+      playFurinChime(newFurin.freq, 0.55);
+      triggerSummerBreeze(false);
+      launchManualFirework();
+      launchManualFirework();
+
+      showToast('🎐 成功掛上神社屋簷！點擊屋簷上的風鈴可查看心願喔！');
+    }
+
+    function updateHungCount() {
+      document.getElementById('hungCount').textContent = hungFurins.length;
+    }
+
+    /**
+     * 吹起夏夜微風：讓所有屋簷風鈴依次隨風擺盪並發出和弦般的清脆鈴聲
+     */
+    function triggerSummerBreeze(showMsg = true) {
+      initAudio();
+      hungFurins.forEach((f, idx) => {
+        setTimeout(() => {
+          f.angularVel += (0.045 + Math.random() * 0.025) * (idx % 2 === 0 ? 1 : -1);
+          playFurinChime(f.freq, 0.32);
+        }, idx * 140);
+      });
+      if (showMsg) {
+        showToast('🍃 夏夜微風拂過屋簷，風鈴奏出清脆和弦～');
+      }
+    }
+
+    // 屋簷風鈴互動（滑鼠劃過輕撥 + 點擊檢視短冊）
+    let lastHoverId = null;
+
+    function getEavesPointerPos(e) {
+      const rect = eavesCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    eavesCanvas.addEventListener('mousemove', (e) => {
+      const pos = getEavesPointerPos(e);
+      let hovered = null;
+      for (const f of hungFurins) {
+        const dx = pos.x - f.hitBox.x;
+        const dy = pos.y - f.hitBox.y;
+        if (Math.hypot(dx, dy) < f.hitBox.r) {
+          hovered = f;
+          break;
+        }
+      }
+      if (hovered && hovered.id !== lastHoverId) {
+        lastHoverId = hovered.id;
+        hovered.angularVel += (pos.x < hovered.hitBox.x ? 0.05 : -0.05);
+        playFurinChime(hovered.freq, 0.35);
+      } else if (!hovered) {
+        lastHoverId = null;
+      }
+    });
+
+    eavesCanvas.addEventListener('click', (e) => {
+      const pos = getEavesPointerPos(e);
+      for (const f of hungFurins) {
+        const dx = pos.x - f.hitBox.x;
+        const dy = pos.y - f.hitBox.y;
+        if (Math.hypot(dx, dy) < f.hitBox.r * 1.15) {
+          f.angularVel += 0.06;
+          playFurinChime(f.freq, 0.45);
+          openInspectModal(f);
+          return;
+        }
+      }
+    });
+
+    /**
+     * 屋簷風鈴動畫迴圈
+     */
+    function updateAndDrawEaves() {
+      const w = eavesCanvas.width / window.devicePixelRatio;
+      const h = eavesCanvas.height / window.devicePixelRatio;
+      eavesCtx.clearRect(0, 0, w, h);
+
+      // 繪製木造掛鈴橫桿與注連繩裝飾線
+      eavesCtx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      eavesCtx.lineWidth = 2;
+      eavesCtx.beginPath();
+      eavesCtx.moveTo(16, 8);
+      eavesCtx.lineTo(w - 16, 8);
+      eavesCtx.stroke();
+
+      const count = hungFurins.length;
+      if (count === 0) return;
+
+      const spacing = w / (count + 1);
+      const scale = w < 520 ? 0.44 : 0.54;
+
+      hungFurins.forEach((f, idx) => {
+        // 簡諧擺盪物理更新 + 微弱環境夜風
+        const ambientWind = Math.sin(Date.now() * 0.0012 + idx * 1.4) * 0.0005;
+        const springForce = -0.018 * f.angle;
+        f.angularVel = (f.angularVel + springForce + ambientWind) * 0.985;
+        f.angle += f.angularVel;
+
+        // 當擺動速度超過門檻且冷卻時間已過，自動發出微風清響
+        if (Math.abs(f.angularVel) > 0.032 && Date.now() - f.lastChimeTime > 900) {
+          f.lastChimeTime = Date.now();
+          playFurinChime(f.freq, 0.22);
+        }
+
+        const anchorX = spacing * (idx + 1);
+        const anchorY = 8;
+
+        eavesCtx.save();
+        eavesCtx.translate(anchorX, anchorY);
+        eavesCtx.rotate(f.angle);
+
+        // 紅繩掛線
+        eavesCtx.strokeStyle = f.isPlayer ? '#fbbf24' : '#f87171';
+        eavesCtx.lineWidth = 2;
+        eavesCtx.beginPath();
+        eavesCtx.moveTo(0, 0);
+        eavesCtx.lineTo(0, 22);
+        eavesCtx.stroke();
+
+        // 玩家作品上方小皇冠/星標提示
+        if (f.isPlayer) {
+          eavesCtx.fillStyle = '#fde047';
+          eavesCtx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+          eavesCtx.textAlign = 'center';
+          eavesCtx.fillText('★ 我的風鈴', 0, 16);
+        }
+
+        // 剛掛上屋簷時的金色祈願光環特效
+        const bellCenterY = 22 + 75 * scale;
+        if (f.highlightUntil && Date.now() < f.highlightUntil) {
+          const remain = (f.highlightUntil - Date.now()) / 3500;
+          eavesCtx.save();
+          eavesCtx.strokeStyle = `rgba(253, 224, 71, ${remain * 0.85})`;
+          eavesCtx.lineWidth = 3;
+          eavesCtx.beginPath();
+          eavesCtx.arc(0, bellCenterY, (62 + (1 - remain) * 28) * scale, 0, Math.PI * 2);
+          eavesCtx.stroke();
+          eavesCtx.restore();
+        }
+
+        // 繪製風鈴玻璃本體
+        renderFurinGlass(eavesCtx, f.shape, f.tint, f.artCanvas, 0, bellCenterY, scale);
+
+        // 記錄互動點擊座標
+        f.hitBox = {
+          x: anchorX - Math.sin(f.angle) * (bellCenterY + 25),
+          y: anchorY + Math.cos(f.angle) * (bellCenterY + 25),
+          r: 52 * scale + 18
+        };
+
+        // 下方短冊擺動（帶有一點延遲感）
+        const tanzakuTopY = bellCenterY + 76 * scale;
+        eavesCtx.strokeStyle = 'rgba(255,255,255,0.75)';
+        eavesCtx.lineWidth = 1.2;
+        eavesCtx.beginPath();
+        eavesCtx.moveTo(0, tanzakuTopY);
+        eavesCtx.lineTo(0, tanzakuTopY + 14);
+        eavesCtx.stroke();
+
+        eavesCtx.save();
+        eavesCtx.translate(0, tanzakuTopY + 14);
+        eavesCtx.rotate(f.angle * 0.65);
+
+        const tStyle = TANZAKU_STYLES.find(s => s.id === f.tanzakuStyle) || TANZAKU_STYLES[0];
+        const tw = w < 520 ? 24 : 28;
+        const th = w < 520 ? 68 : 80;
+
+        // 短冊底色
+        eavesCtx.fillStyle = tStyle.id === 'indigo_gold' ? '#1e3a8a' : (tStyle.id === 'matsuri_firework' ? '#7c2d12' : (tStyle.id === 'mizutama' ? '#cffafe' : '#ffe4e6'));
+        eavesCtx.strokeStyle = tStyle.border;
+        eavesCtx.lineWidth = 1.2;
+        eavesCtx.beginPath();
+        eavesCtx.roundRect(-tw / 2, 0, tw, th, 3);
+        eavesCtx.fill();
+        eavesCtx.stroke();
+
+        // 短冊縮寫直書文字
+        eavesCtx.fillStyle = tStyle.text;
+        eavesCtx.font = `bold ${w < 520 ? 9 : 10}px "Noto Serif TC", serif`;
+        eavesCtx.textAlign = 'center';
+        const shortChars = f.wishText.slice(0, 6).split('');
+        shortChars.forEach((ch, cIdx) => {
+          eavesCtx.fillText(ch, 0, 13 + cIdx * 10.5);
+        });
+
+        eavesCtx.restore();
+        eavesCtx.restore();
+      });
+    }
+
+    /* ============================================================================
+       6. 夏夜星空煙火與螢火蟲粒子動畫背景
+    ============================================================================ */
+    const skyCanvas = document.getElementById('skyCanvas');
+    const skyCtx = skyCanvas.getContext('2d');
+    let fireworks = [];
+    let particles = [];
+    let fireflies = [];
+
+    function resizeSkyCanvas() {
+      skyCanvas.width = window.innerWidth;
+      skyCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSkyCanvas);
+
+    function initFireflies() {
+      fireflies = [];
+      const count = window.innerWidth < 640 ? 18 : 32;
+      for (let i = 0; i < count; i++) {
+        fireflies.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 1.5 + Math.random() * 2.2,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -0.15 - Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function launchManualFirework() {
+      const targetX = skyCanvas.width * (0.15 + Math.random() * 0.7);
+      const targetY = skyCanvas.height * (0.12 + Math.random() * 0.32);
+      const palettes = [
+        ['#fbbf24', '#f59e0b', '#fef08a'],
+        ['#fb7185', '#f43f5e', '#fecdd3'],
+        ['#38bdf8', '#818cf8', '#e0f2fe'],
+        ['#34d399', '#fbbf24', '#a7f3d0']
+      ];
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+
+      fireworks.push({
+        x: targetX + (Math.random() - 0.5) * 80,
+        y: skyCanvas.height * 0.75,
+        tx: targetX,
+        ty: targetY,
+        palette
+      });
+    }
+
+    function createFireworkExplosion(x, y, palette) {
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = 1.5 + Math.random() * 3.4;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          color: palette[i % palette.length],
+          size: 2 + Math.random() * 1.8
+        });
+      }
+    }
+
+    function updateAndDrawSky() {
+      skyCtx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+      // 偶爾自動施放一發柔和遠景煙火
+      if (Math.random() < 0.008 && fireworks.length < 2) {
+        launchManualFirework();
+      }
+
+      // 煙火升空
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.x += (fw.tx - fw.x) * 0.06;
+        fw.y += (fw.ty - fw.y) * 0.06;
+
+        skyCtx.fillStyle = fw.palette[0];
+        skyCtx.beginPath();
+        skyCtx.arc(fw.x, fw.y, 2.5, 0, Math.PI * 2);
+        skyCtx.fill();
+
+        if (Math.hypot(fw.tx - fw.x, fw.ty - fw.y) < 12) {
+          createFireworkExplosion(fw.x, fw.y, fw.palette);
+          fireworks.splice(i, 1);
+        }
+      }
+
+      // 煙火火花粒子
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.035; // 柔和重力
+        p.vx *= 0.98;
+        p.vy *= 0.98;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        skyCtx.save();
+        skyCtx.globalAlpha = p.alpha;
+        skyCtx.fillStyle = p.color;
+        skyCtx.shadowColor = p.color;
+        skyCtx.shadowBlur = 8;
+        skyCtx.beginPath();
+        skyCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        skyCtx.fill();
+        skyCtx.restore();
+      }
+
+      // 飄浮螢火蟲光點
+      fireflies.forEach(ff => {
+        ff.x += ff.vx + Math.sin(Date.now() * 0.001 + ff.phase) * 0.25;
+        ff.y += ff.vy;
+        if (ff.y < -10) {
+          ff.y = skyCanvas.height + 10;
+          ff.x = Math.random() * skyCanvas.width;
+        }
+        const glow = 0.35 + 0.55 * Math.sin(Date.now() * 0.003 + ff.phase);
+        skyCtx.save();
+        skyCtx.globalAlpha = glow;
+        skyCtx.fillStyle = '#fde047';
+        skyCtx.shadowColor = '#facc15';
+        skyCtx.shadowBlur = 10;
+        skyCtx.beginPath();
+        skyCtx.arc(ff.x, ff.y, ff.r, 0, Math.PI * 2);
+        skyCtx.fill();
+        skyCtx.restore();
+      });
+    }
+
+    function mainAnimationLoop() {
+      updateAndDrawSky();
+      updateAndDrawEaves();
+      requestAnimationFrame(mainAnimationLoop);
+    }
+
+    /* ============================================================================
+       7. UI 控制、步驟切換、短冊預覽與紀念明信片匯出
+    ============================================================================ */
+    function renderStep1Selectors() {
+      const shapeGrid = document.getElementById('shapeSelector');
+      shapeGrid.innerHTML = FURIN_SHAPES.map(s => `
+        <button onclick="selectShape('${s.id}')"
+          class="p-2.5 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1 ${
+            currentShape === s.id
+              ? 'border-amber-600 bg-amber-500/20 shadow-md scale-[1.02]'
+              : 'border-amber-900/15 bg-white/70 hover:bg-white'
+          }">
+          <span class="text-2xl">${s.icon}</span>
+          <span class="text-xs font-black text-amber-950">${s.name}</span>
+        </button>
+      `).join('');
+
+      const tintGrid = document.getElementById('tintSelector');
+      tintGrid.innerHTML = GLASS_TINTS.map(t => `
+        <button onclick="selectTint('${t.id}')"
+          class="p-2 rounded-2xl border-2 text-center transition flex flex-col items-center gap-1.5 ${
+            currentTint === t.id
+              ? 'border-amber-600 bg-amber-500/20 shadow-md'
+              : 'border-amber-900/15 bg-white/70 hover:bg-white'
+          }">
+          <span class="w-7 h-7 rounded-full border border-slate-400/50 shadow-inner" style="background: ${t.glow};"></span>
+          <span class="text-[11px] font-bold text-amber-950">${t.name}</span>
+        </button>
+      `).join('');
+
+      const activeShapeObj = FURIN_SHAPES.find(s => s.id === currentShape);
+      document.getElementById('soundInfoTitle').textContent = activeShapeObj.title;
+      document.getElementById('soundInfoDesc').textContent = activeShapeObj.desc;
+    }
+
+    function selectShape(id) {
+      currentShape = id;
+      renderStep1Selectors();
+      redrawPaintCanvas();
+      testCurrentFurinSound();
+    }
+
+    function selectTint(id) {
+      currentTint = id;
+      renderStep1Selectors();
+      redrawPaintCanvas();
+      testCurrentFurinSound();
+    }
+
+    function renderStep2Tools() {
+      const palette = document.getElementById('colorPalette');
+      palette.innerHTML = WAFU_COLORS.map(c => `
+        <button onclick="selectBrushColor('${c.hex}')" title="${c.name}"
+          class="w-8 h-8 rounded-full border-2 transition transform hover:scale-110 ${
+            !isEraser && brushColor === c.hex ? 'border-amber-950 scale-110 ring-2 ring-amber-400' : 'border-slate-300'
+          }"
+          style="background-color: ${c.hex};">
+        </button>
+      `).join('');
+
+      const stampGrid = document.getElementById('stampGrid');
+      stampGrid.innerHTML = WAFU_STAMPS.map(st => `
+        <button onclick="selectStamp('${st.id}')"
+          class="p-2 rounded-xl border-2 flex flex-col items-center gap-1 transition ${
+            selectedStamp === st.id
+              ? 'border-rose-500 bg-rose-500/15 shadow-sm'
+              : 'border-amber-900/15 bg-white/70 hover:bg-white'
+          }">
+          <span class="text-xl">${st.emoji}</span>
+          <span class="text-[11px] font-bold text-amber-950">${st.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function setPaintMode(mode) {
+      paintMode = mode;
+      const bBtn = document.getElementById('modeBrushBtn');
+      const sBtn = document.getElementById('modeStampBtn');
+      const bBox = document.getElementById('toolBrushBox');
+      const sBox = document.getElementById('toolStampBox');
+
+      if (mode === 'brush') {
+        bBtn.className = 'flex-1 py-2 rounded-xl bg-white text-amber-950 shadow-sm font-bold text-xs sm:text-sm transition';
+        sBtn.className = 'flex-1 py-2 rounded-xl text-amber-900/70 hover:text-amber-950 font-bold text-xs sm:text-sm transition';
+        bBox.classList.remove('hidden');
+        sBox.classList.add('hidden');
+      } else {
+        sBtn.className = 'flex-1 py-2 rounded-xl bg-white text-amber-950 shadow-sm font-bold text-xs sm:text-sm transition';
+        bBtn.className = 'flex-1 py-2 rounded-xl text-amber-900/70 hover:text-amber-950 font-bold text-xs sm:text-sm transition';
+        sBox.classList.remove('hidden');
+        bBox.classList.add('hidden');
+      }
+    }
+
+    function selectBrushColor(hex) {
+      isEraser = false;
+      brushColor = hex;
+      document.getElementById('eraserLabel').textContent = '切換橡皮擦';
+      document.getElementById('eraserBtn').classList.remove('bg-amber-200', 'border-amber-700');
+      renderStep2Tools();
+    }
+
+    function toggleEraser() {
+      isEraser = !isEraser;
+      document.getElementById('eraserLabel').textContent = isEraser ? '正在使用橡皮擦' : '切換橡皮擦';
+      if (isEraser) {
+        document.getElementById('eraserBtn').classList.add('bg-amber-200', 'border-amber-700');
+      } else {
+        document.getElementById('eraserBtn').classList.remove('bg-amber-200', 'border-amber-700');
+      }
+      renderStep2Tools();
+    }
+
+    function selectStamp(id) {
+      selectedStamp = id;
+      renderStep2Tools();
+    }
+
+    function renderStep3Tanzaku() {
+      const selector = document.getElementById('tanzakuStyleSelector');
+      selector.innerHTML = TANZAKU_STYLES.map(st => `
+        <button onclick="selectTanzakuStyle('${st.id}')"
+          class="p-2.5 rounded-xl border-2 text-center transition ${
+            tanzakuStyle === st.id
+              ? 'border-amber-600 bg-amber-500/20 shadow-sm'
+              : 'border-amber-900/15 bg-white/70 hover:bg-white'
+          }">
+          <div class="w-full h-5 rounded mb-1 border" style="background: ${st.bg}; border-color: ${st.border};"></div>
+          <span class="text-xs font-bold text-amber-950">${st.name}</span>
+        </button>
+      `).join('');
+
+      updateTanzakuPreview();
+    }
+
+    function selectTanzakuStyle(id) {
+      tanzakuStyle = id;
+      renderStep3Tanzaku();
+    }
+
+    function updateWishText(val) {
+      wishText = val;
+      updateTanzakuPreview();
+    }
+
+    function pickWishPreset(text) {
+      wishText = text;
+      document.getElementById('wishInput').value = text;
+      updateTanzakuPreview();
+    }
+
+    function setWritingDir(dir) {
+      writingDir = dir;
+      document.getElementById('dirVertBtn').className = dir === 'vertical'
+        ? 'px-2 py-0.5 rounded bg-amber-800 text-white text-[11px] font-bold'
+        : 'px-2 py-0.5 rounded bg-amber-900/15 text-amber-900 text-[11px] font-bold';
+      document.getElementById('dirHorizBtn').className = dir === 'horizontal'
+        ? 'px-2 py-0.5 rounded bg-amber-800 text-white text-[11px] font-bold'
+        : 'px-2 py-0.5 rounded bg-amber-900/15 text-amber-900 text-[11px] font-bold';
+      updateTanzakuPreview();
+    }
+
+    function drawOmikuji() {
+      const next = OMIKUJI_LIST[Math.floor(Math.random() * OMIKUJI_LIST.length)];
+      currentOmikuji = next;
+      document.getElementById('omikujiResultTitle').textContent = next.rank;
+      document.getElementById('omikujiResultPoem').textContent = next.poem;
+      updateTanzakuPreview();
+      playFurinChime(2093, 0.3);
+      showToast(`⛩️ 抽到了【${next.rank}】御神籤！`);
+    }
+
+    function updateTanzakuPreview() {
+      const styleObj = TANZAKU_STYLES.find(s => s.id === tanzakuStyle) || TANZAKU_STYLES[0];
+      const box = document.getElementById('tanzakuPreviewBox');
+      const textEl = document.getElementById('tanzakuTextPreview');
+      const badgeEl = document.getElementById('tanzakuOmikujiBadge');
+      const patternEl = document.getElementById('tanzakuPatternOverlay');
+
+      box.style.background = styleObj.bg;
+      box.style.color = styleObj.text;
+      box.style.borderColor = styleObj.border;
+
+      textEl.textContent = wishText || '寫下夏夜心願';
+      if (writingDir === 'vertical') {
+        textEl.classList.add('writing-vertical');
+      } else {
+        textEl.classList.remove('writing-vertical');
+      }
+
+      badgeEl.textContent = currentOmikuji.rank;
+
+      // 裝飾花紋背景
+      if (styleObj.pattern === 'sakura') {
+        patternEl.style.backgroundImage = 'radial-gradient(#f43f5e 1.5px, transparent 1.5px)';
+        patternEl.style.backgroundSize = '14px 14px';
+      } else if (styleObj.pattern === 'gold') {
+        patternEl.style.backgroundImage = 'radial-gradient(#fbbf24 1.5px, transparent 1.5px)';
+        patternEl.style.backgroundSize = '16px 16px';
+      } else if (styleObj.pattern === 'dots') {
+        patternEl.style.backgroundImage = 'radial-gradient(#06b6d4 2px, transparent 2px)';
+        patternEl.style.backgroundSize = '12px 12px';
+      } else {
+        patternEl.style.backgroundImage = 'radial-gradient(#f59e0b 1.5px, transparent 1.5px)';
+        patternEl.style.backgroundSize = '14px 14px';
+      }
+    }
+
+    function setStep(step) {
+      currentStep = step;
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`panelStep${s}`).classList.toggle('hidden', s !== step);
+        document.getElementById(`stepBtn${s}`).classList.toggle('active', s === step);
+      });
+
+      document.getElementById('canvasHint').classList.toggle('hidden', step !== 2);
+      document.getElementById('prevStepBtn').classList.toggle('invisible', step === 1);
+
+      const nextBtn = document.getElementById('nextStepBtn');
+      if (step === 1) {
+        nextBtn.innerHTML = '<span>下一步：彩繪風鈴</span><span>→</span>';
+        nextBtn.onclick = () => setStep(2);
+      } else if (step === 2) {
+        nextBtn.innerHTML = '<span>下一步：寫心願短冊</span><span>→</span>';
+        nextBtn.onclick = () => setStep(3);
+      } else {
+        nextBtn.innerHTML = '<span>🎐 掛上神社屋簷！</span>';
+        nextBtn.onclick = () => hangFurinToEaves();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) setStep(currentStep - 1);
+    }
+
+    function nextStep() {
+      if (currentStep < 3) setStep(currentStep + 1);
+    }
+
+    function resetAllCurrent() {
+      currentShape = 'edo';
+      currentTint = 'clear';
+      artCtx.clearRect(0, 0, artLayer.width, artLayer.height);
+      undoStack = [];
+      wishText = '願今年夏天也能一起看煙火';
+      document.getElementById('wishInput').value = wishText;
+      renderStep1Selectors();
+      renderStep2Tools();
+      renderStep3Tanzaku();
+      redrawPaintCanvas();
+      setStep(1);
+      showToast('已重設為全新透明玻璃風鈴');
+    }
+
+    /* ============================================================================
+       8. 檢視懸掛風鈴彈窗 & 紀念明信片生成
+    ============================================================================ */
+    function openInspectModal(furin) {
+      document.getElementById('inspectOmikuji').textContent = furin.omikuji.rank;
+      document.getElementById('inspectAuthor').textContent = `來自【${furin.author}】的祈願`;
+      document.getElementById('inspectWish').textContent = furin.wishText;
+      document.getElementById('inspectPoem').textContent = furin.omikuji.poem;
+
+      // 生成風鈴縮圖
+      const thumb = document.createElement('canvas');
+      thumb.width = 220;
+      thumb.height = 200;
+      renderFurinGlass(thumb.getContext('2d'), furin.shape, furin.tint, furin.artCanvas, 110, 100, 0.95);
+      document.getElementById('inspectFurinImg').src = thumb.toDataURL();
+
+      document.getElementById('inspectRingBtn').onclick = () => {
+        furin.angularVel += 0.06;
+        playFurinChime(furin.freq, 0.55);
+      };
+
+      const delBtn = document.getElementById('inspectDeleteBtn');
+      if (furin.isPlayer) {
+        delBtn.classList.remove('hidden');
+        delBtn.onclick = () => {
+          hungFurins = hungFurins.filter(item => item.id !== furin.id);
+          updateHungCount();
+          closeInspectModal();
+          showToast('已將風鈴從屋簷取下');
+        };
+      } else {
+        delBtn.classList.add('hidden');
+      }
+
+      document.getElementById('inspectModal').classList.remove('hidden');
+    }
+
+    function closeInspectModal() {
+      document.getElementById('inspectModal').classList.add('hidden');
+    }
+
+    /**
+     * 初始化明信片彈窗控制項（背景主題按鈕與祝福語範本）
+     */
+    function renderPostcardControls() {
+      const bgContainer = document.getElementById('postcardBgSelector');
+      bgContainer.innerHTML = POSTCARD_BACKGROUNDS.map(bg => `
+        <button onclick="selectPostcardBg('${bg.id}')"
+          class="p-2 rounded-xl border-2 text-left transition flex items-center gap-2 ${
+            postcardBgId === bg.id
+              ? 'border-amber-600 bg-amber-500/20 shadow-sm'
+              : 'border-amber-900/15 bg-white/75 hover:bg-white'
+          }">
+          <span class="text-xl shrink-0">${bg.icon}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-black text-amber-950 truncate">${bg.name}</div>
+            <div class="text-[10px] text-amber-900/75 truncate">${bg.desc}</div>
+          </div>
+        </button>
+      `).join('');
+
+      const presetContainer = document.getElementById('blessingPresetsContainer');
+      presetContainer.innerHTML = BLESSING_PRESETS.map((item, idx) => `
+        <button onclick="applyBlessingPreset(${idx})"
+          class="text-[11px] px-2 py-1 rounded-lg bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 font-bold transition active:scale-95">
+          ${item.label}
+        </button>
+      `).join('');
+    }
+
+    function selectPostcardBg(bgId) {
+      postcardBgId = bgId;
+      renderPostcardControls();
+      renderPostcardCanvas();
+    }
+
+    function updatePostcardBlessing(val) {
+      postcardBlessing = val;
+      document.getElementById('blessingCharCount').textContent = `${val.length} / 26`;
+      renderPostcardCanvas();
+    }
+
+    function applyBlessingPreset(idx) {
+      const preset = BLESSING_PRESETS[idx];
+      if (!preset) return;
+      postcardBlessing = preset.text;
+      const inputEl = document.getElementById('postcardBlessingInput');
+      inputEl.value = preset.text;
+      document.getElementById('blessingCharCount').textContent = `${preset.text.length} / 26`;
+      renderPostcardCanvas();
+    }
+
+    function updatePostcardSignature(val) {
+      postcardSignature = val;
+      renderPostcardCanvas();
+    }
+
+    /**
+     * 繪製 4 款精緻和風明信片背景
+     */
+    function drawPostcardThemeBackground(ctx, W, H, themeId) {
+      ctx.save();
+
+      if (themeId === 'hanabi_night') {
+        // 1. 仲夏花火夜空：深邃靛藍夜空 + 遠山剪影 + 河面倒影 + 多層次綻放花火 + 螢火蟲
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, '#090d1f');
+        skyGrad.addColorStop(0.55, '#172554');
+        skyGrad.addColorStop(0.78, '#1e1b4b');
+        skyGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 點點星光
+        for (let i = 0; i < 45; i++) {
+          const sx = (i * 137) % W;
+          const sy = (i * 89) % (H * 0.65);
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(253, 224, 71, 0.7)' : 'rgba(255, 255, 255, 0.55)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, (i % 2) + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 多層次大花火繪製輔助
+        const drawGrandHanabi = (fx, fy, radius, cOuter, cInner) => {
+          ctx.save();
+          // 柔和光暈
+          const glow = ctx.createRadialGradient(fx, fy, 4, fx, fy, radius * 1.25);
+          glow.addColorStop(0, cInner);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(fx, fy, radius * 1.25, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 外圈光芒
+          const rays = 24;
+          for (let i = 0; i < rays; i++) {
+            const a = (i * Math.PI * 2) / rays;
+            ctx.strokeStyle = cOuter;
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(fx + Math.cos(a) * 10, fy + Math.sin(a) * 10);
+            ctx.lineTo(fx + Math.cos(a) * radius, fy + Math.sin(a) * radius);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(fx + Math.cos(a) * (radius + 5), fy + Math.sin(a) * (radius + 5), 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // 內圈花蕊
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI * 2) / 12 + 0.15;
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(fx + Math.cos(a) * 5, fy + Math.sin(a) * 5);
+            ctx.lineTo(fx + Math.cos(a) * (radius * 0.52), fy + Math.sin(a) * (radius * 0.52));
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        drawGrandHanabi(130, 165, 76, 'rgba(251, 191, 36, 0.85)', 'rgba(251, 191, 36, 0.22)');
+        drawGrandHanabi(515, 225, 86, 'rgba(244, 114, 182, 0.85)', 'rgba(236, 72, 153, 0.22)');
+        drawGrandHanabi(475, 105, 45, 'rgba(56, 189, 248, 0.8)', 'rgba(56, 189, 248, 0.18)');
+
+        // 遠山剪影
+        const horizonY = H - 180;
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.quadraticCurveTo(160, horizonY - 58, 340, horizonY - 18);
+        ctx.quadraticCurveTo(500, horizonY - 65, W, horizonY - 22);
+        ctx.lineTo(W, horizonY + 15);
+        ctx.lineTo(0, horizonY + 15);
+        ctx.closePath();
+        ctx.fill();
+
+        // 波光粼粼河面與倒影
+        const riverGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+        riverGrad.addColorStop(0, '#0f172a');
+        riverGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = riverGrad;
+        ctx.fillRect(0, horizonY, W, H - horizonY);
+
+        for (let r = 0; r < 18; r++) {
+          const ry = horizonY + 12 + r * 9;
+          const rw = 30 + ((r * 47) % 95);
+          const rx = ((r * 173) % (W - rw));
+          ctx.fillStyle = r % 2 === 0 ? 'rgba(251, 191, 36, 0.22)' : 'rgba(244, 114, 182, 0.2)';
+          ctx.fillRect(rx, ry, rw, 2.5);
+        }
+
+        // 螢火蟲光點
+        const fireflyCoords = [[85, 620], [150, 560], [540, 610], [490, 530], [115, 440], [535, 420]];
+        fireflyCoords.forEach(([fx, fy]) => {
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+          ctx.shadowColor = '#facc15';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.shadowBlur = 0;
+
+      } else if (themeId === 'shrine_torii') {
+        // 2. 神社朱紅鳥居：黃昏夕照紫橘漸層 + 鳥居剪影 + 暖黃提燈 + 櫻花飄落
+        const duskGrad = ctx.createLinearGradient(0, 0, 0, H);
+        duskGrad.addColorStop(0, '#1e1b4b');
+        duskGrad.addColorStop(0.42, '#581c87');
+        duskGrad.addColorStop(0.75, '#be123c');
+        duskGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = duskGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 夕陽余暉圓輪
+        const sunGrad = ctx.createRadialGradient(W / 2, H - 210, 10, W / 2, H - 210, 190);
+        sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.65)');
+        sunGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath();
+        ctx.arc(W / 2, H - 210, 190, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 遠景大鳥居（半透明層次感）
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.55)';
+        // 笠木（頂樑）
+        ctx.beginPath();
+        ctx.moveTo(115, 515);
+        ctx.quadraticCurveTo(W / 2, 532, W - 115, 515);
+        ctx.lineTo(W - 125, 536);
+        ctx.quadraticCurveTo(W / 2, 550, 125, 536);
+        ctx.closePath();
+        ctx.fill();
+        // 貫（第二橫樑）
+        ctx.fillRect(155, 575, W - 310, 16);
+        // 柱子
+        ctx.fillRect(205, 530, 24, 250);
+        ctx.fillRect(W - 229, 530, 24, 250);
+
+        // 神社參道石階剪影
+        ctx.fillStyle = '#1c1917';
+        ctx.fillRect(0, H - 135, W, 135);
+
+        // 左右暖黃提燈（燈籠）
+        const drawChochin = (lx, ly) => {
+          ctx.save();
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.roundRect(lx - 18, ly, 36, 48, 16);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#292524';
+          ctx.fillRect(lx - 12, ly - 5, 24, 6);
+          ctx.fillRect(lx - 12, ly + 47, 24, 6);
+          ctx.restore();
+        };
+        drawChochin(95, 160);
+        drawChochin(W - 95, 160);
+
+        // 飄落櫻花瓣
+        const petals = [[120, 310, 0.4], [510, 280, -0.5], [90, 480, 0.8], [545, 450, -0.3], [160, 650, 0.2], [480, 680, -0.7]];
+        petals.forEach(([px, py, rot]) => {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rot);
+          ctx.fillStyle = 'rgba(255, 228, 230, 0.8)';
+          ctx.beginPath();
+          ctx.moveTo(0, -8);
+          ctx.bezierCurveTo(8, -4, 8, 6, 0, 10);
+          ctx.bezierCurveTo(-8, 6, -8, -4, 0, -8);
+          ctx.fill();
+          ctx.restore();
+        });
+
+      } else if (themeId === 'gold_washi') {
+        // 3. 和風金箔和紙：溫潤米白和紙 + 四隅青海波暗紋 + 散落金箔碎屑 + 竹葉水波
+        const paperGrad = ctx.createLinearGradient(0, 0, W, H);
+        paperGrad.addColorStop(0, '#fffbeb');
+        paperGrad.addColorStop(0.5, '#fef3c7');
+        paperGrad.addColorStop(1, '#fde68a');
+        ctx.fillStyle = paperGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 和紙纖維細紋
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.08)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 65; i++) {
+          const fx = (i * 97) % W;
+          const fy = (i * 131) % H;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy);
+          ctx.quadraticCurveTo(fx + 18, fy + 8, fx + 34, fy - 4);
+          ctx.stroke();
+        }
+
+        // 傳統青海波暗紋（上下兩側）
+        ctx.strokeStyle = 'rgba(180, 83, 9, 0.14)';
+        ctx.lineWidth = 1.8;
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 10; col++) {
+            const cx = col * 72 + (row % 2) * 36;
+            const cyTop = 55 + row * 22;
+            const cyBot = H - 55 - row * 22;
+            [cyTop, cyBot].forEach(cy => {
+              for (let r = 12; r <= 32; r += 10) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, Math.PI, 0);
+                ctx.stroke();
+              }
+            });
+          }
+        }
+
+        // 散落金箔碎屑（Kirakira Gold Leaf）
+        const goldFlakes = [
+          [75, 110, 14], [115, 145, 8], [540, 120, 16], [510, 165, 9],
+          [85, 720, 15], [130, 760, 10], [535, 710, 14], [495, 755, 8],
+          [145, 340, 9], [495, 360, 11]
+        ];
+        goldFlakes.forEach(([gx, gy, gs]) => {
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.rotate(gs);
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(0, -gs / 2);
+          ctx.lineTo(gs / 2, 0);
+          ctx.lineTo(gs / 3, gs / 2);
+          ctx.lineTo(-gs / 2, gs / 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+      } else if (themeId === 'starry_engawa') {
+        // 4. 星河夏夜緣側：銀河斜貫夜空 + 木造屋簷剪影 + 水燈籠倒影
+        const nightGrad = ctx.createLinearGradient(0, 0, W, H);
+        nightGrad.addColorStop(0, '#020617');
+        nightGrad.addColorStop(0.5, '#0f172a');
+        nightGrad.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = nightGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 斜貫夜空的浪漫銀河星塵帶
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(-0.55);
+        const milkyWay = ctx.createLinearGradient(0, -140, 0, 140);
+        milkyWay.addColorStop(0, 'rgba(56, 189, 248, 0)');
+        milkyWay.addColorStop(0.5, 'rgba(129, 140, 248, 0.24)');
+        milkyWay.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = milkyWay;
+        ctx.fillRect(-550, -140, 1100, 280);
+        ctx.restore();
+
+        // 密集星辰
+        for (let i = 0; i < 80; i++) {
+          const sx = (i * 113) % W;
+          const sy = (i * 73) % H;
+          ctx.fillStyle = i % 4 === 0 ? '#bae6fd' : 'rgba(255,255,255,0.75)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, (i % 3) * 0.7 + 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 頂部神社木造屋簷剪影
+        ctx.fillStyle = '#1c1917';
+        ctx.fillRect(0, 0, W, 62);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(0, 58, W, 6);
+
+        // 底部木造緣側地板剪影
+        ctx.fillStyle = '#1c1917';
+        ctx.fillRect(0, H - 110, W, 110);
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, H - 110);
+        ctx.lineTo(W, H - 110);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * 核心渲染函數：合成高畫質夏祭祈願明信片（含背景、風鈴、短冊、祝福語、郵戳）
+     */
+    function renderPostcardCanvas() {
+      const pc = document.getElementById('postcardCanvas');
+      const ctx = pc.getContext('2d');
+      const W = pc.width;   // 640
+      const H = pc.height;  // 900
+
+      const bgTheme = POSTCARD_BACKGROUNDS.find(b => b.id === postcardBgId) || POSTCARD_BACKGROUNDS[0];
+      const isDark = bgTheme.isDark;
+
+      // 1. 繪製所選和風主題背景
+      drawPostcardThemeBackground(ctx, W, H, postcardBgId);
+
+      // 2. 精緻雙層金箔和風邊框
+      ctx.save();
+      ctx.strokeStyle = isDark ? '#fbbf24' : '#b45309';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.45)' : 'rgba(180, 83, 9, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+      ctx.restore();
+
+      // 3. 左上角復古「夏祭參拜紀念」朱紅郵戳與郵票框
+      ctx.save();
+      const stampX = 62;
+      const stampY = 62;
+      ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.65)' : 'rgba(180, 83, 9, 0.55)';
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(stampX, stampY, 68, 82);
+      ctx.setLineDash([]);
+
+      // 郵票內小富士山/花火圖騰
+      ctx.fillStyle = isDark ? 'rgba(251, 191, 36, 0.25)' : 'rgba(220, 38, 38, 0.12)';
+      ctx.fillRect(stampX + 6, stampY + 6, 56, 70);
+      ctx.fillStyle = isDark ? '#fde68a' : '#991b1b';
+      ctx.font = 'bold 12px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('夏祭', stampX + 34, stampY + 34);
+      ctx.fillText('紀念', stampX + 34, stampY + 54);
+
+      // 圓形朱紅神社郵戳印章（微斜蓋在郵票右下角）
+      ctx.translate(stampX + 64, stampY + 72);
+      ctx.rotate(-0.22);
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 27, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 10px "Noto Serif TC", serif';
+      ctx.fillText('神社屋台', 0, -6);
+      ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+      ctx.fillText('風鈴祈願', 0, 9);
+      ctx.restore();
+
+      // 4. 頂部掛線與玩家親手彩繪的風鈴本體（居中偏左平衡版面）
+      const bellCenterX = W * 0.44;
+      const bellCenterY = 230;
+
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(bellCenterX, 24);
+      ctx.lineTo(bellCenterX, 110);
+      ctx.stroke();
+
+      renderFurinGlass(ctx, currentShape, currentTint, artLayer, bellCenterX, bellCenterY, 1.42);
+
+      // 連接短冊紅線
+      ctx.strokeStyle = isDark ? '#fde047' : '#dc2626';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(bellCenterX, 338);
+      ctx.lineTo(bellCenterX, 382);
+      ctx.stroke();
+
+      // 5. 繪製下方短冊
+      const tStyle = TANZAKU_STYLES.find(s => s.id === tanzakuStyle) || TANZAKU_STYLES[0];
+      const tw = 148;
+      const th = 315;
+      const tx = bellCenterX - tw / 2;
+      const ty = 382;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = tStyle.id === 'indigo_gold' ? '#1e3a8a' : (tStyle.id === 'matsuri_firework' ? '#7c2d12' : (tStyle.id === 'mizutama' ? '#cffafe' : '#ffe4e6'));
+      ctx.strokeStyle = tStyle.border;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(tx, ty, tw, th, 12);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+      ctx.restore();
+
+      // 短冊心願文字（直書精緻排版）
+      ctx.fillStyle = tStyle.text;
+      ctx.font = 'bold 23px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      const cleanWish = (wishText || '願今年夏天也能一起看煙火').trim();
+      const chars = cleanWish.slice(0, 10).split('');
+      chars.forEach((ch, idx) => {
+        ctx.fillText(ch, bellCenterX, ty + 46 + idx * 24.5);
+      });
+
+      // 御神籤印章
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(bellCenterX - 46, ty + th - 42, 92, 28, 6);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px "Zen Maru Gothic", sans-serif';
+      ctx.fillText(currentOmikuji.rank, bellCenterX, ty + th - 22);
+
+      // 6. 右側直書和風祝福語區域（亮點新功能！）
+      const rawLines = (postcardBlessing || '')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (rawLines.length > 0) {
+        ctx.save();
+        // 祝福語柔和襯底卡（提升所有背景下的文字清晰度與和風質感）
+        const boxW = rawLines.length > 1 ? 116 : 74;
+        const boxH = 430;
+        const boxX = W - 56 - boxW;
+        const boxY = 175;
+
+        ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.52)' : 'rgba(255, 255, 255, 0.68)';
+        ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.4)' : 'rgba(180, 83, 9, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        // 直書繪製每一行祝福語（從右至左排列）
+        ctx.fillStyle = isDark ? '#fef3c7' : '#78350f';
+        ctx.font = 'bold 24px "Noto Serif TC", serif';
+        ctx.textAlign = 'center';
+
+        rawLines.slice(0, 2).forEach((lineStr, colIdx) => {
+          const colX = boxX + boxW - 36 - colIdx * 44;
+          const lineChars = lineStr.slice(0, 14).split('');
+          lineChars.forEach((ch, rIdx) => {
+            ctx.fillText(ch, colX, boxY + 44 + rIdx * 27);
+          });
+        });
+        ctx.restore();
+      }
+
+      // 7. 署名與底部神社落款
+      if (postcardSignature && postcardSignature.trim()) {
+        ctx.save();
+        ctx.fillStyle = isDark ? '#fde68a' : '#92400e';
+        ctx.font = 'bold 20px "Noto Serif TC", serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`— ${postcardSignature.trim()}`, W - 64, H - 96);
+        ctx.restore();
+      }
+
+      // 底部落款飾條
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 251, 235, 0.8)';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 195, H - 76, 390, 36, 18);
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? '#fbbf24' : '#9a3412';
+      ctx.font = 'bold 19px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⛩️ 夏祭神社屋台・風鈴絵付け紀念', W / 2, H - 51);
+      ctx.restore();
+    }
+
+    function openPostcardModal() {
+      renderPostcardControls();
+      renderPostcardCanvas();
+      document.getElementById('postcardModal').classList.remove('hidden');
+    }
+
+    function closePostcardModal() {
+      document.getElementById('postcardModal').classList.add('hidden');
+    }
+
+    function downloadPostcard(format = 'jpeg') {
+      const pc = document.getElementById('postcardCanvas');
+      const link = document.createElement('a');
+      const isJpeg = format === 'jpeg';
+      const ext = isJpeg ? 'jpg' : 'png';
+      const mime = isJpeg ? 'image/jpeg' : 'image/png';
+      link.download = `夏祭風鈴祈願_${Date.now()}.${ext}`;
+      link.href = isJpeg ? pc.toDataURL(mime, 0.94) : pc.toDataURL(mime);
+      link.click();
+      showToast(`📸 紀念明信片已存成 ${ext.toUpperCase()} 檔！`);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-animate px-4 py-2.5 rounded-2xl bg-slate-900/95 text-amber-100 border border-amber-400/50 shadow-2xl text-xs sm:text-sm font-bold whitespace-nowrap';
+      el.textContent = msg;
+      container.innerHTML = '';
+      container.appendChild(el);
+    }
+
+    /* ============================================================================
+       9. 啟動初始化
+    ============================================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeSkyCanvas();
+      resizeEavesCanvas();
+      initFireflies();
+
+      renderStep1Selectors();
+      renderStep2Tools();
+      renderStep3Tanzaku();
+
+      // 預設先畫一隻可愛小金魚在風鈴上，讓玩家一進來就覺得精緻可愛
+      applyPresetArt('goldfish');
+      undoStack = []; // 清空初始範本的復原紀錄
+
+      createInitialNPCFurins();
+      mainAnimationLoop();
+    });
+  </script>
+</body>
+</html>

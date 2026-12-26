@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聲控五重奏：音量、音準、旋律與節奏互動遊樂場</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      margin-top: -7px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.9); }
+    }
+    .glow-btn {
+      animation: pulseGlow 2.4s infinite;
+    }
+    /* 隱藏橫向捲軸但保留手機滑動分頁 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- 頂部導覽與 5 大遊戲分頁切換列 -->
+  <header class="w-full bg-slate-900/90 backdrop-blur-md border-b border-white/10 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-col gap-2.5">
+      <!-- 第一列：Logo 與 麥克風/模擬開關 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-400 via-indigo-500 to-rose-500 flex items-center justify-center text-xl shadow-lg">
+            🎙️
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-black tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-sky-300 via-amber-200 to-rose-300">
+              聲控五重奏遊樂場
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-400">音量・長輩練習・音準 DoReMi・旋律歌曲・節奏達人</p>
+          </div>
+        </div>
+
+        <!-- 麥克風與模擬控制按鈕 -->
+        <div class="flex items-center gap-2">
+          <button id="btn-mic" onclick="toggleMicrophone()"
+            class="glow-btn px-3.5 sm:px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-lg">
+            <span id="mic-icon">🎤</span>
+            <span id="mic-text">啟動麥克風</span>
+          </button>
+          <button id="btn-sim" onclick="toggleSimulation()" title="無麥克風時可用滑鼠/鍵盤模擬聲音"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+            <span>🖱️</span>
+            <span id="sim-text">模擬：關</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二列：5 個遊戲分頁按鈕 -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button id="tab-angry" onclick="switchMode('angry')"
+          class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-md">
+          <span>😤</span> <span>1. 憤怒小圓圈群</span>
+        </button>
+        <button id="tab-elder" onclick="switchMode('elder')"
+          class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-slate-800/80 text-slate-300 hover:text-white border border-white/5">
+          <span>👵</span> <span>2. 音量走鋼索(長輩版)</span>
+        </button>
+        <button id="tab-pitch" onclick="switchMode('pitch')"
+          class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-slate-800/80 text-slate-300 hover:text-white border border-white/5">
+          <span>🎵</span> <span>3. 音準走鋼索</span>
+        </button>
+        <button id="tab-melody" onclick="switchMode('melody')"
+          class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-slate-800/80 text-slate-300 hover:text-white border border-white/5">
+          <span>🎶</span> <span>4. 旋律挑戰(歌曲版)</span>
+        </button>
+        <button id="tab-rhythm" onclick="switchMode('rhythm')"
+          class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-slate-800/80 text-slate-300 hover:text-white border border-white/5">
+          <span>🥁</span> <span>5. 聲音節奏達人</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 訊息提示橫幅 (取代 alert) -->
+  <div id="status-banner" class="hidden max-w-5xl mx-auto mt-2.5 px-4 w-full z-20">
+    <div id="status-box" class="rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 shadow-lg border">
+      <div class="flex items-center gap-2">
+        <span id="status-emoji">ℹ️</span>
+        <span id="status-message">提示訊息</span>
+      </div>
+      <button onclick="hideBanner()" class="text-white/70 hover:text-white font-bold px-2">✕</button>
+    </div>
+  </div>
+
+  <!-- 主遊戲舞台與側邊設定區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 flex flex-col lg:flex-row gap-4">
+
+    <!-- 左側主畫布區 -->
+    <div class="relative flex-1 min-h-[450px] sm:min-h-[540px] rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-slate-950 flex flex-col">
+
+      <!-- 畫布頂部 HUD 數據列 -->
+      <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+
+        <!-- HUD 1: 憤怒小圓圈群 -->
+        <div id="hud-angry" class="flex flex-wrap items-center justify-between w-full gap-2">
+          <div class="bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">即時音量能量</div>
+              <div class="text-lg sm:text-xl font-black text-amber-400"><span id="angry-vol-display">0</span><span class="text-xs text-slate-300 ml-1">%</span></div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/10"></div>
+            <div>
+              <div class="text-[11px] text-slate-400">最高分貝紀錄</div>
+              <div class="text-lg sm:text-xl font-black text-rose-400"><span id="angry-peak-display">0</span><span class="text-xs text-slate-300 ml-1">%</span></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2">
+            <div class="text-[11px] text-slate-400">圓圈群情緒狀態</div>
+            <div id="angry-mood-text" class="text-sm sm:text-base font-bold text-emerald-400">😊 悠閒微笑中</div>
+          </div>
+        </div>
+
+        <!-- HUD 2: 音量走鋼索 (長輩友善版 - 大字體高對比) -->
+        <div id="hud-elder" class="hidden flex-wrap items-center justify-between w-full gap-2">
+          <div class="bg-slate-900/90 backdrop-blur-md border-2 border-amber-400/40 rounded-2xl px-4 py-2.5 flex items-center gap-4">
+            <div>
+              <div class="text-xs font-bold text-amber-200">目前發聲音量</div>
+              <div class="text-2xl sm:text-3xl font-black text-amber-400"><span id="elder-vol-display">0</span><span class="text-sm ml-1">%</span></div>
+            </div>
+            <div class="h-9 w-[2px] bg-white/15"></div>
+            <div>
+              <div class="text-xs font-bold text-emerald-200">健康活力積分</div>
+              <div class="text-2xl sm:text-3xl font-black text-emerald-400"><span id="elder-score-display">0</span> <span class="text-sm">分</span></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/90 backdrop-blur-md border-2 border-sky-400/40 rounded-2xl px-4 py-2.5">
+            <div class="text-xs font-bold text-sky-200">貼心指引</div>
+            <div id="elder-guide-text" class="text-base sm:text-lg font-black text-white">🌈 輕鬆發聲「啊——」</div>
+          </div>
+        </div>
+
+        <!-- HUD 3: 音準走鋼索 (自由版) -->
+        <div id="hud-pitch" class="hidden flex-wrap items-center justify-between w-full gap-2">
+          <div class="bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">目前音準唱名</div>
+              <div class="text-lg sm:text-xl font-black text-sky-400">
+                <span id="pitch-solfege-display">--</span>
+                <span id="pitch-note-display" class="text-xs font-bold text-amber-300 ml-1">(--)</span>
+              </div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/10"></div>
+            <div>
+              <div class="text-[11px] text-slate-400">前進距離</div>
+              <div class="text-lg sm:text-xl font-black text-emerald-400"><span id="pitch-score-display">0</span> m</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">最高紀錄</div>
+              <div class="text-base sm:text-lg font-black text-amber-300"><span id="pitch-best-display">0</span> m</div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/10"></div>
+            <div>
+              <div class="text-[11px] text-slate-400">路線狀態</div>
+              <div id="pitch-status-text" class="text-sm font-bold text-emerald-400">✨ 穩健前行</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD 4: 旋律挑戰 (歌曲版) -->
+        <div id="hud-melody" class="hidden flex-wrap items-center justify-between w-full gap-2">
+          <div class="bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">目前目標音符</div>
+              <div class="text-lg sm:text-xl font-black text-pink-400"><span id="melody-target-note">Do (C4)</span></div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/10"></div>
+            <div>
+              <div class="text-[11px] text-slate-400">你的唱音</div>
+              <div class="text-lg sm:text-xl font-black text-sky-400"><span id="melody-user-note">--</span></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">旋律準確率</div>
+              <div class="text-lg sm:text-xl font-black text-emerald-400"><span id="melody-accuracy-display">100</span>%</div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/10"></div>
+            <div>
+              <div class="text-[11px] text-slate-400">歌曲進度</div>
+              <div class="text-base sm:text-lg font-black text-amber-300"><span id="melody-progress-display">0</span>%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD 5: 聲音節奏達人 -->
+        <div id="hud-rhythm" class="hidden flex-wrap items-center justify-between w-full gap-2">
+          <div class="bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">節奏總分</div>
+              <div class="text-lg sm:text-xl font-black text-amber-400"><span id="rhythm-score-display">0</span></div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/10"></div>
+            <div>
+              <div class="text-[11px] text-slate-400">連擊 Combo</div>
+              <div class="text-lg sm:text-xl font-black text-sky-400"><span id="rhythm-combo-display">0</span> <span class="text-xs">連擊</span></div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2 flex items-center gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400">最高連擊</div>
+              <div class="text-base sm:text-lg font-black text-pink-400"><span id="rhythm-maxcombo-display">0</span></div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/10"></div>
+            <div>
+              <div class="text-[11px] text-slate-400">即時判定</div>
+              <div id="rhythm-judge-text" class="text-sm sm:text-base font-black text-emerald-400">👏 準備拍手！</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 主互動 Canvas 容器 -->
+      <div id="canvas-wrapper" class="relative w-full h-full flex-1 cursor-pointer">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- 初始引導遮罩 -->
+        <div id="start-overlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+          <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-400 via-indigo-500 to-rose-500 flex items-center justify-center text-4xl mb-4 shadow-2xl animate-bounce">
+            🎙️
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">歡迎來到「聲控五重奏遊樂場」</h2>
+          <p class="text-slate-300 text-sm sm:text-base max-w-lg mb-6 leading-relaxed">
+            開啟麥克風即可用你的聲音大小、音準高低與拍手節奏暢玩 5 大遊戲！<br/>
+            <span class="text-xs text-slate-400">（若目前不方便開麥克風，也可點選右側「模擬模式」使用滑鼠或鍵盤體驗）</span>
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="toggleMicrophone()"
+              class="px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 text-slate-950 font-black text-base shadow-xl transition-transform active:scale-95 flex items-center gap-2">
+              <span>🎤</span> 啟動麥克風開始玩
+            </button>
+            <button onclick="toggleSimulation()"
+              class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-white font-bold text-sm transition-transform active:scale-95 flex items-center gap-2">
+              <span>🖱️</span> 無麥克風模擬體驗
+            </button>
+          </div>
+        </div>
+
+        <!-- 旋律挑戰結算彈窗 (疊加於畫布中央) -->
+        <div id="melody-result-modal" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
+          <div id="melody-stars" class="text-4xl sm:text-5xl mb-3 tracking-widest">⭐⭐⭐</div>
+          <h3 id="melody-result-title" class="text-2xl sm:text-3xl font-black text-amber-300 mb-1">《小星星》挑戰完成！</h3>
+          <p id="melody-result-desc" class="text-slate-300 text-sm sm:text-base mb-5">太棒了！你的音準掌握得非常穩定！</p>
+          <div class="flex gap-4 bg-slate-900 border border-white/10 rounded-2xl px-6 py-3 mb-6">
+            <div>
+              <div class="text-xs text-slate-400">旋律準確率</div>
+              <div id="melody-final-acc" class="text-2xl font-black text-emerald-400">92%</div>
+            </div>
+            <div class="w-[1px] bg-white/10"></div>
+            <div>
+              <div class="text-xs text-slate-400">總得分</div>
+              <div id="melody-final-score" class="text-2xl font-black text-sky-400">920</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="resetMelodyGame()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 text-white font-black text-sm shadow-lg hover:opacity-95">
+              🔄 再唱一次這首歌
+            </button>
+            <button onclick="nextMelodySong()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-white font-bold text-sm">
+              ⏭️ 挑戰下一首歌曲
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部 Do Re Mi 音階刻度尺 (僅在 3.音準走鋼索 與 4.旋律挑戰 顯示) -->
+      <div id="solfege-ruler-bar" class="hidden bg-slate-900/95 border-t border-white/15 px-3 sm:px-5 py-2.5 z-10">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+          <span>⬅️ 低音方向</span>
+          <span class="font-bold text-sky-300">即時音準唱名對照尺 (Do Re Mi Fa Sol La Si Do)</span>
+          <span>高音方向 ➡️</span>
+        </div>
+        <!-- 刻度尺軌道 -->
+        <div class="relative h-11 bg-slate-800/90 rounded-2xl border border-white/10 overflow-hidden flex items-center">
+          <!-- 8 個音階區塊 (由 JS 動態填入對應音域的 Do~Do 標籤) -->
+          <div id="solfege-notes-container" class="w-full h-full grid grid-cols-8 divide-x divide-white/10">
+          </div>
+          <!-- 即時音準指示針 -->
+          <div id="solfege-needle" class="hidden absolute top-0 bottom-0 w-1.5 bg-amber-400 shadow-[0_0_12px_#fbbf24] transition-all duration-75 pointer-events-none" style="left: 50%;">
+            <div class="w-4 h-4 rounded-full bg-amber-400 border-2 border-slate-950 -ml-[5px] -mt-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 一般模式底部能量/節拍指示條 (非音準模式時顯示) -->
+      <div id="generic-meter-bar" class="bg-slate-900/95 border-t border-white/10 px-4 py-2.5 flex items-center gap-3 z-10">
+        <span id="meter-label" class="text-xs font-bold text-slate-400 whitespace-nowrap">音量能量：</span>
+        <div class="flex-1 h-3.5 bg-slate-800 rounded-full overflow-hidden relative border border-white/5">
+          <div id="meter-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75 rounded-full"></div>
+          <!-- 節奏觸發門檻標記線 -->
+          <div id="rhythm-thresh-mark" class="hidden absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_#fff]" style="left: 35%;"></div>
+        </div>
+        <span id="meter-value-text" class="text-xs font-mono font-bold text-slate-300 w-14 text-right">0%</span>
+      </div>
+    </div>
+
+    <!-- 右側：各模式專屬設定與操作說明面板 -->
+    <aside class="w-full lg:w-80 flex flex-col gap-3.5">
+
+      <!-- 面板 1：憤怒小圓圈群 -->
+      <div id="panel-angry" class="bg-slate-900/90 backdrop-blur-md border border-white/10 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-black text-amber-300 flex items-center gap-2">
+            <span>😤</span> 憤怒小圓圈群
+          </h3>
+          <button onclick="resetAngryPeak()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">
+            重置最高分
+          </button>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed bg-slate-800/60 p-3 rounded-2xl border border-white/5">
+          畫面中有 <strong class="text-amber-300">30 顆可愛小圓圈</strong>！平常安靜時牠們會微笑漂浮；一旦你對著麥克風大聲說話或拍手，小圓圈們就會<strong class="text-rose-400">越跳越高、劇烈彈跳碰撞、臉色漲紅並皺起眉頭發怒（冒出 💢）</strong>！
+        </p>
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slate-300">麥克風靈敏度</span>
+            <span id="angry-sens-val" class="text-sky-400">1.6x</span>
+          </div>
+          <input id="angry-sensitivity" type="range" min="0.5" max="4.0" step="0.1" value="1.6" oninput="updateGlobalSensitivity(this.value, 'angry-sens-val')">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slate-300">小圓圈數量</span>
+            <span id="angry-count-val" class="text-amber-300">30 顆</span>
+          </div>
+          <input id="angry-count" type="range" min="15" max="45" step="5" value="30" oninput="changeAngryCircleCount(this.value)">
+        </div>
+      </div>
+
+      <!-- 面板 2：音量走鋼索 (長輩友善低難度版) -->
+      <div id="panel-elder" class="hidden bg-slate-900/90 backdrop-blur-md border-2 border-amber-400/30 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-black text-amber-300 flex items-center gap-2">
+            <span>👵</span> 音量走鋼索 (長輩版)
+          </h3>
+          <button onclick="resetElderGame()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 border border-white/10 font-bold">
+            重新開始
+          </button>
+        </div>
+        <div class="text-sm text-slate-200 leading-relaxed bg-amber-950/30 p-3.5 rounded-2xl border border-amber-400/20 space-y-1.5">
+          <p class="font-bold text-amber-300">🌟 專為長輩設計的輕鬆發聲練習：</p>
+          <p>• <strong>輕輕發出「啊——」或說話</strong>，角色就會往<strong>右邊</strong>走。</p>
+          <p>• <strong>放鬆停頓不發聲</strong>，角色就會慢慢往<strong>左邊</strong>走。</p>
+          <p>• 道路非常寬敞、速度溫和，就算稍微偏出邊界也會有彩虹護欄溫柔拉回，不會失敗！</p>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between text-sm font-bold">
+            <span class="text-slate-200">麥克風收音放大</span>
+            <span id="elder-sens-val" class="text-amber-300">2.0x</span>
+          </div>
+          <input id="elder-sensitivity" type="range" min="0.8" max="4.5" step="0.2" value="2.0" oninput="updateGlobalSensitivity(this.value, 'elder-sens-val')">
+          <div class="flex justify-between text-xs text-slate-400">
+            <span>大聲一點</span>
+            <span>標準</span>
+            <span>輕聲就能動</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between text-sm font-bold">
+            <span class="text-slate-200">前進速度</span>
+            <span id="elder-speed-val" class="text-emerald-400">悠閒慢速</span>
+          </div>
+          <input id="elder-speed" type="range" min="0.8" max="2.2" step="0.2" value="1.2" oninput="updateElderSpeed(this.value)">
+        </div>
+      </div>
+
+      <!-- 面板 3：音準走鋼索 (標準自由版) -->
+      <div id="panel-pitch" class="hidden bg-slate-900/90 backdrop-blur-md border border-white/10 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-black text-sky-300 flex items-center gap-2">
+            <span>🎵</span> 音準走鋼索
+          </h3>
+          <button onclick="resetPitchGame()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">
+            重置道路
+          </button>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed bg-slate-800/60 p-3 rounded-2xl border border-white/5">
+          發出連續的「嗚～」或「啊～」聲控制左右方向！<br/>
+          • <strong class="text-sky-300">唱高音</strong> ➔ 往右走 ｜ <strong class="text-amber-300">唱低音</strong> ➔ 往左走<br/>
+          • 對照畫布下方的 <strong class="text-emerald-300">Do Re Mi 刻度尺</strong>，就能精準掌握自己目前的音高位置！
+        </p>
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold text-slate-300">選擇適合你的音域 (Do ~ High Do)：</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setVocalRange('low')" id="range-low"
+              class="range-btn py-2 px-1.5 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 transition">
+              低音/男聲<br/><span class="text-[10px] opacity-75">C3–C4</span>
+            </button>
+            <button onclick="setVocalRange('mid')" id="range-mid"
+              class="range-btn py-2 px-1.5 rounded-xl text-xs font-bold bg-sky-500/20 border border-sky-400 text-sky-300 transition">
+              標準/通用<br/><span class="text-[10px] opacity-75">F3–F4</span>
+            </button>
+            <button onclick="setVocalRange('high')" id="range-high"
+              class="range-btn py-2 px-1.5 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 transition">
+              高音/女童<br/><span class="text-[10px] opacity-75">C4–C5</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slate-300">道路前進速度</span>
+            <span id="pitch-speed-val" class="text-emerald-400">適中</span>
+          </div>
+          <input id="pitch-speed" type="range" min="1.2" max="4.2" step="0.3" value="2.2" oninput="updatePitchSpeed(this.value)">
+        </div>
+      </div>
+
+      <!-- 面板 4：音準走鋼索 - 旋律挑戰 (歌曲版) -->
+      <div id="panel-melody" class="hidden bg-slate-900/90 backdrop-blur-md border border-white/10 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-black text-pink-300 flex items-center gap-2">
+            <span>🎶</span> 旋律挑戰 (歌曲版)
+          </h3>
+          <button onclick="resetMelodyGame()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">
+            重唱本曲
+          </button>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed bg-slate-800/60 p-3 rounded-2xl border border-white/5">
+          道路會依照歌曲旋律的音高起伏蜿蜒！請看著道路上的 <strong class="text-amber-300">Do Re Mi 音符路標</strong>，跟著唱出正確音準走完全程吧！
+        </p>
+
+        <!-- 3 首歌曲選擇 -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold text-slate-300">選擇挑戰曲目（共 10 首）：</label>
+          <div id="melody-song-list" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
+            <button onclick="selectMelodySong(0)" id="song-btn-0"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-pink-500/20 border border-pink-400 text-pink-200 flex items-center justify-between transition shrink-0">
+              <span>⭐ 1. 小星星</span>
+              <span class="text-[10px] bg-pink-500/30 px-2 py-0.5 rounded-full">入門</span>
+            </button>
+            <button onclick="selectMelodySong(1)" id="song-btn-1"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🐯 2. 兩隻老虎</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full">輕快</span>
+            </button>
+            <button onclick="selectMelodySong(2)" id="song-btn-2"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🐑 3. 瑪莉有隻小綿羊</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full">經典</span>
+            </button>
+            <button onclick="selectMelodySong(3)" id="song-btn-3"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🐝 4. 小蜜蜂</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full">活潑</span>
+            </button>
+            <button onclick="selectMelodySong(4)" id="song-btn-4"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🎶 5. 歡樂頌</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full">名曲</span>
+            </button>
+            <button onclick="selectMelodySong(5)" id="song-btn-5"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🌸 6. 茉莉花</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full">民謠</span>
+            </button>
+            <button onclick="selectMelodySong(6)" id="song-btn-6"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🌉 7. 倫敦鐵橋垮下來</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full">童謠</span>
+            </button>
+            <button onclick="selectMelodySong(7)" id="song-btn-7"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🎂 8. 生日快樂歌</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full">慶祝</span>
+            </button>
+            <button onclick="selectMelodySong(8)" id="song-btn-8"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🚣 9. 划小船 (Row Your Boat)</span>
+              <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded-full">全音域</span>
+            </button>
+            <button onclick="selectMelodySong(9)" id="song-btn-9"
+              class="song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0">
+              <span>🦌 10. 聖誕鈴聲</span>
+              <span class="text-[10px] bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded-full">進階</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 示範旋律播放按鈕 -->
+        <button id="btn-play-demo" onclick="playMelodyDemo()"
+          class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <span>🎹</span> <span id="demo-btn-text">播放歌曲示範旋律</span>
+        </button>
+
+        <!-- 歌曲音域微調 -->
+        <div class="flex flex-col gap-1">
+          <label class="text-[11px] font-bold text-slate-400">音域高低調整 (配合你的嗓音)：</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setVocalRange('low')" id="melody-range-low"
+              class="m-range-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 border border-white/10 text-slate-300">低音版</button>
+            <button onclick="setVocalRange('mid')" id="melody-range-mid"
+              class="m-range-btn py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/20 border border-sky-400 text-sky-300">標準版</button>
+            <button onclick="setVocalRange('high')" id="melody-range-high"
+              class="m-range-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 border border-white/10 text-slate-300">高音版</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 面板 5：聲音節奏達人 -->
+      <div id="panel-rhythm" class="hidden bg-slate-900/90 backdrop-blur-md border border-white/10 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-black text-emerald-300 flex items-center gap-2">
+            <span>🥁</span> 聲音節奏達人
+          </h3>
+          <button onclick="resetRhythmGame()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">
+            重新計分
+          </button>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed bg-slate-800/60 p-3 rounded-2xl border border-white/5">
+          當節拍音符移動到左側的<strong class="text-amber-300">金色判定圈</strong>時，對著麥克風<strong class="text-emerald-300">拍手 👏、敲桌子或發出短促「答！」聲</strong>！遇見<strong class="text-pink-300">光帶連接的連打音符</strong>時請快速連續打擊！<br/>
+          <span class="text-[11px] text-slate-400">（無麥克風時也可連續點擊畫布或連按空白鍵體驗連打）</span>
+        </p>
+
+        <!-- 連續打擊節奏譜面選擇器 -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold text-slate-300">選擇節奏譜面 / 連續打擊模式：</label>
+          <div class="flex flex-col gap-1.5">
+            <button onclick="setRhythmPattern('basic')" id="pat-basic"
+              class="pat-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400 text-emerald-200 flex items-center justify-between transition">
+              <span>🥁 1. 等速四拍（基礎節拍）</span>
+              <span class="text-[10px] bg-emerald-500/30 px-2 py-0.5 rounded-full">單拍</span>
+            </button>
+            <button onclick="setRhythmPattern('double')" id="pat-double"
+              class="pat-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition">
+              <span>⚡ 2. 雙連擊＋單拍（咚咚・哒）</span>
+              <span class="text-[10px] bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded-full">2連打</span>
+            </button>
+            <button onclick="setRhythmPattern('triplet')" id="pat-triplet"
+              class="pat-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition">
+              <span>🔥 3. 三連音連打（咚咚咚・停）</span>
+              <span class="text-[10px] bg-pink-500/30 text-pink-200 px-2 py-0.5 rounded-full">3連打</span>
+            </button>
+            <button onclick="setRhythmPattern('quad')" id="pat-quad"
+              class="pat-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition">
+              <span>💥 4. 四連擊連打（連珠炮衝刺）</span>
+              <span class="text-[10px] bg-rose-500/30 text-rose-200 px-2 py-0.5 rounded-full">4連打</span>
+            </button>
+            <button onclick="setRhythmPattern('syncopated')" id="pat-syncopated"
+              class="pat-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition">
+              <span>⚡ 5. 進階複合節奏（切分＋連打）</span>
+              <span class="text-[10px] bg-purple-500/30 text-purple-200 px-2 py-0.5 rounded-full">2+3連打</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 速度 BPM 選擇 -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold text-slate-300">節拍速度 (BPM)：</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setRhythmBPM(75)" id="bpm-75"
+              class="bpm-btn py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700">
+              慢速 75
+            </button>
+            <button onclick="setRhythmBPM(95)" id="bpm-95"
+              class="bpm-btn py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400 text-emerald-300">
+              標準 95
+            </button>
+            <button onclick="setRhythmBPM(115)" id="bpm-115"
+              class="bpm-btn py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700">
+              快節奏 115
+            </button>
+          </div>
+        </div>
+
+        <!-- 拍手觸發靈敏度門檻 -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slate-300">拍手觸發音量門檻</span>
+            <span id="rhythm-thresh-val" class="text-amber-300">35%</span>
+          </div>
+          <input id="rhythm-threshold" type="range" min="15" max="75" step="5" value="35" oninput="updateRhythmThreshold(this.value)">
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span>輕拍即觸發</span>
+            <span>需用力拍手</span>
+          </div>
+        </div>
+
+        <!-- 節拍器提示音開關 -->
+        <button id="btn-metronome" onclick="toggleMetronomeSound()"
+          class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200 flex items-center justify-center gap-2 transition">
+          <span>🔔</span> <span id="metronome-text">節拍器提示音：開啟</span>
+        </button>
+      </div>
+
+      <!-- 模擬模式操作說明卡片 (僅在模擬開啟時顯示) -->
+      <div id="sim-guide-card" class="hidden bg-indigo-950/80 border border-indigo-400/30 rounded-3xl p-4 text-xs text-indigo-100 space-y-1.5 shadow-lg">
+        <div class="font-black text-indigo-300 flex items-center gap-1.5">
+          <span>🖱️</span> 模擬模式操作指南：
+        </div>
+        <p>• <strong>憤怒圓圈 / 長輩版</strong>：上下移動滑鼠，或按住滑鼠左鍵/空白鍵模擬大聲發聲。</p>
+        <p>• <strong>音準 / 旋律歌曲版</strong>：左右移動滑鼠，或按鍵盤 <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">→</kbd> 切換 Do~Do² 音高。</p>
+        <p>• <strong>聲音節奏達人</strong>：連續點擊遊戲畫布，或連按空白鍵模擬拍手連打！</p>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 全域狀態與 8 音階唱名常數定義
+     * ============================================================================
+     */
+    const SOLFEGE_LIST = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'Do²'];
+    const SOLFEGE_SEMITONES = [0, 2, 4, 5, 7, 9, 11, 12]; // 大調音階半音距
+
+    // 10 首內建歌曲資料 (step: 0~7 對應 Do~Do², beats: 持續拍數)
+    const MELODY_SONGS = [
+      {
+        title: '小星星',
+        notes: [
+          { step: 0, beats: 1 }, { step: 0, beats: 1 }, { step: 4, beats: 1 }, { step: 4, beats: 1 },
+          { step: 5, beats: 1 }, { step: 5, beats: 1 }, { step: 4, beats: 2 },
+          { step: 3, beats: 1 }, { step: 3, beats: 1 }, { step: 2, beats: 1 }, { step: 2, beats: 1 },
+          { step: 1, beats: 1 }, { step: 1, beats: 1 }, { step: 0, beats: 2 }
+        ]
+      },
+      {
+        title: '兩隻老虎',
+        notes: [
+          { step: 0, beats: 1 }, { step: 1, beats: 1 }, { step: 2, beats: 1 }, { step: 0, beats: 1 },
+          { step: 0, beats: 1 }, { step: 1, beats: 1 }, { step: 2, beats: 1 }, { step: 0, beats: 1 },
+          { step: 2, beats: 1 }, { step: 3, beats: 1 }, { step: 4, beats: 2 },
+          { step: 2, beats: 1 }, { step: 3, beats: 1 }, { step: 4, beats: 2 }
+        ]
+      },
+      {
+        title: '瑪莉有隻小綿羊',
+        notes: [
+          { step: 2, beats: 1 }, { step: 1, beats: 1 }, { step: 0, beats: 1 }, { step: 1, beats: 1 },
+          { step: 2, beats: 1 }, { step: 2, beats: 1 }, { step: 2, beats: 2 },
+          { step: 1, beats: 1 }, { step: 1, beats: 1 }, { step: 1, beats: 2 },
+          { step: 2, beats: 1 }, { step: 4, beats: 1 }, { step: 4, beats: 2 }
+        ]
+      },
+      {
+        title: '小蜜蜂',
+        notes: [
+          { step: 4, beats: 1 }, { step: 2, beats: 1 }, { step: 2, beats: 2 },
+          { step: 3, beats: 1 }, { step: 1, beats: 1 }, { step: 1, beats: 2 },
+          { step: 0, beats: 1 }, { step: 1, beats: 1 }, { step: 2, beats: 1 }, { step: 3, beats: 1 },
+          { step: 4, beats: 1 }, { step: 4, beats: 1 }, { step: 4, beats: 2 }
+        ]
+      },
+      {
+        title: '歡樂頌',
+        notes: [
+          { step: 2, beats: 1 }, { step: 2, beats: 1 }, { step: 3, beats: 1 }, { step: 4, beats: 1 },
+          { step: 4, beats: 1 }, { step: 3, beats: 1 }, { step: 2, beats: 1 }, { step: 1, beats: 1 },
+          { step: 0, beats: 1 }, { step: 0, beats: 1 }, { step: 1, beats: 1 }, { step: 2, beats: 1 },
+          { step: 2, beats: 1.5 }, { step: 1, beats: 0.5 }, { step: 1, beats: 2 }
+        ]
+      },
+      {
+        title: '茉莉花',
+        notes: [
+          { step: 2, beats: 1 }, { step: 2, beats: 0.5 }, { step: 4, beats: 0.5 }, { step: 5, beats: 0.5 }, { step: 7, beats: 0.5 }, { step: 5, beats: 0.5 }, { step: 4, beats: 0.5 },
+          { step: 4, beats: 1 }, { step: 5, beats: 0.5 }, { step: 4, beats: 0.5 }, { step: 2, beats: 2 },
+          { step: 2, beats: 1 }, { step: 1, beats: 0.5 }, { step: 2, beats: 0.5 }, { step: 4, beats: 1 }, { step: 2, beats: 0.5 }, { step: 1, beats: 0.5 },
+          { step: 0, beats: 1 }, { step: 1, beats: 1 }, { step: 0, beats: 2 }
+        ]
+      },
+      {
+        title: '倫敦鐵橋垮下來',
+        notes: [
+          { step: 4, beats: 1.5 }, { step: 5, beats: 0.5 }, { step: 4, beats: 1 }, { step: 3, beats: 1 },
+          { step: 2, beats: 1 }, { step: 3, beats: 1 }, { step: 4, beats: 2 },
+          { step: 1, beats: 1 }, { step: 2, beats: 1 }, { step: 3, beats: 2 },
+          { step: 2, beats: 1 }, { step: 3, beats: 1 }, { step: 4, beats: 2 }
+        ]
+      },
+      {
+        title: '生日快樂歌',
+        notes: [
+          { step: 0, beats: 0.75 }, { step: 0, beats: 0.25 }, { step: 1, beats: 1 }, { step: 0, beats: 1 }, { step: 3, beats: 1 }, { step: 2, beats: 2 },
+          { step: 0, beats: 0.75 }, { step: 0, beats: 0.25 }, { step: 1, beats: 1 }, { step: 0, beats: 1 }, { step: 4, beats: 1 }, { step: 3, beats: 2 },
+          { step: 0, beats: 0.75 }, { step: 0, beats: 0.25 }, { step: 7, beats: 1 }, { step: 5, beats: 1 }, { step: 3, beats: 1 }, { step: 2, beats: 1 }, { step: 1, beats: 2 }
+        ]
+      },
+      {
+        title: '划小船',
+        notes: [
+          { step: 0, beats: 1.5 }, { step: 0, beats: 1.5 }, { step: 0, beats: 1 }, { step: 1, beats: 0.5 }, { step: 2, beats: 1.5 },
+          { step: 2, beats: 1 }, { step: 1, beats: 0.5 }, { step: 2, beats: 1 }, { step: 3, beats: 0.5 }, { step: 4, beats: 2 },
+          { step: 7, beats: 0.5 }, { step: 7, beats: 0.5 }, { step: 7, beats: 0.5 }, { step: 4, beats: 0.5 }, { step: 4, beats: 0.5 }, { step: 4, beats: 0.5 },
+          { step: 2, beats: 0.5 }, { step: 2, beats: 0.5 }, { step: 2, beats: 0.5 }, { step: 0, beats: 0.5 }, { step: 0, beats: 0.5 }, { step: 0, beats: 0.5 },
+          { step: 4, beats: 1 }, { step: 3, beats: 0.5 }, { step: 2, beats: 1 }, { step: 1, beats: 0.5 }, { step: 0, beats: 2 }
+        ]
+      },
+      {
+        title: '聖誕鈴聲',
+        notes: [
+          { step: 2, beats: 1 }, { step: 2, beats: 1 }, { step: 2, beats: 2 },
+          { step: 2, beats: 1 }, { step: 2, beats: 1 }, { step: 2, beats: 2 },
+          { step: 2, beats: 1 }, { step: 4, beats: 1 }, { step: 0, beats: 1.5 }, { step: 1, beats: 0.5 }, { step: 2, beats: 3 },
+          { step: 3, beats: 1 }, { step: 3, beats: 1 }, { step: 3, beats: 1.5 }, { step: 3, beats: 0.5 },
+          { step: 3, beats: 1 }, { step: 2, beats: 1 }, { step: 2, beats: 1 }, { step: 2, beats: 1 },
+          { step: 4, beats: 1 }, { step: 4, beats: 1 }, { step: 3, beats: 1 }, { step: 1, beats: 1 }, { step: 0, beats: 2 }
+        ]
+      }
+    ];
+
+    const state = {
+      mode: 'angry', // 'angry' | 'elder' | 'pitch' | 'melody' | 'rhythm'
+      isMicActive: false,
+      isSimActive: false,
+
+      // Web Audio API
+      audioCtx: null,
+      analyser: null,
+      micStream: null,
+      timeDomainData: null,
+      freqDomainData: null,
+
+      // 即時音訊數值
+      rawVolume: 0,
+      smoothVolume: 0,
+      prevVolume: 0,
+      sensitivity: 1.6,
+
+      detectedHz: -1,
+      smoothHz: 0,
+      hasVoice: false,
+      currentSolfege: '--',
+      currentNoteName: '--',
+
+      // 1. 憤怒小圓圈群狀態
+      angryPeak: 0,
+      angryCircleCount: 30,
+      angryCircles: [],
+      bgDots: [],
+
+      // 2. 長輩版音量走鋼索狀態
+      elderSpeed: 1.2,
+      elderPlayerX: 0.35,
+      elderScore: 0,
+      elderRoadSegments: [],
+      elderPhase: 0,
+
+      // 3 & 4. 音準設定 (Do ~ High Do 基準頻率)
+      vocalPreset: 'mid',
+      baseDoHz: 174.61, // F3 (標準通用音域 F3 ~ F4)
+      topDoHz: 349.23,  // F4
+      pitchSpeed: 2.2,
+      pitchPlayerX: 0.5,
+      pitchTargetX: 0.5,
+      pitchScore: 0,
+      pitchBest: 0,
+      pitchRoadSegments: [],
+      pitchPhase: 0,
+      isOffPitchRoad: false,
+
+      // 4. 旋律挑戰 (歌曲版) 狀態
+      selectedSongIdx: 0,
+      melodyRoadSegments: [],
+      melodyScrollY: 0,
+      melodyTotalHeight: 1000,
+      melodyHitFrames: 0,
+      melodyTotalFrames: 0,
+      melodyFinished: false,
+      isPlayingDemo: false,
+
+      // 5. 聲音節奏達人狀態
+      rhythmPattern: 'basic', // 'basic' | 'double' | 'triplet' | 'quad' | 'syncopated'
+      rhythmBPM: 95,
+      rhythmThreshold: 0.35,
+      metronomeSound: true,
+      rhythmScore: 0,
+      rhythmCombo: 0,
+      rhythmMaxCombo: 0,
+      rhythmNotes: [],
+      rhythmChains: {},       // 記錄每個連打群組的命中進度 { chainId: { total, hit, broken } }
+      nextChainId: 1,
+      scheduledEvents: [],    // 預排程的子拍音符事件佇列
+      lastMeasureTime: 0,
+      measureCounter: 0,
+      lastOnsetTime: 0,
+      rhythmShake: 0,
+      fireworkParticles: [],
+      judgeEffects: [],
+      judgeLabel: '👏 準備拍手！',
+
+      // 模擬輸入狀態
+      simMouseX: 0.5,
+      simMouseY: 0.85,
+      simPressed: false,
+      simKeyDir: 0
+    };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+    let width = 800;
+    let height = 540;
+    let trailParticles = [];
+
+    /**
+     * ============================================================================
+     * 畫布尺寸自適應與初始化
+     * ============================================================================
+     */
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (state.angryCircles.length === 0) initAngryCircles();
+      if (state.elderRoadSegments.length === 0) initElderRoad();
+      if (state.pitchRoadSegments.length === 0) initPitchRoad();
+      if (state.melodyRoadSegments.length === 0) initMelodyRoad();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    /**
+     * ============================================================================
+     * 提示橫幅 (取代 alert)
+     * ============================================================================
+     */
+    function showBanner(msg, type = 'info') {
+      const banner = document.getElementById('status-banner');
+      const box = document.getElementById('status-box');
+      const emoji = document.getElementById('status-emoji');
+      const text = document.getElementById('status-message');
+
+      banner.classList.remove('hidden');
+      text.textContent = msg;
+
+      if (type === 'error') {
+        box.className = 'rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 shadow-lg border bg-rose-950/90 border-rose-500/50 text-rose-100';
+        emoji.textContent = '⚠️';
+      } else if (type === 'success') {
+        box.className = 'rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 shadow-lg border bg-emerald-950/90 border-emerald-500/50 text-emerald-100';
+        emoji.textContent = '✅';
+      } else {
+        box.className = 'rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 shadow-lg border bg-sky-950/90 border-sky-500/50 text-sky-100';
+        emoji.textContent = 'ℹ️';
+      }
+    }
+
+    function hideBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 5 大遊戲分頁切換管理
+     * ============================================================================
+     */
+    function switchMode(newMode) {
+      state.mode = newMode;
+      state.isPlayingDemo = false;
+      document.getElementById('melody-result-modal').classList.add('hidden');
+
+      const modes = ['angry', 'elder', 'pitch', 'melody', 'rhythm'];
+      const tabStyles = {
+        angry: 'from-amber-500 to-rose-500',
+        elder: 'from-amber-400 to-emerald-500',
+        pitch: 'from-sky-500 to-indigo-500',
+        melody: 'from-pink-500 to-purple-500',
+        rhythm: 'from-emerald-500 to-teal-500'
+      };
+
+      modes.forEach(m => {
+        const tab = document.getElementById(`tab-${m}`);
+        const hud = document.getElementById(`hud-${m}`);
+        const panel = document.getElementById(`panel-${m}`);
+
+        if (m === newMode) {
+          tab.className = `tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-gradient-to-r ${tabStyles[m]} text-white shadow-md`;
+          hud.classList.remove('hidden');
+          hud.classList.add('flex');
+          panel.classList.remove('hidden');
+        } else {
+          tab.className = 'tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-1.5 bg-slate-800/80 text-slate-300 hover:text-white border border-white/5';
+          hud.classList.add('hidden');
+          hud.classList.remove('flex');
+          panel.classList.add('hidden');
+        }
+      });
+
+      // 切換底部列：音準/旋律模式顯示 Do Re Mi 音階尺，其餘顯示能量條
+      const solfegeBar = document.getElementById('solfege-ruler-bar');
+      const genericBar = document.getElementById('generic-meter-bar');
+      const rhythmMark = document.getElementById('rhythm-thresh-mark');
+      const meterLabel = document.getElementById('meter-label');
+
+      if (newMode === 'pitch' || newMode === 'melody') {
+        solfegeBar.classList.remove('hidden');
+        genericBar.classList.add('hidden');
+        renderSolfegeRuler();
+      } else {
+        solfegeBar.classList.add('hidden');
+        genericBar.classList.remove('hidden');
+        if (newMode === 'rhythm') {
+          meterLabel.textContent = '拍手音量峰值：';
+          rhythmMark.classList.remove('hidden');
+          rhythmMark.style.left = `${state.rhythmThreshold * 100}%`;
+        } else {
+          meterLabel.textContent = '即時音量能量：';
+          rhythmMark.classList.add('hidden');
+        }
+      }
+
+      // 各模式進入時的初始化調整
+      if (newMode === 'angry') {
+        state.sensitivity = parseFloat(document.getElementById('angry-sensitivity').value);
+      } else if (newMode === 'elder') {
+        state.sensitivity = parseFloat(document.getElementById('elder-sensitivity').value);
+        initElderRoad();
+      } else if (newMode === 'pitch') {
+        initPitchRoad();
+      } else if (newMode === 'melody') {
+        initMelodyRoad();
+      } else if (newMode === 'rhythm') {
+        resetRhythmGame();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * Web Audio API 麥克風啟動與即時分析
+     * ============================================================================
+     */
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioContextClass();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+    }
+
+    async function toggleMicrophone() {
+      if (state.isMicActive) {
+        stopMicrophone();
+        return;
+      }
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('瀏覽器不支援麥克風存取，請改用右側「模擬模式」。');
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: false
+          }
+        });
+
+        ensureAudioContext();
+        const source = state.audioCtx.createMediaStreamSource(stream);
+        state.analyser = state.audioCtx.createAnalyser();
+        state.analyser.fftSize = 2048;
+        state.analyser.smoothingTimeConstant = 0.75;
+        source.connect(state.analyser);
+
+        state.micStream = stream;
+        state.timeDomainData = new Float32Array(state.analyser.fftSize);
+        state.freqDomainData = new Uint8Array(state.analyser.frequencyBinCount);
+
+        state.isMicActive = true;
+        updateMicSimButtons();
+        document.getElementById('start-overlay').classList.add('hidden');
+        showBanner('麥克風已啟動！盡情用聲音遊玩吧！', 'success');
+      } catch (err) {
+        console.error(err);
+        showBanner('無法開啟麥克風（' + (err.message || '權限被拒') + '）。可點選「模擬模式」用滑鼠/鍵盤體驗！', 'error');
+      }
+    }
+
+    function stopMicrophone() {
+      if (state.micStream) {
+        state.micStream.getTracks().forEach(t => t.stop());
+        state.micStream = null;
+      }
+      state.isMicActive = false;
+      updateMicSimButtons();
+      showBanner('麥克風已關閉。', 'info');
+    }
+
+    function toggleSimulation() {
+      state.isSimActive = !state.isSimActive;
+      updateMicSimButtons();
+      const guide = document.getElementById('sim-guide-card');
+      if (state.isSimActive) {
+        document.getElementById('start-overlay').classList.add('hidden');
+        guide.classList.remove('hidden');
+        showBanner('已開啟模擬模式！移動滑鼠或按空白鍵/方向鍵即可測試所有遊戲。', 'info');
+      } else {
+        guide.classList.add('hidden');
+      }
+    }
+
+    function updateMicSimButtons() {
+      const btnMic = document.getElementById('btn-mic');
+      const micIcon = document.getElementById('mic-icon');
+      const micText = document.getElementById('mic-text');
+
+      if (state.isMicActive) {
+        btnMic.className = 'px-3.5 sm:px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 active:scale-95 text-white font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-lg';
+        micIcon.textContent = '⏹️';
+        micText.textContent = '關閉麥克風';
+      } else {
+        btnMic.className = 'glow-btn px-3.5 sm:px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-lg';
+        micIcon.textContent = '🎤';
+        micText.textContent = '啟動麥克風';
+      }
+
+      const btnSim = document.getElementById('btn-sim');
+      const simText = document.getElementById('sim-text');
+      if (state.isSimActive) {
+        btnSim.className = 'px-3 py-2 rounded-xl bg-indigo-600 border border-indigo-400 text-white text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 shadow';
+        simText.textContent = '模擬：開';
+      } else {
+        btnSim.className = 'px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5';
+        simText.textContent = '模擬：關';
+      }
+    }
+
+    function updateGlobalSensitivity(val, labelId) {
+      state.sensitivity = parseFloat(val);
+      document.getElementById(labelId).textContent = state.sensitivity.toFixed(1) + 'x';
+    }
+
+    /**
+     * ============================================================================
+     * 自相關演算法 (Autocorrelation) 偵測人聲基頻與 Do Re Mi 唱名轉換
+     * ============================================================================
+     */
+    function autoCorrelate(buf, sampleRate) {
+      let size = buf.length;
+      let rms = 0;
+      for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / size);
+      if (rms < 0.012) return -1;
+
+      let r1 = 0, r2 = size - 1, thres = 0.2;
+      for (let i = 0; i < size / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+      for (let i = 1; i < size / 2; i++) if (Math.abs(buf[size - i]) < thres) { r2 = size - i; break; }
+
+      const trimmed = buf.slice(r1, r2);
+      const n = trimmed.length;
+      if (n < 32) return -1;
+
+      const c = new Array(n).fill(0);
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n - i; j++) c[i] += trimmed[j] * trimmed[j + i];
+      }
+
+      let d = 0;
+      while (c[d] > c[d + 1]) d++;
+      let maxval = -1, maxpos = -1;
+      for (let i = d; i < n; i++) {
+        if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+      }
+      let T0 = maxpos;
+      if (T0 > 0 && T0 < n - 1) {
+        const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+        const a = (x1 + x3 - 2 * x2) / 2;
+        const b = (x3 - x1) / 2;
+        if (a) T0 = T0 - b / (2 * a);
+      }
+
+      const freq = sampleRate / T0;
+      return (freq >= 65 && freq <= 1100) ? freq : -1;
+    }
+
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    function frequencyToNoteName(freq) {
+      if (!freq || freq <= 0) return '--';
+      const midi = Math.round(12 * (Math.log(freq / 440) / Math.log(2))) + 69;
+      return `${NOTE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`;
+    }
+
+    // 根據目前設定的 baseDoHz ~ topDoHz 計算唱名 (Do ~ Do²) 與歸一化位置 (0~1)
+    function getPitchNormalizedAndSolfege(hz) {
+      if (!hz || hz <= 0) return { norm: 0.5, solfege: '--', stepIndex: -1 };
+      const semitonesFromDo = 12 * (Math.log(hz / state.baseDoHz) / Math.log(2));
+      const norm = Math.max(0, Math.min(1, semitonesFromDo / 12));
+
+      // 找出最接近的唱名索引 (0~7)
+      let closestIdx = 0;
+      let minDiff = Infinity;
+      SOLFEGE_SEMITONES.forEach((st, idx) => {
+        const diff = Math.abs(semitonesFromDo - st);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = idx;
+        }
+      });
+
+      return {
+        norm,
+        solfege: SOLFEGE_LIST[closestIdx],
+        stepIndex: closestIdx
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 每幀音訊處理與瞬態節拍偵測
+     * ============================================================================
+     */
+    function processAudioFrame(now) {
+      let currentVol = 0;
+      let currentHz = -1;
+
+      if (state.isMicActive && state.analyser) {
+        state.analyser.getFloatTimeDomainData(state.timeDomainData);
+        state.analyser.getByteFrequencyData(state.freqDomainData);
+
+        let sum = 0;
+        for (let i = 0; i < state.timeDomainData.length; i++) {
+          sum += state.timeDomainData[i] * state.timeDomainData[i];
+        }
+        const rms = Math.sqrt(sum / state.timeDomainData.length);
+        currentVol = Math.min(1, Math.pow(rms * 3.2 * state.sensitivity, 0.85));
+
+        currentHz = autoCorrelate(state.timeDomainData, state.audioCtx.sampleRate);
+      } else if (state.isSimActive) {
+        if (state.mode === 'angry' || state.mode === 'elder') {
+          currentVol = state.simPressed ? 0.9 : Math.max(0, (1 - state.simMouseY) * 0.92);
+        } else if (state.mode === 'pitch' || state.mode === 'melody') {
+          if (state.simKeyDir !== 0) {
+            state.simMouseX = Math.max(0.02, Math.min(0.98, state.simMouseX + state.simKeyDir * 0.014));
+          }
+          const semitone = state.simMouseX * 12;
+          currentHz = state.baseDoHz * Math.pow(2, semitone / 12);
+          currentVol = 0.5;
+        } else if (state.mode === 'rhythm') {
+          currentVol = state.simPressed ? 0.95 : 0;
+        }
+      }
+
+      // 節奏遊戲高速瞬態峰值偵測 (Onset Detection：優化連續快速打擊)
+      if (state.mode === 'rhythm') {
+        const rise = currentVol - state.prevVolume;
+        // 縮短冷卻時間至 95ms，並支援高能量快速連續敲擊
+        const isSharpRise = (currentVol >= state.rhythmThreshold && rise > 0.055);
+        const isRapidRehit = (currentVol >= Math.min(0.85, state.rhythmThreshold * 1.25) && rise > 0.025);
+        if ((isSharpRise || isRapidRehit) && (now - state.lastOnsetTime > 95)) {
+          state.lastOnsetTime = now;
+          triggerRhythmHit();
+        }
+      }
+
+      state.prevVolume = currentVol;
+      state.rawVolume = currentVol;
+      state.smoothVolume += (currentVol - state.smoothVolume) * 0.22;
+
+      if (currentHz > 0) {
+        state.hasVoice = true;
+        state.smoothHz = state.smoothHz === 0 ? currentHz : state.smoothHz + (currentHz - state.smoothHz) * 0.25;
+        const info = getPitchNormalizedAndSolfege(state.smoothHz);
+        state.currentSolfege = info.solfege;
+        state.currentNoteName = frequencyToNoteName(state.smoothHz);
+      } else {
+        state.hasVoice = false;
+      }
+
+      updateHUDDisplay();
+    }
+
+    function updateHUDDisplay() {
+      const volPct = Math.round(state.smoothVolume * 100);
+
+      if (state.mode === 'angry') {
+        if (volPct > state.angryPeak) state.angryPeak = volPct;
+        document.getElementById('angry-vol-display').textContent = volPct;
+        document.getElementById('angry-peak-display').textContent = state.angryPeak;
+
+        const moodEl = document.getElementById('angry-mood-text');
+        if (volPct < 25) {
+          moodEl.textContent = '😊 悠閒微笑中';
+          moodEl.className = 'text-sm sm:text-base font-bold text-emerald-400';
+        } else if (volPct < 55) {
+          moodEl.textContent = '😮 開始躁動跳躍';
+          moodEl.className = 'text-sm sm:text-base font-bold text-amber-300';
+        } else if (volPct < 80) {
+          moodEl.textContent = '😠 集體皺眉生氣！';
+          moodEl.className = 'text-sm sm:text-base font-bold text-orange-400';
+        } else {
+          moodEl.textContent = '🤬 全部暴怒大暴走！';
+          moodEl.className = 'text-sm sm:text-base font-bold text-rose-400 animate-pulse';
+        }
+      } else if (state.mode === 'elder') {
+        document.getElementById('elder-vol-display').textContent = volPct;
+        document.getElementById('elder-score-display').textContent = Math.floor(state.elderScore);
+      } else if (state.mode === 'pitch') {
+        document.getElementById('pitch-solfege-display').textContent = state.hasVoice ? state.currentSolfege : '--';
+        document.getElementById('pitch-note-display').textContent = state.hasVoice ? `(${state.currentNoteName})` : '(請發聲)';
+        document.getElementById('pitch-score-display').textContent = Math.floor(state.pitchScore);
+        document.getElementById('pitch-best-display').textContent = Math.floor(state.pitchBest);
+      } else if (state.mode === 'melody') {
+        document.getElementById('melody-user-note').textContent = state.hasVoice ? `${state.currentSolfege} (${state.currentNoteName})` : '--';
+        const acc = state.melodyTotalFrames > 0 ? Math.round((state.melodyHitFrames / state.melodyTotalFrames) * 100) : 100;
+        document.getElementById('melody-accuracy-display').textContent = acc;
+      } else if (state.mode === 'rhythm') {
+        document.getElementById('rhythm-score-display').textContent = state.rhythmScore;
+        document.getElementById('rhythm-combo-display').textContent = state.rhythmCombo;
+        document.getElementById('rhythm-maxcombo-display').textContent = state.rhythmMaxCombo;
+      }
+
+      // 更新底部能量條與 Do Re Mi 指示針
+      if (state.mode === 'pitch' || state.mode === 'melody') {
+        const needle = document.getElementById('solfege-needle');
+        if (state.hasVoice) {
+          const info = getPitchNormalizedAndSolfege(state.smoothHz);
+          needle.classList.remove('hidden');
+          needle.style.left = `${info.norm * 100}%`;
+        } else {
+          needle.classList.add('hidden');
+        }
+      } else {
+        const barVal = state.mode === 'rhythm' ? Math.round(state.rawVolume * 100) : volPct;
+        document.getElementById('meter-bar').style.width = `${barVal}%`;
+        document.getElementById('meter-value-text').textContent = `${barVal}%`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 遊戲 1：憤怒小圓圈群 (多顆互撞彈跳 + 聲音大集體皺眉發怒冒怒氣)
+     * ============================================================================
+     */
+    function initAngryCircles() {
+      state.angryCircles = [];
+      state.bgDots = [];
+      const count = state.angryCircleCount;
+
+      for (let i = 0; i < count; i++) {
+        const radius = 18 + Math.random() * 14;
+        state.angryCircles.push({
+          x: radius + Math.random() * Math.max(100, width - radius * 2),
+          y: radius + Math.random() * Math.max(100, height - radius * 2),
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: (Math.random() - 0.5) * 3.5,
+          baseRadius: radius,
+          radius: radius,
+          hueOffset: (Math.random() - 0.5) * 24,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      for (let i = 0; i < 40; i++) {
+        state.bgDots.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 2 + Math.random() * 4,
+          speedY: 0.4 + Math.random() * 1.2,
+          color: `hsla(${180 + Math.random() * 160}, 85%, 65%, 0.45)`
+        });
+      }
+    }
+
+    function changeAngryCircleCount(val) {
+      state.angryCircleCount = parseInt(val);
+      document.getElementById('angry-count-val').textContent = `${state.angryCircleCount} 顆`;
+      initAngryCircles();
+    }
+
+    function resetAngryPeak() {
+      state.angryPeak = 0;
+      document.getElementById('angry-peak-display').textContent = '0';
+    }
+
+    function updateAndDrawAngryGame(now) {
+      const vol = state.smoothVolume;
+
+      // 背景漸層隨音量從深藍紫轉為微紅警報色
+      const bg = ctx.createLinearGradient(0, 0, width, height);
+      bg.addColorStop(0, vol > 0.75 ? '#2a0812' : '#0f172a');
+      bg.addColorStop(1, vol > 0.75 ? '#1c0a1e' : '#1e1b4b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      // 背景漂浮光點隨音量跳動
+      for (let d of state.bgDots) {
+        d.y -= d.speedY * (1 + vol * 6);
+        if (d.y < -10) {
+          d.y = height + 10;
+          d.x = Math.random() * width;
+        }
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * (1 + vol * 1.6), 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.fill();
+      }
+
+      const gravity = 0.22;
+      const bounceFactor = 0.82;
+      const circles = state.angryCircles;
+
+      // 物理更新與牆壁碰撞
+      for (let i = 0; i < circles.length; i++) {
+        const c = circles[i];
+        c.radius = c.baseRadius * (1 + vol * 0.42);
+        c.vy += gravity;
+
+        // 聲音大時不斷向上彈跳並左右躁動
+        if (vol > 0.12) {
+          const jumpBoost = Math.pow(vol, 1.35) * (1.8 + Math.sin(now * 0.015 + c.phase) * 0.7);
+          c.vy -= jumpBoost;
+          c.vx += (Math.random() - 0.5) * vol * 1.6;
+        }
+
+        // 限制最大速度
+        c.vx = Math.max(-10, Math.min(10, c.vx * 0.985));
+        c.vy = Math.max(-14, Math.min(14, c.vy));
+
+        c.x += c.vx;
+        c.y += c.vy;
+
+        // 邊界反彈
+        if (c.x - c.radius < 0) {
+          c.x = c.radius;
+          c.vx = Math.abs(c.vx) * bounceFactor;
+        } else if (c.x + c.radius > width) {
+          c.x = width - c.radius;
+          c.vx = -Math.abs(c.vx) * bounceFactor;
+        }
+
+        if (c.y + c.radius > height) {
+          c.y = height - c.radius;
+          c.vy = -Math.abs(c.vy) * bounceFactor - (vol * 7.5);
+        } else if (c.y - c.radius < 70) {
+          c.y = 70 + c.radius;
+          c.vy = Math.abs(c.vy) * 0.6;
+        }
+      }
+
+      // 圓圈之間互相彈性碰撞
+      for (let i = 0; i < circles.length; i++) {
+        for (let j = i + 1; j < circles.length; j++) {
+          const a = circles[i];
+          const b = circles[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.radius + b.radius;
+          if (dist > 0 && dist < minDist) {
+            const overlap = (minDist - dist) * 0.5;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const dvx = b.vx - a.vx;
+            const dvy = b.vy - a.vy;
+            const dot = dvx * nx + dvy * ny;
+            if (dot < 0) {
+              a.vx += dot * nx * 0.85;
+              a.vy += dot * ny * 0.85;
+              b.vx -= dot * nx * 0.85;
+              b.vy -= dot * ny * 0.85;
+            }
+          }
+        }
+      }
+
+      // 繪製每一顆小圓圈與動態表情（微笑 -> 皺眉發怒）
+      for (let c of circles) {
+        ctx.save();
+        const shakeX = vol > 0.5 ? (Math.random() - 0.5) * vol * 6 : 0;
+        const shakeY = vol > 0.5 ? (Math.random() - 0.5) * vol * 6 : 0;
+        ctx.translate(c.x + shakeX, c.y + shakeY);
+
+        // 顏色從暖黃 (hue 48) 隨音量漲紅至深紅 (hue 0)
+        const hue = Math.max(0, 48 - vol * 52 + c.hueOffset * (1 - vol));
+        const light = 58 - vol * 10;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, c.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${hue}, 92%, ${light}%)`;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = vol > 0.65 ? '#fecdd3' : '#ffffff';
+        ctx.stroke();
+
+        const r = c.radius;
+        // 眼睛
+        ctx.fillStyle = '#1e1b4b';
+        const eyeOffsetX = r * 0.34;
+        const eyeOffsetY = -r * 0.12;
+        const eyeR = r * (0.11 + vol * 0.05);
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 眉毛（聲音大時向下緊鎖皺眉）
+        const browTilt = (vol - 0.25) * r * 0.36;
+        ctx.strokeStyle = '#1e1b4b';
+        ctx.lineWidth = Math.max(2, r * 0.11);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        // 左眉
+        ctx.moveTo(-eyeOffsetX - r * 0.2, eyeOffsetY - r * 0.24 - browTilt * 0.5);
+        ctx.lineTo(-eyeOffsetX + r * 0.18, eyeOffsetY - r * 0.24 + browTilt);
+        // 右眉
+        ctx.moveTo(eyeOffsetX + r * 0.2, eyeOffsetY - r * 0.24 - browTilt * 0.5);
+        ctx.lineTo(eyeOffsetX - r * 0.18, eyeOffsetY - r * 0.24 + browTilt);
+        ctx.stroke();
+
+        // 嘴巴（安靜微笑 -> 音量大張嘴怒吼）
+        ctx.beginPath();
+        if (vol < 0.35) {
+          ctx.arc(0, r * 0.16, r * 0.3, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        } else {
+          ctx.ellipse(0, r * 0.32, r * (0.18 + vol * 0.14), r * (0.14 + vol * 0.22), 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#7f1d1d';
+          ctx.fill();
+        }
+
+        // 高音量時頭頂冒出 💢 怒氣符號
+        if (vol > 0.62) {
+          ctx.font = `${Math.round(r * 0.65)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('💢', r * 0.65, -r * 0.68);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 遊戲 2：音量走鋼索 (長輩友善低難度版)
+     * ============================================================================
+     */
+    const ELDER_STEP = 16;
+
+    function initElderRoad() {
+      state.elderRoadSegments = [];
+      state.elderPhase = 0;
+      const total = Math.ceil(height / ELDER_STEP) + 12;
+      for (let i = 0; i < total; i++) {
+        // 道路變化極為平緩溫和，方便長輩控制
+        const normX = i < 15 ? 0.45 : (0.48 + Math.sin(i * 0.035) * 0.24);
+        state.elderRoadSegments.push({
+          y: height - i * ELDER_STEP,
+          normX
+        });
+      }
+      state.elderPlayerX = 0.45;
+      state.elderScore = 0;
+    }
+
+    function updateElderSpeed(val) {
+      state.elderSpeed = parseFloat(val);
+      const label = document.getElementById('elder-speed-val');
+      if (state.elderSpeed <= 1.2) label.textContent = '悠閒慢速';
+      else if (state.elderSpeed <= 1.6) label.textContent = '溫和適中';
+      else label.textContent = '輕快散步';
+    }
+
+    function resetElderGame() {
+      initElderRoad();
+      showBanner('已重新開始長輩練習路線，請輕鬆發出「啊——」聲吧！', 'info');
+    }
+
+    function updateAndDrawElderGame() {
+      // 溫暖明亮的護眼深藍綠漸層背景
+      const bg = ctx.createLinearGradient(0, 0, 0, height);
+      bg.addColorStop(0, '#0f2942');
+      bg.addColorStop(1, '#0b192c');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      const padX = width * 0.12;
+      const usableW = width * 0.76;
+      // 道路非常寬敞 (佔畫布寬度約 28%)
+      const roadHalfW = Math.max(75, width * 0.14);
+
+      // 繪製左右大字提示標籤
+      ctx.save();
+      ctx.font = '900 16px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+      ctx.textAlign = 'left';
+      ctx.fillText('⬅️ 放鬆安靜往左', 16, height - 18);
+      ctx.textAlign = 'right';
+      ctx.fillText('發出聲音往右 ➡️', width - 16, height - 18);
+      ctx.restore();
+
+      const isPlaying = state.isMicActive || state.isSimActive;
+      if (isPlaying) {
+        for (let seg of state.elderRoadSegments) seg.y += state.elderSpeed;
+        while (state.elderRoadSegments.length > 0 && state.elderRoadSegments[0].y > height + ELDER_STEP * 2) {
+          state.elderRoadSegments.shift();
+        }
+        while (state.elderRoadSegments.length > 0 && state.elderRoadSegments[state.elderRoadSegments.length - 1].y > -ELDER_STEP * 3) {
+          const last = state.elderRoadSegments[state.elderRoadSegments.length - 1];
+          state.elderPhase += 0.035;
+          state.elderRoadSegments.push({
+            y: last.y - ELDER_STEP,
+            normX: 0.48 + Math.sin(state.elderPhase) * 0.25
+          });
+        }
+      }
+
+      // 繪製寬敞彩虹安全大道
+      if (state.elderRoadSegments.length > 2) {
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < state.elderRoadSegments.length; i++) {
+          const s = state.elderRoadSegments[i];
+          const x = padX + s.normX * usableW;
+          if (i === 0) ctx.moveTo(x - roadHalfW, s.y);
+          else ctx.lineTo(x - roadHalfW, s.y);
+        }
+        for (let i = state.elderRoadSegments.length - 1; i >= 0; i--) {
+          const s = state.elderRoadSegments[i];
+          const x = padX + s.normX * usableW;
+          ctx.lineTo(x + roadHalfW, s.y);
+        }
+        ctx.closePath();
+
+        const roadGrad = ctx.createLinearGradient(0, 0, width, 0);
+        roadGrad.addColorStop(0, 'rgba(52, 211, 153, 0.35)');
+        roadGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.42)');
+        roadGrad.addColorStop(1, 'rgba(56, 189, 248, 0.35)');
+        ctx.fillStyle = roadGrad;
+        ctx.fill();
+
+        // 雙側發光護欄
+        [-1, 1].forEach(side => {
+          ctx.beginPath();
+          for (let i = 0; i < state.elderRoadSegments.length; i++) {
+            const s = state.elderRoadSegments[i];
+            const x = padX + s.normX * usableW + side * roadHalfW;
+            if (i === 0) ctx.moveTo(x, s.y);
+            else ctx.lineTo(x, s.y);
+          }
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 6;
+          ctx.stroke();
+        });
+
+        // 中央虛線
+        ctx.beginPath();
+        ctx.setLineDash([14, 14]);
+        for (let i = 0; i < state.elderRoadSegments.length; i++) {
+          const s = state.elderRoadSegments[i];
+          const x = padX + s.normX * usableW;
+          if (i === 0) ctx.moveTo(x, s.y);
+          else ctx.lineTo(x, s.y);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 音量控制水平位置 (聲音小在左 0.15，聲音大在右 0.85)
+      const targetX = 0.15 + state.smoothVolume * 0.72;
+      state.elderPlayerX += (targetX - state.elderPlayerX) * 0.1;
+
+      const playerY = height * 0.74;
+      let playerPixelX = padX + state.elderPlayerX * usableW;
+
+      // 找出目前道路中心
+      let closest = state.elderRoadSegments[0];
+      let minD = Infinity;
+      for (let s of state.elderRoadSegments) {
+        const d = Math.abs(s.y - playerY);
+        if (d < minD) { minD = d; closest = s; }
+      }
+      const roadCenterX = closest ? (padX + closest.normX * usableW) : width / 2;
+      const diff = playerPixelX - roadCenterX;
+
+      const guideEl = document.getElementById('elder-guide-text');
+      if (isPlaying) {
+        if (Math.abs(diff) <= roadHalfW) {
+          state.elderScore += state.elderSpeed * 0.12;
+          guideEl.textContent = '🌟 太棒了！穩穩走在路中央！';
+          guideEl.className = 'text-base sm:text-lg font-black text-emerald-300';
+        } else {
+          // 長輩版溫和輔助：即使超出邊界也會被護欄溫柔擋住，並給予方向提示
+          playerPixelX = roadCenterX + Math.sign(diff) * (roadHalfW - 6);
+          state.elderScore += state.elderSpeed * 0.04; // 依然給予鼓勵分數
+          if (diff < 0) {
+            guideEl.textContent = '🗣️ 再多發出一點聲音，往右走喔！';
+          } else {
+            guideEl.textContent = '😌 聲音小一點點，往左靠一點喔！';
+          }
+          guideEl.className = 'text-base sm:text-lg font-black text-amber-300';
+        }
+      }
+
+      // 繪製可愛大顆太陽小精靈角色
+      ctx.save();
+      ctx.translate(playerPixelX, playerY);
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.3)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // 開心笑臉
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(-7, -4, 3, 0, Math.PI * 2);
+      ctx.arc(7, -4, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 3, 8, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * 遊戲 3 & 4 共用：Do Re Mi 音階刻度尺渲染與音域切換
+     * ============================================================================
+     */
+    function setVocalRange(preset) {
+      state.vocalPreset = preset;
+      if (preset === 'low') {
+        state.baseDoHz = 130.81; // C3
+        state.topDoHz = 261.63;  // C4
+      } else if (preset === 'mid') {
+        state.baseDoHz = 174.61; // F3
+        state.topDoHz = 349.23;  // F4
+      } else {
+        state.baseDoHz = 261.63; // C4
+        state.topDoHz = 523.25;  // C5
+      }
+
+      // 更新模式 3 按鈕樣式
+      ['low', 'mid', 'high'].forEach(p => {
+        const b1 = document.getElementById(`range-${p}`);
+        if (b1) {
+          b1.className = p === preset
+            ? 'range-btn py-2 px-1.5 rounded-xl text-xs font-bold bg-sky-500/20 border border-sky-400 text-sky-300 transition'
+            : 'range-btn py-2 px-1.5 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 transition';
+        }
+        const b2 = document.getElementById(`melody-range-${p}`);
+        if (b2) {
+          b2.className = p === preset
+            ? 'm-range-btn py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/20 border border-sky-400 text-sky-300'
+            : 'm-range-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 border border-white/10 text-slate-300';
+        }
+      });
+
+      renderSolfegeRuler();
+    }
+
+    function renderSolfegeRuler() {
+      const container = document.getElementById('solfege-notes-container');
+      container.innerHTML = '';
+
+      SOLFEGE_LIST.forEach((solfege, idx) => {
+        const hz = state.baseDoHz * Math.pow(2, SOLFEGE_SEMITONES[idx] / 12);
+        const noteName = frequencyToNoteName(hz);
+
+        const cell = document.createElement('div');
+        cell.className = 'flex flex-col items-center justify-center text-center px-0.5';
+        cell.innerHTML = `
+          <span class="text-xs sm:text-sm font-black text-white leading-tight">${solfege}</span>
+          <span class="text-[10px] text-sky-300/80 font-mono leading-tight">${noteName}</span>
+        `;
+        container.appendChild(cell);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 遊戲 3：音準走鋼索 (標準自由版)
+     * ============================================================================
+     */
+    const PITCH_STEP = 12;
+
+    function initPitchRoad() {
+      state.pitchRoadSegments = [];
+      state.pitchPhase = 0;
+      const total = Math.ceil(height / PITCH_STEP) + 15;
+      for (let i = 0; i < total; i++) {
+        const normX = i < 18 ? 0.5 : (0.5 + Math.sin(i * 0.05) * 0.24 + Math.cos(i * 0.025) * 0.12);
+        state.pitchRoadSegments.push({
+          y: height - i * PITCH_STEP,
+          normX: Math.max(0.12, Math.min(0.88, normX))
+        });
+      }
+      state.pitchPlayerX = 0.5;
+      state.pitchTargetX = 0.5;
+      state.pitchScore = 0;
+      trailParticles = [];
+    }
+
+    function updatePitchSpeed(val) {
+      state.pitchSpeed = parseFloat(val);
+      const label = document.getElementById('pitch-speed-val');
+      if (state.pitchSpeed < 1.8) label.textContent = '悠閒';
+      else if (state.pitchSpeed < 3.0) label.textContent = '適中';
+      else label.textContent = '高速挑戰';
+    }
+
+    function resetPitchGame() {
+      initPitchRoad();
+    }
+
+    function updateAndDrawPitchGame() {
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, width, height);
+
+      const padX = width * 0.06;
+      const usableW = width * 0.88;
+
+      // 繪製背景 8 個 Do~Do 音階縱向參考虛線與標籤
+      ctx.save();
+      SOLFEGE_LIST.forEach((solfege, idx) => {
+        const norm = SOLFEGE_SEMITONES[idx] / 12;
+        const gx = padX + norm * usableW;
+        ctx.beginPath();
+        ctx.setLineDash([5, 8]);
+        ctx.moveTo(gx, 65);
+        ctx.lineTo(gx, height - 10);
+        ctx.strokeStyle = (idx === 0 || idx === 4 || idx === 7) ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.07)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(solfege, gx, height - 10);
+      });
+      ctx.restore();
+
+      const isPlaying = state.isMicActive || state.isSimActive;
+      if (isPlaying) {
+        for (let seg of state.pitchRoadSegments) seg.y += state.pitchSpeed;
+        while (state.pitchRoadSegments.length > 0 && state.pitchRoadSegments[0].y > height + PITCH_STEP * 2) {
+          state.pitchRoadSegments.shift();
+        }
+        while (state.pitchRoadSegments.length > 0 && state.pitchRoadSegments[state.pitchRoadSegments.length - 1].y > -PITCH_STEP * 3) {
+          const last = state.pitchRoadSegments[state.pitchRoadSegments.length - 1];
+          state.pitchPhase += 0.055;
+          const nx = 0.5 + Math.sin(state.pitchPhase * 0.85) * 0.25 + Math.cos(state.pitchPhase * 0.4) * 0.14;
+          state.pitchRoadSegments.push({
+            y: last.y - PITCH_STEP,
+            normX: Math.max(0.1, Math.min(0.9, nx))
+          });
+        }
+      }
+
+      const roadHalfW = Math.max(38, Math.min(64, width * 0.09));
+      drawGlowingRoad(state.pitchRoadSegments, padX, usableW, roadHalfW, state.isOffPitchRoad, '#38bdf8');
+
+      // 玩家移動
+      const playerY = height * 0.76;
+      if (state.hasVoice) {
+        const info = getPitchNormalizedAndSolfege(state.smoothHz);
+        state.pitchTargetX = info.norm;
+      }
+      state.pitchPlayerX += (state.pitchTargetX - state.pitchPlayerX) * 0.16;
+      const playerPixelX = padX + state.pitchPlayerX * usableW;
+
+      // 判定是否在道路上
+      let closest = state.pitchRoadSegments[0];
+      let minD = Infinity;
+      for (let s of state.pitchRoadSegments) {
+        const d = Math.abs(s.y - playerY);
+        if (d < minD) { minD = d; closest = s; }
+      }
+      const roadCenterX = closest ? (padX + closest.normX * usableW) : width / 2;
+      const dist = Math.abs(playerPixelX - roadCenterX);
+      state.isOffPitchRoad = dist > roadHalfW;
+
+      const statusEl = document.getElementById('pitch-status-text');
+      if (isPlaying) {
+        if (!state.isOffPitchRoad) {
+          state.pitchScore += state.pitchSpeed * 0.08;
+          if (state.pitchScore > state.pitchBest) state.pitchBest = state.pitchScore;
+          statusEl.textContent = dist < roadHalfW * 0.35 ? '🔥 音準正中！' : '✨ 穩健前行';
+          statusEl.className = 'text-sm font-bold text-emerald-400';
+        } else {
+          state.pitchScore = Math.max(0, state.pitchScore - 0.12);
+          statusEl.textContent = playerPixelX < roadCenterX ? '⬆️ 唱高一點 (往右)' : '⬇️ 唱低一點 (往左)';
+          statusEl.className = 'text-sm font-bold text-rose-400';
+        }
+      }
+
+      drawSingingCharacter(playerPixelX, playerY, state.isOffPitchRoad, state.hasVoice, state.currentSolfege);
+    }
+
+    /**
+     * ============================================================================
+     * 遊戲 4：音準走鋼索：旋律挑戰 (進階 3 首歌曲版)
+     * ============================================================================
+     */
+    function selectMelodySong(idx) {
+      state.selectedSongIdx = idx;
+      MELODY_SONGS.forEach((_, i) => {
+        const btn = document.getElementById(`song-btn-${i}`);
+        if (!btn) return;
+        btn.className = i === idx
+          ? 'song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-pink-500/20 border border-pink-400 text-pink-200 flex items-center justify-between transition shrink-0'
+          : 'song-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition shrink-0';
+        if (i === idx) {
+          btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
+      initMelodyRoad();
+    }
+
+    function initMelodyRoad() {
+      state.melodyRoadSegments = [];
+      state.melodyHitFrames = 0;
+      state.melodyTotalFrames = 0;
+      state.melodyFinished = false;
+      document.getElementById('melody-result-modal').classList.add('hidden');
+
+      const song = MELODY_SONGS[state.selectedSongIdx];
+      const beatHeight = 140; // 每拍的道路長度 (px)
+      const stepPx = 10;
+
+      // 1. 起跑緩衝段
+      let currentY = height * 0.76;
+      for (let i = 0; i < 20; i++) {
+        state.melodyRoadSegments.push({
+          y: currentY - i * stepPx,
+          normX: SOLFEGE_SEMITONES[song.notes[0].step] / 12,
+          solfege: SOLFEGE_LIST[song.notes[0].step],
+          stepIdx: song.notes[0].step,
+          isNoteStart: false
+        });
+      }
+      currentY -= 20 * stepPx;
+
+      // 2. 依序生成歌曲每個音符的平滑道路段
+      for (let nIdx = 0; nIdx < song.notes.length; nIdx++) {
+        const noteObj = song.notes[nIdx];
+        const targetNorm = SOLFEGE_SEMITONES[noteObj.step] / 12;
+        const prevNorm = state.melodyRoadSegments[state.melodyRoadSegments.length - 1].normX;
+        const segCount = Math.round((noteObj.beats * beatHeight) / stepPx);
+
+        for (let s = 0; s < segCount; s++) {
+          // 前 25% 距離平滑過渡到新音高，後面 75% 保持直線讓玩家穩定唱準
+          const t = Math.min(1, s / (segCount * 0.28));
+          const ease = t * t * (3 - 2 * t);
+          const normX = prevNorm + (targetNorm - prevNorm) * ease;
+
+          state.melodyRoadSegments.push({
+            y: currentY,
+            normX,
+            solfege: SOLFEGE_LIST[noteObj.step],
+            stepIdx: noteObj.step,
+            isNoteStart: (s === Math.floor(segCount * 0.25))
+          });
+          currentY -= stepPx;
+        }
+      }
+
+      // 3. 終點線緩衝段
+      const lastSeg = state.melodyRoadSegments[state.melodyRoadSegments.length - 1];
+      for (let i = 0; i < 18; i++) {
+        state.melodyRoadSegments.push({
+          y: currentY,
+          normX: lastSeg.normX,
+          solfege: '終點 🎉',
+          stepIdx: lastSeg.stepIdx,
+          isFinish: (i === 10)
+        });
+        currentY -= stepPx;
+      }
+
+      state.melodyTotalHeight = (height * 0.76) - currentY;
+      state.pitchPlayerX = SOLFEGE_SEMITONES[song.notes[0].step] / 12;
+      state.pitchTargetX = state.pitchPlayerX;
+    }
+
+    function resetMelodyGame() {
+      initMelodyRoad();
+    }
+
+    function nextMelodySong() {
+      const nextIdx = (state.selectedSongIdx + 1) % MELODY_SONGS.length;
+      selectMelodySong(nextIdx);
+    }
+
+    // 使用 Web Audio API 合成鋼琴/長笛音色播放歌曲示範旋律
+    function playMelodyDemo() {
+      if (state.isPlayingDemo) return;
+      ensureAudioContext();
+      state.isPlayingDemo = true;
+      const btnText = document.getElementById('demo-btn-text');
+      btnText.textContent = '🔊 正在播放示範旋律...';
+
+      const song = MELODY_SONGS[state.selectedSongIdx];
+      const beatSec = 0.52;
+      let startTime = state.audioCtx.currentTime + 0.05;
+
+      // 加入主音量放大節點，讓示範音樂更清晰洪亮
+      const masterGain = state.audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.85, startTime);
+      masterGain.connect(state.audioCtx.destination);
+
+      song.notes.forEach(n => {
+        const freq = state.baseDoHz * Math.pow(2, SOLFEGE_SEMITONES[n.step] / 12);
+        const dur = n.beats * beatSec;
+
+        // 主基頻振盪器 (三角波)
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.75, startTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur - 0.02);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(startTime);
+        osc.stop(startTime + dur);
+
+        // 疊加高八度泛音 (正弦波)，增加音色明亮感與穿透力
+        const harmOsc = state.audioCtx.createOscillator();
+        const harmGain = state.audioCtx.createGain();
+        harmOsc.type = 'sine';
+        harmOsc.frequency.setValueAtTime(freq * 2, startTime);
+
+        harmGain.gain.setValueAtTime(0.001, startTime);
+        harmGain.gain.exponentialRampToValueAtTime(0.28, startTime + 0.03);
+        harmGain.gain.exponentialRampToValueAtTime(0.001, startTime + dur - 0.02);
+
+        harmOsc.connect(harmGain);
+        harmGain.connect(masterGain);
+        harmOsc.start(startTime);
+        harmOsc.stop(startTime + dur);
+
+        startTime += dur;
+      });
+
+      const totalMs = (startTime - state.audioCtx.currentTime) * 1000;
+      setTimeout(() => {
+        state.isPlayingDemo = false;
+        btnText.textContent = '播放歌曲示範旋律';
+      }, totalMs);
+    }
+
+    function updateAndDrawMelodyGame() {
+      ctx.fillStyle = '#090714';
+      ctx.fillRect(0, 0, width, height);
+
+      const padX = width * 0.06;
+      const usableW = width * 0.88;
+
+      // 背景音階刻度虛線
+      ctx.save();
+      SOLFEGE_LIST.forEach((solfege, idx) => {
+        const norm = SOLFEGE_SEMITONES[idx] / 12;
+        const gx = padX + norm * usableW;
+        ctx.beginPath();
+        ctx.setLineDash([4, 8]);
+        ctx.moveTo(gx, 65);
+        ctx.lineTo(gx, height - 10);
+        ctx.strokeStyle = 'rgba(244, 114, 182, 0.14)';
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      const isPlaying = (state.isMicActive || state.isSimActive) && !state.melodyFinished;
+      const scrollSpeed = 1.9;
+
+      if (isPlaying) {
+        for (let seg of state.melodyRoadSegments) seg.y += scrollSpeed;
+      }
+
+      const roadHalfW = Math.max(42, Math.min(68, width * 0.095));
+      drawGlowingRoad(state.melodyRoadSegments, padX, usableW, roadHalfW, false, '#f472b6');
+
+      // 繪製道路上的 Do Re Mi 音符路標牌與終點線
+      ctx.save();
+      for (let seg of state.melodyRoadSegments) {
+        if (seg.y < -40 || seg.y > height + 40) continue;
+        const sx = padX + seg.normX * usableW;
+
+        if (seg.isNoteStart) {
+          // 音符路標圓牌
+          ctx.beginPath();
+          ctx.arc(sx, seg.y, 18, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(seg.solfege, sx, seg.y);
+        }
+
+        if (seg.isFinish) {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.85)';
+          ctx.fillRect(padX, seg.y - 8, usableW, 16);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🏁 歌曲終點線 🏁', width / 2, seg.y + 4);
+        }
+      }
+      ctx.restore();
+
+      // 玩家移動與判定
+      const playerY = height * 0.76;
+      if (state.hasVoice) {
+        const info = getPitchNormalizedAndSolfege(state.smoothHz);
+        state.pitchTargetX = info.norm;
+      }
+      state.pitchPlayerX += (state.pitchTargetX - state.pitchPlayerX) * 0.18;
+      const playerPixelX = padX + state.pitchPlayerX * usableW;
+
+      let closest = state.melodyRoadSegments[0];
+      let minD = Infinity;
+      for (let s of state.melodyRoadSegments) {
+        const d = Math.abs(s.y - playerY);
+        if (d < minD) { minD = d; closest = s; }
+      }
+
+      if (closest) {
+        const targetHz = state.baseDoHz * Math.pow(2, SOLFEGE_SEMITONES[closest.stepIdx] / 12);
+        document.getElementById('melody-target-note').textContent = `${closest.solfege} (${frequencyToNoteName(targetHz)})`;
+
+        const roadCenterX = padX + closest.normX * usableW;
+        const offRoad = Math.abs(playerPixelX - roadCenterX) > roadHalfW;
+
+        if (isPlaying) {
+          state.melodyTotalFrames++;
+          if (!offRoad) state.melodyHitFrames++;
+        }
+
+        // 更新歌曲進度百分比
+        const lastSeg = state.melodyRoadSegments[state.melodyRoadSegments.length - 1];
+        const remaining = Math.max(0, playerY - lastSeg.y);
+        const pct = Math.min(100, Math.max(0, Math.round((1 - remaining / state.melodyTotalHeight) * 100)));
+        document.getElementById('melody-progress-display').textContent = pct;
+
+        // 抵達終點結算
+        if (!state.melodyFinished && lastSeg.y >= playerY) {
+          state.melodyFinished = true;
+          showMelodyResult();
+        }
+
+        drawSingingCharacter(playerPixelX, playerY, offRoad, state.hasVoice, state.currentSolfege);
+      }
+    }
+
+    function showMelodyResult() {
+      const acc = state.melodyTotalFrames > 0 ? Math.round((state.melodyHitFrames / state.melodyTotalFrames) * 100) : 100;
+      const songTitle = MELODY_SONGS[state.selectedSongIdx].title;
+
+      let stars = '⭐';
+      let desc = '繼續加油，多聽幾次示範旋律會更準喔！';
+      if (acc >= 85) {
+        stars = '⭐⭐⭐';
+        desc = '太厲害了！簡直是完美音準歌唱家！';
+      } else if (acc >= 65) {
+        stars = '⭐⭐';
+        desc = '表現很棒！大部分旋律都唱在節拍與音準上！';
+      }
+
+      document.getElementById('melody-stars').textContent = stars;
+      document.getElementById('melody-result-title').textContent = `《${songTitle}》挑戰完成！`;
+      document.getElementById('melody-result-desc').textContent = desc;
+      document.getElementById('melody-final-acc').textContent = `${acc}%`;
+      document.getElementById('melody-final-score').textContent = acc * 10;
+      document.getElementById('melody-result-modal').classList.remove('hidden');
+    }
+
+    // 共用發光道路與唱歌角色繪製函式
+    function drawGlowingRoad(segments, padX, usableW, roadHalfW, isWarning, themeColor) {
+      if (segments.length < 2) return;
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < segments.length; i++) {
+        const s = segments[i];
+        if (s.y < -60 || s.y > height + 60) continue;
+        const x = padX + s.normX * usableW;
+        if (ctx.currentPathIsEmpty) ctx.moveTo(x - roadHalfW, s.y);
+        else ctx.lineTo(x - roadHalfW, s.y);
+      }
+      // 完整路徑建構
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < segments.length; i++) {
+        const s = segments[i];
+        const x = padX + s.normX * usableW;
+        if (!started) { ctx.moveTo(x - roadHalfW, s.y); started = true; }
+        else ctx.lineTo(x - roadHalfW, s.y);
+      }
+      for (let i = segments.length - 1; i >= 0; i--) {
+        const s = segments[i];
+        const x = padX + s.normX * usableW;
+        ctx.lineTo(x + roadHalfW, s.y);
+      }
+      ctx.closePath();
+
+      ctx.fillStyle = themeColor === '#f472b6' ? 'rgba(244, 114, 182, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+      ctx.fill();
+
+      // 左右護欄
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        for (let i = 0; i < segments.length; i++) {
+          const s = segments[i];
+          const x = padX + s.normX * usableW + side * roadHalfW;
+          if (i === 0) ctx.moveTo(x, s.y);
+          else ctx.lineTo(x, s.y);
+        }
+        ctx.strokeStyle = isWarning ? '#f43f5e' : themeColor;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      });
+
+      // 中央引導線
+      ctx.beginPath();
+      ctx.setLineDash([8, 10]);
+      for (let i = 0; i < segments.length; i++) {
+        const s = segments[i];
+        const x = padX + s.normX * usableW;
+        if (i === 0) ctx.moveTo(x, s.y);
+        else ctx.lineTo(x, s.y);
+      }
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSingingCharacter(x, y, isOffRoad, hasVoice, solfegeText) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fillStyle = isOffRoad ? 'rgba(244, 63, 94, 0.35)' : 'rgba(56, 189, 248, 0.38)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fillStyle = isOffRoad ? '#f43f5e' : (hasVoice ? '#38bdf8' : '#cbd5e1');
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-5, -2, 2.5, 0, Math.PI * 2);
+      ctx.arc(5, -2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (hasVoice) {
+        ctx.beginPath();
+        ctx.arc(0, 5, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#7f1d1d';
+        ctx.fill();
+
+        // 頭頂唱名小氣泡
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.beginPath();
+        ctx.roundRect(-24, -44, 48, 20, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(solfegeText, 0, -30);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 3, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * 遊戲 5：聲音節奏達人 (支援 5 種連續打擊譜面、連打光帶與煙火特效)
+     * ============================================================================
+     */
+    const RHYTHM_PATTERNS = {
+      // 每個 subBeats 陣列代表一小節 (4拍) 內的子拍偏移量 (0.0 ~ 4.0) 與是否屬於連打群組
+      basic: [
+        { offset: 0.0, chainLen: 1, indexInChain: 1 },
+        { offset: 1.0, chainLen: 1, indexInChain: 1 },
+        { offset: 2.0, chainLen: 1, indexInChain: 1 },
+        { offset: 3.0, chainLen: 1, indexInChain: 1 }
+      ],
+      double: [
+        { offset: 0.0, chainLen: 2, indexInChain: 1 },
+        { offset: 0.5, chainLen: 2, indexInChain: 2 },
+        { offset: 1.5, chainLen: 1, indexInChain: 1 },
+        { offset: 2.5, chainLen: 2, indexInChain: 1 },
+        { offset: 3.0, chainLen: 2, indexInChain: 2 }
+      ],
+      triplet: [
+        { offset: 0.0, chainLen: 3, indexInChain: 1 },
+        { offset: 0.45, chainLen: 3, indexInChain: 2 },
+        { offset: 0.9, chainLen: 3, indexInChain: 3 },
+        { offset: 2.0, chainLen: 3, indexInChain: 1 },
+        { offset: 2.45, chainLen: 3, indexInChain: 2 },
+        { offset: 2.9, chainLen: 3, indexInChain: 3 }
+      ],
+      quad: [
+        { offset: 0.0, chainLen: 4, indexInChain: 1 },
+        { offset: 0.4, chainLen: 4, indexInChain: 2 },
+        { offset: 0.8, chainLen: 4, indexInChain: 3 },
+        { offset: 1.2, chainLen: 4, indexInChain: 4 },
+        { offset: 2.2, chainLen: 1, indexInChain: 1 },
+        { offset: 3.0, chainLen: 1, indexInChain: 1 }
+      ],
+      syncopated: [
+        { offset: 0.0, chainLen: 1, indexInChain: 1 },
+        { offset: 0.75, chainLen: 2, indexInChain: 1 },
+        { offset: 1.25, chainLen: 2, indexInChain: 2 },
+        { offset: 2.0, chainLen: 3, indexInChain: 1 },
+        { offset: 2.42, chainLen: 3, indexInChain: 2 },
+        { offset: 2.84, chainLen: 3, indexInChain: 3 }
+      ]
+    };
+
+    function setRhythmPattern(patKey) {
+      state.rhythmPattern = patKey;
+      ['basic', 'double', 'triplet', 'quad', 'syncopated'].forEach(k => {
+        const btn = document.getElementById(`pat-${k}`);
+        if (btn) {
+          btn.className = k === patKey
+            ? 'pat-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400 text-emerald-200 flex items-center justify-between transition'
+            : 'pat-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700 flex items-center justify-between transition';
+        }
+      });
+      resetRhythmGame();
+    }
+
+    function setRhythmBPM(bpm) {
+      state.rhythmBPM = bpm;
+      [75, 95, 115].forEach(b => {
+        const btn = document.getElementById(`bpm-${b}`);
+        if (btn) {
+          btn.className = b === bpm
+            ? 'bpm-btn py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400 text-emerald-300'
+            : 'bpm-btn py-2 rounded-xl text-xs font-bold bg-slate-800 border border-white/10 text-slate-300 hover:bg-slate-700';
+        }
+      });
+    }
+
+    function updateRhythmThreshold(val) {
+      state.rhythmThreshold = parseInt(val) / 100;
+      document.getElementById('rhythm-thresh-val').textContent = `${val}%`;
+      const mark = document.getElementById('rhythm-thresh-mark');
+      if (mark) mark.style.left = `${val}%`;
+    }
+
+    function toggleMetronomeSound() {
+      state.metronomeSound = !state.metronomeSound;
+      document.getElementById('metronome-text').textContent = `節拍器提示音：${state.metronomeSound ? '開啟' : '關閉'}`;
+    }
+
+    function resetRhythmGame() {
+      state.rhythmScore = 0;
+      state.rhythmCombo = 0;
+      state.rhythmMaxCombo = 0;
+      state.rhythmNotes = [];
+      state.rhythmChains = {};
+      state.nextChainId = 1;
+      state.scheduledEvents = [];
+      state.lastMeasureTime = performance.now();
+      state.measureCounter = 0;
+      state.fireworkParticles = [];
+      state.judgeEffects = [];
+      state.judgeLabel = '👏 準備拍手！';
+      document.getElementById('rhythm-judge-text').textContent = state.judgeLabel;
+    }
+
+    function playMetronomeClick(isAccent = false) {
+      if (!state.metronomeSound) return;
+      ensureAudioContext();
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isAccent ? 1050 : 760, state.audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.16, state.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start();
+      osc.stop(state.audioCtx.currentTime + 0.065);
+    }
+
+    function spawnRhythmFireworks(x, y, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = 2.5 + Math.random() * 5.5;
+        state.fireworkParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.0,
+          color: `hsl(${Math.random() * 360}, 95%, 65%)`,
+          r: 3 + Math.random() * 3
+        });
+      }
+    }
+
+    function triggerRhythmHit() {
+      const targetX = Math.max(85, width * 0.18);
+      const trackY = height * 0.54;
+
+      // 尋找最接近判定圈且尚未命中的音符
+      let bestNote = null;
+      let minDist = Infinity;
+      for (let n of state.rhythmNotes) {
+        if (n.hit || n.missed) continue;
+        const d = Math.abs(n.x - targetX);
+        if (d < minDist) {
+          minDist = d;
+          bestNote = n;
+        }
+      }
+
+      const judgeEl = document.getElementById('rhythm-judge-text');
+
+      if (bestNote && minDist <= 78) {
+        bestNote.hit = true;
+        const isPerfect = minDist <= 36;
+        state.rhythmCombo += 1;
+        if (state.rhythmCombo > state.rhythmMaxCombo) state.rhythmMaxCombo = state.rhythmCombo;
+
+        let pts = (isPerfect ? 100 : 60) + Math.min(100, state.rhythmCombo * 5);
+        let label = isPerfect ? '🌟 PERFECT!' : '✨ GOOD!';
+        let color = isPerfect ? '#fbbf24' : '#34d399';
+
+        // 檢查是否完成整組連續打擊群組
+        if (bestNote.chainId && state.rhythmChains[bestNote.chainId]) {
+          const chain = state.rhythmChains[bestNote.chainId];
+          chain.hit += 1;
+          if (chain.hit === chain.total && !chain.broken && chain.total > 1) {
+            const bonus = chain.total * 120;
+            pts += bonus;
+            label = `🔥 ${chain.total}連打全中 +${bonus}!`;
+            color = '#f472b6';
+            state.rhythmShake = 9;
+            spawnRhythmFireworks(targetX, trackY, 28);
+          } else {
+            spawnRhythmFireworks(targetX, trackY, 10);
+          }
+        } else {
+          spawnRhythmFireworks(targetX, trackY, 10);
+        }
+
+        state.rhythmScore += pts;
+        state.judgeLabel = label;
+        judgeEl.textContent = label;
+        judgeEl.style.color = color;
+
+        state.judgeEffects.push({
+          x: targetX,
+          y: trackY - 45,
+          text: label,
+          color,
+          life: 1.0
+        });
+      } else {
+        // 空揮波紋提示
+        state.judgeEffects.push({
+          x: targetX,
+          y: trackY - 35,
+          text: '👏',
+          color: '#94a3b8',
+          life: 0.7
+        });
+      }
+    }
+
+    function updateAndDrawRhythmGame(now) {
+      ctx.save();
+      if (state.rhythmShake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * state.rhythmShake, (Math.random() - 0.5) * state.rhythmShake);
+        state.rhythmShake *= 0.85;
+      }
+
+      // 背景漸層
+      const bg = ctx.createLinearGradient(0, 0, width, height);
+      bg.addColorStop(0, '#09121e');
+      bg.addColorStop(1, '#111827');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      const targetX = Math.max(85, width * 0.18);
+      const trackY = height * 0.54;
+      const beatDurationMs = 60000 / state.rhythmBPM;
+      const measureDurationMs = beatDurationMs * 4;
+      const noteSpeed = (width - targetX) / (beatDurationMs * 3.2) * 16.67; // 每幀移動像素
+
+      const isPlaying = state.isMicActive || state.isSimActive;
+
+      // 依小節排程產生連續打擊音符群組
+      if (isPlaying) {
+        if (now - state.lastMeasureTime >= measureDurationMs || state.measureCounter === 0) {
+          state.lastMeasureTime = now;
+          state.measureCounter += 1;
+          const pattern = RHYTHM_PATTERNS[state.rhythmPattern] || RHYTHM_PATTERNS.basic;
+          let currentGroupId = null;
+
+          pattern.forEach(item => {
+            if (item.indexInChain === 1) {
+              currentGroupId = state.nextChainId++;
+              state.rhythmChains[currentGroupId] = {
+                total: item.chainLen,
+                hit: 0,
+                broken: false
+              };
+            }
+            state.scheduledEvents.push({
+              spawnTime: now + item.offset * beatDurationMs,
+              chainId: currentGroupId,
+              chainLen: item.chainLen,
+              indexInChain: item.indexInChain,
+              isAccent: item.offset === 0
+            });
+          });
+        }
+
+        // 釋放到達生成時間的音符
+        while (state.scheduledEvents.length > 0 && now >= state.scheduledEvents[0].spawnTime) {
+          const ev = state.scheduledEvents.shift();
+          playMetronomeClick(ev.isAccent);
+          state.rhythmNotes.push({
+            x: width + 40,
+            y: trackY,
+            chainId: ev.chainId,
+            chainLen: ev.chainLen,
+            indexInChain: ev.indexInChain,
+            hit: false,
+            missed: false
+          });
+        }
+      }
+
+      // 繪製節奏軌道背景帶
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.fillRect(0, trackY - 46, width, 92);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, trackY - 46);
+      ctx.lineTo(width, trackY - 46);
+      ctx.moveTo(0, trackY + 46);
+      ctx.lineTo(width, trackY + 46);
+      ctx.stroke();
+
+      // 繪製左側金色判定圈
+      ctx.beginPath();
+      ctx.arc(targetX, trackY, 34, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '900 12px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('拍手判定圈', targetX, trackY + 56);
+
+      // 更新音符位置與判定 Miss
+      for (let n of state.rhythmNotes) {
+        if (isPlaying) n.x -= noteSpeed;
+        if (!n.hit && !n.missed && n.x < targetX - 78) {
+          n.missed = true;
+          state.rhythmCombo = 0;
+          if (n.chainId && state.rhythmChains[n.chainId]) {
+            state.rhythmChains[n.chainId].broken = true;
+          }
+          const judgeEl = document.getElementById('rhythm-judge-text');
+          judgeEl.textContent = '💨 MISS!';
+          judgeEl.style.color = '#f43f5e';
+          state.judgeEffects.push({
+            x: targetX,
+            y: trackY - 40,
+            text: 'MISS',
+            color: '#f43f5e',
+            life: 0.9
+          });
+        }
+      }
+
+      // 繪製連打群組的霓虹連接光帶 (Chain Bar)
+      const chainGroups = {};
+      for (let n of state.rhythmNotes) {
+        if (n.chainLen > 1 && n.chainId) {
+          if (!chainGroups[n.chainId]) chainGroups[n.chainId] = [];
+          chainGroups[n.chainId].push(n);
+        }
+      }
+      Object.values(chainGroups).forEach(group => {
+        if (group.length >= 2) {
+          const first = group[0];
+          const last = group[group.length - 1];
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(first.x, trackY);
+          ctx.lineTo(last.x, trackY);
+          ctx.lineWidth = 22;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.35)';
+          ctx.stroke();
+
+          // 連打標籤
+          const midX = (first.x + last.x) / 2;
+          ctx.fillStyle = '#f9a8d4';
+          ctx.font = '900 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`⚡ 連打 ×${first.chainLen}`, midX, trackY - 32);
+          ctx.restore();
+        }
+      });
+
+      // 繪製音符圓球
+      for (let n of state.rhythmNotes) {
+        if (n.hit) continue;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 24, 0, Math.PI * 2);
+        if (n.missed) {
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.45)';
+        } else if (n.chainLen > 1) {
+          ctx.fillStyle = '#ec4899';
+        } else {
+          ctx.fillStyle = '#10b981';
+        }
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // 顯示連打序號 (1, 2, 3, 4) 或 🥁
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 14px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.chainLen > 1 ? `${n.indexInChain}` : '👏', n.x, n.y);
+        ctx.restore();
+      }
+
+      // 清理離開畫面的舊音符
+      state.rhythmNotes = state.rhythmNotes.filter(n => n.x > -80);
+
+      // 繪製煙火粒子與判定文字特效
+      for (let p of state.fireworkParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.03;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      state.fireworkParticles = state.fireworkParticles.filter(p => p.life > 0);
+
+      for (let ef of state.judgeEffects) {
+        ef.y -= 1.2;
+        ef.life -= 0.025;
+        ctx.globalAlpha = Math.max(0, ef.life);
+        ctx.fillStyle = ef.color;
+        ctx.font = '900 18px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ef.text, ef.x, ef.y);
+      }
+      ctx.globalAlpha = 1;
+      state.judgeEffects = state.judgeEffects.filter(ef => ef.life > 0);
+
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * 滑鼠、觸控與鍵盤模擬互動事件
+     * ============================================================================
+     */
+    canvasWrapper.addEventListener('mousemove', (e) => {
+      const rect = canvasWrapper.getBoundingClientRect();
+      state.simMouseX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      state.simMouseY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    });
+
+    canvasWrapper.addEventListener('mousedown', () => {
+      state.simPressed = true;
+      if (state.mode === 'rhythm') triggerRhythmHit();
+    });
+
+    window.addEventListener('mouseup', () => {
+      state.simPressed = false;
+    });
+
+    canvasWrapper.addEventListener('touchstart', (e) => {
+      state.simPressed = true;
+      if (state.mode === 'rhythm') triggerRhythmHit();
+    }, { passive: true });
+
+    canvasWrapper.addEventListener('touchend', () => {
+      state.simPressed = false;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        if (!state.simPressed && state.mode === 'rhythm') {
+          triggerRhythmHit();
+        }
+        state.simPressed = true;
+      } else if (e.code === 'ArrowLeft') {
+        state.simKeyDir = -1;
+      } else if (e.code === 'ArrowRight') {
+        state.simKeyDir = 1;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') state.simPressed = false;
+      else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') state.simKeyDir = 0;
+    });
+
+    /**
+     * ============================================================================
+     * 主動畫迴圈
+     * ============================================================================
+     */
+    function animate(now) {
+      const timestamp = now || performance.now();
+      processAudioFrame(timestamp);
+
+      if (state.mode === 'angry') {
+        updateAndDrawAngryGame(timestamp);
+      } else if (state.mode === 'elder') {
+        updateAndDrawElderGame();
+      } else if (state.mode === 'pitch') {
+        updateAndDrawPitchGame();
+      } else if (state.mode === 'melody') {
+        updateAndDrawMelodyGame();
+      } else if (state.mode === 'rhythm') {
+        updateAndDrawRhythmGame(timestamp);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      renderSolfegeRuler();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

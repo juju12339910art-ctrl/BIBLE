@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>夏日煙花祭：可愛章魚燒屋台</title>
+    <!-- 引入 Google Fonts 圓體字型增添可愛日系質感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自訂全域與日系可愛風格樣式 */
+        :root {
+            --night-top: #0b0d26;
+            --night-mid: #1a1b4b;
+            --night-bot: #35235d;
+            --wood-light: #e5a96b;
+            --wood-mid: #c67d3e;
+            --wood-dark: #7a421d;
+            --iron-dark: #25272e;
+            --iron-hole: #16171c;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--night-top) 0%, var(--night-mid) 55%, var(--night-bot) 100%);
+            height: 100dvh;
+            width: 100vw;
+            color: #3b2314;
+        }
+
+        /* 煙花與熱氣粒子畫布 */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 祭典燈籠搖曳動畫 */
+        @keyframes lanternSway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .lantern {
+            transform-origin: top center;
+            animation: lanternSway 3.2s ease-in-out infinite;
+        }
+        .lantern:nth-child(even) {
+            animation-delay: -1.6s;
+        }
+
+        /* 暖簾波浪 */
+        .noren-curtain {
+            background: repeating-linear-gradient(
+                90deg,
+                #d93829 0px,
+                #d93829 68px,
+                #fff8eb 68px,
+                #fff8eb 72px
+            );
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+        }
+
+        /* 木頭質感與屋台櫃檯 */
+        .wood-panel {
+            background: linear-gradient(180deg, #deb078 0%, #c68649 100%);
+            border: 3px solid #6b3816;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 6px 12px rgba(0,0,0,0.35);
+        }
+        .wood-counter {
+            background: linear-gradient(180deg, #b56c33 0%, #8a4b1e 100%);
+            border-top: 4px solid #572b0c;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.4);
+        }
+
+        /* 鐵板與烤穴樣式 */
+        .griddle-plate {
+            background: radial-gradient(circle at 30% 30%, #3a3d47, #1f2026);
+            border: 4px solid #121317;
+            box-shadow: inset 0 2px 6px rgba(255,255,255,0.12), 0 8px 18px rgba(0,0,0,0.5);
+        }
+
+        .takoyaki-hole {
+            background: radial-gradient(circle at 35% 35%, #2b2d36 0%, #14151a 80%);
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.85), 0 1px 1px rgba(255,255,255,0.1);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        .takoyaki-hole:active {
+            transform: scale(0.93);
+        }
+
+        /* 完美金黃閃爍效果 */
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 10px 2px rgba(255, 215, 0, 0.75); transform: scale(1); }
+            50% { box-shadow: 0 0 18px 5px rgba(255, 235, 100, 0.95); transform: scale(1.04); }
+        }
+        .perfect-glow {
+            animation: pulseGold 0.9s infinite ease-in-out;
+        }
+
+        /* 冒煙與熱氣動畫 */
+        @keyframes floatSteam {
+            0% { transform: translateY(0) scale(0.7); opacity: 0.75; }
+            100% { transform: translateY(-28px) scale(1.4); opacity: 0; }
+        }
+        .steam-particle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatSteam 1.4s ease-out forwards;
+        }
+
+        /* 柴魚片跳舞動畫 */
+        @keyframes bonitoDance {
+            0%, 100% { transform: rotate(-12deg) scaleY(0.85) translateY(0px); }
+            50% { transform: rotate(15deg) scaleY(1.15) translateY(-2px); }
+        }
+        .bonito-flake {
+            animation: bonitoDance 1.1s infinite ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        /* 客人進場與開心彈跳 */
+        @keyframes customerBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .customer-idle {
+            animation: customerBounce 2.2s infinite ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.4) translateY(20px); opacity: 0; }
+            70% { transform: scale(1.06) translateY(-2px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 浮動得分文字 */
+        @keyframes floatScore {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-45px) scale(1.15); opacity: 0; }
+        }
+        .floating-text {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.6), 0 0 2px #fff;
+            animation: floatScore 1s ease-out forwards;
+        }
+
+        /* 工具按鈕選中狀態 */
+        .tool-btn {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .tool-btn.active {
+            transform: translateY(-6px) scale(1.06);
+            border-color: #ff4757;
+            background: linear-gradient(180deg, #fff9e6 0%, #ffe099 100%);
+            box-shadow: 0 6px 14px rgba(255, 71, 87, 0.45);
+        }
+
+        /* 木舟盤陰影 */
+        .fune-boat {
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
+        }
+
+        /* 隱藏滾動條 */
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex flex-col justify-between relative">
+
+    <!-- 背景夜空煙花 Canvas -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- 頂部祭典屋台裝飾與狀態列 -->
+    <header class="relative z-20 w-full flex flex-col">
+        <!-- 屋台暖簾與燈籠橫幅 -->
+        <div class="relative w-full h-11 sm:h-12 noren-curtain flex items-center justify-between px-3 sm:px-6 border-b-4 border-[#6b2016]">
+            <!-- 左側燈籠 -->
+            <div class="flex items-center space-x-2">
+                <div class="lantern w-7 h-9 sm:w-8 sm:h-10 bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 rounded-full border-2 border-red-900 flex items-center justify-center shadow-[0_0_15px_rgba(255,140,0,0.9)]">
+                    <span class="text-white font-black text-xs sm:text-sm drop-shadow">祭</span>
+                </div>
+                <div class="hidden sm:flex lantern w-8 h-10 bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 rounded-full border-2 border-red-900 items-center justify-center shadow-[0_0_15px_rgba(255,140,0,0.9)]">
+                    <span class="text-white font-black text-xs drop-shadow">章魚</span>
+                </div>
+            </div>
+
+            <!-- 中央狀態儀表板 -->
+            <div class="flex items-center space-x-2 sm:space-x-4 bg-[#3b1c0a]/90 text-amber-100 px-3 sm:px-5 py-1 rounded-full border-2 border-amber-400 shadow-lg">
+                <!-- 營業額/分數 -->
+                <div class="flex items-center space-x-1">
+                    <span class="text-yellow-400 text-sm sm:text-base">🪙</span>
+                    <span id="score-display" class="font-extrabold text-sm sm:text-lg text-yellow-300 tracking-wide">0</span>
+                </div>
+                <div class="h-4 w-[1px] bg-amber-600"></div>
+                <!-- 剩餘時間 -->
+                <div class="flex items-center space-x-1">
+                    <span class="text-rose-400 text-sm sm:text-base">⏳</span>
+                    <span id="timer-display" class="font-extrabold text-sm sm:text-lg text-white">60s</span>
+                </div>
+                <!-- 連擊 Combo -->
+                <div id="combo-badge" class="hidden items-center bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs sm:text-sm font-black px-2 py-0.5 rounded-full animate-bounce">
+                    <span id="combo-text">2 COMBO!</span>
+                </div>
+            </div>
+
+            <!-- 右側燈籠與音效開關 -->
+            <div class="flex items-center space-x-2">
+                <button id="sound-toggle-btn" class="w-9 h-9 rounded-full bg-amber-100 hover:bg-white border-2 border-amber-800 flex items-center justify-center text-lg shadow active:scale-90 transition" title="切換音效與音樂">
+                    🔊
+                </button>
+                <div class="lantern w-7 h-9 sm:w-8 sm:h-10 bg-gradient-to-b from-red-500 via-orange-500 to-yellow-400 rounded-full border-2 border-red-900 flex items-center justify-center shadow-[0_0_15px_rgba(255,140,0,0.9)]">
+                    <span class="text-white font-black text-[10px] sm:text-xs drop-shadow">焼</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 中間區域：可愛浴衣動物客人排隊區 -->
+    <section class="relative z-10 flex-1 flex flex-col justify-end items-center px-2 pt-1 pb-1 min-h-0">
+        <!-- 客人展示舞台 -->
+        <div id="customers-container" class="w-full max-w-3xl flex justify-around items-end h-full max-h-[215px] sm:max-h-[245px] px-1">
+            <!-- 動態生成最多 2 位客人 -->
+        </div>
+    </section>
+
+    <!-- 下半部：木質屋台工作檯 (鐵板烤盤 + 木舟裝盤區 + 醬料瓶 + 工具列) -->
+    <main class="relative z-20 w-full wood-counter pt-2 pb-2 sm:pb-3 px-2 sm:px-4 flex flex-col items-center">
+        
+        <!-- 主要操作區：左側 3x3 鐵板、右側木舟盤與醬料 -->
+        <div class="w-full max-w-4xl grid grid-cols-12 gap-2 sm:gap-4 items-center">
+            
+            <!-- 左側：3x3 章魚燒鐵板烤盤 (佔 6 欄) -->
+            <div class="col-span-6 flex flex-col items-center">
+                <div class="griddle-plate p-2 sm:p-3 rounded-2xl w-full max-w-[240px] sm:max-w-[275px] aspect-square grid grid-cols-3 gap-2 sm:gap-2.5">
+                    <!-- 9 個烤穴由 JS 動態初始化 -->
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="0"></div>
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="1"></div>
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="2"></div>
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="3"></div>
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="4"></div>
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="5"></div>
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="6"></div>
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="7"></div>
+                    <div class="takoyaki-hole rounded-full cursor-pointer flex items-center justify-center" data-index="8"></div>
+                </div>
+                <div class="mt-1 text-[11px] sm:text-xs font-bold text-amber-100 bg-black/40 px-2.5 py-0.5 rounded-full">
+                    🔥 點擊烤盤：倒麵糊→放章魚→撒配料→翻面→裝盤
+                </div>
+            </div>
+
+            <!-- 右側：木舟小盤與四種經典醬料配料區 (佔 6 欄) -->
+            <div class="col-span-6 flex flex-col items-center justify-between h-full space-y-1.5 sm:space-y-2">
+                
+                <!-- 木舟裝盤區 (Boat Tray) -->
+                <div class="w-full max-w-[270px] wood-panel rounded-2xl p-2 flex flex-col items-center relative">
+                    <div class="w-full flex justify-between items-center text-[11px] sm:text-xs font-extrabold text-amber-950 mb-1 px-1">
+                        <span>🛶 木舟小盤 (<span id="boat-count">0</span>/6顆)</span>
+                        <button id="trash-boat-btn" class="text-rose-700 hover:text-rose-900 bg-amber-200/80 px-1.5 py-0.5 rounded border border-amber-700 text-[10px] active:scale-95" title="清空木舟盤">
+                            🗑️ 重裝
+                        </button>
+                    </div>
+
+                    <!-- 木舟 SVG 與章魚燒放置槽 -->
+                    <div id="boat-area" class="relative w-full h-24 sm:h-28 flex items-center justify-center">
+                        <!-- 木舟底盤 SVG -->
+                        <svg viewBox="0 0 240 110" class="w-full h-full fune-boat">
+                            <path d="M15,30 Q120,12 225,30 L200,90 Q120,104 40,90 Z" fill="#f3cfa0" stroke="#8c5323" stroke-width="4"/>
+                            <path d="M25,34 Q120,19 215,34 L194,83 Q120,95 46,83 Z" fill="#fae1be" stroke="#c98d55" stroke-width="2"/>
+                            <!-- 木紋線條 -->
+                            <path d="M55,45 Q120,38 185,45" stroke="#deb37e" stroke-width="2" fill="none"/>
+                            <path d="M50,65 Q120,58 190,65" stroke="#deb37e" stroke-width="2" fill="none"/>
+                        </svg>
+
+                        <!-- 6 顆章魚燒容器 (2排 x 3顆) -->
+                        <div id="boat-slots" class="absolute inset-0 flex flex-wrap items-center justify-center px-6 py-3 gap-1.5 sm:gap-2">
+                            <!-- 動態渲染已裝盤的章魚燒與醬料 -->
+                        </div>
+
+                        <!-- 淋醬視覺覆蓋層 -->
+                        <div id="boat-toppings-overlay" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+                    </div>
+
+                    <!-- 當前木舟已淋醬料標籤 -->
+                    <div id="boat-tags" class="flex flex-wrap justify-center gap-1 mt-1 min-h-[18px]">
+                        <span class="text-[10px] text-amber-800/70">尚未淋醬</span>
+                    </div>
+                </div>
+
+                <!-- 醬料與配料瓶按鈕列 (淋在木舟盤上) -->
+                <div class="w-full max-w-[270px] grid grid-cols-4 gap-1.5">
+                    <button data-topping="sauce" class="topping-btn bg-amber-950 hover:bg-amber-900 text-amber-100 rounded-xl py-1.5 px-1 border-2 border-amber-400 shadow flex flex-col items-center active:scale-90 transition">
+                        <span class="text-base sm:text-lg leading-none">🤎</span>
+                        <span class="text-[10px] sm:text-[11px] font-bold mt-0.5">濃口醬</span>
+                    </button>
+                    <button data-topping="mayo" class="topping-btn bg-yellow-100 hover:bg-white text-amber-950 rounded-xl py-1.5 px-1 border-2 border-yellow-500 shadow flex flex-col items-center active:scale-90 transition">
+                        <span class="text-base sm:text-lg leading-none">🤍</span>
+                        <span class="text-[10px] sm:text-[11px] font-bold mt-0.5">美乃滋</span>
+                    </button>
+                    <button data-topping="aonori" class="topping-btn bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl py-1.5 px-1 border-2 border-emerald-300 shadow flex flex-col items-center active:scale-90 transition">
+                        <span class="text-base sm:text-lg leading-none">🌿</span>
+                        <span class="text-[10px] sm:text-[11px] font-bold mt-0.5">海苔粉</span>
+                    </button>
+                    <button data-topping="bonito" class="topping-btn bg-orange-200 hover:bg-orange-100 text-amber-950 rounded-xl py-1.5 px-1 border-2 border-orange-500 shadow flex flex-col items-center active:scale-90 transition">
+                        <span class="text-base sm:text-lg leading-none">🍂</span>
+                        <span class="text-[10px] sm:text-[11px] font-bold mt-0.5">柴魚片</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 底部工具切換列 (智慧操作 + 手動工具切換) -->
+        <div class="w-full max-w-3xl mt-2 pt-1.5 border-t-2 border-amber-900/50 flex items-center justify-center gap-1.5 sm:gap-2.5 overflow-x-auto">
+            <button data-tool="smart" class="tool-btn active flex items-center space-x-1 bg-amber-100 text-amber-950 px-2.5 sm:px-3.5 py-1.5 rounded-xl border-2 border-amber-700 font-extrabold text-xs sm:text-sm shadow">
+                <span>✨</span>
+                <span>智慧連點</span>
+            </button>
+            <button data-tool="batter" class="tool-btn flex items-center space-x-1 bg-amber-100 text-amber-950 px-2 sm:px-3 py-1.5 rounded-xl border-2 border-amber-700 font-bold text-xs sm:text-sm shadow">
+                <span>🫖</span>
+                <span>麵糊</span>
+            </button>
+            <button data-tool="octopus" class="tool-btn flex items-center space-x-1 bg-amber-100 text-amber-950 px-2 sm:px-3 py-1.5 rounded-xl border-2 border-amber-700 font-bold text-xs sm:text-sm shadow">
+                <span>🐙</span>
+                <span>章魚</span>
+            </button>
+            <button data-tool="garnish" class="tool-btn flex items-center space-x-1 bg-amber-100 text-amber-950 px-2 sm:px-3 py-1.5 rounded-xl border-2 border-amber-700 font-bold text-xs sm:text-sm shadow">
+                <span>🧅</span>
+                <span>紅薑蔥</span>
+            </button>
+            <button data-tool="pick" class="tool-btn flex items-center space-x-1 bg-amber-100 text-amber-950 px-2 sm:px-3 py-1.5 rounded-xl border-2 border-amber-700 font-bold text-xs sm:text-sm shadow">
+                <span>🥢</span>
+                <span>竹籤翻面</span>
+            </button>
+            <button data-tool="tongs" class="tool-btn flex items-center space-x-1 bg-amber-100 text-amber-950 px-2 sm:px-3 py-1.5 rounded-xl border-2 border-amber-700 font-bold text-xs sm:text-sm shadow">
+                <span>钳</span>
+                <span>夾子裝盤</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- 開始畫面 Modal -->
+    <div id="start-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="wood-panel max-w-md w-full rounded-3xl p-5 sm:p-6 text-center relative overflow-hidden">
+            <!-- 裝飾燈籠 -->
+            <div class="flex justify-center space-x-3 mb-2">
+                <span class="text-3xl animate-bounce">🏮</span>
+                <span class="text-4xl">🐙</span>
+                <span class="text-3xl animate-bounce" style="animation-delay:0.2s">🎆</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-rose-800 tracking-tight mb-1 drop-shadow-sm">
+                夏日煙花祭・章魚燒屋台
+            </h1>
+            <p class="text-xs sm:text-sm font-bold text-amber-900 mb-3">
+                在璀璨煙花下，為穿著浴衣的動物客人烤出外酥內軟的章魚燒吧！
+            </p>
+
+            <!-- 最高紀錄 -->
+            <div class="bg-amber-900/15 rounded-2xl py-2 px-4 mb-4 inline-flex items-center space-x-2 border border-amber-800/30">
+                <span class="text-lg">🏆</span>
+                <span class="text-sm font-extrabold text-amber-950">最高營業額：<span id="high-score-display" class="text-rose-700">0</span> 兩</span>
+            </div>
+
+            <!-- 簡易圖示教學卡片 -->
+            <div class="bg-amber-50/90 rounded-2xl p-3 text-left text-xs sm:text-sm space-y-2 border-2 border-amber-700/40 mb-5 shadow-inner">
+                <div class="flex items-center space-x-2">
+                    <span class="text-lg">1️⃣</span>
+                    <span><b>烤製章魚燒：</b>點擊烤盤依序 <b>倒麵糊 ➔ 放章魚 ➔ 撒紅薑蔥</b>，起泡後用 <b>竹籤翻面</b>，烤成金黃閃亮後裝進木舟！</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-lg">2️⃣</span>
+                    <span><b>依訂單淋醬：</b>看清楚客人氣泡要 <b>4顆或6顆</b>，並點選下方 <b>濃口醬、美乃滋、海苔粉、柴魚片</b>。</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-lg">3️⃣</span>
+                    <span><b>點擊客人出餐：</b>完成後直接點擊客人送餐！小心別烤焦成黑炭囉～</span>
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-black text-lg sm:text-xl shadow-lg border-2 border-amber-200 active:scale-95 transition cursor-pointer">
+                🏮 開店營業！(60秒挑戰)
+            </button>
+        </div>
+    </div>
+
+    <!-- 結算畫面 Modal -->
+    <div id="gameover-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="wood-panel max-w-md w-full rounded-3xl p-6 text-center pop-in">
+            <div class="text-4xl mb-1">🎆🏮🎆</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-rose-800 mb-1">祭典打烊時間到！</h2>
+            <p id="rank-title" class="text-sm font-extrabold text-amber-900 mb-3">屋台見習生</p>
+
+            <!-- 星級評價 -->
+            <div id="star-rating" class="flex justify-center space-x-2 text-3xl sm:text-4xl my-3">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <!-- 營業統計數據 -->
+            <div class="bg-amber-50/90 rounded-2xl p-4 space-y-2 border-2 border-amber-700/40 mb-5 text-sm sm:text-base font-bold text-amber-950">
+                <div class="flex justify-between">
+                    <span>💰 本場總營業額：</span>
+                    <span id="final-score" class="text-rose-700 font-black text-lg">0 兩</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>🐾 服務客人數：</span>
+                    <span id="final-customers">0 位</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>🔥 最高連擊數：</span>
+                    <span id="final-max-combo">0 Combo</span>
+                </div>
+            </div>
+
+            <button id="restart-game-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-black text-lg shadow-lg border-2 border-amber-200 active:scale-95 transition cursor-pointer">
+                🔄 再開一攤！
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. Web Audio API 祭典音效與旋律合成器 (無需外部音檔)
+         * ============================================================================
+         */
+        class FestivalAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.bgmInterval = null;
+                this.noteIndex = 0;
+                // 日本祭典五聲音階輕快旋律 (Yo scale: D, E, G, A, B)
+                this.melody = [
+                    587.33, 659.25, 783.99, 659.25, 587.33, 0, 587.33, 659.25,
+                    783.99, 880.00, 783.99, 659.25, 587.33, 0, 440.00, 587.33,
+                    659.25, 783.99, 880.00, 987.77, 880.00, 783.99, 659.25, 587.33,
+                    659.25, 587.33, 440.00, 493.88, 587.33, 0, 587.33, 0
+                ];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                if (this.muted) {
+                    this.stopBGM();
+                } else if (gameState.isPlaying) {
+                    this.startBGM();
+                }
+                return this.muted;
+            }
+
+            // 播放木魚/笛子風格背景旋律
+            startBGM() {
+                if (this.muted || this.bgmInterval) return;
+                this.init();
+                this.noteIndex = 0;
+                this.bgmInterval = setInterval(() => {
+                    if (this.muted || !gameState.isPlaying) return;
+                    const freq = this.melody[this.noteIndex % this.melody.length];
+                    if (freq > 0) {
+                        this.playTone(freq, 'triangle', 0.16, 0.045);
+                    }
+                    // 每 4 拍加一聲祭典太鼓低音
+                    if (this.noteIndex % 4 === 0) {
+                        this.playDrum();
+                    }
+                    this.noteIndex++;
+                }, 260);
+            }
+
+            stopBGM() {
+                if (this.bgmInterval) {
+                    clearInterval(this.bgmInterval);
+                    this.bgmInterval = null;
+                }
+            }
+
+            playTone(freq, type = 'sine', duration = 0.15, vol = 0.1) {
+                if (this.muted || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+
+            playDrum() {
+                if (this.muted || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(130, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(45, this.ctx.currentTime + 0.18);
+                gain.gain.setValueAtTime(0.09, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.18);
+            }
+
+            // 倒麵糊滋滋聲 (白噪音濾波)
+            playSizzle() {
+                if (this.muted) return;
+                this.init();
+                const bufferSize = this.ctx.sampleRate * 0.25;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 2800;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start();
+            }
+
+            // 放章魚/配料可愛波波聲
+            playPop(pitch = 520) {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(pitch, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, this.ctx.currentTime + 0.09);
+                gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.09);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.09);
+            }
+
+            // 竹籤翻面音效
+            playFlip() {
+                if (this.muted) return;
+                this.init();
+                this.playTone(420, 'triangle', 0.08, 0.12);
+                setTimeout(() => this.playTone(680, 'triangle', 0.1, 0.12), 55);
+            }
+
+            // 淋醬啾啾聲
+            playSquirt() {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, this.ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.07, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.14);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.14);
+            }
+
+            // 成功出餐歡快和弦
+            playSuccess() {
+                if (this.muted) return;
+                this.init();
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+                    setTimeout(() => this.playTone(f, 'triangle', 0.22, 0.12), idx * 65);
+                });
+            }
+
+            // 烤焦或錯誤提示音
+            playError() {
+                if (this.muted) return;
+                this.init();
+                this.playTone(180, 'sawtooth', 0.18, 0.1);
+                setTimeout(() => this.playTone(140, 'sawtooth', 0.22, 0.1), 110);
+            }
+
+            // 煙花綻放低頻爆破聲
+            playFireworkBoom() {
+                if (this.muted || !this.ctx) return;
+                const bufferSize = this.ctx.sampleRate * 0.45;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.12));
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 380;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.45);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start();
+            }
+        }
+
+        const audio = new FestivalAudio();
+
+        /**
+         * ============================================================================
+         * 2. 夜空煙花粒子系統 (Canvas 動畫)
+         * ============================================================================
+         */
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let rockets = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const FIREWORK_PALETTES = [
+            ['#ff5e7e', '#ffbe0b', '#ffffff'],
+            ['#00f5d4', '#00bbf9', '#fee440'],
+            ['#ff99c8', '#fcf6bd', '#d0f4de'],
+            ['#ff7b00', '#ffea00', '#ff006e'],
+            ['#b5179e', '#7209b7', '#4cc9f0']
+        ];
+
+        function launchFirework(isGrand = false) {
+            const startX = Math.random() * (canvas.width * 0.8) + canvas.width * 0.1;
+            const targetY = Math.random() * (canvas.height * 0.32) + canvas.height * 0.08;
+            rockets.push({
+                x: startX,
+                y: canvas.height * 0.65,
+                targetY: targetY,
+                speed: isGrand ? 9.5 : 7.5,
+                color: isGrand ? '#ffd700' : '#ff9f1c',
+                isGrand: isGrand
+            });
+        }
+
+        function explodeFirework(x, y, isGrand) {
+            if (isGrand) audio.playFireworkBoom();
+            const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+            const count = isGrand ? 85 : 42;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 / count) * i + (Math.random() * 0.15);
+                const speed = (Math.random() * 3.2 + 1.5) * (isGrand ? 1.45 : 1);
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.014,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    size: isGrand ? Math.random() * 2.8 + 1.5 : Math.random() * 2 + 1
+                });
+            }
+        }
+
+        function updateAndDrawFireworks() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 背景微閃星星
+            ctx.fillStyle = 'rgba(255, 255, 230, 0.45)';
+            for (let i = 0; i < 18; i++) {
+                const sx = ((i * 197) % canvas.width);
+                const sy = ((i * 89) % (canvas.height * 0.45));
+                ctx.beginPath();
+                ctx.arc(sx, sy, (i % 2) + 0.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 更新升空火箭
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                const r = rockets[i];
+                r.y -= r.speed;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.isGrand ? 3 : 2, 0, Math.PI * 2);
+                ctx.fillStyle = r.color;
+                ctx.fill();
+
+                if (r.y <= r.targetY) {
+                    explodeFirework(r.x, r.y, r.isGrand);
+                    rockets.splice(i, 1);
+                }
+            }
+
+            // 更新煙花粒子
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.035; // 重力
+                p.vx *= 0.98;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = p.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 隨機施放背景小煙花
+            if (Math.random() < 0.025) {
+                launchFirework(false);
+            }
+
+            requestAnimationFrame(updateAndDrawFireworks);
+        }
+
+        /**
+         * ============================================================================
+         * 3. 遊戲核心狀態與章魚燒烹飪邏輯
+         * ============================================================================
+         */
+        const TOPPING_META = {
+            sauce:  { label: '濃口醬', icon: '🤎', bg: 'bg-amber-900 text-amber-100' },
+            mayo:   { label: '美乃滋', icon: '🤍', bg: 'bg-yellow-100 text-amber-950 border border-yellow-500' },
+            aonori: { label: '海苔粉', icon: '🌿', bg: 'bg-emerald-700 text-white' },
+            bonito: { label: '柴魚片', icon: '🍂', bg: 'bg-orange-200 text-amber-950 border border-orange-500' }
+        };
+
+        const ANIMAL_CUSTOMERS = [
+            { id: 'shiba',  name: '豆柴君',   yukata: '#2b5876', obi: '#f7b733', earColor: '#e09f5a', faceColor: '#f5be7a' },
+            { id: 'calico', name: '三花喵',   yukata: '#d94e67', obi: '#ffe66d', earColor: '#3d352e', faceColor: '#fffdf9' },
+            { id: 'fox',    name: '小狐狸',   yukata: '#2a9d8f', obi: '#e76f51', earColor: '#e86a33', faceColor: '#ff965b' },
+            { id: 'bunny',  name: '白兔醬',   yukata: '#7b5ea7', obi: '#ff9ebb', earColor: '#ffffff', faceColor: '#ffffff' }
+        ];
+
+        const gameState = {
+            isPlaying: false,
+            score: 0,
+            highScore: parseInt(localStorage.getItem('takoyaki_high_score') || '0', 10),
+            timeLeft: 60,
+            combo: 0,
+            maxCombo: 0,
+            customersServed: 0,
+            activeTool: 'smart', // 'smart' | 'batter' | 'octopus' | 'garnish' | 'pick' | 'tongs'
+            // 9 個烤穴狀態
+            holes: Array.from({ length: 9 }, () => ({
+                state: 'empty', // 'empty' | 'raw' | 'flipped' | 'cooked' | 'burnt'
+                hasOctopus: false,
+                hasGarnish: false,
+                cookProgress: 0 // 0 ~ 100+
+            })),
+            // 當前木舟盤狀態
+            boat: {
+                balls: [], // 每個元素為 { quality: 'perfect' | 'good' }
+                toppings: new Set()
+            },
+            customers: []
+        };
+
+        // DOM 快取
+        const holeElements = document.querySelectorAll('.takoyaki-hole');
+        const scoreDisplay = document.getElementById('score-display');
+        const timerDisplay = document.getElementById('timer-display');
+        const comboBadge = document.getElementById('combo-badge');
+        const comboText = document.getElementById('combo-text');
+        const boatSlotsEl = document.getElementById('boat-slots');
+        const boatCountEl = document.getElementById('boat-count');
+        const boatTagsEl = document.getElementById('boat-tags');
+        const boatOverlayEl = document.getElementById('boat-toppings-overlay');
+        const customersContainer = document.getElementById('customers-container');
+
+        document.getElementById('high-score-display').textContent = gameState.highScore;
+
+        /**
+         * 浮動加分與提示字效
+         */
+        function spawnFloatingText(x, y, text, color = '#ffe600') {
+            const el = document.createElement('div');
+            el.className = 'floating-text text-base sm:text-xl';
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.color = color;
+            el.textContent = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 950);
+        }
+
+        /**
+         * 產生烤盤熱氣粒子
+         */
+        function spawnSteam(holeEl) {
+            const steam = document.createElement('div');
+            steam.className = 'steam-particle text-white/60 text-xs sm:text-sm';
+            steam.style.left = `${25 + Math.random() * 40}%`;
+            steam.style.top = '15%';
+            steam.textContent = '♨️';
+            holeEl.appendChild(steam);
+            setTimeout(() => steam.remove(), 1350);
+        }
+
+        /**
+         * 渲染單個烤穴的視覺外觀
+         */
+        function renderHole(index) {
+            const hole = gameState.holes[index];
+            const el = holeElements[index];
+            el.classList.remove('perfect-glow');
+
+            if (hole.state === 'empty') {
+                el.innerHTML = '';
+                return;
+            }
+
+            // 烤焦狀態
+            if (hole.state === 'burnt') {
+                el.innerHTML = `
+                    <div class="w-[84%] h-[84%] rounded-full bg-gradient-to-br from-stone-700 via-neutral-900 to-black border-2 border-stone-600 flex items-center justify-center shadow-inner relative">
+                        <span class="text-sm sm:text-base">💀</span>
+                        <span class="absolute -top-2 text-xs animate-ping">💨</span>
+                    </div>
+                `;
+                return;
+            }
+
+            // 未翻面 (液態麵糊 -> 邊緣微焦起泡)
+            if (hole.state === 'raw') {
+                const isBubbling = hole.cookProgress >= 28;
+                const borderStyle = isBubbling ? 'border-4 border-amber-400' : 'border-2 border-amber-200';
+                el.innerHTML = `
+                    <div class="w-[88%] h-[88%] rounded-full bg-[#fff1b8] ${borderStyle} flex items-center justify-center relative transition-all">
+                        ${hole.hasOctopus ? '<div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-rose-500 border border-rose-800 shadow-sm"></div>' : ''}
+                        ${hole.hasGarnish ? '<div class="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-emerald-500"></div><div class="absolute bottom-2 left-2 w-1.5 h-1.5 rounded-full bg-red-600"></div>' : ''}
+                        ${isBubbling ? '<span class="absolute -top-1.5 -right-1 text-[11px] bg-amber-500 text-white font-black px-1 rounded-full shadow animate-bounce">翻!</span>' : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            // 已翻面 (圓滾滾章魚燒：淺金黃 -> 最佳金黃酥脆)
+            if (hole.state === 'flipped' || hole.state === 'cooked') {
+                const isPerfect = hole.state === 'cooked';
+                if (isPerfect) el.classList.add('perfect-glow');
+
+                const bgGrad = isPerfect
+                    ? 'from-[#f6a83b] via-[#d9771e] to-[#9c460c]'
+                    : 'from-[#f9d371] via-[#e8a848] to-[#c47829]';
+
+                el.innerHTML = `
+                    <div class="w-[86%] h-[86%] rounded-full bg-gradient-to-br ${bgGrad} border-2 border-[#7c370b] shadow-md flex items-center justify-center relative">
+                        <!-- 高光反光 -->
+                        <div class="absolute top-1.5 left-2 w-2.5 h-1.5 bg-white/45 rounded-full -rotate-30"></div>
+                        <!-- 配料小點 -->
+                        ${hole.hasGarnish ? '<div class="w-1.5 h-1.5 rounded-full bg-emerald-600/80 translate-x-1"></div>' : ''}
+                        ${isPerfect ? '<span class="absolute -top-2 -right-1 text-xs sm:text-sm drop-shadow">✨</span>' : ''}
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * 處理烤穴點擊互動 (支援智慧連點與指定工具)
+         */
+        function handleHoleClick(index, event) {
+            if (!gameState.isPlaying) return;
+            const hole = gameState.holes[index];
+            const el = holeElements[index];
+            const rect = el.getBoundingClientRect();
+            const cx = event.clientX || (rect.left + rect.width / 2);
+            const cy = event.clientY || (rect.top + rect.height / 2);
+
+            const tool = gameState.activeTool;
+
+            // 1. 烤焦只能用夾子或智慧模式丟棄
+            if (hole.state === 'burnt') {
+                if (tool === 'smart' || tool === 'tongs') {
+                    hole.state = 'empty';
+                    hole.hasOctopus = false;
+                    hole.hasGarnish = false;
+                    hole.cookProgress = 0;
+                    audio.playError();
+                    spawnFloatingText(cx, cy, '丟棄黑炭 💨', '#cbd5e1');
+                    renderHole(index);
+                } else {
+                    spawnFloatingText(cx, cy, '請用夾子清理!', '#fca5a5');
+                }
+                return;
+            }
+
+            // 2. 空穴 -> 倒麵糊
+            if (hole.state === 'empty') {
+                if (tool === 'smart' || tool === 'batter') {
+                    hole.state = 'raw';
+                    hole.cookProgress = 0;
+                    audio.playSizzle();
+                    spawnSteam(el);
+                    renderHole(index);
+                } else {
+                    spawnFloatingText(cx, cy, '先倒麵糊喔!', '#fde047');
+                }
+                return;
+            }
+
+            // 3. 未翻面狀態：依序放章魚 -> 撒紅薑蔥 -> 翻面
+            if (hole.state === 'raw') {
+                // 放章魚
+                if (!hole.hasOctopus && (tool === 'smart' || tool === 'octopus')) {
+                    hole.hasOctopus = true;
+                    audio.playPop(540);
+                    renderHole(index);
+                    return;
+                }
+                // 撒紅薑與青蔥
+                if (hole.hasOctopus && !hole.hasGarnish && (tool === 'smart' || tool === 'garnish')) {
+                    hole.hasGarnish = true;
+                    audio.playPop(680);
+                    renderHole(index);
+                    return;
+                }
+                // 竹籤翻面 (需至少放了章魚且稍微加熱起泡)
+                if (tool === 'smart' || tool === 'pick') {
+                    if (!hole.hasOctopus) {
+                        spawnFloatingText(cx, cy, '還沒放章魚🐙!', '#fda4af');
+                        return;
+                    }
+                    if (hole.cookProgress < 25) {
+                        spawnFloatingText(cx, cy, '麵糊還太生～', '#fef08a');
+                        return;
+                    }
+                    hole.state = 'flipped';
+                    audio.playFlip();
+                    spawnSteam(el);
+                    renderHole(index);
+                } else {
+                    spawnFloatingText(cx, cy, '換竹籤翻面!', '#fde047');
+                }
+                return;
+            }
+
+            // 4. 已翻面或熟透 -> 夾子裝進木舟盤
+            if (hole.state === 'flipped' || hole.state === 'cooked') {
+                if (tool === 'smart' || tool === 'tongs') {
+                    if (gameState.boat.balls.length >= 6) {
+                        audio.playError();
+                        spawnFloatingText(cx, cy, '木舟已滿6顆!', '#fda4af');
+                        return;
+                    }
+                    if (hole.state === 'flipped' && hole.cookProgress < 62) {
+                        spawnFloatingText(cx, cy, '再烤一下下!', '#fef08a');
+                        return;
+                    }
+
+                    const isPerfect = (hole.state === 'cooked' && hole.hasGarnish);
+                    gameState.boat.balls.push({
+                        quality: isPerfect ? 'perfect' : 'good'
+                    });
+
+                    // 重置烤穴
+                    hole.state = 'empty';
+                    hole.hasOctopus = false;
+                    hole.hasGarnish = false;
+                    hole.cookProgress = 0;
+
+                    audio.playPop(820);
+                    spawnFloatingText(cx, cy, isPerfect ? '金黃完美 +1 ✨' : '裝盤 +1', '#86efac');
+                    renderHole(index);
+                    renderBoat();
+                } else {
+                    spawnFloatingText(cx, cy, '用夾子裝盤!', '#fde047');
+                }
+            }
+        }
+
+        /**
+         * 渲染木舟小盤與淋醬視覺效果
+         */
+        function renderBoat() {
+            const count = gameState.boat.balls.length;
+            boatCountEl.textContent = count;
+
+            // 渲染盤內章魚燒球
+            boatSlotsEl.innerHTML = gameState.boat.balls.map((ball, i) => `
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#f6a83b] via-[#d9771e] to-[#8f3f0a] border-2 border-[#6e2e06] shadow relative flex items-center justify-center pop-in">
+                    <div class="w-2 h-1 bg-white/40 rounded-full absolute top-1 left-1.5"></div>
+                    ${ball.quality === 'perfect' ? '<span class="text-[10px]">✨</span>' : ''}
+                </div>
+            `).join('');
+
+            // 渲染醬料覆蓋層 SVG
+            if (count === 0) {
+                boatOverlayEl.innerHTML = '';
+            } else {
+                const t = gameState.boat.toppings;
+                let overlayHTML = '<svg viewBox="0 0 200 80" class="w-4/5 h-4/5 overflow-visible">';
+                if (t.has('sauce')) {
+                    overlayHTML += `<path d="M30,35 Q60,20 95,35 T170,35 Q150,55 100,50 T30,35 Z" fill="#4a1c06" opacity="0.88"/>`;
+                }
+                if (t.has('mayo')) {
+                    overlayHTML += `<path d="M35,28 L55,52 L75,28 L95,52 L115,28 L135,52 L155,28 L168,48" fill="none" stroke="#fffbe6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+                }
+                if (t.has('aonori')) {
+                    overlayHTML += `
+                        <g fill="#15803d">
+                            <circle cx="65" cy="34" r="2.2"/><circle cx="88" cy="44" r="2.5"/><circle cx="110" cy="32" r="2.2"/>
+                            <circle cx="132" cy="45" r="2.4"/><circle cx="78" cy="27" r="2"/><circle cx="145" cy="35" r="2"/>
+                        </g>`;
+                }
+                if (t.has('bonito')) {
+                    overlayHTML += `
+                        <g class="bonito-flake" fill="#e89956" stroke="#b56524" stroke-width="0.8">
+                            <path d="M55,25 Q68,14 78,26 Q66,30 55,25 Z"/>
+                            <path d="M95,22 Q110,12 120,25 Q106,29 95,22 Z"/>
+                            <path d="M130,27 Q144,16 154,28 Q140,32 130,27 Z"/>
+                        </g>`;
+                }
+                overlayHTML += '</svg>';
+                boatOverlayEl.innerHTML = overlayHTML;
+            }
+
+            // 渲染醬料文字標籤
+            if (gameState.boat.toppings.size === 0) {
+                boatTagsEl.innerHTML = '<span class="text-[10px] text-amber-900/75 font-bold">尚未淋醬</span>';
+            } else {
+                boatTagsEl.innerHTML = Array.from(gameState.boat.toppings).map(key => {
+                    const m = TOPPING_META[key];
+                    return `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full ${m.bg}">${m.icon}${m.label}</span>`;
+                }).join('');
+            }
+        }
+
+        /**
+         * 淋醬按鈕互動
+         */
+        function applyTopping(toppingKey, event) {
+            if (!gameState.isPlaying) return;
+            if (gameState.boat.balls.length === 0) {
+                audio.playError();
+                spawnFloatingText(event.clientX, event.clientY, '先裝章魚燒進木舟!', '#fda4af');
+                return;
+            }
+            if (!gameState.boat.toppings.has(toppingKey)) {
+                gameState.boat.toppings.add(toppingKey);
+                audio.playSquirt();
+                renderBoat();
+            } else {
+                audio.playPop(440);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. 可愛浴衣動物客人訂單系統
+         * ============================================================================
+         */
+        function generateCustomer() {
+            // 挑選目前場上沒有的動物
+            const usedIds = new Set(gameState.customers.map(c => c.animal.id));
+            const available = ANIMAL_CUSTOMERS.filter(a => !usedIds.has(a.id));
+            const animal = available[Math.floor(Math.random() * available.length)] || ANIMAL_CUSTOMERS[0];
+
+            // 需求數量：4 顆或 6 顆
+            const count = Math.random() < 0.5 ? 4 : 6;
+
+            // 需求配料組合 (至少包含濃口醬，隨機搭配其他 1~3 種)
+            const orderToppings = new Set(['sauce']);
+            const optional = ['mayo', 'aonori', 'bonito'];
+            optional.forEach(item => {
+                if (Math.random() < 0.65) orderToppings.add(item);
+            });
+
+            return {
+                uid: Date.now() + Math.random(),
+                animal,
+                count,
+                toppings: orderToppings,
+                patience: 100,
+                maxPatience: 100,
+                decayRate: 2.3 // 每秒減少耐心值
+            };
+        }
+
+        /**
+         * 繪製穿著浴衣的可愛動物 SVG
+         */
+        function getAnimalSVG(animal) {
+            let earsSVG = '';
+            if (animal.id === 'shiba' || animal.id === 'fox') {
+                earsSVG = `
+                    <polygon points="24,36 18,12 40,26" fill="${animal.earColor}" stroke="#3b2314" stroke-width="2.5" stroke-linejoin="round"/>
+                    <polygon points="76,36 82,12 60,26" fill="${animal.earColor}" stroke="#3b2314" stroke-width="2.5" stroke-linejoin="round"/>
+                `;
+            } else if (animal.id === 'calico') {
+                earsSVG = `
+                    <polygon points="23,36 17,13 40,26" fill="#3d352e" stroke="#3b2314" stroke-width="2.5" stroke-linejoin="round"/>
+                    <polygon points="77,36 83,13 60,26" fill="#e87a3e" stroke="#3b2314" stroke-width="2.5" stroke-linejoin="round"/>
+                `;
+            } else if (animal.id === 'bunny') {
+                earsSVG = `
+                    <ellipse cx="35" cy="18" rx="7" ry="18" transform="rotate(-10 35 18)" fill="#ffffff" stroke="#3b2314" stroke-width="2.5"/>
+                    <ellipse cx="35" cy="18" rx="3.5" ry="12" transform="rotate(-10 35 18)" fill="#ffb5c5"/>
+                    <ellipse cx="65" cy="18" rx="7" ry="18" transform="rotate(10 65 18)" fill="#ffffff" stroke="#3b2314" stroke-width="2.5"/>
+                    <ellipse cx="65" cy="18" rx="3.5" ry="12" transform="rotate(10 65 18)" fill="#ffb5c5"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 100 105" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-md">
+                    ${earsSVG}
+                    <!-- 浴衣身體 -->
+                    <path d="M22,102 L28,68 Q50,62 72,68 L78,102 Z" fill="${animal.yukata}" stroke="#23140b" stroke-width="2.5"/>
+                    <!-- 浴衣交領 -->
+                    <path d="M38,67 L50,82 L62,67" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+                    <!-- 祭典腰帶 Obi -->
+                    <rect x="26" y="84" width="48" height="10" rx="3" fill="${animal.obi}" stroke="#23140b" stroke-width="2"/>
+                    <!-- 頭部 -->
+                    <ellipse cx="50" cy="48" rx="28" ry="23" fill="${animal.faceColor}" stroke="#3b2314" stroke-width="2.5"/>
+                    ${animal.id === 'calico' ? '<path d="M24,42 Q34,26 48,34 Q36,48 24,42 Z" fill="#3d352e"/>' : ''}
+                    <!-- 腮紅 -->
+                    <ellipse cx="32" cy="52" rx="4.5" ry="2.8" fill="#ff8fa3" opacity="0.75"/>
+                    <ellipse cx="68" cy="52" rx="4.5" ry="2.8" fill="#ff8fa3" opacity="0.75"/>
+                    <!-- 眼睛 -->
+                    <circle cx="38" cy="46" r="3.2" fill="#23140b"/>
+                    <circle cx="62" cy="46" r="3.2" fill="#23140b"/>
+                    <circle cx="37" cy="45" r="1.1" fill="#ffffff"/>
+                    <circle cx="61" cy="45" r="1.1" fill="#ffffff"/>
+                    <!-- 鼻子與微笑嘴巴 -->
+                    <ellipse cx="50" cy="51" rx="2.8" ry="2" fill="#23140b"/>
+                    <path d="M45,55 Q50,59 55,55" fill="none" stroke="#23140b" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            `;
+        }
+
+        /**
+         * 渲染所有在場客人
+         */
+        function renderCustomers() {
+            customersContainer.innerHTML = gameState.customers.map(c => {
+                const badgesHTML = Array.from(c.toppings).map(t => {
+                    const m = TOPPING_META[t];
+                    return `<span class="text-[10px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-full ${m.bg} shadow-sm">${m.icon}${m.label}</span>`;
+                }).join('');
+
+                const barColor = c.patience > 50 ? 'bg-emerald-500' : (c.patience > 25 ? 'bg-amber-400' : 'bg-rose-500');
+
+                return `
+                    <div data-uid="${c.uid}" class="customer-card flex flex-col items-center cursor-pointer group pop-in select-none">
+                        <!-- 訂單需求氣泡 -->
+                        <div class="bg-white/95 group-hover:bg-amber-50 border-3 border-amber-800 rounded-2xl p-2 sm:p-2.5 shadow-xl mb-1 relative min-w-[140px] sm:min-w-[168px] transition-transform group-hover:scale-105">
+                            <div class="flex items-center justify-between border-b border-amber-200 pb-1 mb-1">
+                                <span class="text-xs sm:text-sm font-black text-rose-700">🐙 ${c.count} 顆裝</span>
+                                <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 rounded-full">點我出餐</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1 justify-center">
+                                ${badgesHTML}
+                            </div>
+                            <!-- 耐心值進度條 -->
+                            <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden mt-1.5 border border-stone-300">
+                                <div class="patience-bar h-full ${barColor} transition-all duration-200" style="width: ${c.patience}%"></div>
+                            </div>
+                            <!-- 氣泡小尾巴 -->
+                            <div class="w-3 h-3 bg-white border-r-2 border-b-2 border-amber-800 rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2"></div>
+                        </div>
+
+                        <!-- 浴衣動物角色 -->
+                        <div class="customer-idle relative">
+                            ${getAnimalSVG(c.animal)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 綁定點擊客人送餐事件
+            document.querySelectorAll('.customer-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const uid = parseFloat(card.dataset.uid);
+                    serveCustomer(uid, e);
+                });
+            });
+        }
+
+        /**
+         * 送餐給指定客人並驗證訂單
+         */
+        function serveCustomer(uid, event) {
+            if (!gameState.isPlaying) return;
+            const idx = gameState.customers.findIndex(c => c.uid === uid);
+            if (idx === -1) return;
+            const customer = gameState.customers[idx];
+
+            const boatBalls = gameState.boat.balls;
+            const boatToppings = gameState.boat.toppings;
+
+            if (boatBalls.length === 0) {
+                audio.playError();
+                spawnFloatingText(event.clientX, event.clientY, '木舟還是空的喔！', '#fda4af');
+                return;
+            }
+
+            // 檢查數量是否相符
+            if (boatBalls.length !== customer.count) {
+                audio.playError();
+                spawnFloatingText(event.clientX, event.clientY, `客人要 ${customer.count} 顆喔！`, '#fda4af');
+                return;
+            }
+
+            // 檢查配料是否完全一致
+            const sameSize = boatToppings.size === customer.toppings.size;
+            const allMatch = sameSize && Array.from(customer.toppings).every(t => boatToppings.has(t));
+
+            if (!allMatch) {
+                audio.playError();
+                spawnFloatingText(event.clientX, event.clientY, '醬料配料不對喔！', '#fda4af');
+                return;
+            }
+
+            // 成功出餐！計算分數與連擊
+            gameState.combo++;
+            if (gameState.combo > gameState.maxCombo) {
+                gameState.maxCombo = gameState.combo;
+            }
+            gameState.customersServed++;
+
+            const perfectCount = boatBalls.filter(b => b.quality === 'perfect').length;
+            const basePoints = customer.count * 50;
+            const qualityBonus = perfectCount * 20;
+            const comboBonus = (gameState.combo - 1) * 30;
+            const totalEarned = basePoints + qualityBonus + comboBonus;
+
+            gameState.score += totalEarned;
+            updateHUD();
+
+            audio.playSuccess();
+            spawnFloatingText(event.clientX, event.clientY - 20, `❤️ 大滿足！+${totalEarned} 兩`, '#fde047');
+
+            // 連擊 2 以上或高分施放大型璀璨煙花！
+            launchFirework(true);
+            if (gameState.combo >= 3) {
+                setTimeout(() => launchFirework(true), 220);
+            }
+
+            // 清空木舟盤並替換新客人
+            gameState.boat.balls = [];
+            gameState.boat.toppings.clear();
+            renderBoat();
+
+            gameState.customers.splice(idx, 1);
+            gameState.customers.push(generateCustomer());
+            renderCustomers();
+        }
+
+        /**
+         * ============================================================================
+         * 5. 遊戲主迴圈與狀態管理
+         * ============================================================================
+         */
+        let mainTickInterval = null;
+
+        function updateHUD() {
+            scoreDisplay.textContent = gameState.score;
+            timerDisplay.textContent = `${gameState.timeLeft}s`;
+
+            if (gameState.combo >= 2) {
+                comboBadge.classList.remove('hidden');
+                comboBadge.classList.add('flex');
+                comboText.textContent = `${gameState.combo} COMBO!`;
+            } else {
+                comboBadge.classList.add('hidden');
+                comboBadge.classList.remove('flex');
+            }
+        }
+
+        function startGame() {
+            audio.init();
+            gameState.isPlaying = true;
+            gameState.score = 0;
+            gameState.timeLeft = 60;
+            gameState.combo = 0;
+            gameState.maxCombo = 0;
+            gameState.customersServed = 0;
+
+            // 重置 9 格烤盤
+            gameState.holes.forEach((h, i) => {
+                h.state = 'empty';
+                h.hasOctopus = false;
+                h.hasGarnish = false;
+                h.cookProgress = 0;
+                renderHole(i);
+            });
+
+            // 重置木舟
+            gameState.boat.balls = [];
+            gameState.boat.toppings.clear();
+            renderBoat();
+
+            // 生成 2 位可愛動物客人
+            gameState.customers = [generateCustomer(), generateCustomer()];
+            renderCustomers();
+            updateHUD();
+
+            document.getElementById('start-modal').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.add('hidden');
+
+            audio.startBGM();
+            launchFirework(true);
+
+            if (mainTickInterval) clearInterval(mainTickInterval);
+
+            let secAccumulator = 0;
+            mainTickInterval = setInterval(() => {
+                if (!gameState.isPlaying) return;
+
+                // 1. 更新烤盤熟度 (每 250ms 執行一次)
+                gameState.holes.forEach((hole, idx) => {
+                    if (hole.state === 'raw') {
+                        hole.cookProgress += 3.2;
+                        if (hole.cookProgress >= 28 && hole.cookProgress < 32) {
+                            renderHole(idx);
+                            spawnSteam(holeElements[idx]);
+                        }
+                        // 超過 105 未翻面直接烤焦
+                        if (hole.cookProgress >= 105) {
+                            hole.state = 'burnt';
+                            renderHole(idx);
+                        }
+                    } else if (hole.state === 'flipped') {
+                        hole.cookProgress += 3.5;
+                        // 達到 65 變成金黃完美熟度
+                        if (hole.cookProgress >= 65) {
+                            hole.state = 'cooked';
+                            renderHole(idx);
+                            spawnSteam(holeElements[idx]);
+                        }
+                    } else if (hole.state === 'cooked') {
+                        hole.cookProgress += 2.6;
+                        // 超過 120 烤過頭變黑炭
+                        if (hole.cookProgress >= 120) {
+                            hole.state = 'burnt';
+                            renderHole(idx);
+                        }
+                    }
+                });
+
+                // 2. 更新客人耐心值
+                let needReRenderCustomers = false;
+                for (let i = gameState.customers.length - 1; i >= 0; i--) {
+                    const c = gameState.customers[i];
+                    c.patience -= c.decayRate * 0.25;
+                    if (c.patience <= 0) {
+                        // 客人等太久離開，連擊中斷
+                        gameState.combo = 0;
+                        updateHUD();
+                        audio.playError();
+                        gameState.customers.splice(i, 1);
+                        gameState.customers.push(generateCustomer());
+                        needReRenderCustomers = true;
+                    }
+                }
+
+                if (needReRenderCustomers) {
+                    renderCustomers();
+                } else {
+                    // 僅平滑更新耐心條寬度
+                    const bars = document.querySelectorAll('.patience-bar');
+                    gameState.customers.forEach((c, idx) => {
+                        if (bars[idx]) {
+                            bars[idx].style.width = `${Math.max(0, c.patience)}%`;
+                            if (c.patience <= 25) {
+                                bars[idx].className = 'patience-bar h-full bg-rose-500 transition-all duration-200';
+                            } else if (c.patience <= 50) {
+                                bars[idx].className = 'patience-bar h-full bg-amber-400 transition-all duration-200';
+                            }
+                        }
+                    });
+                }
+
+                // 3. 每 1 秒倒數計時
+                secAccumulator += 250;
+                if (secAccumulator >= 1000) {
+                    secAccumulator = 0;
+                    gameState.timeLeft--;
+                    updateHUD();
+
+                    if (gameState.timeLeft <= 0) {
+                        endGame();
+                    }
+                }
+            }, 250);
+        }
+
+        function endGame() {
+            gameState.isPlaying = false;
+            clearInterval(mainTickInterval);
+            audio.stopBGM();
+            audio.playSuccess();
+
+            // 結算施放三發慶祝煙花
+            launchFirework(true);
+            setTimeout(() => launchFirework(true), 300);
+            setTimeout(() => launchFirework(true), 600);
+
+            // 更新最高分
+            if (gameState.score > gameState.highScore) {
+                gameState.highScore = gameState.score;
+                localStorage.setItem('takoyaki_high_score', gameState.highScore.toString());
+                document.getElementById('high-score-display').textContent = gameState.highScore;
+            }
+
+            // 計算評價星級與稱號
+            let stars = '⭐';
+            let title = '屋台見習生 🍡';
+            if (gameState.score >= 2200) {
+                stars = '⭐⭐⭐';
+                title = '祭典傳說章魚燒職人 👑';
+            } else if (gameState.score >= 1000) {
+                stars = '⭐⭐';
+                title = '人氣屋台大將 🏮';
+            }
+
+            document.getElementById('star-rating').textContent = stars;
+            document.getElementById('rank-title').textContent = title;
+            document.getElementById('final-score').textContent = `${gameState.score} 兩`;
+            document.getElementById('final-customers').textContent = `${gameState.customersServed} 位`;
+            document.getElementById('final-max-combo').textContent = `${gameState.maxCombo} Combo`;
+
+            document.getElementById('gameover-modal').classList.remove('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * 6. 事件監聽器綁定
+         * ============================================================================
+         */
+        // 烤盤 9 格點擊
+        holeElements.forEach((el, idx) => {
+            el.addEventListener('click', (e) => handleHoleClick(idx, e));
+        });
+
+        // 醬料瓶按鈕點擊
+        document.querySelectorAll('.topping-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                applyTopping(btn.dataset.topping, e);
+            });
+        });
+
+        // 清空木舟盤按鈕
+        document.getElementById('trash-boat-btn').addEventListener('click', (e) => {
+            if (!gameState.isPlaying) return;
+            if (gameState.boat.balls.length > 0 || gameState.boat.toppings.size > 0) {
+                gameState.boat.balls = [];
+                gameState.boat.toppings.clear();
+                audio.playError();
+                spawnFloatingText(e.clientX, e.clientY, '已清空木舟盤', '#cbd5e1');
+                renderBoat();
+            }
+        });
+
+        // 底部工具切換按鈕
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                gameState.activeTool = btn.dataset.tool;
+                audio.playPop(600);
+            });
+        });
+
+        // 音效靜音開關
+        const soundBtn = document.getElementById('sound-toggle-btn');
+        soundBtn.addEventListener('click', () => {
+            const isMuted = audio.toggleMute();
+            soundBtn.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        // 開始與重新開始按鈕
+        document.getElementById('start-game-btn').addEventListener('click', startGame);
+        document.getElementById('restart-game-btn').addEventListener('click', startGame);
+
+        // 啟動背景煙花循環
+        window.onload = () => {
+            updateAndDrawFireworks();
+            launchFirework(true);
+        };
+    </script>
+</body>
+</html>

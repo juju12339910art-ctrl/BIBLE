@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>千本引き・日本花火節夜市抽獎</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --indigo-night: #0b1026;
+      --violet-dusk: #1e1645;
+      --lantern-red: #e63946;
+      --lantern-glow: #ff9f1c;
+      --wood-dark: #4a2511;
+      --wood-light: #7c4322;
+      --gold-accent: #ffd166;
+      --washi-bg: #fff9eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background: linear-gradient(180deg, #090d20 0%, #17123b 48%, #2a184a 100%);
+      color: #fff8eb;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 和紙質感紋理疊加 */
+    .washi-pattern {
+      background-color: #fff9eb;
+      background-image:
+        radial-gradient(rgba(218, 185, 130, 0.16) 1px, transparent 0),
+        radial-gradient(rgba(230, 57, 70, 0.06) 1px, transparent 0);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+    }
+
+    /* 木質攤位質感 */
+    .wood-panel {
+      background: repeating-linear-gradient(
+        90deg,
+        #5e3018 0px,
+        #68361c 14px,
+        #542913 28px,
+        #633219 42px
+      );
+      border: 3px solid #3b1b0a;
+      box-shadow:
+        inset 0 2px 6px rgba(255, 210, 150, 0.25),
+        0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+
+    .wood-beam {
+      background: linear-gradient(180deg, #7d4222 0%, #4e2510 100%);
+      border-top: 2px solid #a8643b;
+      border-bottom: 3px solid #2b1206;
+    }
+
+    /* 提灯（燈籠）搖曳動畫 */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .lantern-sway {
+      transform-origin: top center;
+      animation: lanternSway 3.6s ease-in-out infinite;
+    }
+    .lantern-sway-delay {
+      transform-origin: top center;
+      animation: lanternSway 4.2s ease-in-out infinite reverse;
+    }
+
+    .lantern-body {
+      background: radial-gradient(circle at 50% 45%, #fff3b0 0%, #ff9f1c 35%, #e63946 82%, #9e1924 100%);
+      box-shadow: 0 0 22px rgba(255, 159, 28, 0.75), inset 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+    .lantern-white {
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fff1d0 55%, #f4a261 95%);
+      box-shadow: 0 0 20px rgba(255, 232, 179, 0.7), inset 0 0 8px rgba(255, 183, 3, 0.4);
+    }
+
+    /* 燈串微光閃爍 */
+    @keyframes bulbGlow {
+      0%, 100% { opacity: 0.75; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    .festival-bulb {
+      animation: bulbGlow 2.2s ease-in-out infinite;
+    }
+
+    /* 繩索路徑動畫 */
+    .rope-path {
+      fill: none;
+      stroke-linecap: round;
+      transition: opacity 0.35s ease, filter 0.35s ease;
+    }
+    .rope-highlight {
+      stroke-dasharray: 12 8;
+      animation: ropeDash 0.65s linear infinite;
+      filter: drop-shadow(0 0 8px #ffd166) drop-shadow(0 0 14px #ff6b6b);
+    }
+    @keyframes ropeDash {
+      to { stroke-dashoffset: -40; }
+    }
+
+    /* 獎品卡片浮動與被抽中彈跳 */
+    @keyframes prizeFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .prize-float {
+      animation: prizeFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes prizePulled {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.22) translateY(18px) rotate(-4deg); }
+      70% { transform: scale(1.15) translateY(10px) rotate(3deg); }
+      100% { transform: scale(1.18) translateY(14px) rotate(0deg); }
+    }
+    .prize-pulled {
+      animation: prizePulled 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      z-index: 30;
+    }
+
+    /* 拉環按鈕互動 */
+    .tassel-btn {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+    }
+    .tassel-btn:hover:not(:disabled) {
+      transform: translateY(6px) scale(1.08);
+      filter: brightness(1.12);
+    }
+    .tassel-btn:active:not(:disabled) {
+      transform: translateY(14px) scale(0.96);
+    }
+    .tassel-pulled {
+      transform: translateY(18px) scale(0.92);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* 獎牌等級光澤 */
+    .badge-tokusho {
+      background: linear-gradient(135deg, #ffea79 0%, #ffb703 50%, #fb8500 100%);
+      color: #4a1c00;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.85);
+    }
+    .badge-issho {
+      background: linear-gradient(135deg, #ff758f 0%, #e63946 100%);
+      color: #fff;
+    }
+    .badge-nisho {
+      background: linear-gradient(135deg, #72efdd 0%, #00b4d8 100%);
+      color: #06283d;
+    }
+    .badge-sansho {
+      background: linear-gradient(135deg, #c77dff 0%, #7b2cbf 100%);
+      color: #fff;
+    }
+    .badge-sanka {
+      background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
+      color: #3d1e00;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 20, 45, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e09f3e;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-amber-400 selection:text-indigo-950">
+
+  <!-- 夜空煙火與紙吹雪 Canvas 背景 -->
+  <canvas id="fireworksCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- 頂部祭典燈籠與暖色燈串裝飾 -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto pt-2 px-3 sm:px-6">
+    <!-- 燈串線與燈泡 -->
+    <div class="flex justify-between items-center px-2 py-1 border-b border-amber-300/30">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] festival-bulb"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185] festival-bulb" style="animation-delay:0.4s"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shadow-[0_0_10px_#7dd3fc] festival-bulb" style="animation-delay:0.8s"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] festival-bulb" style="animation-delay:1.2s"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-pink-400 shadow-[0_0_10px_#f472b6] festival-bulb" style="animation-delay:1.6s"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_10px_#6ee7b7] festival-bulb" style="animation-delay:0.5s"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] festival-bulb" style="animation-delay:1.0s"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185] festival-bulb" style="animation-delay:1.5s"></span>
+    </div>
+
+    <!-- 懸掛提灯與木質看板 -->
+    <div class="relative flex items-center justify-between mt-1">
+      <!-- 左側提灯組 -->
+      <div class="flex items-start gap-2 sm:gap-3">
+        <div class="lantern-sway flex flex-col items-center">
+          <div class="w-1 h-2 bg-amber-900"></div>
+          <div class="w-6 h-1.5 bg-stone-900 rounded-t-sm"></div>
+          <div class="lantern-body w-9 h-12 sm:w-11 sm:h-14 rounded-2xl flex items-center justify-center border-y-2 border-stone-900">
+            <span class="text-stone-900 font-black text-sm sm:text-base leading-none">祭</span>
+          </div>
+          <div class="w-5 h-1.5 bg-stone-900 rounded-b-sm"></div>
+        </div>
+        <div class="hidden sm:flex lantern-sway-delay flex-col items-center">
+          <div class="w-1 h-3 bg-amber-900"></div>
+          <div class="w-5 h-1.5 bg-stone-900 rounded-t-sm"></div>
+          <div class="lantern-white w-9 h-12 rounded-2xl flex items-center justify-center border-y-2 border-stone-900">
+            <span class="text-rose-700 font-black text-sm leading-none">花</span>
+          </div>
+          <div class="w-4 h-1.5 bg-stone-900 rounded-b-sm"></div>
+        </div>
+      </div>
+
+      <!-- 中央木質攤位看板 -->
+      <div class="wood-panel px-4 py-2 sm:px-8 sm:py-3 rounded-2xl text-center relative mx-2 border-2 border-amber-400/60">
+        <!-- 四角金釘裝飾 -->
+        <span class="absolute top-1.5 left-1.5 w-2 h-2 rounded-full bg-amber-300 shadow"></span>
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-300 shadow"></span>
+        <span class="absolute bottom-1.5 left-1.5 w-2 h-2 rounded-full bg-amber-300 shadow"></span>
+        <span class="absolute bottom-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-300 shadow"></span>
+
+        <div class="text-[11px] sm:text-xs tracking-[0.25em] text-amber-200 font-bold">
+          ✦ 夏夜花火・縁日屋台 ✦
+        </div>
+        <h1 class="text-xl sm:text-3xl font-black tracking-wider text-amber-50 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] mt-0.5">
+          千本引き<span class="text-amber-300 text-base sm:text-2xl ml-1">・千本拉繩抽獎</span>
+        </h1>
+      </div>
+
+      <!-- 右側提灯組 -->
+      <div class="flex items-start gap-2 sm:gap-3">
+        <div class="hidden sm:flex lantern-sway flex-col items-center">
+          <div class="w-1 h-3 bg-amber-900"></div>
+          <div class="w-5 h-1.5 bg-stone-900 rounded-t-sm"></div>
+          <div class="lantern-white w-9 h-12 rounded-2xl flex items-center justify-center border-y-2 border-stone-900">
+            <span class="text-rose-700 font-black text-sm leading-none">火</span>
+          </div>
+          <div class="w-4 h-1.5 bg-stone-900 rounded-b-sm"></div>
+        </div>
+        <div class="lantern-sway-delay flex flex-col items-center">
+          <div class="w-1 h-2 bg-amber-900"></div>
+          <div class="w-6 h-1.5 bg-stone-900 rounded-t-sm"></div>
+          <div class="lantern-body w-9 h-12 sm:w-11 sm:h-14 rounded-2xl flex items-center justify-center border-y-2 border-stone-900">
+            <span class="text-stone-900 font-black text-sm sm:text-base leading-none">福</span>
+          </div>
+          <div class="w-5 h-1.5 bg-stone-900 rounded-b-sm"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 頂部控制與祭典零錢包狀態列 -->
+  <section class="relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-6 mt-3">
+    <div class="bg-indigo-950/80 backdrop-blur-md border border-amber-300/35 rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+      <!-- 左側：零錢包代幣 & 連擊加成 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 bg-amber-950/90 border border-amber-400/50 px-3 py-1.5 rounded-xl">
+          <!-- 金幣小圖示 -->
+          <svg class="w-6 h-6 text-amber-300 shrink-0" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="13" fill="#FFD166" stroke="#B45309" stroke-width="2.5"/>
+            <rect x="12.5" y="12.5" width="7" height="7" rx="1" fill="#78350F"/>
+            <circle cx="16" cy="16" r="10" stroke="#FFF3B0" stroke-width="1" stroke-dasharray="2 2"/>
+          </svg>
+          <div>
+            <div class="text-[10px] text-amber-200/80 leading-none">祭典零錢包</div>
+            <div class="text-base sm:text-lg font-black text-amber-300 leading-tight">
+              <span id="coinCount">5</span> <span class="text-xs font-bold">枚代幣</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 補幣小按鈕 -->
+        <button id="refillCoinsBtn" type="button"
+          class="px-2.5 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition cursor-pointer flex items-center gap-1"
+          title="向屋台老闆兌換祭典代幣">
+          <span>🪙 兌換代幣</span>
+        </button>
+      </div>
+
+      <!-- 右側：功能道具列 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- 透視小技巧按鈕 -->
+        <button id="peekBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-bold text-xs sm:text-sm border border-pink-300/40 shadow-md active:scale-95 transition cursor-pointer flex items-center gap-1.5">
+          <span>🔮 透視繩路</span>
+          <span id="peekBadge" class="bg-black/30 px-1.5 py-0.5 rounded-md text-[11px] text-amber-200">免費 2次</span>
+        </button>
+
+        <!-- 重新洗牌換一盤 -->
+        <button id="shuffleBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs sm:text-sm border border-rose-300/40 shadow-md active:scale-95 transition cursor-pointer flex items-center gap-1.5">
+          <span>🔄 換新一盤</span>
+        </button>
+
+        <!-- 戰利品收藏櫃 -->
+        <button id="collectionBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold text-xs sm:text-sm border border-emerald-300/40 shadow-md active:scale-95 transition cursor-pointer flex items-center gap-1.5">
+          <span>🎁 戰利品櫃</span>
+          <span id="collectionProgress" class="bg-black/30 px-1.5 py-0.5 rounded-md text-[11px] text-amber-200">0/8</span>
+        </button>
+
+        <!-- 音效開關 -->
+        <button id="soundToggleBtn" type="button"
+          class="p-2 rounded-xl bg-indigo-900/90 hover:bg-indigo-800 text-amber-200 border border-amber-300/30 shadow active:scale-95 transition cursor-pointer"
+          aria-label="切換音效" title="切換祭典音效">
+          <span id="soundIcon" class="text-base">🔊</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主要遊戲攤位舞台 -->
+  <main class="relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-6 mt-3 pb-10">
+    <div class="wood-panel rounded-3xl p-2.5 sm:p-4 relative overflow-hidden">
+
+      <!-- 攤位頂部紅白布幔（紅白幕） -->
+      <div class="w-full h-4 sm:h-5 rounded-t-xl overflow-hidden flex shadow-inner mb-2 border border-amber-950">
+        <div class="flex-1 bg-rose-600"></div>
+        <div class="flex-1 bg-amber-50"></div>
+        <div class="flex-1 bg-rose-600"></div>
+        <div class="flex-1 bg-amber-50"></div>
+        <div class="flex-1 bg-rose-600"></div>
+        <div class="flex-1 bg-amber-50"></div>
+        <div class="flex-1 bg-rose-600"></div>
+        <div class="flex-1 bg-amber-50"></div>
+        <div class="flex-1 bg-rose-600"></div>
+        <div class="flex-1 bg-amber-50"></div>
+        <div class="flex-1 bg-rose-600"></div>
+        <div class="flex-1 bg-amber-50"></div>
+      </div>
+
+      <!-- 1. 上半部：豪華獎品陳列架 -->
+      <div class="bg-gradient-to-b from-amber-950/90 to-stone-900/95 rounded-2xl p-2.5 sm:p-3.5 border-2 border-amber-500/40 shadow-inner">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-xs sm:text-sm font-bold text-amber-200 flex items-center gap-1.5">
+            <span>🏮 景品陳列棚</span>
+            <span class="text-[11px] text-amber-300/75 font-normal">（每條麻繩各自連接著上方的一項祭典好禮！）</span>
+          </span>
+          <span id="statusBanner" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+            請拉動下方任一條繩索！
+          </span>
+        </div>
+
+        <!-- 8 個獎品槽位 (桌面 8 欄，手機 4x2 或橫向緊湊排列，為確保繩索精準對應，採統一 8 欄等寬網格) -->
+        <div id="prizeShelf" class="grid grid-cols-8 gap-1 sm:gap-2.5">
+          <!-- 由 JS 動態生成 8 個獎品卡片 -->
+        </div>
+      </div>
+
+      <!-- 木質橫樑分隔 -->
+      <div class="wood-beam h-3 sm:h-4 my-1.5 rounded-full shadow relative flex items-center justify-around px-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300/70"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300/70"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300/70"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300/70"></span>
+      </div>
+
+      <!-- 2. 中間部：交錯纏繞的彩色千本麻繩區 -->
+      <div class="relative w-full h-56 sm:h-72 bg-gradient-to-b from-stone-950/95 via-indigo-950/85 to-stone-950/95 rounded-2xl border-2 border-amber-500/30 overflow-hidden shadow-inner">
+        <!-- 背景微光格子紋 -->
+        <div class="absolute inset-0 opacity-15"
+             style="background-image: radial-gradient(#ffd166 1px, transparent 1px); background-size: 16px 16px;"></div>
+
+        <!-- SVG 交錯繩索畫布 -->
+        <svg id="ropeSvg" class="w-full h-full block" viewBox="0 0 800 280" preserveAspectRatio="none">
+          <defs>
+            <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+          <!-- 繩索群組由 JS 動態渲染 -->
+          <g id="ropesLayer"></g>
+          <g id="highlightLayer"></g>
+        </svg>
+
+        <!-- 透視提示浮層標籤 -->
+        <div id="peekOverlayHint" class="hidden absolute top-2 left-1/2 -translate-x-1/2 bg-fuchsia-950/90 border border-pink-400 text-pink-100 text-xs px-3 py-1 rounded-full shadow-lg pointer-events-none">
+          🔮 透視發動中！滑鼠移過或點擊下方拉環可看清連接路線
+        </div>
+      </div>
+
+      <!-- 3. 下半部：8 條麻繩的可愛木牌與流蘇拉環區 -->
+      <div class="mt-2 bg-gradient-to-t from-amber-950 to-stone-900/90 rounded-2xl p-2 sm:p-3 border-2 border-amber-500/40">
+        <div id="tasselRack" class="grid grid-cols-8 gap-1 sm:gap-2.5">
+          <!-- 由 JS 動態生成 8 個可點擊拉環 -->
+        </div>
+        <div class="text-center text-[11px] sm:text-xs text-amber-200/80 mt-2">
+          ✨ 點擊任意一條彩色流蘇拉環（消耗 1 枚代幣），看看會釣起哪一份祭典大獎！ ✨
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 當選慶祝彈窗 (Modal) -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="washi-pattern text-stone-900 w-full max-w-md rounded-3xl border-4 border-amber-400 shadow-[0_0_50px_rgba(255,209,102,0.75)] p-5 sm:p-6 text-center relative overflow-hidden transform transition-all scale-95 opacity-0" id="winModalCard">
+      <!-- 頂部和風扇形裝飾帶 -->
+      <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-rose-600 via-amber-400 to-rose-600"></div>
+
+      <div class="inline-block px-4 py-1 rounded-full bg-rose-600 text-white font-black text-sm tracking-widest shadow mb-2">
+        🎉 当たり！恭喜中獎 🎉
+      </div>
+
+      <div id="winTierBadge" class="block w-fit mx-auto px-3 py-0.5 rounded-lg text-xs font-black mb-3">
+        特賞
+      </div>
+
+      <!-- 獎品大圖示展示台 -->
+      <div class="w-32 h-32 mx-auto rounded-2xl bg-gradient-to-b from-amber-100 to-amber-200/80 border-2 border-amber-400 flex items-center justify-center shadow-inner mb-3 relative">
+        <div id="winPrizeSvg" class="w-24 h-24 prize-float"></div>
+        <span id="winNewTag" class="hidden absolute -top-2 -right-2 bg-emerald-600 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow">
+          NEW! 新圖鑑
+        </span>
+      </div>
+
+      <h2 id="winPrizeName" class="text-2xl font-black text-stone-900 mb-1">黃金招財貓</h2>
+      <p id="winPrizeDesc" class="text-sm text-stone-600 mb-4 px-2">
+        舉起右手招來滿滿財運與夏日好運的祭典限定招財貓！
+      </p>
+
+      <div class="flex gap-2.5 justify-center">
+        <button id="closeWinModalBtn" type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-sm sm:text-base shadow-lg active:scale-95 transition cursor-pointer">
+          開心收下戰利品 ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 戰利品收藏櫃 Modal -->
+  <div id="collectionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="washi-pattern text-stone-900 w-full max-w-2xl rounded-3xl border-4 border-amber-400 shadow-2xl p-5 sm:p-6 relative max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b-2 border-amber-300/70 pb-3 mb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-stone-900 flex items-center gap-2">
+            <span>🏮 祭典戰利品收藏櫃</span>
+            <span id="modalCollectionCount" class="text-sm bg-amber-400 text-amber-950 px-2.5 py-0.5 rounded-full font-black">0 / 8</span>
+          </h2>
+          <p class="text-xs text-stone-600 mt-0.5">收集齊全 8 種日本花火夜市限定景品吧！</p>
+        </div>
+        <button id="closeCollectionBtn" type="button"
+          class="w-9 h-9 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-800 font-black text-lg flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="collectionGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 overflow-y-auto pr-1 py-1">
+        <!-- 由 JS 動態生成 8 種圖鑑卡片 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂輕提示 Toast（取代 alert） -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toastMsg" class="bg-indigo-950/95 text-amber-100 border-2 border-amber-400 px-4 py-2.5 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-2">
+      <span>🏮</span>
+      <span id="toastText">提示訊息</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 精緻日式祭典獎品資料庫 (8種可愛 SVG 插畫與等級設定)
+     * ============================================================================
+     */
+    const PRIZE_CATALOG = [
+      {
+        id: 'maneki_neko',
+        tier: '特賞',
+        badgeClass: 'badge-tokusho',
+        name: '黃金招財貓',
+        desc: '閃耀金光的祭典特賞！舉起右手為你招來無盡好運與福氣。',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <ellipse cx="50" cy="86" rx="28" ry="8" fill="#E63946"/>
+          <path d="M26 78 C24 52, 32 36, 50 36 C68 36, 76 52, 74 78 Z" fill="#FFD166" stroke="#B45309" stroke-width="2.5"/>
+          <circle cx="50" cy="34" r="22" fill="#FFE082" stroke="#B45309" stroke-width="2.5"/>
+          <polygon points="31,20 27,6 42,15" fill="#FFE082" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="69,20 73,6 58,15" fill="#FFE082" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="32,18 30,9 39,15" fill="#FF758F"/>
+          <polygon points="68,18 70,9 61,15" fill="#FF758F"/>
+          <path d="M38 33 Q42 29 46 33" stroke="#5C2D0C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M54 33 Q58 29 62 33" stroke="#5C2D0C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="50" cy="38" rx="3" ry="2" fill="#E63946"/>
+          <path d="M45 42 Q50 46 55 42" stroke="#5C2D0C" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M33 52 Q50 58 67 52" stroke="#E63946" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="56" r="5" fill="#FFB703" stroke="#78350F" stroke-width="1.5"/>
+          <rect x="41" y="63" width="18" height="20" rx="4" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/>
+          <text x="50" y="76" font-size="10" font-weight="900" text-anchor="middle" fill="#78350F">千万両</text>
+          <path d="M72 48 C84 42, 86 24, 76 22 C69 21, 68 34, 70 42" fill="#FFE082" stroke="#B45309" stroke-width="2.5"/>
+        </svg>`
+      },
+      {
+        id: 'daruma',
+        tier: '一賞',
+        badgeClass: 'badge-issho',
+        name: '必勝達摩不倒翁',
+        desc: '圓滾滾的開運紅達摩，無論跌倒幾次都會精神飽滿地站起來！',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M22 62 C20 30, 34 16, 50 16 C66 16, 80 30, 78 62 C77 80, 65 88, 50 88 C35 88, 23 80, 22 62 Z" fill="#E63946" stroke="#7F1D1D" stroke-width="2.5"/>
+          <ellipse cx="50" cy="40" rx="20" ry="15" fill="#FFF8EB" stroke="#B45309" stroke-width="2"/>
+          <path d="M35 33 Q41 28 46 33" stroke="#1E1B18" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M54 33 Q59 28 65 33" stroke="#1E1B18" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="41" cy="40" r="4.5" fill="#1E1B18"/>
+          <circle cx="40" cy="39" r="1.5" fill="#FFF"/>
+          <circle cx="59" cy="40" r="4.5" fill="#FFF" stroke="#1E1B18" stroke-width="2"/>
+          <path d="M43 48 Q50 45 57 48" stroke="#1E1B18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M34 66 L42 60 M66 66 L58 60 M50 62 L50 78" stroke="#FFD166" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="50" y="77" font-size="13" font-weight="900" text-anchor="middle" fill="#FFD166">福</text>
+        </svg>`
+      },
+      {
+        id: 'kitsune_mask',
+        tier: '一賞',
+        badgeClass: 'badge-issho',
+        name: '祭典狐狸面具',
+        desc: '神祕又可愛的白狐面具，戴上它彷彿能聽見夏夜神樂的笛聲。',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <polygon points="24,42 18,12 42,28" fill="#FFFDF9" stroke="#374151" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="76,42 82,12 58,28" fill="#FFFDF9" stroke="#374151" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="25,37 22,19 37,29" fill="#E63946"/>
+          <polygon points="75,37 78,19 63,29" fill="#E63946"/>
+          <path d="M22 46 C22 28, 78 28, 78 46 C78 68, 60 86, 50 88 C40 86, 22 68, 22 46 Z" fill="#FFFDF9" stroke="#374151" stroke-width="2.5"/>
+          <path d="M33 50 Q40 45 46 51" stroke="#E63946" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M67 50 Q60 45 54 51" stroke="#E63946" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M50 32 L46 40 L50 44 L54 40 Z" fill="#E63946"/>
+          <path d="M26 58 Q34 62 38 68" stroke="#E63946" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M74 58 Q66 62 62 68" stroke="#E63946" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="76" r="3.5" fill="#1F2937"/>
+          <path d="M44 81 Q50 85 56 81" stroke="#E63946" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'kingyo',
+        tier: '二賞',
+        badgeClass: 'badge-nisho',
+        name: '撈金魚透明提袋',
+        desc: '裝著琉金小金魚的清涼水袋，在燈籠映照下波光粼粼！',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M42 16 Q50 6 58 16" stroke="#E63946" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M36 22 L44 32 L56 32 L64 22 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+          <rect x="43" y="30" width="14" height="4" rx="2" fill="#E63946"/>
+          <path d="M43 34 C24 42, 22 76, 36 86 C45 91, 55 91, 64 86 C78 76, 76 42, 57 34 Z" fill="#E0F2FE" fill-opacity="0.75" stroke="#0284C7" stroke-width="2.5"/>
+          <path d="M28 58 Q50 64 72 58 C73 75, 64 86, 50 87 C36 86, 27 75, 28 58 Z" fill="#38BDF8" fill-opacity="0.45"/>
+          <ellipse cx="48" cy="68" rx="9" ry="6" fill="#FF595E"/>
+          <polygon points="56,68 66,61 63,68 66,75" fill="#FF595E"/>
+          <circle cx="43" cy="67" r="1.5" fill="#111"/>
+          <circle cx="38" cy="52" r="2.5" fill="#FFF" opacity="0.8"/>
+          <circle cx="62" cy="48" r="2" fill="#FFF" opacity="0.8"/>
+        </svg>`
+      },
+      {
+        id: 'ringo_ame',
+        tier: '二賞',
+        badgeClass: 'badge-nisho',
+        name: '晶亮蘋果糖',
+        desc: '裹著晶瑩剔透紅寶石糖衣的香甜蘋果，夜市散步必備美食！',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="47" y="10" width="6" height="32" rx="3" fill="#DEB887" stroke="#8B5A2B" stroke-width="2"/>
+          <path d="M50 36 C32 32, 22 48, 25 66 C28 82, 42 88, 50 84 C58 88, 72 82, 75 66 C78 48, 68 32, 50 36 Z" fill="#E63946" stroke="#991B1B" stroke-width="2.5"/>
+          <path d="M34 45 Q30 56 35 66" stroke="#FFF" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          <circle cx="39" cy="41" r="2.2" fill="#FFF" opacity="0.85"/>
+          <path d="M52 34 Q64 24 68 32 Q60 38 52 34 Z" fill="#2A9D8F" stroke="#1B4332" stroke-width="1.5"/>
+        </svg>`
+      },
+      {
+        id: 'kakigori',
+        tier: '三賞',
+        badgeClass: 'badge-sansho',
+        name: '草莓富士山刨冰',
+        desc: '淋滿酸甜草莓糖漿與煉乳的綿密刨冰，一口消去夏夜暑氣！',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M24 58 C24 30, 76 30, 76 58 Z" fill="#FFFDF9" stroke="#CBD5E1" stroke-width="2"/>
+          <path d="M27 52 C32 32, 68 32, 73 52 Q66 57 60 51 Q54 58 48 51 Q42 58 36 51 Q30 56 27 52 Z" fill="#FF4D6D"/>
+          <path d="M36 39 Q50 33 64 39 Q58 45 50 42 Q42 45 36 39 Z" fill="#FFF8EB"/>
+          <path d="M20 58 L80 58 L70 78 L30 78 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="36" y="78" width="28" height="7" rx="3" fill="#0284C7"/>
+          <path d="M28 65 Q50 70 72 65" stroke="#BAE6FD" stroke-width="2.5" fill="none"/>
+        </svg>`
+      },
+      {
+        id: 'dango',
+        tier: '三賞',
+        badgeClass: 'badge-sansho',
+        name: '三色花見團子',
+        desc: '粉紅、純白、抹茶綠三色串團子，軟糯香甜充滿祭典幸福感。',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <line x1="20" y1="80" x2="82" y2="18" stroke="#B08968" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="36" cy="64" r="13" fill="#52B788" stroke="#2D6A4F" stroke-width="2.2"/>
+          <circle cx="52" cy="48" r="13" fill="#FFFDF9" stroke="#CBD5E1" stroke-width="2.2"/>
+          <circle cx="68" cy="32" r="13" fill="#FF8FA3" stroke="#C9184A" stroke-width="2.2"/>
+          <circle cx="32" cy="60" r="3" fill="#FFF" opacity="0.7"/>
+          <circle cx="48" cy="44" r="3" fill="#FFF" opacity="0.9"/>
+          <circle cx="64" cy="28" r="3" fill="#FFF" opacity="0.7"/>
+        </svg>`
+      },
+      {
+        id: 'kazaguruma',
+        tier: '參加賞',
+        badgeClass: 'badge-sanka',
+        name: '和風彩繪風車',
+        desc: '微風吹過就會喀啦喀啦轉動的彩色和紙風車，童趣滿點！',
+        svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <rect x="47.5" y="45" width="5" height="44" rx="2.5" fill="#9C6644"/>
+          <path d="M50 45 L50 16 L70 30 Z" fill="#E63946"/>
+          <path d="M50 45 L79 45 L65 65 Z" fill="#FFB703"/>
+          <path d="M50 45 L50 74 L30 60 Z" fill="#00B4D8"/>
+          <path d="M50 45 L21 45 L35 25 Z" fill="#8338EC"/>
+          <circle cx="50" cy="45" r="6" fill="#FFF3B0" stroke="#78350F" stroke-width="2"/>
+        </svg>`
+      }
+    ];
+
+    // 繩索配色盤（紅白、金黃、水藍、櫻粉等祭典色）
+    const ROPE_STYLES = [
+      { name: '紅白祝賀繩', color: '#ff4d6d', accent: '#fff0f3', tag: '壱' },
+      { name: '金黃招福繩', color: '#ffd166', accent: '#78350f', tag: '弐' },
+      { name: '水藍花火繩', color: '#38bdf8', accent: '#082f49', tag: '参' },
+      { name: '櫻粉浪漫繩', color: '#f472b6', accent: '#500724', tag: '四' },
+      { name: '翡翠開運繩', color: '#34d399', accent: '#064e3b', tag: '伍' },
+      { name: '紫藤神樂繩', color: '#c084fc', accent: '#3b0764', tag: '六' },
+      { name: '朱紅鳥居繩', color: '#fb7185', accent: '#4c0519', tag: '七' },
+      { name: '琥珀燈籠繩', color: '#fb923c', accent: '#431407', tag: '八' }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. Web Audio API 祭典音效合成器（無需外部音檔）
+     * ============================================================================
+     */
+    class FestivalAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // 拉動麻繩摩擦與緊繃音效
+      playPullRope() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.35);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+
+      // 繩路追蹤閃爍音（五聲音階上行）
+      playTraceStep(stepIndex) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        // 日本琉球/都節五聲音階頻率
+        const notes = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        const freq = notes[stepIndex % notes.length];
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      // 當選華麗慶祝音效（和太鼓低音 + 祭典笛鈴和弦）
+      playWinFanfare(isGrandPrize = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        // 和太鼓「咚！」
+        const drumOsc = this.ctx.createOscillator();
+        const drumGain = this.ctx.createGain();
+        drumOsc.type = 'sine';
+        drumOsc.frequency.setValueAtTime(140, now);
+        drumOsc.frequency.exponentialRampToValueAtTime(45, now + 0.35);
+        drumGain.gain.setValueAtTime(0.35, now);
+        drumGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        drumOsc.connect(drumGain);
+        drumGain.connect(this.ctx.destination);
+        drumOsc.start(now);
+        drumOsc.stop(now + 0.42);
+
+        // 明亮慶祝琶音
+        const melody = isGrandPrize
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+          : [523.25, 659.25, 783.99, 1046.5];
+
+        melody.forEach((freq, i) => {
+          const t = now + 0.08 + i * 0.09;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.48);
+        });
+      }
+
+      // 洗牌/兌換代幣清脆鈴聲
+      playCoinOrShuffle() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [987.77, 1318.51].forEach((freq, idx) => {
+          const t = now + idx * 0.07;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      }
+    }
+
+    const sfx = new FestivalAudio();
+
+    /**
+     * ============================================================================
+     * 3. 夜空花火與紙吹雪粒子 Canvas 系統
+     * ============================================================================
+     */
+    class FireworksEngine {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.particles = [];
+        this.confetti = [];
+        this.stars = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.initStars();
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      initStars() {
+        this.stars = Array.from({ length: 55 }, () => ({
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * (this.canvas.height * 0.65),
+          r: Math.random() * 1.6 + 0.4,
+          alpha: Math.random(),
+          speed: Math.random() * 0.02 + 0.008
+        }));
+      }
+
+      spawnFirework(x, y, count = 46) {
+        const palettes = [
+          ['#ff4d6d', '#ffb703', '#fff3b0'],
+          ['#38bdf8', '#818cf8', '#f472b6'],
+          ['#ffd166', '#06d6a0', '#ffffff'],
+          ['#ff758f', '#c77dff', '#ffea79']
+        ];
+        const colors = palettes[Math.floor(Math.random() * palettes.length)];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          const speed = Math.random() * 3.8 + 1.5;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.016 + 0.012,
+            color: colors[i % colors.length],
+            size: Math.random() * 2.4 + 1.4
+          });
+        }
+      }
+
+      spawnConfetti() {
+        const colors = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#ffffff', '#f78c6b'];
+        for (let i = 0; i < 65; i++) {
+          this.confetti.push({
+            x: this.canvas.width * 0.5 + (Math.random() - 0.5) * 260,
+            y: this.canvas.height * 0.45,
+            vx: (Math.random() - 0.5) * 9,
+            vy: Math.random() * -8 - 3,
+            w: Math.random() * 8 + 5,
+            h: Math.random() * 5 + 3,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1
+          });
+        }
+      }
+
+      updateAndDraw() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // 繪製閃爍星點
+        for (const s of this.stars) {
+          s.alpha += s.speed;
+          const opacity = 0.25 + Math.abs(Math.sin(s.alpha)) * 0.65;
+          ctx.fillStyle = `rgba(255, 248, 220, ${opacity})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 隨機施放背景煙火
+        if (Math.random() < 0.022) {
+          this.spawnFirework(
+            Math.random() * this.canvas.width * 0.8 + this.canvas.width * 0.1,
+            Math.random() * this.canvas.height * 0.42 + 40,
+            38
+          );
+        }
+
+        // 更新煙火粒子
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045; // 微重力
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 更新紙吹雪
+        for (let i = this.confetti.length - 1; i >= 0; i--) {
+          const c = this.confetti[i];
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += 0.22;
+          c.rot += c.vRot;
+          c.life -= 0.012;
+
+          if (c.life <= 0) {
+            this.confetti.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.globalAlpha = Math.min(1, c.life * 1.4);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(() => this.updateAndDraw());
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. 千本引き核心遊戲狀態與交錯繩路演算法
+     * ============================================================================
+     */
+    const state = {
+      coins: 5,
+      peekCharges: 2,
+      peekActive: false,
+      isAnimating: false,
+      topPrizes: [],       // 長度 8：上方陳列架上的獎品物件
+      ropeMapping: [],     // 長度 8：bottomIndex -> topPrizeIndex 的隨機排列
+      ropePaths: [],       // 長度 8：每條繩子的 SVG 貝茲曲線路徑字串
+      pulledRopes: new Set(),
+      claimedTopSlots: new Set(),
+      collectedCounts: {}  // prizeId -> 獲得數量
+    };
+
+    // DOM 元素參照
+    const prizeShelfEl = document.getElementById('prizeShelf');
+    const ropesLayerEl = document.getElementById('ropesLayer');
+    const highlightLayerEl = document.getElementById('highlightLayer');
+    const tasselRackEl = document.getElementById('tasselRack');
+    const coinCountEl = document.getElementById('coinCount');
+    const peekBadgeEl = document.getElementById('peekBadge');
+    const peekOverlayHintEl = document.getElementById('peekOverlayHint');
+    const statusBannerEl = document.getElementById('statusBanner');
+    const collectionProgressEl = document.getElementById('collectionProgress');
+
+    // 洗牌工具函數
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 輕提示 Toast 顯示
+    let toastTimer = null;
+    function showToast(text) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = text;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // 產生自然交錯纏繞的 SVG 貝茲曲線（從上方 topSlot 連到下方 bottomSlot）
+    function buildIntertwinedPath(topIdx, bottomIdx) {
+      // viewBox 為 800 x 280，8 欄中心點 X 為 50, 150, 250, ..., 750
+      const startX = topIdx * 100 + 50;
+      const endX = bottomIdx * 100 + 50;
+
+      // 加入兩個有張力的交錯控制點，營造千本繩在中間密集纏繞的視覺感
+      const midSwing1 = ((topIdx * 73 + bottomIdx * 37) % 340) + 230;
+      const midSwing2 = ((bottomIdx * 89 + topIdx * 29) % 360) + 220;
+
+      return `M ${startX} 0 C ${startX} 75, ${midSwing1} 105, ${(startX + endX) / 2 + (topIdx - bottomIdx) * 14} 145 C ${midSwing2} 185, ${endX} 215, ${endX} 280`;
+    }
+
+    // 初始化 / 重新洗牌一盤新千本引き
+    function setupBoard(playSound = false) {
+      if (state.isAnimating) return;
+
+      state.pulledRopes.clear();
+      state.claimedTopSlots.clear();
+      state.peekActive = false;
+      peekOverlayHintEl.classList.add('hidden');
+      highlightLayerEl.innerHTML = '';
+
+      // 8 個獎品隨機擺放在上方陳列架
+      state.topPrizes = shuffleArray(PRIZE_CATALOG);
+      // 下方 8 條繩子隨機對應上方 8 個位置
+      state.ropeMapping = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7]);
+      state.ropePaths = state.ropeMapping.map((topIdx, bottomIdx) =>
+        buildIntertwinedPath(topIdx, bottomIdx)
+      );
+
+      renderPrizeShelf();
+      renderRopes();
+      renderTassels();
+      updateHud();
+
+      statusBannerEl.textContent = '新的一盤準備完成！請選一條繩子吧';
+      if (playSound) {
+        sfx.playCoinOrShuffle();
+        showToast('老闆重新綁好了 8 條千本繩！');
+      }
+    }
+
+    // 渲染上方獎品陳列架
+    function renderPrizeShelf() {
+      prizeShelfEl.innerHTML = state.topPrizes
+        .map((prize, idx) => {
+          const isClaimed = state.claimedTopSlots.has(idx);
+          return `
+            <div id="prize-slot-${idx}"
+              class="relative rounded-xl p-1 sm:p-2 flex flex-col items-center justify-between border transition-all duration-300
+              ${isClaimed
+                ? 'bg-stone-900/50 border-stone-700/50 opacity-40 grayscale'
+                : 'bg-gradient-to-b from-amber-50/95 to-amber-100/90 border-amber-400 shadow-md text-stone-900'}">
+              <span class="text-[9px] sm:text-[11px] font-black px-1.5 py-0.2 rounded-full ${prize.badgeClass} leading-tight mb-1">
+                ${prize.tier}
+              </span>
+              <div class="w-8 h-8 sm:w-14 sm:h-14 flex items-center justify-center ${isClaimed ? '' : 'prize-float'}"
+                   style="animation-delay: ${idx * 0.25}s">
+                ${prize.svg}
+              </div>
+              <div class="text-[9px] sm:text-xs font-extrabold text-center leading-tight mt-1 line-clamp-1 w-full">
+                ${isClaimed ? '已抽出' : prize.name}
+              </div>
+              <!-- 掛鉤小圓環 -->
+              <div class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-amber-900 mt-1 shadow-inner"></div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // 渲染中間交錯的 SVG 繩索
+    function renderRopes() {
+      // 隨機繪製順序讓繩索上下交疊更自然
+      const drawOrder = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7]);
+      ropesLayerEl.innerHTML = drawOrder
+        .map((bottomIdx) => {
+          const style = ROPE_STYLES[bottomIdx];
+          const pathD = state.ropePaths[bottomIdx];
+          const isPulled = state.pulledRopes.has(bottomIdx);
+          return `
+            <g class="transition-opacity duration-300 ${isPulled ? 'opacity-25' : 'opacity-95'}">
+              <!-- 繩索暗色外框增加立體層次 -->
+              <path d="${pathD}" class="rope-path" stroke="#180c05" stroke-width="8.5" />
+              <!-- 繩索主色 -->
+              <path id="rope-main-${bottomIdx}" d="${pathD}" class="rope-path" stroke="${style.color}" stroke-width="5" />
+              <!-- 麻繩編織斜紋光澤 -->
+              <path d="${pathD}" class="rope-path" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5 7" />
+            </g>
+          `;
+        })
+        .join('');
+    }
+
+    // 渲染下方 8 個流蘇拉環按鈕
+    function renderTassels() {
+      tasselRackEl.innerHTML = ROPE_STYLES.map((style, bottomIdx) => {
+        const isPulled = state.pulledRopes.has(bottomIdx);
+        return `
+          <div class="flex flex-col items-center">
+            <button type="button"
+              id="tassel-btn-${bottomIdx}"
+              data-idx="${bottomIdx}"
+              ${isPulled ? 'disabled' : ''}
+              class="tassel-btn w-full max-w-[74px] rounded-xl py-1.5 px-1 flex flex-col items-center justify-center border-2 shadow-lg cursor-pointer
+              ${isPulled
+                ? 'tassel-pulled bg-stone-800 border-stone-600'
+                : 'bg-gradient-to-b from-amber-100 to-amber-200 border-amber-500 hover:border-rose-500'}">
+              <!-- 繩結圓環 -->
+              <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-stone-800 shadow-inner mb-1"
+                    style="background-color: ${style.color};"></span>
+              <!-- 和風木牌編號 -->
+              <span class="text-xs sm:text-sm font-black text-stone-900 leading-none">
+                ${style.tag}
+              </span>
+              <!-- 彩色流蘇鬚 -->
+              <div class="flex gap-0.5 mt-1">
+                <span class="w-0.5 h-2.5 sm:h-3 rounded-full" style="background-color: ${style.color};"></span>
+                <span class="w-0.5 h-3 sm:h-3.5 rounded-full" style="background-color: ${style.color};"></span>
+                <span class="w-0.5 h-2.5 sm:h-3 rounded-full" style="background-color: ${style.color};"></span>
+              </div>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // 綁定點擊與透視懸停事件
+      document.querySelectorAll('.tassel-btn').forEach((btn) => {
+        const idx = Number(btn.dataset.idx);
+        btn.addEventListener('click', () => handlePullRope(idx));
+        btn.addEventListener('mouseenter', () => {
+          if (state.peekActive && !state.isAnimating && !state.pulledRopes.has(idx)) {
+            previewRopePath(idx);
+          }
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (state.peekActive && !state.isAnimating) {
+            highlightLayerEl.innerHTML = '';
+          }
+        });
+      });
+    }
+
+    // 透視模式：預覽單條繩子連接到哪個獎品
+    function previewRopePath(bottomIdx) {
+      const pathD = state.ropePaths[bottomIdx];
+      const topIdx = state.ropeMapping[bottomIdx];
+      const startX = topIdx * 100 + 50;
+      const endX = bottomIdx * 100 + 50;
+
+      highlightLayerEl.innerHTML = `
+        <path d="${pathD}" fill="none" stroke="#ffd166" stroke-width="7" class="rope-highlight" />
+        <circle cx="${startX}" cy="12" r="10" fill="#ff4d6d" stroke="#fff" stroke-width="3" />
+        <circle cx="${endX}" cy="268" r="9" fill="#ffd166" stroke="#fff" stroke-width="2.5" />
+      `;
+    }
+
+    // 核心互動：拉動繩索並執行動畫追蹤
+    function handlePullRope(bottomIdx) {
+      if (state.isAnimating) return;
+      if (state.pulledRopes.has(bottomIdx)) return;
+
+      // 檢查代幣是否足夠
+      if (state.coins <= 0) {
+        sfx.playCoinOrShuffle();
+        showToast('代幣用完囉！點擊左上角「🪙 兌換代幣」免費補充吧！');
+        return;
+      }
+
+      // 若全部 8 條都抽完了自動提示換盤
+      if (state.pulledRopes.size >= 8) {
+        showToast('這一盤的獎品已經全部抽光囉，請點擊「換新一盤」！');
+        return;
+      }
+
+      state.isAnimating = true;
+      state.coins -= 1;
+      state.pulledRopes.add(bottomIdx);
+      updateHud();
+
+      // 關閉透視狀態
+      if (state.peekActive) {
+        state.peekActive = false;
+        peekOverlayHintEl.classList.add('hidden');
+      }
+
+      const topIdx = state.ropeMapping[bottomIdx];
+      const wonPrize = state.topPrizes[topIdx];
+      const pathD = state.ropePaths[bottomIdx];
+
+      sfx.playPullRope();
+      statusBannerEl.textContent = '正在拉動繩索⋯會連到哪個獎品呢？';
+
+      // 讓拉環下沉
+      const btn = document.getElementById(`tassel-btn-${bottomIdx}`);
+      if (btn) btn.classList.add('tassel-pulled');
+
+      // 在 highlightLayer 建立漸進發光路徑動畫
+      highlightLayerEl.innerHTML = `
+        <path id="activeTracePath" d="${pathD}" fill="none" stroke="#ffd166" stroke-width="8" stroke-linecap="round" filter="url(#glowFilter)" />
+        <circle id="traceOrb" r="9" fill="#ff4d6d" stroke="#ffffff" stroke-width="3" filter="url(#glowFilter)" />
+      `;
+
+      const tracePath = document.getElementById('activeTracePath');
+      const traceOrb = document.getElementById('traceOrb');
+      const totalLength = tracePath.getTotalLength();
+
+      tracePath.style.strokeDasharray = totalLength;
+      tracePath.style.strokeDashoffset = totalLength;
+
+      const duration = 950; // 追蹤動畫 0.95 秒
+      const startTime = performance.now();
+      let lastSoundStep = -1;
+
+      function animateTrace(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // easeInOutCubic
+        const ease = progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+        // 從下方拉環 (length) 往上方獎品 (0) 追蹤發光
+        const currentOffset = totalLength * (1 - ease);
+        tracePath.style.strokeDashoffset = currentOffset;
+
+        const pt = tracePath.getPointAtLength(totalLength * (1 - ease));
+        traceOrb.setAttribute('cx', pt.x);
+        traceOrb.setAttribute('cy', pt.y);
+
+        const soundStep = Math.floor(progress * 6);
+        if (soundStep > lastSoundStep) {
+          lastSoundStep = soundStep;
+          sfx.playTraceStep(soundStep);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateTrace);
+        } else {
+          finishPullSequence(topIdx, wonPrize);
+        }
+      }
+
+      requestAnimationFrame(animateTrace);
+    }
+
+    // 追蹤抵達獎品後的拉起與彈窗慶祝
+    function finishPullSequence(topIdx, wonPrize) {
+      const prizeCard = document.getElementById(`prize-slot-${topIdx}`);
+      if (prizeCard) {
+        prizeCard.classList.add('prize-pulled');
+      }
+
+      const isNew = !state.collectedCounts[wonPrize.id];
+      state.collectedCounts[wonPrize.id] = (state.collectedCounts[wonPrize.id] || 0) + 1;
+      state.claimedTopSlots.add(topIdx);
+
+      const isGrand = wonPrize.tier === '特賞' || wonPrize.tier === '一賞';
+      sfx.playWinFanfare(isGrand);
+
+      // 施放慶祝煙火與紙吹雪
+      fireworks.spawnConfetti();
+      fireworks.spawnFirework(window.innerWidth * 0.3, window.innerHeight * 0.32, 55);
+      fireworks.spawnFirework(window.innerWidth * 0.7, window.innerHeight * 0.28, 55);
+
+      setTimeout(() => {
+        showWinModal(wonPrize, isNew);
+        renderPrizeShelf();
+        renderRopes();
+        highlightLayerEl.innerHTML = '';
+        updateHud();
+        state.isAnimating = false;
+
+        if (state.pulledRopes.size >= 8) {
+          statusBannerEl.textContent = '本盤獎品已全數抽出！點擊「換新一盤」繼續玩';
+        } else {
+          statusBannerEl.textContent = `抽中「${wonPrize.name}」！還有 ${8 - state.pulledRopes.size} 條繩子`;
+        }
+      }, 650);
+    }
+
+    // 顯示中獎慶祝 Modal
+    function showWinModal(prize, isNew) {
+      const modal = document.getElementById('winModal');
+      const card = document.getElementById('winModalCard');
+      const tierBadge = document.getElementById('winTierBadge');
+
+      tierBadge.textContent = prize.tier;
+      tierBadge.className = `block w-fit mx-auto px-3.5 py-0.5 rounded-full text-xs font-black mb-3 ${prize.badgeClass}`;
+      document.getElementById('winPrizeSvg').innerHTML = prize.svg;
+      document.getElementById('winPrizeName').textContent = prize.name;
+      document.getElementById('winPrizeDesc').textContent = prize.desc;
+
+      const newTag = document.getElementById('winNewTag');
+      if (isNew) {
+        newTag.classList.remove('hidden');
+      } else {
+        newTag.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        card.classList.remove('scale-95', 'opacity-0');
+        card.classList.add('scale-100', 'opacity-100');
+      });
+    }
+
+    function closeWinModal() {
+      const modal = document.getElementById('winModal');
+      const card = document.getElementById('winModalCard');
+      card.classList.add('scale-95', 'opacity-0');
+      card.classList.remove('scale-100', 'opacity-100');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 180);
+    }
+
+    // 渲染戰利品收藏櫃 Modal
+    function openCollectionModal() {
+      const grid = document.getElementById('collectionGrid');
+      const unlockedCount = Object.keys(state.collectedCounts).length;
+      document.getElementById('modalCollectionCount').textContent = `${unlockedCount} / ${PRIZE_CATALOG.length}`;
+
+      grid.innerHTML = PRIZE_CATALOG.map((item) => {
+        const count = state.collectedCounts[item.id] || 0;
+        const unlocked = count > 0;
+        return `
+          <div class="rounded-2xl p-3 border-2 flex flex-col items-center text-center transition
+            ${unlocked
+              ? 'bg-white border-amber-400 shadow-md'
+              : 'bg-stone-200/75 border-stone-300 opacity-65'}">
+            <div class="w-full flex items-center justify-between mb-1">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${item.badgeClass}">
+                ${item.tier}
+              </span>
+              <span class="text-[11px] font-bold ${unlocked ? 'text-rose-600' : 'text-stone-500'}">
+                ${unlocked ? `擁有 ×${count}` : '未獲得'}
+              </span>
+            </div>
+            <div class="w-16 h-16 my-1 flex items-center justify-center ${unlocked ? '' : 'grayscale contrast-50'}">
+              ${item.svg}
+            </div>
+            <div class="text-xs sm:text-sm font-black text-stone-900 mt-1">
+              ${unlocked ? item.name : '？？？'}
+            </div>
+            <p class="text-[10px] text-stone-500 mt-0.5 line-clamp-2">
+              ${unlocked ? item.desc : '拉動祭典麻繩來解鎖這項神祕景品吧！'}
+            </p>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('collectionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCollectionModal() {
+      const modal = document.getElementById('collectionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 更新頂部數據顯示
+    function updateHud() {
+      coinCountEl.textContent = state.coins;
+      peekBadgeEl.textContent = state.peekCharges > 0 ? `剩餘 ${state.peekCharges}次` : '已用完';
+      const unlockedCount = Object.keys(state.collectedCounts).length;
+      collectionProgressEl.textContent = `${unlockedCount}/${PRIZE_CATALOG.length}`;
+    }
+
+    /**
+     * ============================================================================
+     * 5. 事件綁定與啟動
+     * ============================================================================
+     */
+    const fireworks = new FireworksEngine(document.getElementById('fireworksCanvas'));
+
+    // 兌換代幣按鈕
+    document.getElementById('refillCoinsBtn').addEventListener('click', () => {
+      state.coins += 5;
+      updateHud();
+      sfx.playCoinOrShuffle();
+      showToast('叮噹！向屋台老闆兌換了 5 枚祭典代幣 🪙');
+    });
+
+    // 透視繩路小技巧按鈕
+    document.getElementById('peekBtn').addEventListener('click', () => {
+      if (state.isAnimating) return;
+      if (state.peekActive) {
+        showToast('透視已經開啟囉！請將游標移到下方拉環上查看路線');
+        return;
+      }
+      if (state.peekCharges <= 0) {
+        showToast('本場次的透視次數已經用完囉！');
+        return;
+      }
+
+      state.peekCharges -= 1;
+      state.peekActive = true;
+      updateHud();
+      sfx.playCoinOrShuffle();
+      peekOverlayHintEl.classList.remove('hidden');
+
+      // 自動短暫亮起特賞或一賞的繩路作為提示
+      const bestTopIdx = state.topPrizes.findIndex(
+        (p, idx) => !state.claimedTopSlots.has(idx) && (p.tier === '特賞' || p.tier === '一賞')
+      );
+      if (bestTopIdx !== -1) {
+        const targetBottomIdx = state.ropeMapping.indexOf(bestTopIdx);
+        if (targetBottomIdx !== -1) {
+          previewRopePath(targetBottomIdx);
+        }
+      }
+      showToast('🔮 透視發動！已為你標示出大獎的連接路線！');
+    });
+
+    // 換新一盤按鈕
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      if (state.isAnimating) return;
+      state.peekCharges = Math.max(state.peekCharges, 1);
+      setupBoard(true);
+    });
+
+    // 戰利品櫃按鈕
+    document.getElementById('collectionBtn').addEventListener('click', openCollectionModal);
+    document.getElementById('closeCollectionBtn').addEventListener('click', closeCollectionModal);
+    document.getElementById('collectionModal').addEventListener('click', (e) => {
+      if (e.target.id === 'collectionModal') closeCollectionModal();
+    });
+
+    // 中獎 Modal 關閉
+    document.getElementById('closeWinModalBtn').addEventListener('click', closeWinModal);
+    document.getElementById('winModal').addEventListener('click', (e) => {
+      if (e.target.id === 'winModal') closeWinModal();
+    });
+
+    // 音效開關
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
+      showToast(sfx.enabled ? '已開啟祭典音效' : '已切換為靜音模式');
+    });
+
+    // 視窗載入後啟動煙火與遊戲盤面
+    window.onload = function () {
+      fireworks.updateAndDraw();
+      setupBoard(false);
+      // 開場施放兩朵歡迎煙火
+      setTimeout(() => {
+        fireworks.spawnFirework(window.innerWidth * 0.25, window.innerHeight * 0.25, 45);
+        fireworks.spawnFirework(window.innerWidth * 0.75, window.innerHeight * 0.22, 45);
+      }, 400);
+    };
+  </script>
+</body>
+</html>

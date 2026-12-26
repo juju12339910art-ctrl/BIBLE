@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>夏夜煙花祭・輪投げ套圈圈</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070b19;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* 祭典木牌與燈籠光暈特效 */
+    .festival-panel {
+      background: linear-gradient(145deg, rgba(38, 20, 14, 0.92), rgba(22, 11, 8, 0.95));
+      border: 2px solid #d97706;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), inset 0 0 15px rgba(245, 158, 11, 0.2);
+    }
+    .festival-btn {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 2px solid #fde047;
+      box-shadow: 0 4px 0 #7f1d1d, 0 8px 20px rgba(239, 68, 68, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .festival-btn:hover {
+      filter: brightness(1.08);
+    }
+    .festival-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #7f1d1d, 0 4px 10px rgba(239, 68, 68, 0.4);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+    @keyframes popBanner {
+      0% { transform: scale(0.4) translateY(20px); opacity: 0; }
+      60% { transform: scale(1.08) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .banner-pop {
+      animation: popBanner 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="relative text-amber-50">
+
+  <!-- 主遊戲畫布 -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- 頂部 HUD 狀態列 -->
+  <div id="hudLayer" class="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-3 sm:p-4 hidden">
+    <!-- 左上：分數、剩餘藤圈、連線數 -->
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <!-- 分數木牌 -->
+      <div class="festival-panel rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2">
+        <span class="text-xs sm:text-sm text-amber-300 font-bold">祭典積分</span>
+        <span id="hudScore" class="font-serif-tc text-xl sm:text-2xl font-black text-yellow-300 tracking-wider">0</span>
+      </div>
+
+      <!-- 剩餘藤圈 -->
+      <div class="festival-panel rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2">
+        <span class="text-xs sm:text-sm text-amber-300 font-bold">藤圈</span>
+        <div id="hudRingsVisual" class="flex items-center -space-x-1.5"></div>
+        <span id="hudRingsText" class="font-serif-tc text-lg sm:text-xl font-black text-amber-100 ml-1">10</span>
+      </div>
+
+      <!-- 連線計數 -->
+      <div class="festival-panel rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-1.5">
+        <span class="text-xs sm:text-sm text-rose-300 font-bold">賓果連線</span>
+        <span id="hudLines" class="font-serif-tc text-lg sm:text-xl font-black text-rose-400">0</span>
+        <span class="text-xs text-amber-200/70">/ 8</span>
+      </div>
+    </div>
+
+    <!-- 右上：3x3 迷你賓果盤 + 音效/重來按鈕 -->
+    <div class="flex items-start gap-2 sm:gap-3">
+      <!-- 迷你 3x3 賓果連線盤 -->
+      <div class="festival-panel rounded-xl p-2 sm:p-2.5 flex flex-col items-center">
+        <div class="text-[10px] sm:text-xs font-bold text-amber-300 mb-1 tracking-widest">連線賓果盤</div>
+        <div class="relative">
+          <div id="miniBingoGrid" class="grid grid-cols-3 gap-1 sm:gap-1.5">
+            <!-- JS 動態生成 9 格 -->
+          </div>
+          <!-- SVG 連線紅線疊加層 -->
+          <svg id="miniBingoSvg" viewBox="0 0 90 90" class="pointer-events-none absolute inset-0 w-full h-full"></svg>
+        </div>
+      </div>
+
+      <!-- 功能按鈕區 -->
+      <div class="pointer-events-auto flex flex-col gap-2">
+        <button id="btnMute" title="切換音效" class="festival-panel rounded-xl p-2.5 text-amber-200 hover:text-yellow-300 active:scale-95 transition flex items-center justify-center">
+          <svg id="iconSoundOn" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+          <svg id="iconSoundOff" class="w-5 h-5 sm:w-6 sm:h-6 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+          </svg>
+        </button>
+
+        <button id="btnQuickRestart" title="重新開始" class="festival-panel rounded-xl p-2.5 text-amber-200 hover:text-yellow-300 active:scale-95 transition flex items-center justify-center">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作提示浮動標籤（底部） -->
+  <div id="aimHint" class="pointer-events-none fixed bottom-3 inset-x-0 z-10 text-center hidden">
+    <span class="inline-block rounded-full bg-black/60 border border-amber-400/40 px-4 py-1 text-xs sm:text-sm text-amber-200 backdrop-blur-sm">
+      按住下方藤圈「向後拉蓄力」或「向前滑動」瞄準拋出！
+    </span>
+  </div>
+
+  <!-- 動態慶祝橫幅容器（套中 / 連線大獎） -->
+  <div id="toastBannerContainer" class="pointer-events-none fixed inset-x-0 top-24 sm:top-28 z-30 flex flex-col items-center gap-2 px-4"></div>
+
+  <!-- 開始畫面 Modal -->
+  <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4">
+    <div class="festival-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+      <!-- 裝飾燈籠角標 -->
+      <div class="inline-block rounded-full bg-red-700/80 border border-amber-300/70 px-3.5 py-1 text-xs font-bold tracking-widest text-amber-200 mb-3">
+        🏮 日本夏日納涼祭典 🏮
+      </div>
+      <h1 class="font-serif-tc text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-300 to-amber-500 drop-shadow mb-2">
+        夏夜煙花祭<br/>輪投げ套圈圈
+      </h1>
+      <p class="text-xs sm:text-sm text-amber-100/85 mb-5 leading-relaxed">
+        在璀璨煙火與暖黃燈籠下，將手工藤編圈圈拋向木造攤位上的祭典珍寶！
+      </p>
+
+      <!-- 玩法說明卡片 -->
+      <div class="bg-black/45 border border-amber-500/30 rounded-2xl p-4 text-left text-xs sm:text-sm space-y-2.5 mb-6">
+        <div class="flex items-start gap-2.5">
+          <span class="text-base">🎯</span>
+          <span><strong class="text-yellow-300">雙向拋擲手感：</strong>按住下方藤圈<strong>向後拉（彈弓式）</strong>或<strong>向前滑動（直覺式）</strong>調整角度與力道，放開即可拋出。</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="text-base">✨</span>
+          <span><strong class="text-yellow-300">賓果連線大獎：</strong>攤位共 3×3 九樣獎品，套中橫、直、斜任意連成一線，立即觸發<strong>煙火齊放 +500 分與額外 +2 個藤圈</strong>！</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="text-base">🌬️</span>
+          <span><strong class="text-yellow-300">夏夜微風：</strong>留意夜空燈籠與飄櫻的微風方向，越後排的稀有獎品分數越高！</span>
+        </div>
+      </div>
+
+      <button id="btnStartGame" class="festival-btn w-full rounded-2xl py-3.5 sm:py-4 font-serif-tc text-xl sm:text-2xl font-black text-yellow-200 tracking-widest cursor-pointer">
+        開始祭典挑戰
+      </button>
+    </div>
+  </div>
+
+  <!-- 結算畫面 Modal -->
+  <div id="resultScreen" class="fixed inset-0 z-40 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 hidden">
+    <div class="festival-panel max-w-md w-full rounded-3xl p-6 sm:p-7 text-center relative">
+      <div class="text-xs font-bold tracking-widest text-amber-300 mb-1">🎆 祭典遊玩結算 🎆</div>
+      <h2 id="resultTitle" class="font-serif-tc text-3xl sm:text-4xl font-black text-yellow-300 mb-1">
+        套圈圈神射手
+      </h2>
+      <p id="resultSubtitle" class="text-xs sm:text-sm text-amber-100/80 mb-4">
+        太厲害了！全場攤販都為你的神技喝采！
+      </p>
+
+      <!-- 總分與連線數據 -->
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="bg-black/50 border border-amber-500/30 rounded-2xl p-3">
+          <div class="text-xs text-amber-300">最終祭典積分</div>
+          <div id="resultScore" class="font-serif-tc text-2xl sm:text-3xl font-black text-yellow-300 mt-0.5">0</div>
+        </div>
+        <div class="bg-black/50 border border-rose-500/30 rounded-2xl p-3">
+          <div class="text-xs text-rose-300">達成賓果連線</div>
+          <div id="resultLines" class="font-serif-tc text-2xl sm:text-3xl font-black text-rose-400 mt-0.5">0 條</div>
+        </div>
+      </div>
+
+      <!-- 獲得獎品清單 -->
+      <div class="bg-black/45 border border-amber-500/25 rounded-2xl p-3.5 mb-5 text-left">
+        <div class="text-xs font-bold text-amber-300 mb-2 flex justify-between">
+          <span>獲得祭典獎品清單</span>
+          <span id="resultPrizeCount" class="text-yellow-200">0 / 9</span>
+        </div>
+        <div id="resultPrizeList" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
+          <!-- JS 動態填入 -->
+        </div>
+      </div>
+
+      <button id="btnRestartGame" class="festival-btn w-full rounded-2xl py-3.5 font-serif-tc text-xl font-black text-yellow-200 tracking-widest cursor-pointer">
+        再玩一次
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. Web Audio API 祭典音效合成引擎（無需外部音檔）
+     * ============================================================================
+     */
+    class FestivalAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      // 藤圈破風拋出聲
+      playThrow() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+
+      // 套中獎品的清脆玻璃/木頭敲擊與和風鈴聲
+      playHit(isHighValue = false) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = isHighValue ? [587.33, 880, 1174.66, 1567.98] : [523.25, 783.99, 1046.5];
+
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          const t = now + idx * 0.055;
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.22, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.6);
+        });
+      }
+
+      // 擦撞彈開木頭聲
+      playBounce() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.09);
+
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      }
+
+      // 煙火綻放低頻爆裂聲
+      playFirework() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.45;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.12));
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.exponentialRampToValueAtTime(90, now + 0.42);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      // 賓果連線大獎：和太鼓 + 祭典歡呼旋律
+      playBingo() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. 和太鼓低音節奏 (咚！咚！咚咚！)
+        const drumTimes = [0, 0.16, 0.32, 0.42];
+        drumTimes.forEach((dt) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(135, now + dt);
+          osc.frequency.exponentialRampToValueAtTime(42, now + dt + 0.18);
+
+          gain.gain.setValueAtTime(0.45, now + dt);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.22);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + dt);
+          osc.stop(now + dt + 0.24);
+        });
+
+        // 2. 祭典五聲音階歡慶旋律 (Yo~!)
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        fanfare.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          const t = now + 0.12 + i * 0.085;
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.24, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.7);
+        });
+      }
+    }
+
+    const audio = new FestivalAudio();
+
+    /**
+     * ============================================================================
+     * 2. 祭典獎品定義與賓果連線規則
+     * ============================================================================
+     */
+    // 3x3 獎品配置（Row 0 為最遠最高分，Row 2 為最近基礎分）
+    const PRIZE_CATALOG = [
+      // Row 0 (後排高台 - 高難度高分)
+      { id: 0, row: 0, col: 0, name: '狐狸面具', emoji: '🦊', score: 350, color: '#f97316', hitRadius: 21 },
+      { id: 1, row: 0, col: 1, name: '黃金招財貓', emoji: '🐱', score: 500, color: '#eab308', hitRadius: 20, special: true },
+      { id: 2, row: 0, col: 2, name: '必勝達摩', emoji: '👺', score: 350, color: '#ef4444', hitRadius: 21 },
+      // Row 1 (中排階梯 - 中等分數)
+      { id: 3, row: 1, col: 0, name: '祭典和太鼓', emoji: '🥁', score: 250, color: '#dc2626', hitRadius: 23 },
+      { id: 4, row: 1, col: 1, name: '煙火玉大獎', emoji: '🎆', score: 300, color: '#a855f7', hitRadius: 22 },
+      { id: 5, row: 1, col: 2, name: '撈金魚套組', emoji: '🐠', score: 250, color: '#06b6d4', hitRadius: 23 },
+      // Row 2 (前排階梯 - 容易入手)
+      { id: 6, row: 2, col: 0, name: '波子汽水', emoji: '🍾', score: 150, color: '#38bdf8', hitRadius: 25 },
+      { id: 7, row: 2, col: 1, name: '祭典團扇', emoji: '🪭', score: 180, color: '#f43f5e', hitRadius: 25 },
+      { id: 8, row: 2, col: 2, name: '鯛魚燒玩偶', emoji: '🐟', score: 150, color: '#fb923c', hitRadius: 25 }
+    ];
+
+    // 8 條賓果連線組合
+    const BINGO_LINES = [
+      [0, 1, 2], // 橫排 1
+      [3, 4, 5], // 橫排 2
+      [6, 7, 8], // 橫排 3
+      [0, 3, 6], // 直排 1
+      [1, 4, 7], // 直排 2
+      [2, 5, 8], // 直排 3
+      [0, 4, 8], // 斜線 1
+      [2, 4, 6]  // 斜線 2
+    ];
+
+    /**
+     * ============================================================================
+     * 3. 遊戲核心狀態與畫布初始化
+     * ============================================================================
+     */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const gameState = {
+      phase: 'START', // 'START' | 'PLAYING' | 'GAMEOVER'
+      score: 0,
+      ringsLeft: 10,
+      prizes: [],
+      completedLines: [], // 已達成的 BINGO_LINES 索引
+      activeRings: [],    // 正在空中飛行或已落地彈跳的藤圈
+      landedRings: [],    // 已經成功套在獎品上的藤圈視覺物件
+      fireworks: [],      // 夜空煙火粒子
+      sparks: [],         // 套中與連線金光粒子
+      petals: [],         // 飄落的夏夜櫻花/螢火蟲光點
+      windX: 0,           // 微風風向 (-1 ~ 1)
+      windTarget: 0,
+      shakeTimer: 0,
+      shakeIntensity: 0,
+      time: 0,
+      // 瞄準拖曳狀態
+      isAiming: false,
+      aimStart: { x: 0, y: 0 },
+      aimCurrent: { x: 0, y: 0 },
+      aimPower: 0,        // 0 ~ 1
+      aimAngleX: 0,       // 水平偏角
+      handAnchor: { x: 0, y: 0 },
+      // 攤位透視幾何座標（隨螢幕尺寸自適應計算）
+      booth: {}
+    };
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      computeBoothLayout();
+    }
+
+    /**
+     * 計算 2.5D 透視木造祭典攤位與 3x3 獎品的螢幕座標
+     */
+    function computeBoothLayout() {
+      const isPortrait = height > width;
+      const centerX = width * 0.5;
+
+      // 夜空高度佔比
+      const skyBottomY = isPortrait ? height * 0.34 : height * 0.32;
+      // 攤位台階後緣與前緣
+      const tableBackY = skyBottomY + (isPortrait ? height * 0.06 : height * 0.05);
+      const tableFrontY = isPortrait ? height * 0.74 : height * 0.76;
+
+      // 透視梯形寬度
+      const maxTableW = Math.min(width * 0.94, 760);
+      const frontHalfW = maxTableW * 0.5;
+      const backHalfW = frontHalfW * 0.62;
+
+      gameState.booth = {
+        centerX,
+        skyBottomY,
+        tableBackY,
+        tableFrontY,
+        backHalfW,
+        frontHalfW
+      };
+
+      // 手部藤圈待發位置
+      gameState.handAnchor = {
+        x: centerX,
+        y: height - (isPortrait ? 78 : 72)
+      };
+
+      // 更新 9 個獎品在階梯上的 2.5D 透視座標
+      if (gameState.prizes.length === 9) {
+        const rowDepths = [0.20, 0.52, 0.84]; // 0=後排, 1=中排, 2=前排
+        const colOffsets = [-0.64, 0, 0.64];
+
+        gameState.prizes.forEach((p) => {
+          const t = rowDepths[p.row];
+          // 透視插值 Y 與寬度
+          const shelfY = tableBackY + (tableFrontY - tableBackY) * t;
+          const halfWAtRow = backHalfW + (frontHalfW - backHalfW) * t;
+          const scale = 0.72 + t * 0.36; // 近大遠小
+
+          p.x = centerX + colOffsets[p.col] * halfWAtRow;
+          p.y = shelfY;
+          p.scale = scale;
+          p.effectiveRadius = p.hitRadius * scale;
+        });
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    /**
+     * ============================================================================
+     * 4. UI 連動：迷你賓果盤、HUD 更新與慶祝橫幅
+     * ============================================================================
+     */
+    function buildMiniBingoUI() {
+      const grid = document.getElementById('miniBingoGrid');
+      grid.innerHTML = '';
+      gameState.prizes.forEach((p) => {
+        const cell = document.createElement('div');
+        cell.id = `bingo-cell-${p.id}`;
+        cell.className = `w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-sm transition-all duration-300 ${
+          p.captured
+            ? 'bg-gradient-to-br from-yellow-300 to-amber-500 text-red-950 scale-105 shadow-[0_0_8px_rgba(253,224,71,0.8)] font-bold'
+            : 'bg-black/60 border border-amber-500/30 opacity-65'
+        }`;
+        cell.textContent = p.emoji;
+        grid.appendChild(cell);
+      });
+      renderMiniBingoLines();
+    }
+
+    function renderMiniBingoLines() {
+      const svg = document.getElementById('miniBingoSvg');
+      svg.innerHTML = '';
+      // 3x3 中心座標 (0~90)
+      const coords = [
+        [15, 15], [45, 15], [75, 15],
+        [15, 45], [45, 45], [75, 45],
+        [15, 75], [45, 75], [75, 75]
+      ];
+      gameState.completedLines.forEach((lineIdx) => {
+        const [a, , c] = BINGO_LINES[lineIdx];
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', coords[a][0]);
+        line.setAttribute('y1', coords[a][1]);
+        line.setAttribute('x2', coords[c][0]);
+        line.setAttribute('y2', coords[c][1]);
+        line.setAttribute('stroke', '#ef4444');
+        line.setAttribute('stroke-width', '5');
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+      });
+    }
+
+    function updateHUD() {
+      document.getElementById('hudScore').textContent = gameState.score.toLocaleString();
+      document.getElementById('hudRingsText').textContent = gameState.ringsLeft;
+      document.getElementById('hudLines').textContent = gameState.completedLines.length;
+
+      // 更新剩餘藤圈圖示
+      const ringsVisual = document.getElementById('hudRingsVisual');
+      ringsVisual.innerHTML = '';
+      const displayCount = Math.min(gameState.ringsLeft, 6);
+      for (let i = 0; i < displayCount; i++) {
+        const ringEl = document.createElement('span');
+        ringEl.className = 'inline-block w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border-[2.5px] border-amber-400 bg-amber-900/40 shadow-sm';
+        ringsVisual.appendChild(ringEl);
+      }
+
+      // 更新迷你賓果格狀態
+      gameState.prizes.forEach((p) => {
+        const cell = document.getElementById(`bingo-cell-${p.id}`);
+        if (cell) {
+          cell.className = `w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-sm transition-all duration-300 ${
+            p.captured
+              ? 'bg-gradient-to-br from-yellow-300 to-amber-500 text-red-950 scale-105 shadow-[0_0_8px_rgba(253,224,71,0.8)] font-bold'
+              : 'bg-black/60 border border-amber-500/30 opacity-65'
+          }`;
+        }
+      });
+      renderMiniBingoLines();
+    }
+
+    function showToastBanner(title, subtitle, isBingo = false) {
+      const container = document.getElementById('toastBannerContainer');
+      const banner = document.createElement('div');
+      banner.className = `banner-pop rounded-2xl px-5 py-2.5 text-center shadow-2xl border-2 ${
+        isBingo
+          ? 'bg-gradient-to-r from-red-700 via-amber-600 to-red-700 border-yellow-300 text-yellow-100'
+          : 'bg-stone-900/90 border-amber-400 text-amber-100'
+      }`;
+      banner.innerHTML = `
+        <div class="font-serif-tc text-lg sm:text-2xl font-black tracking-wider drop-shadow">${title}</div>
+        ${subtitle ? `<div class="text-xs sm:text-sm font-bold text-yellow-200 mt-0.5">${subtitle}</div>` : ''}
+      `;
+      container.appendChild(banner);
+      setTimeout(() => {
+        banner.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(-12px) scale(0.95)';
+        setTimeout(() => banner.remove(), 360);
+      }, isBingo ? 2400 : 1500);
+    }
+
+    /**
+     * ============================================================================
+     * 5. 遊戲流程控制：初始化、拋擲、套中與賓果判定
+     * ============================================================================
+     */
+    function startNewGame() {
+      audio.init();
+      gameState.phase = 'PLAYING';
+      gameState.score = 0;
+      gameState.ringsLeft = 10;
+      gameState.completedLines = [];
+      gameState.activeRings = [];
+      gameState.landedRings = [];
+      gameState.sparks = [];
+      gameState.isAiming = false;
+      gameState.windTarget = (Math.random() - 0.5) * 0.9;
+      gameState.windX = gameState.windTarget;
+
+      // 深拷貝初始化 9 個祭典獎品
+      gameState.prizes = PRIZE_CATALOG.map((item) => ({
+        ...item,
+        captured: false,
+        wobble: 0
+      }));
+
+      computeBoothLayout();
+      buildMiniBingoUI();
+      updateHUD();
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('hudLayer').classList.remove('hidden');
+      document.getElementById('aimHint').classList.remove('hidden');
+
+      // 開場施放兩發慶祝煙火
+      launchFirework(width * 0.28, height * 0.16);
+      setTimeout(() => launchFirework(width * 0.72, height * 0.14), 260);
+    }
+
+    function endGame() {
+      gameState.phase = 'GAMEOVER';
+      document.getElementById('aimHint').classList.add('hidden');
+
+      const capturedList = gameState.prizes.filter((p) => p.captured);
+      const lineCount = gameState.completedLines.length;
+
+      // 依據分數與連線數給予祭典稱號
+      let rankTitle = '祭典見習遊客';
+      let rankSub = '夏夜微風徐徐，再多練習手感就能滿載而歸！';
+      if (lineCount >= 3 || gameState.score >= 2500) {
+        rankTitle = '傳說・輪投げ神射手';
+        rankSub = '神乎其技！全場祭典攤販都為你的百發百中起立喝采！';
+      } else if (lineCount >= 1 || gameState.score >= 1200) {
+        rankTitle = '花火祭典達人';
+        rankSub = '精準的拋物線！成功抱走多項祭典珍寶與連線大獎！';
+      } else if (capturedList.length >= 2) {
+        rankTitle = '熱情祭典玩家';
+        rankSub = '手感漸入佳境，距離賓果連線只差臨門一腳！';
+      }
+
+      document.getElementById('resultTitle').textContent = rankTitle;
+      document.getElementById('resultSubtitle').textContent = rankSub;
+      document.getElementById('resultScore').textContent = gameState.score.toLocaleString();
+      document.getElementById('resultLines').textContent = `${lineCount} 條`;
+      document.getElementById('resultPrizeCount').textContent = `${capturedList.length} / 9`;
+
+      const listEl = document.getElementById('resultPrizeList');
+      listEl.innerHTML = '';
+      if (capturedList.length === 0) {
+        listEl.innerHTML = `<div class="col-span-3 text-center text-xs text-amber-200/60 py-4">這次差一點點就套中了，再挑戰一次吧！</div>`;
+      } else {
+        capturedList.forEach((p) => {
+          const card = document.createElement('div');
+          card.className = 'bg-amber-950/70 border border-amber-400/40 rounded-xl p-2 text-center';
+          card.innerHTML = `
+            <div class="text-xl">${p.emoji}</div>
+            <div class="text-[11px] font-bold text-amber-100 truncate mt-0.5">${p.name}</div>
+            <div class="text-[10px] text-yellow-300">+${p.score}</div>
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      document.getElementById('resultScreen').classList.remove('hidden');
+      // 結算煙火秀
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          launchFirework(width * (0.2 + Math.random() * 0.6), height * (0.1 + Math.random() * 0.16));
+        }, i * 320);
+      }
+    }
+
+    /**
+     * 計算目標落點（依瞄準角度與力道映射到攤位 2.5D 平面）
+     */
+    function computeTargetLanding(angleX, power) {
+      const { centerX, tableBackY, tableFrontY, frontHalfW } = gameState.booth;
+      // power 0.15 ~ 1.0 對應從前緣前方到後排後方
+      const depthRatio = Math.max(0.05, Math.min(1.08, power));
+      const targetY = tableFrontY + 25 - (tableFrontY + 25 - (tableBackY - 12)) * depthRatio;
+      const spreadX = frontHalfW * 1.12;
+      const targetX = centerX + angleX * spreadX + gameState.windX * 26 * depthRatio;
+      return { x: targetX, y: targetY, depthRatio };
+    }
+
+    function launchRing(angleX, power) {
+      if (gameState.phase !== 'PLAYING' || gameState.ringsLeft <= 0) return;
+
+      audio.init();
+      audio.playThrow();
+
+      gameState.ringsLeft -= 1;
+      updateHUD();
+
+      const start = { ...gameState.handAnchor };
+      const target = computeTargetLanding(angleX, power);
+
+      gameState.activeRings.push({
+        startX: start.x,
+        startY: start.y,
+        x: start.x,
+        y: start.y,
+        targetX: target.x,
+        targetY: target.y,
+        depthRatio: target.depthRatio,
+        progress: 0,
+        duration: 0.56 + target.depthRatio * 0.18, // 越遠飛行時間略長
+        arcHeight: 130 + target.depthRatio * 110,
+        scale: 1.0,
+        spin: 0,
+        state: 'FLYING', // 'FLYING' | 'BOUNCING'
+        vx: 0,
+        vy: 0,
+        alpha: 1.0
+      });
+
+      // 每次投擲後微幅變化夏夜微風
+      gameState.windTarget = (Math.random() - 0.5) * 0.95;
+    }
+
+    /**
+     * 落地瞬間判定是否精準套中獎品
+     */
+    function resolveRingLanding(ring) {
+      let hitPrize = null;
+      let minDist = Infinity;
+
+      gameState.prizes.forEach((p) => {
+        // 橢圓透視距離計算（Y 軸壓縮符合俯視角）
+        const dx = ring.targetX - p.x;
+        const dy = (ring.targetY - p.y) * 1.45;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= p.effectiveRadius * 1.18 && dist < minDist) {
+          minDist = dist;
+          hitPrize = p;
+        }
+      });
+
+      if (hitPrize) {
+        // 成功套中！
+        const isFirstCapture = !hitPrize.captured;
+        hitPrize.captured = true;
+        hitPrize.wobble = 1.0;
+
+        // 即使重複套中同一獎品也給予獎勵分，首次套中解鎖賓果格
+        const earned = isFirstCapture ? hitPrize.score : Math.round(hitPrize.score * 0.5);
+        gameState.score += earned;
+
+        // 留下套在獎品底座上的藤圈視覺
+        gameState.landedRings.push({
+          x: hitPrize.x,
+          y: hitPrize.y + 4 * hitPrize.scale,
+          scale: hitPrize.scale * 0.58,
+          prizeId: hitPrize.id
+        });
+
+        audio.playHit(hitPrize.special || hitPrize.row === 0);
+        spawnGoldSparks(hitPrize.x, hitPrize.y - 16 * hitPrize.scale, 28);
+        launchFirework(hitPrize.x + (Math.random() - 0.5) * 90, height * (0.12 + Math.random() * 0.12));
+
+        showToastBanner(
+          `🎯 套中【${hitPrize.name}】！`,
+          `+${earned} 祭典積分${isFirstCapture ? '（解鎖賓果格！）' : '（連續命中獎勵！）'}`,
+          false
+        );
+
+        // 檢查是否達成新的賓果連線
+        checkBingoLines();
+        updateHUD();
+      } else {
+        // 未套中或擦撞邊緣彈開
+        audio.playBounce();
+        ring.state = 'BOUNCING';
+        // 檢查是否擦撞某個獎品產生反向彈跳
+        let nearest = null;
+        let nearDist = 55;
+        gameState.prizes.forEach((p) => {
+          const d = Math.hypot(ring.targetX - p.x, ring.targetY - p.y);
+          if (d < nearDist) {
+            nearDist = d;
+            nearest = p;
+          }
+        });
+
+        if (nearest) {
+          nearest.wobble = 0.55;
+          const pushAngle = Math.atan2(ring.targetY - nearest.y, ring.targetX - nearest.x);
+          ring.vx = Math.cos(pushAngle) * 140;
+          ring.vy = Math.sin(pushAngle) * 90 + 40;
+        } else {
+          ring.vx = (Math.random() - 0.5) * 90;
+          ring.vy = 55 + Math.random() * 40;
+        }
+      }
+    }
+
+    /**
+     * 檢查 3x3 賓果連線狀態
+     */
+    function checkBingoLines() {
+      let newLinesCount = 0;
+
+      BINGO_LINES.forEach((line, idx) => {
+        if (gameState.completedLines.includes(idx)) return;
+        const isLineComplete = line.every((prizeIdx) => gameState.prizes[prizeIdx].captured);
+        if (isLineComplete) {
+          gameState.completedLines.push(idx);
+          newLinesCount += 1;
+        }
+      });
+
+      if (newLinesCount > 0) {
+        const bonusScore = newLinesCount * 500;
+        const bonusRings = newLinesCount * 2;
+        gameState.score += bonusScore;
+        gameState.ringsLeft += bonusRings;
+
+        audio.playBingo();
+        gameState.shakeTimer = 0.45;
+        gameState.shakeIntensity = 7;
+
+        // 華麗煙火齊放！
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => {
+            launchFirework(width * (0.15 + i * 0.175), height * (0.09 + (i % 2) * 0.08));
+          }, i * 160);
+        }
+
+        setTimeout(() => {
+          showToastBanner(
+            `🎆 祭典賓果連線大獎 ×${newLinesCount}！ 🎆`,
+            `額外獲得 +${bonusScore} 分 ＆ 贈送 +${bonusRings} 個藤圈！`,
+            true
+          );
+        }, 350);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. 滑鼠與觸控操作事件（支援向後拉蓄力 & 向前滑動拋擲）
+     * ============================================================================
+     */
+    function getPointerPos(e) {
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function handlePointerDown(e) {
+      if (gameState.phase !== 'PLAYING') return;
+      if (gameState.ringsLeft <= 0) return;
+
+      const pos = getPointerPos(e);
+      // 允許在畫面下半部開始拖曳瞄準
+      if (pos.y < height * 0.38) return;
+
+      audio.init();
+      gameState.isAiming = true;
+      gameState.aimStart = { ...pos };
+      gameState.aimCurrent = { ...pos };
+      gameState.aimPower = 0.45;
+      gameState.aimAngleX = 0;
+    }
+
+    function handlePointerMove(e) {
+      if (!gameState.isAiming) return;
+      const pos = getPointerPos(e);
+      gameState.aimCurrent = { ...pos };
+
+      const dx = pos.x - gameState.aimStart.x;
+      const dy = pos.y - gameState.aimStart.y;
+
+      // 同時支援「向後拉（dy > 0）」或「向前推（dy < 0）」的直覺操作
+      const pullDist = Math.abs(dy);
+      const maxPull = Math.min(height * 0.28, 190);
+      const normPower = Math.max(0.12, Math.min(1.0, pullDist / maxPull));
+
+      // 若向後拉（彈弓模式），水平方向自動鏡像反向瞄準；若向前滑，水平方向跟隨手指
+      const dirSign = dy >= 0 ? -1 : 1;
+      const maxSide = Math.min(width * 0.35, 180);
+      const normAngle = Math.max(-1.0, Math.min(1.0, (dx * dirSign) / maxSide));
+
+      gameState.aimPower = normPower;
+      gameState.aimAngleX = normAngle;
+    }
+
+    function handlePointerUp() {
+      if (!gameState.isAiming) return;
+      gameState.isAiming = false;
+
+      const dragDist = Math.hypot(
+        gameState.aimCurrent.x - gameState.aimStart.x,
+        gameState.aimCurrent.y - gameState.aimStart.y
+      );
+
+      // 避免誤觸輕點，需有明顯滑動距離才拋出
+      if (dragDist > 16) {
+        launchRing(gameState.aimAngleX, gameState.aimPower);
+      }
+    }
+
+    canvas.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('touchstart', handlePointerDown, { passive: true });
+    window.addEventListener('touchmove', handlePointerMove, { passive: true });
+    window.addEventListener('touchend', handlePointerUp);
+
+    // 按鈕綁定
+    document.getElementById('btnStartGame').addEventListener('click', startNewGame);
+    document.getElementById('btnRestartGame').addEventListener('click', startNewGame);
+    document.getElementById('btnQuickRestart').addEventListener('click', startNewGame);
+    document.getElementById('btnMute').addEventListener('click', () => {
+      audio.init();
+      const isMuted = audio.toggleMute();
+      document.getElementById('iconSoundOn').classList.toggle('hidden', isMuted);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', !isMuted);
+    });
+
+    /**
+     * ============================================================================
+     * 7. 粒子特效系統（煙火、金光、飄櫻/螢火蟲）
+     * ============================================================================
+     */
+    const FIREWORK_PALETTES = [
+      ['#fde047', '#f97316', '#ef4444'], // 金紅菊花煙火
+      ['#38bdf8', '#818cf8', '#f472b6'], // 藍紫粉星光煙火
+      ['#4ade80', '#fde047', '#ffffff'], // 翠綠金閃煙火
+      ['#fb7185', '#fda4af', '#fef08a']  // 櫻花粉金煙火
+    ];
+
+    function launchFirework(x, y) {
+      const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+      const count = 46;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = 55 + Math.random() * 115;
+        gameState.fireworks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: palette[i % palette.length],
+          alpha: 1,
+          size: 1.8 + Math.random() * 2.2,
+          decay: 0.75 + Math.random() * 0.45
+        });
+      }
+      if (gameState.phase === 'PLAYING') {
+        audio.playFirework();
+      }
+    }
+
+    function spawnGoldSparks(x, y, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 40 + Math.random() * 130;
+        gameState.sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 40,
+          alpha: 1,
+          size: 2 + Math.random() * 3,
+          color: Math.random() > 0.35 ? '#fde047' : '#fb923c'
+        });
+      }
+    }
+
+    function initAmbientPetals() {
+      gameState.petals = [];
+      for (let i = 0; i < 28; i++) {
+        gameState.petals.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: 2.5 + Math.random() * 3.5,
+          speedY: 14 + Math.random() * 20,
+          swayPhase: Math.random() * Math.PI * 2,
+          isFirefly: i % 3 === 0
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. 2.5D 祭典場景繪製函式群
+     * ============================================================================
+     */
+    function drawNightSkyAndFireworks(dt) {
+      const { skyBottomY } = gameState.booth;
+
+      // 夏夜深藍漸層夜空
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, skyBottomY + 40);
+      skyGrad.addColorStop(0, '#050814');
+      skyGrad.addColorStop(0.55, '#0f172a');
+      skyGrad.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, skyBottomY + 40);
+
+      // 遠處祭典神社鳥居剪影與山巒
+      ctx.fillStyle = '#090d1f';
+      ctx.beginPath();
+      ctx.moveTo(0, skyBottomY + 20);
+      ctx.quadraticCurveTo(width * 0.25, skyBottomY - 32, width * 0.55, skyBottomY + 10);
+      ctx.quadraticCurveTo(width * 0.82, skyBottomY - 26, width, skyBottomY + 15);
+      ctx.lineTo(width, skyBottomY + 40);
+      ctx.lineTo(0, skyBottomY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      // 夜空閃爍星點
+      for (let i = 0; i < 26; i++) {
+        const sx = ((i * 197) % 100) * 0.01 * width;
+        const sy = ((i * 89) % 100) * 0.01 * (skyBottomY * 0.85);
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(gameState.time * 1.8 + i));
+        ctx.fillStyle = `rgba(254, 249, 195, ${twinkle * 0.75})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 2 === 0 ? 1.4 : 0.9), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 更新並繪製煙火粒子
+      for (let i = gameState.fireworks.length - 1; i >= 0; i--) {
+        const fw = gameState.fireworks[i];
+        fw.x += fw.vx * dt;
+        fw.y += fw.vy * dt;
+        fw.vy += 42 * dt; // 重力下墜
+        fw.vx *= 0.985;
+        fw.vy *= 0.985;
+        fw.alpha -= fw.decay * dt;
+
+        if (fw.alpha <= 0) {
+          gameState.fireworks.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fw.alpha);
+        ctx.fillStyle = fw.color;
+        ctx.shadowColor = fw.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, fw.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawFestivalBooth() {
+      const { centerX, skyBottomY, tableBackY, tableFrontY, backHalfW, frontHalfW } = gameState.booth;
+
+      // 1. 攤位後方屋簷與紅白幕（祭典經典紅白條紋布幔）
+      const roofY = skyBottomY - 12;
+      const roofH = tableBackY - roofY + 14;
+      const stripeCount = 14;
+      const stripeW = width / stripeCount;
+
+      for (let i = 0; i < stripeCount; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#b91c1c' : '#fef3c7';
+        ctx.fillRect(i * stripeW, roofY, stripeW + 1, roofH);
+      }
+      // 紅白幕陰影漸層
+      const curtainShadow = ctx.createLinearGradient(0, roofY, 0, roofY + roofH);
+      curtainShadow.addColorStop(0, 'rgba(0,0,0,0.45)');
+      curtainShadow.addColorStop(0.5, 'rgba(0,0,0,0.1)');
+      curtainShadow.addColorStop(1, 'rgba(0,0,0,0.55)');
+      ctx.fillStyle = curtainShadow;
+      ctx.fillRect(0, roofY, width, roofH);
+
+      // 攤位木造橫樑
+      ctx.fillStyle = '#3b1d11';
+      ctx.fillRect(0, roofY - 8, width, 12);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(0, roofY - 8, width, 4);
+
+      // 2. 攤位下方地面（石板路夜色）
+      const floorGrad = ctx.createLinearGradient(0, tableFrontY, 0, height);
+      floorGrad.addColorStop(0, '#1c1412');
+      floorGrad.addColorStop(1, '#0c0908');
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, tableFrontY, width, height - tableFrontY);
+
+      // 3. 2.5D 透視木造展示台（梯形主體）
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(centerX - backHalfW, tableBackY);
+      ctx.lineTo(centerX + backHalfW, tableBackY);
+      ctx.lineTo(centerX + frontHalfW, tableFrontY);
+      ctx.lineTo(centerX - frontHalfW, tableFrontY);
+      ctx.closePath();
+
+      const woodGrad = ctx.createLinearGradient(0, tableBackY, 0, tableFrontY);
+      woodGrad.addColorStop(0, '#5c2d16');
+      woodGrad.addColorStop(0.5, '#7c3f1d');
+      woodGrad.addColorStop(1, '#9a4e24');
+      ctx.fillStyle = woodGrad;
+      ctx.fill();
+
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#d97706';
+      ctx.stroke();
+
+      // 繪製三層階梯木紋橫線（強化 3D 階梯立體感）
+      const stepRatios = [0.36, 0.68];
+      stepRatios.forEach((r) => {
+        const sy = tableBackY + (tableFrontY - tableBackY) * r;
+        const shw = backHalfW + (frontHalfW - backHalfW) * r;
+
+        // 階梯垂直落差陰影面
+        ctx.fillStyle = 'rgba(28, 12, 5, 0.55)';
+        ctx.fillRect(centerX - shw, sy - 6, shw * 2, 8);
+
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(centerX - shw, sy);
+        ctx.lineTo(centerX + shw, sy);
+        ctx.stroke();
+      });
+
+      // 展示台前方厚木板立面
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(centerX - frontHalfW, tableFrontY, frontHalfW * 2, 22);
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(centerX - frontHalfW, tableFrontY, frontHalfW * 2, 22);
+      ctx.restore();
+
+      // 4. 兩側懸掛暖黃色祭典燈籠（提燈）
+      drawLantern(centerX - frontHalfW * 0.88, roofY + 18, 0);
+      drawLantern(centerX + frontHalfW * 0.88, roofY + 18, 1.5);
+    }
+
+    function drawLantern(x, y, phaseOffset) {
+      const sway = Math.sin(gameState.time * 2.2 + phaseOffset + gameState.windX * 2) * 0.08;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(sway);
+
+      // 燈籠暖光光暈
+      const glow = ctx.createRadialGradient(0, 24, 4, 0, 24, 54);
+      glow.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+      glow.addColorStop(0.5, 'rgba(245, 158, 11, 0.2)');
+      glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 24, 54, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 燈籠本體
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.ellipse(0, 24, 15, 21, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 上下黑蓋
+      ctx.fillStyle = '#1c1917';
+      ctx.fillRect(-9, 2, 18, 4);
+      ctx.fillRect(-9, 43, 18, 4);
+
+      // 「祭」字
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 14px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('祭', 0, 24);
+
+      ctx.restore();
+    }
+
+    /**
+     * 繪製 3x3 獎品底座、獎品本體與分數標籤
+     */
+    function drawPrizes(dt) {
+      // 由後排到前排繪製，確保正確的遠近遮擋關係
+      gameState.prizes.forEach((p) => {
+        if (p.wobble > 0) {
+          p.wobble = Math.max(0, p.wobble - dt * 2.2);
+        }
+        const tilt = Math.sin(p.wobble * Math.PI * 6) * p.wobble * 0.22;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.scale(p.scale, p.scale);
+
+        // 1. 底座木圓盤
+        ctx.fillStyle = p.captured ? '#f59e0b' : '#29150c';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 24, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = p.captured ? '#fef08a' : '#b45309';
+        ctx.stroke();
+
+        // 若已套中，散發金色光環
+        if (p.captured) {
+          const ringGlow = ctx.createRadialGradient(0, -10, 4, 0, -10, 38);
+          ringGlow.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+          ringGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = ringGlow;
+          ctx.beginPath();
+          ctx.arc(0, -10, 38, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. 獎品主體（帶搖晃動畫）
+        ctx.save();
+        ctx.rotate(tilt);
+        ctx.font = '34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(p.emoji, 0, 4);
+        ctx.restore();
+
+        // 3. 分數小木牌標籤
+        const badgeY = 17;
+        ctx.fillStyle = p.captured ? '#15803d' : 'rgba(24, 12, 8, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(-22, badgeY - 8, 44, 15, 6);
+        ctx.fill();
+        ctx.strokeStyle = p.captured ? '#86efac' : '#d97706';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = p.captured ? '#dcfce7' : '#fde047';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.captured ? '已套中' : `${p.score}分`, 0, badgeY);
+
+        ctx.restore();
+      });
+
+      // 繪製已成功套在獎品底座上的藤圈
+      gameState.landedRings.forEach((lr) => {
+        drawWovenRing(lr.x, lr.y, lr.scale, 0, 1.0);
+      });
+    }
+
+    /**
+     * 繪製手工藤編圈圈（輪投げ）
+     */
+    function drawWovenRing(x, y, scale, spinAngle = 0, alpha = 1.0) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale * 0.46); // 2.5D 俯視橢圓壓縮
+      ctx.rotate(spinAngle);
+
+      const radius = 38;
+
+      // 藤圈陰影
+      ctx.beginPath();
+      ctx.arc(0, 6, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 9;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.stroke();
+
+      // 藤圈主體（暖木色）
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 8.5;
+      ctx.strokeStyle = '#d97706';
+      ctx.stroke();
+
+      // 藤圈高光紋理
+      ctx.beginPath();
+      ctx.arc(0, -1, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fde68a';
+      ctx.stroke();
+
+      // 紅白祭典纏繞飾帶（增加旋轉視覺辨識度）
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI * 0.5) * i;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, a - 0.14, a + 0.14);
+        ctx.lineWidth = 9;
+        ctx.strokeStyle = i % 2 === 0 ? '#dc2626' : '#fef3c7';
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * 繪製動態拋物線瞄準輔助線與手邊待發藤圈
+     */
+    function drawAimingAndHandRing() {
+      if (gameState.phase !== 'PLAYING') return;
+
+      const anchor = gameState.handAnchor;
+
+      // 若正在瞄準，繪製發光拋物線與預測落點圈
+      if (gameState.isAiming) {
+        const target = computeTargetLanding(gameState.aimAngleX, gameState.aimPower);
+        const arcH = 130 + gameState.aimPower * 110;
+
+        // 拋物線點陣軌跡
+        const steps = 18;
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const px = anchor.x + (target.x - anchor.x) * t;
+          const linearY = anchor.y + (target.y - anchor.y) * t;
+          const py = linearY - Math.sin(t * Math.PI) * arcH;
+
+          ctx.fillStyle = `rgba(253, 224, 71, ${0.25 + t * 0.65})`;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2 + (1 - t) * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 預測落點指示光環
+        const landScale = 0.72 + gameState.aimPower * 0.36;
+        ctx.save();
+        ctx.translate(target.x, target.y);
+        ctx.scale(landScale * 0.65, landScale * 0.65 * 0.46);
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = '#fde047';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 繪製下方待拋擲的手中藤圈（若還有剩餘藤圈）
+      if (gameState.ringsLeft > 0) {
+        let handX = anchor.x;
+        let handY = anchor.y;
+        if (gameState.isAiming) {
+          // 蓄力時藤圈微幅跟隨手勢回饋
+          handX += gameState.aimAngleX * 28;
+          handY += gameState.aimPower * 14;
+        }
+        drawWovenRing(handX, handY, 1.05, Math.sin(gameState.time * 2) * 0.06, 1.0);
+      }
+    }
+
+    /**
+     * 更新並繪製飛行中與彈跳中的藤圈
+     */
+    function updateAndDrawActiveRings(dt) {
+      for (let i = gameState.activeRings.length - 1; i >= 0; i--) {
+        const r = gameState.activeRings[i];
+
+        if (r.state === 'FLYING') {
+          r.progress += dt / r.duration;
+          r.spin += dt * 11;
+
+          if (r.progress >= 1) {
+            r.progress = 1;
+            r.x = r.targetX;
+            r.y = r.targetY;
+            resolveRingLanding(r);
+
+            // 若成功套中，移除飛行中藤圈（已轉為 landedRing）
+            if (r.state === 'FLYING') {
+              gameState.activeRings.splice(i, 1);
+              checkEndGameCondition();
+              continue;
+            }
+          } else {
+            const t = r.progress;
+            r.x = r.startX + (r.targetX - r.startX) * t;
+            const linearY = r.startY + (r.targetY - r.startY) * t;
+            r.y = linearY - Math.sin(t * Math.PI) * r.arcHeight;
+            // 3D 透視縮放：由大變小
+            const endScale = (0.72 + r.depthRatio * 0.36) * 0.58;
+            r.scale = 1.05 + (endScale - 1.05) * t;
+          }
+        } else if (r.state === 'BOUNCING') {
+          r.x += r.vx * dt;
+          r.y += r.vy * dt;
+          r.vy += 220 * dt;
+          r.spin += dt * 6;
+          r.alpha -= dt * 1.4;
+
+          if (r.alpha <= 0) {
+            gameState.activeRings.splice(i, 1);
+            checkEndGameCondition();
+            continue;
+          }
+        }
+
+        drawWovenRing(r.x, r.y, r.scale, r.spin, Math.max(0, r.alpha));
+      }
+    }
+
+    function checkEndGameCondition() {
+      if (
+        gameState.phase === 'PLAYING' &&
+        gameState.ringsLeft <= 0 &&
+        gameState.activeRings.length === 0
+      ) {
+        setTimeout(() => {
+          if (gameState.phase === 'PLAYING' && gameState.ringsLeft <= 0 && gameState.activeRings.length === 0) {
+            endGame();
+          }
+        }, 550);
+      }
+    }
+
+    function updateAndDrawSparksAndPetals(dt) {
+      // 套中金光粒子
+      for (let i = gameState.sparks.length - 1; i >= 0; i--) {
+        const sp = gameState.sparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 160 * dt;
+        sp.alpha -= dt * 1.35;
+
+        if (sp.alpha <= 0) {
+          gameState.sparks.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sp.alpha;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 夏夜飄櫻與螢火蟲微風指示
+      gameState.petals.forEach((pt) => {
+        pt.y += pt.speedY * dt;
+        pt.x += (gameState.windX * 45 + Math.sin(gameState.time * 2 + pt.swayPhase) * 14) * dt;
+
+        if (pt.y > height + 10) {
+          pt.y = -10;
+          pt.x = Math.random() * width;
+        }
+        if (pt.x > width + 10) pt.x = -10;
+        if (pt.x < -10) pt.x = width + 10;
+
+        ctx.save();
+        if (pt.isFirefly) {
+          const glow = 0.4 + 0.6 * Math.sin(gameState.time * 4 + pt.swayPhase);
+          ctx.fillStyle = `rgba(190, 242, 100, ${glow * 0.85})`;
+          ctx.shadowColor = '#bef264';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size * 0.75, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = 'rgba(253, 164, 175, 0.55)';
+          ctx.beginPath();
+          ctx.ellipse(pt.x, pt.y, pt.size, pt.size * 0.6, gameState.time + pt.swayPhase, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    /**
+     * 繪製右上角（或夜空左側）微風風向標提示
+     */
+    function drawWindIndicator() {
+      if (gameState.phase !== 'PLAYING') return;
+      const wx = 18;
+      const wy = gameState.booth.skyBottomY - 26;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(wx, wy, 106, 24, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      const windVal = Math.round(gameState.windX * 10);
+      const arrow = windVal === 0 ? '無風' : windVal > 0 ? `微風 → ${windVal}` : `← 微風 ${Math.abs(windVal)}`;
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`🍃 ${arrow}`, wx + 53, wy + 12);
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * 9. 主動畫迴圈
+     * ============================================================================
+     */
+    let lastTime = 0;
+    let ambientFireworkTimer = 0;
+
+    function animateLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+      lastTime = timestamp;
+      gameState.time += dt;
+
+      // 平滑更新風向
+      gameState.windX += (gameState.windTarget - gameState.windX) * dt * 2.5;
+
+      // 背景定期施放夏夜煙火
+      ambientFireworkTimer += dt;
+      if (ambientFireworkTimer > 1.85) {
+        ambientFireworkTimer = 0;
+        launchFirework(width * (0.15 + Math.random() * 0.7), height * (0.08 + Math.random() * 0.16));
+      }
+
+      ctx.save();
+      // 賓果大獎螢幕震動效果
+      if (gameState.shakeTimer > 0) {
+        gameState.shakeTimer -= dt;
+        const sx = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
+        const sy = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
+        ctx.translate(sx, sy);
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      drawNightSkyAndFireworks(dt);
+      drawFestivalBooth();
+      drawWindIndicator();
+      drawPrizes(dt);
+      drawAimingAndHandRing();
+      updateAndDrawActiveRings(dt);
+      updateAndDrawSparksAndPetals(dt);
+
+      ctx.restore();
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      initAmbientPetals();
+      // 初始預載背景獎品展示
+      gameState.prizes = PRIZE_CATALOG.map((item) => ({
+        ...item,
+        captured: false,
+        wobble: 0
+      }));
+      computeBoothLayout();
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>

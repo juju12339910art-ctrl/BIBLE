@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>夏夜神社屋台・釣鯛魚籤（鯛みくじ）</title>
+    <!-- 引入 Google Fonts 和風字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           全域設計變數與基礎設定 (Design Tokens & Reset)
+           ========================================================================== */
+        :root {
+            --sky-top: #070b1e;
+            --sky-mid: #101c42;
+            --sky-bottom: #1f3366;
+            --wood-dark: #3d2214;
+            --wood-mid: #5e351e;
+            --wood-light: #875032;
+            --wood-warm: #b5734c;
+            --lantern-red: #e63926;
+            --lantern-glow: rgba(255, 136, 51, 0.75);
+            --water-light: #5ad2f4;
+            --water-deep: #1478a8;
+            --washi-bg: #fcf8ee;
+            --washi-border: #d9c7a3;
+            --vermilion: #c93228;
+            --gold: #e5a93c;
+            --ink: #2b231d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ==========================================================================
+           背景煙火畫布與神社剪影 (Fireworks & Shrine Silhouette)
+           ========================================================================== */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 遠景鳥居與神社屋頂剪影 */
+        .shrine-backdrop {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 36vh;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.55;
+        }
+
+        /* ==========================================================================
+           頂部屋台木樑、和風暖簾與紅白提燈 (Yatai Roof, Noren & Lanterns)
+           ========================================================================== */
+        .yatai-header {
+            position: relative;
+            width: 100%;
+            max-width: 1024px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 屋台橫樑 */
+        .roof-beam {
+            width: 104%;
+            height: 22px;
+            background: linear-gradient(180deg, #2a150b 0%, var(--wood-dark) 50%, #1f0e06 100%);
+            border-bottom: 3px solid var(--gold);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+            position: relative;
+        }
+
+        /* 和風暖簾 (Noren) */
+        .noren-container {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            width: 96%;
+            max-width: 820px;
+            margin-top: -2px;
+        }
+
+        .noren-cloth {
+            flex: 1;
+            max-width: 135px;
+            height: 76px;
+            background: linear-gradient(180deg, #8e1e18 0%, #b82921 85%, #991f19 100%);
+            border-radius: 0 0 10px 10px;
+            border: 1.5px solid rgba(255, 224, 178, 0.35);
+            border-top: none;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transform-origin: top center;
+            animation: norenSway 4.5s ease-in-out infinite alternate;
+        }
+
+        .noren-cloth:nth-child(even) {
+            background: linear-gradient(180deg, #f7f1e3 0%, #eae0cb 85%, #d6c8ad 100%);
+            color: var(--vermilion);
+            animation-delay: -1.5s;
+        }
+
+        .noren-cloth:nth-child(odd) {
+            color: #fff6e5;
+        }
+
+        .noren-kanji {
+            font-family: 'Yuji Syuku', 'Noto Serif TC', serif;
+            font-size: clamp(1.3rem, 3vw, 1.85rem);
+            font-weight: 700;
+            line-height: 1.1;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+        }
+
+        .noren-sub {
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @keyframes norenSway {
+            0% { transform: perspective(300px) rotateX(2deg) skewX(-0.8deg); }
+            100% { transform: perspective(300px) rotateX(-3deg) skewX(0.8deg); }
+        }
+
+        /* 兩側高掛的紅白提燈 (Chochin) */
+        .lantern-row {
+            position: absolute;
+            top: 18px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 14px;
+            pointer-events: none;
+        }
+
+        .lantern-group {
+            display: flex;
+            gap: 14px;
+        }
+
+        .chochin {
+            width: 44px;
+            height: 62px;
+            border-radius: 50% / 38%;
+            background: radial-gradient(circle at 50% 45%, #fff8d6 0%, #ff9933 45%, var(--lantern-red) 95%);
+            box-shadow: 0 0 24px var(--lantern-glow), inset 0 0 10px rgba(255, 255, 255, 0.7);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: top center;
+            animation: lanternSwing 3.6s ease-in-out infinite alternate;
+            border-top: 6px solid #22140d;
+            border-bottom: 6px solid #22140d;
+        }
+
+        .chochin::before {
+            content: '';
+            position: absolute;
+            inset: 4px 2px;
+            border-radius: 50%;
+            background: repeating-linear-gradient(
+                180deg,
+                transparent 0px,
+                transparent 8px,
+                rgba(90, 20, 10, 0.28) 9px,
+                transparent 10px
+            );
+        }
+
+        .chochin span {
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 0.9rem;
+            color: #4a120a;
+            z-index: 1;
+        }
+
+        .chochin.white-style {
+            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #ffe6b3 55%, #f2b866 95%);
+            box-shadow: 0 0 24px rgba(255, 224, 150, 0.75);
+        }
+
+        .chochin:nth-child(2) {
+            animation-delay: -1.8s;
+        }
+
+        @keyframes lanternSwing {
+            0% { transform: rotate(-4deg); }
+            100% { transform: rotate(4deg); }
+        }
+
+        /* 右上角音效控制與提示列 */
+        .top-controls {
+            position: fixed;
+            top: 14px;
+            right: 16px;
+            z-index: 50;
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: rgba(45, 24, 14, 0.85);
+            border: 1.5px solid var(--gold);
+            color: #fff6e5;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s, background 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(78, 42, 24, 0.95);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ==========================================================================
+           主遊戲舞台：檜木水桶與悠游小鯛魚池 (Hinoki Tub & Tai Fishing Pond)
+           ========================================================================== */
+        .main-stage {
+            position: relative;
+            z-index: 8;
+            width: 100%;
+            max-width: 940px;
+            padding: 12px 16px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        /* 屋台木牌指引 */
+        .guide-banner {
+            background: linear-gradient(135deg, rgba(61, 34, 20, 0.92), rgba(40, 20, 10, 0.95));
+            border: 1.5px solid var(--gold);
+            border-radius: 999px;
+            padding: 7px 22px;
+            font-size: 0.92rem;
+            color: #ffeed6;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .guide-banner .highlight {
+            color: #ffd166;
+            font-weight: 700;
+        }
+
+        /* 檜木水盆外框 */
+        .hinoki-tub-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            aspect-ratio: 16 / 10;
+            min-height: 330px;
+            max-height: 490px;
+            border-radius: 38px;
+            padding: 18px;
+            background: linear-gradient(145deg, #c98a5b 0%, #9b5d34 45%, #69391c 100%);
+            box-shadow:
+                0 20px 45px rgba(0, 0, 0, 0.65),
+                inset 0 3px 8px rgba(255, 232, 204, 0.5),
+                inset 0 -6px 14px rgba(36, 17, 7, 0.8);
+            border: 3px solid #472410;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 檜木桶銅箍裝飾 (Copper Hoops) */
+        .hinoki-tub-wrapper::before,
+        .hinoki-tub-wrapper::after {
+            content: '';
+            position: absolute;
+            left: -4px;
+            right: -4px;
+            height: 12px;
+            background: linear-gradient(90deg, #8a5a19, #f5cf76 35%, #b87e28 65%, #f7d98c 85%, #754911);
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            pointer-events: none;
+            z-index: 3;
+        }
+        .hinoki-tub-wrapper::before { top: 24%; }
+        .hinoki-tub-wrapper::after { bottom: 24%; }
+
+        /* 內層清澈泉水池 */
+        .pond-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 26px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 45%, #46c2e8 0%, #1d8ec2 55%, #0e5882 100%);
+            box-shadow: inset 0 8px 24px rgba(4, 30, 48, 0.75);
+            cursor: none; /* 隱藏原生游標，改用竹製釣竿 */
+            touch-action: none;
+        }
+
+        #pond-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 釣魚狀態提示浮標 */
+        .hook-status-toast {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 36, 56, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            padding: 5px 16px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .hook-status-toast.ready {
+            background: rgba(201, 50, 40, 0.92);
+            border-color: #ffd166;
+            color: #fff8e7;
+            font-weight: 700;
+            transform: translateX(-50%) scale(1.06);
+            box-shadow: 0 0 16px rgba(255, 107, 107, 0.7);
+        }
+
+        /* ==========================================================================
+           和風木質展示架：緣起物收藏櫃 (Engimono Collection Shelf)
+           ========================================================================== */
+        .collection-shelf {
+            width: 100%;
+            max-width: 820px;
+            background: linear-gradient(180deg, #4f2c19 0%, #361c0e 100%);
+            border: 2.5px solid var(--wood-warm);
+            border-radius: 22px;
+            padding: 16px 20px 20px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), inset 0 2px 6px rgba(255, 215, 170, 0.2);
+            position: relative;
+        }
+
+        .shelf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1.5px dashed rgba(229, 169, 60, 0.45);
+        }
+
+        .shelf-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #ffdf9e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shelf-progress {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--gold);
+            color: #ffd166;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .shelf-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 720px) {
+            .shelf-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .chochin {
+                width: 34px;
+                height: 48px;
+            }
+            .chochin span {
+                font-size: 0.75rem;
+            }
+        }
+
+        .shelf-slot {
+            background: linear-gradient(180deg, rgba(26, 12, 6, 0.65) 0%, rgba(44, 22, 11, 0.85) 100%);
+            border: 1.5px solid rgba(181, 115, 76, 0.4);
+            border-radius: 16px;
+            padding: 10px 6px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 112px;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        /* 木質層板底座 */
+        .shelf-slot::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 8%;
+            right: 8%;
+            height: 6px;
+            background: linear-gradient(90deg, #7c4728, #b87449, #7c4728);
+            border-radius: 4px 4px 0 0;
+        }
+
+        .shelf-slot.unlocked {
+            background: radial-gradient(circle at 50% 40%, rgba(255, 223, 158, 0.18), rgba(44, 22, 11, 0.9));
+            border-color: var(--gold);
+            cursor: pointer;
+        }
+
+        .shelf-slot.unlocked:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 18px rgba(229, 169, 60, 0.3);
+        }
+
+        .slot-fish-preview {
+            width: 64px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .shelf-slot.unlocked:hover .slot-fish-preview {
+            transform: rotate(-8deg) scale(1.12);
+        }
+
+        .slot-fish-preview.wobble {
+            animation: taiWobble 0.65s ease-in-out;
+        }
+
+        @keyframes taiWobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-16deg) scale(1.15); }
+            50% { transform: rotate(14deg) scale(1.15); }
+            75% { transform: rotate(-8deg) scale(1.08); }
+        }
+
+        .slot-name {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #ffe8c2;
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        .slot-blessing {
+            font-size: 0.66rem;
+            color: #d4b08c;
+            text-align: center;
+        }
+
+        .shelf-slot.locked .slot-fish-preview {
+            filter: brightness(0) invert(1) opacity(0.15);
+        }
+
+        .shelf-slot.locked .slot-name {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        /* ==========================================================================
+           釣起鯛魚與和紙籤詩互動彈窗 (Catch Showcase & Omikuji Modal)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 11, 28, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #fffdf7 0%, #f5ebd6 100%);
+            border: 3px solid var(--gold);
+            border-radius: 28px;
+            padding: 24px 20px;
+            color: var(--ink);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 0 6px rgba(201, 50, 40, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: scale(0.88) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        /* 步驟一：釣起陶製小鯛魚特寫展示 */
+        .catch-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+        }
+
+        .catch-badge {
+            background: var(--vermilion);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 10px rgba(201, 50, 40, 0.35);
+        }
+
+        .catch-fish-showcase {
+            position: relative;
+            width: 190px;
+            height: 150px;
+            margin: 6px 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(255, 215, 115, 0.45) 0%, transparent 72%);
+            animation: floatBounce 2.6s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+
+        .catch-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--vermilion);
+            margin-bottom: 4px;
+        }
+
+        .catch-desc {
+            font-size: 0.9rem;
+            color: #5c4b3b;
+            line-height: 1.5;
+            margin-bottom: 18px;
+            padding: 0 10px;
+        }
+
+        /* 展開籤詩按鈕 */
+        .primary-action-btn {
+            background: linear-gradient(135deg, #d93829 0%, #a82014 100%);
+            color: #fff8eb;
+            border: 2px solid #ffd166;
+            border-radius: 999px;
+            padding: 13px 28px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(185, 35, 22, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.22s ease;
+        }
+
+        .primary-action-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 12px 24px rgba(185, 35, 22, 0.55);
+        }
+
+        .primary-action-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 步驟二：和紙神籤展開視圖 (Washi Omikuji Paper) */
+        .omikuji-paper {
+            display: none;
+            width: 100%;
+            background-color: var(--washi-bg);
+            background-image:
+                radial-gradient(rgba(180, 155, 110, 0.14) 1px, transparent 0),
+                radial-gradient(rgba(201, 50, 40, 0.06) 1px, transparent 0);
+            background-size: 18px 18px;
+            background-position: 0 0, 9px 9px;
+            border: 2px solid var(--vermilion);
+            border-radius: 14px;
+            padding: 18px 16px;
+            position: relative;
+            box-shadow: inset 0 0 24px rgba(212, 188, 142, 0.45);
+            animation: paperUnfold 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: top center;
+        }
+
+        .omikuji-paper.revealed {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes paperUnfold {
+            0% {
+                opacity: 0;
+                transform: scaleY(0.15);
+            }
+            100% {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+        }
+
+        /* 籤詩頂部神社印記 */
+        .omikuji-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid var(--vermilion);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .shrine-seal {
+            border: 1.5px solid var(--vermilion);
+            color: var(--vermilion);
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 700;
+            font-size: 0.72rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.1em;
+        }
+
+        .omikuji-number {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 0.85rem;
+            color: #6b5642;
+            font-weight: 700;
+        }
+
+        /* 吉凶大字與朱印章 */
+        .fortune-rank-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 4px 0 12px;
+        }
+
+        .fortune-rank {
+            font-family: 'Yuji Syuku', 'Noto Serif TC', serif;
+            font-size: 2.7rem;
+            font-weight: 900;
+            color: var(--vermilion);
+            letter-spacing: 0.12em;
+            line-height: 1;
+            text-shadow: 1px 1px 0 rgba(229, 169, 60, 0.4);
+        }
+
+        .red-stamp {
+            width: 42px;
+            height: 42px;
+            border: 2px solid var(--vermilion);
+            border-radius: 6px;
+            color: var(--vermilion);
+            font-family: 'Yuji Syuku', serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transform: rotate(-8deg);
+            opacity: 0.88;
+        }
+
+        /* 直書和風短詩區塊 */
+        .poem-vertical-box {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.65);
+            border-top: 1px solid var(--washi-border);
+            border-bottom: 1px solid var(--washi-border);
+            padding: 12px 10px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 125px;
+        }
+
+        .poem-vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #2c2118;
+            line-height: 1.85;
+            letter-spacing: 0.14em;
+            max-height: 145px;
+        }
+
+        /* 運勢細項（採用純 Flex/Grid 排版，絕不使用表格） */
+        .fortune-details-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 16px;
+        }
+
+        .fortune-item {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            background: rgba(235, 222, 198, 0.45);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+        }
+
+        .fortune-tag {
+            background: var(--vermilion);
+            color: #fff;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 700;
+            font-size: 0.76rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .fortune-text {
+            color: #3a2d21;
+            line-height: 1.4;
+        }
+
+        /* 彈窗底部按鈕列 */
+        .modal-footer-actions {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .secondary-btn {
+            background: #ede0c8;
+            color: #4f3926;
+            border: 1.5px solid #bfa37a;
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .secondary-btn:hover {
+            background: #e3d1b0;
+        }
+
+        /* 首次收集新鯛魚的閃亮徽章 */
+        .new-discovery-pill {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景夜空煙火畫布 -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- 遠方神社與鳥居剪影 SVG -->
+    <svg class="shrine-backdrop" viewBox="0 0 1200 320" preserveAspectRatio="none">
+        <!-- 遠山 -->
+        <path d="M0,320 L0,210 Q220,120 480,200 T950,170 L1200,220 L1200,320 Z" fill="#09112b"/>
+        <!-- 鳥居剪影 -->
+        <g transform="translate(880, 125)" fill="#060a1a">
+            <path d="M-15,0 Q75,14 165,0 L160,12 Q75,24 -10,12 Z"/>
+            <rect x="5" y="24" width="140" height="9" rx="2"/>
+            <rect x="26" y="10" width="14" height="120"/>
+            <rect x="110" y="10" width="14" height="120"/>
+            <rect x="68" y="8" width="14" height="18"/>
+        </g>
+        <!-- 樹木剪影 -->
+        <path d="M0,320 L0,250 Q80,220 150,260 Q230,210 310,270 L1200,280 L1200,320 Z" fill="#060a1a"/>
+    </svg>
+
+    <!-- 右上角音效控制開關 -->
+    <div class="top-controls">
+        <button id="sound-toggle-btn" class="icon-btn" aria-label="切換音效">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">祭典音效：開</span>
+        </button>
+    </div>
+
+    <!-- 屋台頂部結構：木樑、和風暖簾與高掛提燈 -->
+    <header class="yatai-header">
+        <div class="roof-beam"></div>
+        <div class="lantern-row">
+            <div class="lantern-group">
+                <div class="chochin"><span>祭</span></div>
+                <div class="chochin white-style"><span>福</span></div>
+            </div>
+            <div class="lantern-group">
+                <div class="chochin white-style"><span>縁</span></div>
+                <div class="chochin"><span>吉</span></div>
+            </div>
+        </div>
+        <nav class="noren-container" aria-label="屋台暖簾">
+            <div class="noren-cloth">
+                <span class="noren-kanji">開運</span>
+                <span class="noren-sub">KAIUN</span>
+            </div>
+            <div class="noren-cloth">
+                <span class="noren-kanji">鯛</span>
+                <span class="noren-sub">TAI</span>
+            </div>
+            <div class="noren-cloth">
+                <span class="noren-kanji">みくじ</span>
+                <span class="noren-sub">OMIKUJI</span>
+            </div>
+            <div class="noren-cloth">
+                <span class="noren-kanji">招福</span>
+                <span class="noren-sub">SHOUFUKU</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 主遊戲舞台 -->
+    <main class="main-stage">
+        <!-- 操作說明橫幅 -->
+        <div class="guide-banner">
+            <span>🎋 移動<span class="highlight">竹製小釣竿</span>靠近小鯛魚嘴邊，出現<span class="highlight">心動波紋</span>時點擊或拉起即可釣起開運籤！</span>
+        </div>
+
+        <!-- 檜木桶釣鯛魚池 -->
+        <section class="hinoki-tub-wrapper" aria-label="釣鯛魚池">
+            <div class="pond-inner" id="pond-container">
+                <canvas id="pond-canvas"></canvas>
+                <div class="hook-status-toast" id="hook-status">將金色魚鉤移向小鯛魚嘴邊的紅繩吧～</div>
+            </div>
+        </section>
+
+        <!-- 和風木質展示架（緣起物收藏櫃） -->
+        <section class="collection-shelf" aria-label="緣起物收藏櫃">
+            <div class="shelf-header">
+                <div class="shelf-title">
+                    <span>🎎 緣起物コレクション・開運陶鯛展示架</span>
+                </div>
+                <div class="shelf-progress" id="collection-progress">已收集 0 / 6 款</div>
+            </div>
+            <div class="shelf-grid" id="shelf-grid">
+                <!-- 由 JavaScript 動態渲染 6 款陶製小鯛魚收藏格 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 釣起小鯛魚與和紙籤詩互動彈窗 -->
+    <div class="modal-overlay" id="omikuji-modal" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <!-- 階段一：釣起陶製小鯛魚特寫 -->
+            <div class="catch-stage" id="catch-stage">
+                <div class="catch-badge" id="catch-rarity-badge">✨ 釣起開運緣起物 ✨</div>
+                <div id="new-badge-container"></div>
+                <div class="catch-fish-showcase" id="catch-fish-svg-box" title="點擊輕搖小鯛魚"></div>
+                <h2 class="catch-title" id="catch-fish-name">紅白招福鯛</h2>
+                <p class="catch-desc" id="catch-fish-desc">象徵吉祥喜慶的經典紅白陶鯛，魚嘴裡緊緊咬著一捲綁著紅繩的神籤。</p>
+                <button class="primary-action-btn" id="unfold-omikuji-btn">
+                    <span>📜 展開魚嘴裡的籤詩</span>
+                </button>
+            </div>
+
+            <!-- 階段二：和紙神籤展開視圖 -->
+            <div class="omikuji-paper" id="omikuji-paper">
+                <div class="omikuji-header">
+                    <span class="shrine-seal">夏夜神社奉納</span>
+                    <span class="omikuji-number" id="omikuji-no">第七番・鯛みくじ</span>
+                </div>
+
+                <div class="fortune-rank-box">
+                    <div class="fortune-rank" id="fortune-rank">大吉</div>
+                    <div class="red-stamp">招福<br>開運</div>
+                </div>
+
+                <div class="poem-vertical-box">
+                    <div class="poem-vertical-text" id="fortune-poem">
+                        夏夜花火映清泉，<br>
+                        紅鯛躍水福自來。<br>
+                        心誠所願皆如意，<br>
+                        笑顏常開迎良緣。
+                    </div>
+                </div>
+
+                <div class="fortune-details-list" id="fortune-details">
+                    <!-- 動態填入願望、戀愛、財運、健康、學業事業 -->
+                </div>
+
+                <div class="modal-footer-actions">
+                    <button class="primary-action-btn" id="continue-fishing-btn">
+                        <span>🎣 收進展示架並繼續釣魚</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================================================
+         * 1. Web Audio API 和風療癒音效引擎 (無需外部音檔)
+         * ==========================================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (this.enabled) this.init();
+                return this.enabled;
+            }
+
+            // 清脆水滴與波紋感應音
+            playWaterDrop(freq = 620) {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq * 0.7, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.12);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.19);
+            }
+
+            // 釣起鯛魚時的風鈴與水花歡慶和弦
+            playCatchChime() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                // 日本五聲音階 (Yo scale / Pentatonic): D5, E5, G5, A5, D6
+                const notes = [587.33, 659.25, 783.99, 880.00, 1174.66];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    const start = now + idx * 0.075;
+                    osc.frequency.setValueAtTime(freq, start);
+
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.linearRampToValueAtTime(0.16, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.65);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.7);
+                });
+            }
+
+            // 展開和紙籤詩的沙沙清響
+            playPaperUnfold() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * 0.28;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1800, now);
+                filter.Q.setValueAtTime(1.8, now);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            }
+
+            // 遠處煙火綻放的柔和低頻煙火聲
+            playFireworkPop() {
+                if (!this.enabled) return;
+                if (!this.ctx || this.ctx.state !== 'running') return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(115, now);
+                osc.frequency.exponentialRampToValueAtTime(36, now + 0.35);
+
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /**
+         * ==========================================================================
+         * 2. 陶製小鯛魚款式資料庫與籤詩祝福內容
+         * ==========================================================================
+         */
+        const TAI_SPECIES = [
+            {
+                id: 'kohaku',
+                name: '紅白招福鯛',
+                jpName: '紅白めでたい',
+                blessing: '平安喜樂・萬事勝意',
+                rarity: '經典縁起物',
+                bodyColor: '#f74d3e',
+                bellyColor: '#fff9f0',
+                finColor: '#ff7b6b',
+                pattern: 'kohaku',
+                desc: '神社最受歡迎的紅白陶瓷小鯛，象徵「めでたい（可喜可賀）」，為你帶來一整年的平安與好心情。'
+            },
+            {
+                id: 'sakura',
+                name: '粉櫻結緣鯛',
+                jpName: '桜縁結び鯛',
+                blessing: '良緣美滿・人見人愛',
+                rarity: '人氣縁起物',
+                bodyColor: '#ff9eb5',
+                bellyColor: '#fff5f8',
+                finColor: '#ffbfd0',
+                pattern: 'sakura',
+                desc: '宛如夜櫻花瓣般粉嫩溫柔的陶鯛，能牽起美好的緣分，無論戀愛或友情都將綻放溫暖花朵。'
+            },
+            {
+                id: 'gold',
+                name: '黃金滿願鯛',
+                jpName: '金運招き鯛',
+                blessing: '財源廣進・心想事成',
+                rarity: '稀有黄金縁起物',
+                bodyColor: '#f5b82e',
+                bellyColor: '#fff5cc',
+                finColor: '#ffd666',
+                pattern: 'gold',
+                desc: '閃耀著祭典燈火光芒的金色陶鯛，寓意金運亨通、福氣滿盈，是難得一見的幸運開運擺飾！'
+            },
+            {
+                id: 'seigaiha',
+                name: '青花波浪鯛',
+                jpName: '青海波吉祥鯛',
+                blessing: '學業精進・事業順遂',
+                rarity: '雅緻縁起物',
+                bodyColor: '#2b6cb0',
+                bellyColor: '#f0f7ff',
+                finColor: '#63b3ed',
+                pattern: 'seigaiha',
+                desc: '繪有傳統「青海波」紋樣的藍白瓷鯛，象徵平穩長久的幸福與智慧，助你乘風破浪、步步高升。'
+            },
+            {
+                id: 'kuro',
+                name: '招福黑曜鯛',
+                jpName: '厄除け黒鯛',
+                blessing: '除厄開運・健康長壽',
+                rarity: '守護縁起物',
+                bodyColor: '#363230',
+                bellyColor: '#f2ebe1',
+                finColor: '#635c58',
+                pattern: 'kuro',
+                desc: '沉穩可愛的墨黑陶鯛，帶有金色鱗紋點綴，能為你擋去日常煩憂與小挫折，守護身心安康。'
+            },
+            {
+                id: 'matcha',
+                name: '若竹翠玉鯛',
+                jpName: '若竹健やか鯛',
+                blessing: '活力充沛・希望萌芽',
+                rarity: '清新縁起物',
+                bodyColor: '#489c68',
+                bellyColor: '#f3fbf5',
+                finColor: '#76c893',
+                pattern: 'matcha',
+                desc: '如同夏夜竹葉般清新的翠綠小鯛，象徵生機盎然與嶄新開始，帶給你滿滿的正能量與靈感。'
+            }
+        ];
+
+        // 全部為充滿祝福的吉籤（大吉、中吉、小吉、吉、末吉）
+        const OMIKUJI_FORTUNES = [
+            {
+                rank: '大吉',
+                number: '第一番・神明大吉',
+                poem: '夏夜花火映清泉，\n紅鯛躍水福自來。\n心誠所願皆如意，\n笑顏常開迎良緣。',
+                wish: '如順風揚帆，心中盼望之事將迎來最美好的結果。',
+                love: '真誠相待必能打動對方，單身者將在熱鬧聚會遇見知音。',
+                wealth: '財運亨通，會有意想不到的小驚喜或貼心禮物。',
+                health: '神清氣爽，保持愉快心情就是最好的養生秘訣。',
+                work: '靈感泉湧，大膽展現你的創意將獲得眾人讚賞！'
+            },
+            {
+                rank: '大吉',
+                number: '第七番・滿願大吉',
+                poem: '提燈照亮神社道，\n風鈴輕響報佳音。\n一釣金鱗開好運，\n萬事亨通喜氣盈。',
+                wish: '長久以來的努力即將開花結果，請自信地向前邁進。',
+                love: '默契十足，與重要的人共度悠閒時光能讓感情更升溫。',
+                wealth: '正財穩健，適合為自己挑選一件喜歡的小物犒賞辛勞。',
+                health: '活力滿滿，早睡早起能讓精神更加飽滿。',
+                work: '貴人相助，遇到難題時不妨請教前輩或夥伴。'
+            },
+            {
+                rank: '中吉',
+                number: '第十二番・和風中吉',
+                poem: '清風拂過水波紋，\n花瓣隨流舞夏夜。\n莫急莫慌循序進，\n好運悄然落掌心。',
+                wish: '只要按部就班、不疾不徐，願望終會在最適合的時刻實現。',
+                love: '溫柔的問候能拉近彼此距離，多傾聽對方的心聲吧。',
+                wealth: '收支平衡，妥善規劃能累積一筆可觀的旅行基金。',
+                health: '適度伸展與散步能舒緩疲勞，記得多補充水分。',
+                work: '穩紮穩打最為可靠，細心檢查細節能避免小失誤。'
+            },
+            {
+                rank: '小吉',
+                number: '第十八番・清泉小吉',
+                poem: '星光點點落池中，\n小鯛悠游戲水花。\n細微幸福常相伴，\n知足常樂福無涯。',
+                wish: '雖然需要一點耐心等待，但結果一定會讓你感到欣慰。',
+                love: '從朋友般的自然相處開始，反而能發現彼此最真實的優點。',
+                wealth: '適合精打細算，省下的小錢將變成未來的幸運種子。',
+                health: '注意冷暖變化，喝杯溫熱的茶飲能讓身心都暖起來。',
+                work: '專注於眼前的每一件小事，累積起來便是巨大的成長。'
+            },
+            {
+                rank: '吉',
+                number: '第二十三番・招福吉兆',
+                poem: '夜空璀璨煙花開，\n笑語歡聲滿屋台。\n心懷善念行好事，\n四季平安福門開。',
+                wish: '保持樂觀開朗的心態，好運自然會被你的笑容吸引而來。',
+                love: '真摯的笑容是最強的魅力，勇敢表達感謝與關心吧。',
+                wealth: '平穩順遂，與親友分享美食能為你帶來更多福氣。',
+                health: '身心和諧，聽聽輕柔的音樂有助於放鬆緊繃的思緒。',
+                work: '團隊合作順利，熱心協助他人也會為自己贏得好人緣。'
+            },
+            {
+                rank: '末吉',
+                number: '第三十番・希望末吉',
+                poem: '雲開月明見星河，\n靜待潮來舟自橫。\n今日蓄力養精神，\n明日朝陽分外明。',
+                wish: '現在正是累積能量的好時機，好消息正在路上向你奔來。',
+                love: '先好好愛自己、充實生活，對的人會在轉角與你相遇。',
+                wealth: '宜守不宜躁，把錢花在學習與體驗上最值得。',
+                health: '給自己一個充足的睡眠，醒來後將感覺煥然一新。',
+                work: '整理桌面與思緒，重新出發會發現意想不到的新方向！'
+            }
+        ];
+
+        /**
+         * ==========================================================================
+         * 3. 繪製高質感向量小鯛魚工具 (支援 Canvas 與展示架 SVG)
+         * ==========================================================================
+         */
+        function createTaiSVG(species, withOmikuji = true) {
+            // 依據不同花色加入特殊紋樣
+            let extraPattern = '';
+            if (species.pattern === 'kohaku') {
+                extraPattern = `
+                    <path d="M55,22 Q75,18 85,38 Q68,46 52,36 Z" fill="#ffffff" opacity="0.92"/>
+                    <circle cx="95" cy="48" r="7" fill="#ffffff" opacity="0.9"/>
+                `;
+            } else if (species.pattern === 'sakura') {
+                extraPattern = `
+                    <g transform="translate(72, 34) scale(0.75)" fill="#fff0f5">
+                        <circle cx="0" cy="-7" r="4.5"/><circle cx="6.5" cy="-2" r="4.5"/>
+                        <circle cx="4" cy="5.5" r="4.5"/><circle cx="-4" cy="5.5" r="4.5"/>
+                        <circle cx="-6.5" cy="-2" r="4.5"/><circle cx="0" cy="0" r="2.5" fill="#ff7597"/>
+                    </g>
+                `;
+            } else if (species.pattern === 'gold') {
+                extraPattern = `
+                    <path d="M62,32 Q70,25 78,32 M74,42 Q82,35 90,42 M62,48 Q70,41 78,48" stroke="#fff7cc" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                `;
+            } else if (species.pattern === 'seigaiha') {
+                extraPattern = `
+                    <path d="M58,36 A9,9 0 0,1 76,36 M76,36 A9,9 0 0,1 94,36 M67,45 A9,9 0 0,1 85,45" stroke="#ffffff" stroke-width="2.3" fill="none" opacity="0.88"/>
+                `;
+            } else if (species.pattern === 'kuro') {
+                extraPattern = `
+                    <circle cx="68" cy="34" r="3" fill="#f5b82e"/>
+                    <circle cx="82" cy="40" r="3.5" fill="#f5b82e"/>
+                    <circle cx="66" cy="47" r="2.5" fill="#f5b82e"/>
+                `;
+            } else if (species.pattern === 'matcha') {
+                extraPattern = `
+                    <ellipse cx="74" cy="36" rx="9" ry="4" transform="rotate(-25 74 36)" fill="#d8f3dc" opacity="0.85"/>
+                    <ellipse cx="86" cy="44" rx="8" ry="3.5" transform="rotate(-15 86 44)" fill="#d8f3dc" opacity="0.85"/>
+                `;
+            }
+
+            const omikujiScroll = withOmikuji ? `
+                <!-- 魚嘴咬著的迷你折疊和紙籤詩與紅繩 -->
+                <g transform="translate(14, 42) rotate(-14)">
+                    <rect x="-12" y="-5" width="22" height="10" rx="2" fill="#fcf6e8" stroke="#d4c29e" stroke-width="1"/>
+                    <line x1="-1" y1="-5" x2="-1" y2="5" stroke="#d93829" stroke-width="2.2"/>
+                    <circle cx="-1" cy="-7" r="3.5" fill="none" stroke="#d93829" stroke-width="1.6"/>
+                </g>
+            ` : '';
+
+            return `
+                <svg viewBox="0 0 145 92" width="100%" height="100%" style="overflow: visible;">
+                    <!-- 尾巴 -->
+                    <path d="M108,44 Q134,20 138,32 Q128,45 138,58 Q134,70 108,48 Z" fill="${species.finColor}" stroke="#3b2316" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- 背鰭 -->
+                    <path d="M56,18 Q76,4 96,20 Z" fill="${species.finColor}" stroke="#3b2316" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- 腹鰭 -->
+                    <path d="M68,66 Q80,80 92,65 Z" fill="${species.finColor}" stroke="#3b2316" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- 圓潤陶瓷魚身 -->
+                    <path d="M22,45 C22,20 55,14 85,20 C105,24 114,35 114,45 C114,55 105,66 85,70 C55,76 22,70 22,45 Z"
+                          fill="${species.bodyColor}" stroke="#3b2316" stroke-width="2.4"/>
+                    <!-- 腹部奶油白釉色 -->
+                    <path d="M24,47 C32,64 62,72 92,64 C74,60 46,56 24,47 Z" fill="${species.bellyColor}" opacity="0.92"/>
+                    <!-- 特殊花紋 -->
+                    ${extraPattern}
+                    <!-- 陶瓷光澤高光 -->
+                    <path d="M42,24 Q65,19 86,25" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.55"/>
+                    <!-- 腮蓋弧線 -->
+                    <path d="M48,28 Q55,44 48,60" stroke="#3b2316" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.65"/>
+                    <!-- 可愛大眼睛 -->
+                    <circle cx="37" cy="38" r="6.5" fill="#ffffff" stroke="#3b2316" stroke-width="1.8"/>
+                    <circle cx="35.5" cy="38" r="3.6" fill="#231815"/>
+                    <circle cx="34.2" cy="36.5" r="1.4" fill="#ffffff"/>
+                    <!-- 粉嫩腮紅 -->
+                    <ellipse cx="43" cy="48" rx="4.5" ry="2.6" fill="#ff758f" opacity="0.65"/>
+                    <!-- 側鰭 -->
+                    <path d="M58,48 Q72,44 76,55 Q64,58 58,48 Z" fill="${species.finColor}" stroke="#3b2316" stroke-width="1.8"/>
+                    <!-- 迷你籤詩 -->
+                    ${omikujiScroll}
+                </svg>
+            `;
+        }
+
+        /**
+         * ==========================================================================
+         * 4. 夜空煙火粒子系統 (Fireworks Canvas)
+         * ==========================================================================
+         */
+        class FireworksSystem {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.rockets = [];
+                this.particles = [];
+                this.colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#ff85a1', '#ffd166', '#a0c4ff'];
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            launch(targetX = null, targetY = null) {
+                const x = targetX ?? (Math.random() * this.canvas.width * 0.8 + this.canvas.width * 0.1);
+                const y = targetY ?? (Math.random() * this.canvas.height * 0.35 + this.canvas.height * 0.08);
+                const color = this.colors[Math.floor(Math.random() * this.colors.length)];
+                this.rockets.push({
+                    x: x + (Math.random() - 0.5) * 80,
+                    y: this.canvas.height * 0.78,
+                    targetX: x,
+                    targetY: y,
+                    color,
+                    speed: 6 + Math.random() * 2.5
+                });
+            }
+
+            explode(x, y, color) {
+                sound.playFireworkPop();
+                const count = 44;
+                const secondaryColor = this.colors[Math.floor(Math.random() * this.colors.length)];
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+                    const speed = 1.6 + Math.random() * 3.4;
+                    this.particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        decay: 0.013 + Math.random() * 0.012,
+                        color: i % 3 === 0 ? secondaryColor : color,
+                        size: 2.1 + Math.random() * 1.6
+                    });
+                }
+            }
+
+            updateAndDraw() {
+                // 半透明覆蓋製造煙火拖尾殘影
+                this.ctx.globalCompositeOperation = 'destination-out';
+                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.globalCompositeOperation = 'lighter';
+
+                // 隨機發射夏夜煙火
+                if (Math.random() < 0.022 && this.rockets.length < 3) {
+                    this.launch();
+                }
+
+                // 更新升空煙火彈
+                for (let i = this.rockets.length - 1; i >= 0; i--) {
+                    const r = this.rockets[i];
+                    const dx = r.targetX - r.x;
+                    const dy = r.targetY - r.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < 12) {
+                        this.explode(r.x, r.y, r.color);
+                        this.rockets.splice(i, 1);
+                    } else {
+                        r.x += (dx / dist) * r.speed;
+                        r.y += (dy / dist) * r.speed;
+                        this.ctx.beginPath();
+                        this.ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+                        this.ctx.fillStyle = '#fff5cc';
+                        this.ctx.fill();
+                    }
+                }
+
+                // 更新煙火火花粒子
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.045; // 微弱重力
+                    p.vx *= 0.985;
+                    p.vy *= 0.985;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        this.particles.splice(i, 1);
+                    } else {
+                        this.ctx.globalAlpha = p.alpha;
+                        this.ctx.beginPath();
+                        this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        this.ctx.fillStyle = p.color;
+                        this.ctx.fill();
+                    }
+                }
+                this.ctx.globalAlpha = 1;
+            }
+        }
+
+        /**
+         * ==========================================================================
+         * 5. 檜木池釣鯛魚互動主遊戲引擎 (Pond & Bamboo Rod Physics)
+         * ==========================================================================
+         */
+        class TaiFishingGame {
+            constructor() {
+                this.pondContainer = document.getElementById('pond-container');
+                this.canvas = document.getElementById('pond-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.hookStatusEl = document.getElementById('hook-status');
+
+                this.width = 800;
+                this.height = 500;
+                this.fishes = [];
+                this.ripples = [];
+                this.splashes = [];
+                this.petals = [];
+
+                // 釣竿與魚鉤狀態
+                this.pointer = { x: 400, y: 200, active: false };
+                this.hook = { x: 400, y: 240, vx: 0, vy: 0, pulling: false, pullOffset: 0 };
+                this.hoveredFish = null;
+                this.caughtFishAnim = null; // 釣起飛出水面的過場動畫
+
+                // 收藏狀態 (localStorage 持久化)
+                this.collectedIds = new Set(JSON.parse(localStorage.getItem('tai_omikuji_collection') || '[]'));
+
+                this.initSize();
+                this.spawnFishes();
+                this.spawnPetals();
+                this.bindEvents();
+                this.renderShelf();
+            }
+
+            initSize() {
+                const rect = this.pondContainer.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                this.width = rect.width;
+                this.height = rect.height;
+                this.canvas.width = this.width * dpr;
+                this.canvas.height = this.height * dpr;
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (!this.pointer.active) {
+                    this.pointer.x = this.width * 0.5;
+                    this.pointer.y = this.height * 0.45;
+                    this.hook.x = this.pointer.x;
+                    this.hook.y = this.pointer.y + 40;
+                }
+            }
+
+            spawnFishes() {
+                this.fishes = [];
+                // 池中放入 10 隻可愛陶製小鯛魚，涵蓋各種花色
+                const poolSpecies = [
+                    TAI_SPECIES[0], TAI_SPECIES[0],
+                    TAI_SPECIES[1], TAI_SPECIES[1],
+                    TAI_SPECIES[2],
+                    TAI_SPECIES[3], TAI_SPECIES[3],
+                    TAI_SPECIES[4],
+                    TAI_SPECIES[5], TAI_SPECIES[5]
+                ];
+
+                poolSpecies.forEach((species, idx) => {
+                    const angle = (Math.PI * 2 * idx) / poolSpecies.length + Math.random() * 0.5;
+                    const margin = 75;
+                    this.fishes.push({
+                        id: idx,
+                        species,
+                        x: margin + Math.random() * Math.max(100, this.width - margin * 2),
+                        y: margin + Math.random() * Math.max(100, this.height - margin * 2),
+                        angle,
+                        speed: 0.55 + Math.random() * 0.45,
+                        tailPhase: Math.random() * Math.PI * 2,
+                        turnTimer: 60 + Math.random() * 140,
+                        targetAngle: angle,
+                        scale: 0.92 + Math.random() * 0.14,
+                        excited: 0 // 0 ~ 1 心動感應程度
+                    });
+                });
+            }
+
+            spawnPetals() {
+                this.petals = [];
+                for (let i = 0; i < 14; i++) {
+                    this.petals.push({
+                        x: Math.random() * this.width,
+                        y: Math.random() * this.height,
+                        size: 5 + Math.random() * 4,
+                        angle: Math.random() * Math.PI * 2,
+                        driftX: 0.15 + Math.random() * 0.25,
+                        driftY: 0.08 + Math.random() * 0.15
+                    });
+                }
+            }
+
+            addRipple(x, y, maxR = 42, color = 'rgba(255, 255, 255, 0.55)') {
+                this.ripples.push({ x, y, r: 4, maxR, alpha: 0.85, color });
+            }
+
+            addSplashParticles(x, y) {
+                for (let i = 0; i < 22; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 2 + Math.random() * 4.5;
+                    this.splashes.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 2.5,
+                        r: 2.5 + Math.random() * 3,
+                        alpha: 1
+                    });
+                }
+            }
+
+            bindEvents() {
+                window.addEventListener('resize', () => this.initSize());
+
+                const updatePointerPos = (clientX, clientY) => {
+                    const rect = this.pondContainer.getBoundingClientRect();
+                    this.pointer.x = Math.max(20, Math.min(this.width - 20, clientX - rect.left));
+                    this.pointer.y = Math.max(20, Math.min(this.height - 20, clientY - rect.top));
+                    this.pointer.active = true;
+                };
+
+                // 滑鼠移動與點擊釣起
+                this.pondContainer.addEventListener('mousemove', (e) => {
+                    updatePointerPos(e.clientX, e.clientY);
+                });
+
+                this.pondContainer.addEventListener('mousedown', (e) => {
+                    sound.init();
+                    updatePointerPos(e.clientX, e.clientY);
+                    this.attemptCatch();
+                });
+
+                // 觸控支援 (手機 / 平板)
+                this.pondContainer.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    sound.init();
+                    const touch = e.touches[0];
+                    updatePointerPos(touch.clientX, touch.clientY);
+                    // 觸控時給魚鉤一點時間靠過去，若已經靠近則直接釣起
+                    setTimeout(() => this.attemptCatch(), 60);
+                }, { passive: false });
+
+                this.pondContainer.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    updatePointerPos(touch.clientX, touch.clientY);
+                }, { passive: false });
+            }
+
+            attemptCatch() {
+                if (this.caughtFishAnim) return;
+
+                // 產生點擊水波紋
+                this.addRipple(this.hook.x, this.hook.y, 38);
+
+                if (this.hoveredFish) {
+                    const fish = this.hoveredFish;
+                    sound.playCatchChime();
+                    this.addRipple(fish.x, fish.y, 78, 'rgba(255, 224, 130, 0.9)');
+                    this.addSplashParticles(fish.x, fish.y);
+
+                    // 啟動釣起彈跳動畫
+                    this.caughtFishAnim = {
+                        fish,
+                        progress: 0,
+                        startX: fish.x,
+                        startY: fish.y
+                    };
+
+                    // 移除池中該隻魚並補充一隻新魚保持熱鬧
+                    this.fishes = this.fishes.filter(f => f.id !== fish.id);
+                    setTimeout(() => {
+                        const randomSpecies = TAI_SPECIES[Math.floor(Math.random() * TAI_SPECIES.length)];
+                        this.fishes.push({
+                            id: Date.now() + Math.random(),
+                            species: randomSpecies,
+                            x: 60 + Math.random() * (this.width - 120),
+                            y: 60 + Math.random() * (this.height - 120),
+                            angle: Math.random() * Math.PI * 2,
+                            speed: 0.6 + Math.random() * 0.4,
+                            tailPhase: 0,
+                            turnTimer: 90,
+                            targetAngle: Math.random() * Math.PI * 2,
+                            scale: 0.95,
+                            excited: 0
+                        });
+                    }, 1200);
+                } else {
+                    // 未勾中時發出輕柔水滴聲與拉竿小動作
+                    sound.playWaterDrop(460);
+                    this.hook.pullOffset = -18;
+                }
+            }
+
+            update() {
+                // 1. 魚鉤物理彈簧跟隨游標
+                const targetHookX = this.pointer.x;
+                const targetHookY = this.pointer.y + 34 + this.hook.pullOffset;
+                this.hook.vx += (targetHookX - this.hook.x) * 0.16;
+                this.hook.vy += (targetHookY - this.hook.y) * 0.16;
+                this.hook.vx *= 0.72;
+                this.hook.vy *= 0.72;
+                this.hook.x += this.hook.vx;
+                this.hook.y += this.hook.vy;
+                this.hook.pullOffset *= 0.82;
+
+                // 2. 更新漂浮花瓣
+                this.petals.forEach(p => {
+                    p.x += p.driftX;
+                    p.y += p.driftY;
+                    p.angle += 0.012;
+                    if (p.x > this.width + 15) p.x = -15;
+                    if (p.y > this.height + 15) p.y = -15;
+                });
+
+                // 3. 更新水波紋與水花粒子
+                for (let i = this.ripples.length - 1; i >= 0; i--) {
+                    const rp = this.ripples[i];
+                    rp.r += 1.4;
+                    rp.alpha -= 0.022;
+                    if (rp.alpha <= 0 || rp.r >= rp.maxR) {
+                        this.ripples.splice(i, 1);
+                    }
+                }
+
+                for (let i = this.splashes.length - 1; i >= 0; i--) {
+                    const sp = this.splashes[i];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vy += 0.25;
+                    sp.alpha -= 0.032;
+                    if (sp.alpha <= 0) {
+                        this.splashes.splice(i, 1);
+                    }
+                }
+
+                // 4. 更新小鯛魚游動與心動感應
+                let closestFish = null;
+                let closestDist = 48; // 感應半徑
+
+                this.fishes.forEach(fish => {
+                    fish.tailPhase += 0.11 + fish.excited * 0.12;
+                    fish.turnTimer--;
+
+                    if (fish.turnTimer <= 0) {
+                        fish.targetAngle = fish.angle + (Math.random() - 0.5) * 1.8;
+                        fish.turnTimer = 80 + Math.random() * 140;
+                    }
+
+                    // 邊界溫柔轉向，避免游出木桶
+                    const pad = 62;
+                    if (fish.x < pad) fish.targetAngle = 0 + (Math.random() - 0.5) * 0.5;
+                    if (fish.x > this.width - pad) fish.targetAngle = Math.PI + (Math.random() - 0.5) * 0.5;
+                    if (fish.y < pad) fish.targetAngle = Math.PI * 0.5 + (Math.random() - 0.5) * 0.5;
+                    if (fish.y > this.height - pad) fish.targetAngle = -Math.PI * 0.5 + (Math.random() - 0.5) * 0.5;
+
+                    // 平滑旋轉角度
+                    let diff = fish.targetAngle - fish.angle;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    fish.angle += diff * 0.035;
+
+                    // 心動感應時游速放慢，方便玩家勾起紅繩
+                    const currentSpeed = fish.speed * (1 - fish.excited * 0.65);
+                    fish.x += Math.cos(fish.angle) * currentSpeed;
+                    fish.y += Math.sin(fish.angle) * currentSpeed;
+
+                    // 計算魚嘴紅繩的位置（魚頭朝向 +X 方向，距離中心約 36px）
+                    const mouthX = fish.x + Math.cos(fish.angle) * 36 * fish.scale;
+                    const mouthY = fish.y + Math.sin(fish.angle) * 36 * fish.scale;
+                    const dist = Math.hypot(this.hook.x - mouthX, this.hook.y - mouthY);
+
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closestFish = fish;
+                    }
+                });
+
+                // 切換心動提示狀態
+                if (closestFish && closestFish !== this.hoveredFish && !this.caughtFishAnim) {
+                    sound.playWaterDrop(740);
+                    this.addRipple(closestFish.x, closestFish.y, 46, 'rgba(255, 182, 193, 0.85)');
+                }
+                this.hoveredFish = closestFish;
+
+                this.fishes.forEach(fish => {
+                    if (fish === this.hoveredFish) {
+                        fish.excited = Math.min(1, fish.excited + 0.14);
+                    } else {
+                        fish.excited = Math.max(0, fish.excited - 0.08);
+                    }
+                });
+
+                // 更新底部狀態提示文字
+                if (this.hoveredFish && !this.caughtFishAnim) {
+                    this.hookStatusEl.textContent = `💖 咬住紅繩了！點擊水面拉起【${this.hoveredFish.species.name}】！`;
+                    this.hookStatusEl.classList.add('ready');
+                } else {
+                    this.hookStatusEl.textContent = '將金色魚鉤移向小鯛魚嘴邊的紅繩吧～';
+                    this.hookStatusEl.classList.remove('ready');
+                }
+
+                // 5. 釣起飛出水面過場動畫
+                if (this.caughtFishAnim) {
+                    this.caughtFishAnim.progress += 0.042;
+                    if (this.caughtFishAnim.progress >= 1) {
+                        const caughtSpecies = this.caughtFishAnim.fish.species;
+                        this.caughtFishAnim = null;
+                        openOmikujiModal(caughtSpecies);
+                    }
+                }
+            }
+
+            drawFish(fish, customScale = null) {
+                const ctx = this.ctx;
+                const sp = fish.species;
+                const sc = customScale ?? fish.scale;
+                const tailSwing = Math.sin(fish.tailPhase) * 0.28;
+
+                ctx.save();
+                ctx.translate(fish.x, fish.y);
+                ctx.rotate(fish.angle);
+                ctx.scale(sc, sc);
+
+                // 水底柔和投影
+                ctx.save();
+                ctx.translate(4, 14);
+                ctx.fillStyle = 'rgba(4, 34, 56, 0.28)';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 34, 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // 心動感應光環
+                if (fish.excited > 0.05) {
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(255, 225, 130, ${fish.excited * 0.85})`;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(34, 0, 12 + Math.sin(Date.now() * 0.015) * 3, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 1. 搖擺尾鰭 (向左側 -X 延伸)
+                ctx.save();
+                ctx.translate(-26, 0);
+                ctx.rotate(tailSwing);
+                ctx.fillStyle = sp.finColor;
+                ctx.strokeStyle = '#3b2316';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(-18, -16, -22, -8);
+                ctx.quadraticCurveTo(-14, 0, -22, 8);
+                ctx.quadraticCurveTo(-18, 16, 0, 0);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. 背鰭與腹鰭
+                ctx.fillStyle = sp.finColor;
+                ctx.strokeStyle = '#3b2316';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(-10, -14);
+                ctx.quadraticCurveTo(2, -24, 14, -13);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(-8, 14);
+                ctx.quadraticCurveTo(2, 23, 12, 13);
+                ctx.fill();
+                ctx.stroke();
+
+                // 3. 圓潤陶瓷魚身 (魚頭朝向右側 +X)
+                ctx.fillStyle = sp.bodyColor;
+                ctx.strokeStyle = '#3b2316';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(30, 0);
+                ctx.bezierCurveTo(30, -18, 6, -21, -16, -15);
+                ctx.bezierCurveTo(-28, -11, -30, -4, -30, 0);
+                ctx.bezierCurveTo(-30, 4, -28, 11, -16, 15);
+                ctx.bezierCurveTo(6, 21, 30, 18, 30, 0);
+                ctx.fill();
+                ctx.stroke();
+
+                // 腹部白釉
+                ctx.fillStyle = sp.bellyColor;
+                ctx.beginPath();
+                ctx.moveTo(27, 3);
+                ctx.bezierCurveTo(20, 15, -4, 18, -20, 11);
+                ctx.quadraticCurveTo(4, 10, 27, 3);
+                ctx.fill();
+
+                // 花色特徵點綴
+                if (sp.pattern === 'kohaku') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.ellipse(-2, -6, 9, 5, -0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (sp.pattern === 'gold') {
+                    ctx.strokeStyle = '#fff5b8';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(-4, -3, 5, -0.8, 0.8);
+                    ctx.stroke();
+                } else if (sp.pattern === 'seigaiha') {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(-4, -2, 6, Math.PI * 0.7, Math.PI * 1.3);
+                    ctx.stroke();
+                } else if (sp.pattern === 'kuro') {
+                    ctx.fillStyle = '#f5b82e';
+                    ctx.beginPath();
+                    ctx.arc(-4, -4, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 陶瓷高光
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-10, -12);
+                ctx.quadraticCurveTo(4, -15, 16, -10);
+                ctx.stroke();
+
+                // 4. 可愛大眼睛
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#3b2316';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(17, -5, 4.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#231815';
+                ctx.beginPath();
+                ctx.arc(18.2, -5, 2.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(19, -6.2, 1.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 5. 魚嘴裡咬著的折疊神籤與紅繩圈
+                ctx.save();
+                ctx.translate(33, 2);
+                ctx.rotate(0.2);
+                ctx.fillStyle = '#fcf6e8';
+                ctx.strokeStyle = '#c9b38c';
+                ctx.lineWidth = 1;
+                ctx.fillRect(-5, -3.5, 14, 7);
+                ctx.strokeRect(-5, -3.5, 14, 7);
+                // 紅繩與吊環
+                ctx.strokeStyle = '#e63926';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(2, -4);
+                ctx.lineTo(2, 4);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(2, -6.5, 2.8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.restore();
+
+                // 心動小愛心浮現
+                if (fish.excited > 0.35) {
+                    const mouthX = fish.x + Math.cos(fish.angle) * 34;
+                    const mouthY = fish.y + Math.sin(fish.angle) * 34 - 18 - Math.sin(Date.now() * 0.01) * 4;
+                    ctx.save();
+                    ctx.font = '16px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('💖', mouthX, mouthY);
+                    ctx.restore();
+                }
+            }
+
+            drawBambooRodAndHook() {
+                const ctx = this.ctx;
+                // 竹竿握把固定從右上方斜伸入畫面
+                const rodTipX = this.hook.x + 18;
+                const rodTipY = Math.max(18, this.hook.y - 75);
+                const rodBaseX = Math.min(this.width + 40, rodTipX + 195);
+                const rodBaseY = -25;
+
+                // 1. 透明尼龍釣線
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(rodTipX, rodTipY);
+                ctx.quadraticCurveTo(
+                    (rodTipX + this.hook.x) * 0.5 + this.hook.vx * 1.5,
+                    (rodTipY + this.hook.y) * 0.5,
+                    this.hook.x,
+                    this.hook.y
+                );
+                ctx.stroke();
+
+                // 2. 精緻竹製小釣竿（帶竹節與紅線纏繞）
+                const grad = ctx.createLinearGradient(rodBaseX, rodBaseY, rodTipX, rodTipY);
+                grad.addColorStop(0, '#a37b36');
+                grad.addColorStop(0.5, '#d4af59');
+                grad.addColorStop(1, '#e8cf84');
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 7;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(rodBaseX, rodBaseY);
+                ctx.lineTo(rodTipX, rodTipY);
+                ctx.stroke();
+
+                // 竹節裝飾
+                ctx.strokeStyle = '#5c4016';
+                ctx.lineWidth = 2;
+                [0.3, 0.6, 0.88].forEach(t => {
+                    const jx = rodBaseX + (rodTipX - rodBaseX) * t;
+                    const jy = rodBaseY + (rodTipY - rodBaseY) * t;
+                    ctx.beginPath();
+                    ctx.moveTo(jx - 3, jy - 3);
+                    ctx.lineTo(jx + 3, jy + 3);
+                    ctx.stroke();
+                });
+
+                // 竿尖紅繩結
+                ctx.fillStyle = '#d93829';
+                ctx.beginPath();
+                ctx.arc(rodTipX, rodTipY, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 3. 金色迷你魚鉤與水面光圈
+                ctx.strokeStyle = 'rgba(255, 240, 175, 0.55)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(this.hook.x, this.hook.y, 11 + Math.sin(Date.now() * 0.008) * 2, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ffd166';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(this.hook.x, this.hook.y - 6);
+                ctx.lineTo(this.hook.x, this.hook.y + 4);
+                ctx.arc(this.hook.x - 4, this.hook.y + 4, 4, 0, Math.PI, false);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            draw() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.width, this.height);
+
+                // 1. 泉水柔和焦散光影 (Caustics)
+                const time = Date.now() * 0.0012;
+                ctx.save();
+                ctx.globalAlpha = 0.14;
+                ctx.fillStyle = '#a8ecff';
+                for (let i = 0; i < 6; i++) {
+                    const cx = this.width * (0.2 + 0.14 * i) + Math.sin(time + i) * 25;
+                    const cy = this.height * (0.35 + (i % 2) * 0.3) + Math.cos(time * 1.2 + i) * 20;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, 65 + Math.sin(time + i) * 15, 32, time * 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // 2. 擴散水波紋
+                this.ripples.forEach(rp => {
+                    ctx.save();
+                    ctx.strokeStyle = rp.color;
+                    ctx.globalAlpha = rp.alpha;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
+                // 3. 繪製所有悠游的陶製小鯛魚
+                this.fishes.forEach(fish => this.drawFish(fish));
+
+                // 4. 繪製正在被拉出水面的小鯛魚彈跳動畫
+                if (this.caughtFishAnim) {
+                    const anim = this.caughtFishAnim;
+                    const jumpY = anim.startY - Math.sin(anim.progress * Math.PI) * 110;
+                    const jumpScale = 1 + Math.sin(anim.progress * Math.PI) * 0.65;
+                    const tempFish = {
+                        ...anim.fish,
+                        y: jumpY,
+                        angle: anim.fish.angle + anim.progress * 4.5
+                    };
+                    this.drawFish(tempFish, jumpScale);
+                }
+
+                // 5. 水面上漂浮的粉櫻花瓣
+                this.petals.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = 'rgba(255, 214, 224, 0.78)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // 6. 水花飛濺粒子
+                this.splashes.forEach(sp => {
+                    ctx.save();
+                    ctx.globalAlpha = sp.alpha;
+                    ctx.fillStyle = '#e0f7ff';
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // 7. 繪製竹製小釣竿與金色魚鉤
+                this.drawBambooRodAndHook();
+            }
+
+            /**
+             * ======================================================================
+             * 6. 緣起物收藏展示架管理
+             * ======================================================================
+             */
+            unlockSpecies(speciesId) {
+                const isNew = !this.collectedIds.has(speciesId);
+                if (isNew) {
+                    this.collectedIds.add(speciesId);
+                    localStorage.setItem('tai_omikuji_collection', JSON.stringify([...this.collectedIds]));
+                    this.renderShelf();
+                }
+                return isNew;
+            }
+
+            renderShelf() {
+                const grid = document.getElementById('shelf-grid');
+                const progressEl = document.getElementById('collection-progress');
+                progressEl.textContent = `已收集 ${this.collectedIds.size} / ${TAI_SPECIES.length} 款`;
+
+                grid.innerHTML = '';
+                TAI_SPECIES.forEach(species => {
+                    const isUnlocked = this.collectedIds.has(species.id);
+                    const slot = document.createElement('div');
+                    slot.className = `shelf-slot ${isUnlocked ? 'unlocked' : 'locked'}`;
+                    slot.title = isUnlocked ? `點擊把玩「${species.name}」` : '尚未釣到此款小鯛魚';
+
+                    slot.innerHTML = `
+                        <div class="slot-fish-preview">${createTaiSVG(species, false)}</div>
+                        <div>
+                            <div class="slot-name">${isUnlocked ? species.name : '？？？'}</div>
+                            <div class="slot-blessing">${isUnlocked ? species.blessing : '待釣起收集'}</div>
+                        </div>
+                    `;
+
+                    if (isUnlocked) {
+                        slot.addEventListener('click', () => {
+                            sound.playWaterDrop(820);
+                            const preview = slot.querySelector('.slot-fish-preview');
+                            preview.classList.remove('wobble');
+                            void preview.offsetWidth; // 觸發重繪重播搖晃動畫
+                            preview.classList.add('wobble');
+                            // 同時在展示架旁提示祝福或可重溫特寫
+                            openOmikujiModal(species, true);
+                        });
+                    }
+
+                    grid.appendChild(slot);
+                });
+            }
+        }
+
+        /**
+         * ==========================================================================
+         * 7. 籤詩展開與緣起物特寫彈窗邏輯
+         * ==========================================================================
+         */
+        const modalOverlay = document.getElementById('omikuji-modal');
+        const catchStage = document.getElementById('catch-stage');
+        const omikujiPaper = document.getElementById('omikuji-paper');
+        const unfoldBtn = document.getElementById('unfold-omikuji-btn');
+        const continueBtn = document.getElementById('continue-fishing-btn');
+
+        let fireworksSystem;
+        let fishingGame;
+
+        function openOmikujiModal(species, fromShelf = false) {
+            const isNew = !fromShelf && fishingGame.unlockSpecies(species.id);
+
+            // 重置為階段一（陶製小鯛魚特寫）
+            catchStage.style.display = 'flex';
+            omikujiPaper.classList.remove('revealed');
+
+            document.getElementById('catch-rarity-badge').textContent = fromShelf
+                ? `🎎 緣起物收藏鑑賞・${species.jpName}`
+                : `✨ 釣起開運緣起物・${species.rarity} ✨`;
+
+            const newBadgeContainer = document.getElementById('new-badge-container');
+            newBadgeContainer.innerHTML = isNew
+                ? `<div class="new-discovery-pill">🎉 新收藏解鎖！已收入展示架</div>`
+                : '';
+
+            const svgBox = document.getElementById('catch-fish-svg-box');
+            svgBox.innerHTML = createTaiSVG(species, !fromShelf);
+            svgBox.onclick = () => {
+                sound.playWaterDrop(780);
+                svgBox.style.transform = 'scale(1.12) rotate(-8deg)';
+                setTimeout(() => (svgBox.style.transform = ''), 250);
+            };
+
+            document.getElementById('catch-fish-name').textContent = species.name;
+            document.getElementById('catch-fish-desc').textContent = `${species.desc}（開運寓意：${species.blessing}）`;
+
+            // 準備隨機一張吉籤內容
+            const fortune = OMIKUJI_FORTUNES[Math.floor(Math.random() * OMIKUJI_FORTUNES.length)];
+            document.getElementById('omikuji-no').textContent = `${fortune.number}・${species.name}`;
+            document.getElementById('fortune-rank').textContent = fortune.rank;
+            document.getElementById('fortune-poem').innerHTML = fortune.poem.replace(/\n/g, '<br>');
+
+            const detailsEl = document.getElementById('fortune-details');
+            detailsEl.innerHTML = `
+                <div class="fortune-item"><span class="fortune-tag">願望</span><span class="fortune-text">${fortune.wish}</span></div>
+                <div class="fortune-item"><span class="fortune-tag">戀愛</span><span class="fortune-text">${fortune.love}</span></div>
+                <div class="fortune-item"><span class="fortune-tag">財運</span><span class="fortune-text">${fortune.wealth}</span></div>
+                <div class="fortune-item"><span class="fortune-tag">健康</span><span class="fortune-text">${fortune.health}</span></div>
+                <div class="fortune-item"><span class="fortune-tag">學業事業</span><span class="fortune-text">${fortune.work}</span></div>
+            `;
+
+            unfoldBtn.innerHTML = fromShelf
+                ? '<span>📜 再次求取開運籤詩</span>'
+                : '<span>📜 展開魚嘴裡的籤詩</span>';
+
+            continueBtn.innerHTML = fromShelf
+                ? '<span>🎎 返回屋台與展示架</span>'
+                : '<span>🎣 收進展示架並繼續釣魚</span>';
+
+            modalOverlay.classList.add('active');
+
+            // 綻放慶祝煙火
+            if (fireworksSystem) {
+                fireworksSystem.launch(window.innerWidth * 0.25, window.innerHeight * 0.2);
+                setTimeout(() => fireworksSystem.launch(window.innerWidth * 0.75, window.innerHeight * 0.18), 260);
+            }
+        }
+
+        // 點擊展開籤詩
+        unfoldBtn.addEventListener('click', () => {
+            sound.playPaperUnfold();
+            catchStage.style.display = 'none';
+            omikujiPaper.classList.add('revealed');
+        });
+
+        // 關閉彈窗繼續釣魚
+        continueBtn.addEventListener('click', () => {
+            sound.playWaterDrop(580);
+            modalOverlay.classList.remove('active');
+        });
+
+        // 音效靜音切換開關
+        const soundToggleBtn = document.getElementById('sound-toggle-btn');
+        soundToggleBtn.addEventListener('click', () => {
+            const isOn = sound.toggle();
+            document.getElementById('sound-icon').textContent = isOn ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = isOn ? '祭典音效：開' : '祭典音效：關';
+            if (isOn) sound.playWaterDrop(680);
+        });
+
+        /**
+         * ==========================================================================
+         * 8. 啟動主動畫迴圈 (60fps RequestAnimationFrame)
+         * ==========================================================================
+         */
+        window.onload = function () {
+            fireworksSystem = new FireworksSystem(document.getElementById('fireworks-canvas'));
+            fishingGame = new TaiFishingGame();
+
+            // 開場綻放兩朵迎賓煙火
+            setTimeout(() => fireworksSystem.launch(window.innerWidth * 0.3, window.innerHeight * 0.22), 300);
+            setTimeout(() => fireworksSystem.launch(window.innerWidth * 0.7, window.innerHeight * 0.2), 750);
+
+            function mainLoop() {
+                fireworksSystem.updateAndDraw();
+                fishingGame.update();
+                fishingGame.draw();
+                requestAnimationFrame(mainLoop);
+            }
+
+            mainLoop();
+        };
+    </script>
+</body>
+</html>
