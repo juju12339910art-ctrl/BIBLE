@@ -265,7 +265,23 @@
                 <span id="chapter-pill" class="inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-black tracking-wider bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
                     ✦ 馬可福音 第 1 章
                 </span>
-                <span id="quote-mark" class="dynamic-verse-font font-black text-5xl leading-none select-none text-amber-400/60">”</span>
+                <div class="flex items-center space-x-2">
+                    <!-- 語音朗讀播放／停止按鈕 -->
+                    <button id="btn-speech-toggle" onclick="toggleVerseSpeech()" aria-label="語音導讀朗讀" title="朗讀今日經文與白話導讀" class="btn-bouncy inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-black bg-amber-50 dark:bg-white/10 hover:bg-amber-100 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-500/30 shadow-2xs">
+                        <svg id="speech-icon-play" class="w-4 h-4 text-orange-500 dark:text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07l-1.41-1.41a3 3 0 000-4.24l1.41-1.42zm2.83-2.83a9 9 0 010 12.73l-1.41-1.41a7 7 0 000-9.9l1.41-1.42z"/>
+                        </svg>
+                        <svg id="speech-icon-stop" class="hidden w-4 h-4 text-rose-500 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="6" width="12" height="12" rx="2"/>
+                        </svg>
+                        <span id="speech-btn-label">語音導讀</span>
+                    </button>
+
+                    <!-- 語速微調按鈕 (1.0x / 0.85x 慢速 / 1.15x 稍快) -->
+                    <button id="btn-speech-rate" onclick="cycleSpeechRate()" aria-label="調整朗讀語速" title="點擊切換朗讀速度" class="btn-bouncy px-2 py-1.5 rounded-full text-xs font-black bg-white/80 dark:bg-white/5 hover:bg-amber-50 text-slate-600 dark:text-slate-300 border border-amber-200/80 dark:border-white/10">
+                        <span id="speech-rate-label">1.0x</span>
+                    </button>
+                </div>
             </div>
             
             <!-- 經文本文容器 -->
@@ -273,9 +289,24 @@
                 <p id="verse-text" class="verse-text-bold-shadow dynamic-verse-font text-[28px] leading-[1.7] tracking-wide text-justify font-extrabold text-slate-900 dark:text-slate-50">
                     載入經文中...
                 </p>
+
+                <!-- 白話文導讀與生活應用說明區塊 -->
+                <div id="plain-explanation-box" class="mt-5 p-4 rounded-2xl bg-amber-50/90 dark:bg-white/[0.06] border border-amber-200/80 dark:border-amber-500/20 transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="inline-flex items-center space-x-1 text-xs font-black text-amber-800 dark:text-amber-300 tracking-wider">
+                            <span>💡 白話文導讀</span>
+                        </span>
+                        <button id="btn-toggle-plain" onclick="togglePlainExplanation()" class="text-xs font-bold text-amber-700/80 dark:text-amber-300/80 hover:text-amber-900 underline underline-offset-2">
+                            收合
+                        </button>
+                    </div>
+                    <p id="verse-plain-text" class="text-[15.5px] leading-[1.7] font-bold text-slate-700 dark:text-slate-200 text-justify">
+                        載入白話文說明中...
+                    </p>
+                </div>
                 
                 <!-- 經文出處與分隔線 -->
-                <div class="mt-6 pt-4 border-t-2 border-amber-200/70 dark:border-paper-darkBorder/80 flex items-center justify-between">
+                <div class="mt-5 pt-4 border-t-2 border-amber-200/70 dark:border-paper-darkBorder/80 flex items-center justify-between">
                     <span id="verse-ref" class="dynamic-verse-font font-black text-base text-orange-600 dark:text-amber-300 tracking-widest">
                         馬可福音 1:15
                     </span>
@@ -811,11 +842,13 @@
             NOTES: 'mark_gospel_notes_v1',
             THEME: 'mark_gospel_theme_v1',
             FONT_SIZE: 'mark_gospel_fontsize_v1',
-            FONT_STYLE: 'mark_gospel_fontstyle_v1'
+            FONT_STYLE: 'mark_gospel_fontstyle_v1',
+            SHOW_PLAIN: 'mark_gospel_show_plain_v1',
+            SPEECH_RATE: 'mark_gospel_speech_rate_v1'
         };
 
         /**
-         * 系統內建漂亮字體候選清單（依美觀度由高至低排列，程式將自動偵測目前裝置擁有的最佳字型）
+         * 系統內建漂亮字體候選清單（依美觀度由高至低排列）
          */
         const SYSTEM_FONT_CANDIDATES = {
             serif: [
@@ -846,22 +879,62 @@
             kai: { label: '楷書', detectedName: '系統楷體', stack: '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "KaiTi", "Songti TC", serif' },
             sans: { label: '黑體', detectedName: '系統黑體', stack: '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif' }
         };
-        let fontStyleMode = 'serif'; // 'serif' | 'kai' | 'sans'
+        let fontStyleMode = 'serif';
 
         let todayVerseIndex = 0;
         let currentIndex = 0;
         let favorites = [];
         let notes = {};
-        let fontSizeLevel = 1; // 0: 大字(24px), 1: 特大(28px), 2: 巨無霸(32px)
+        let fontSizeLevel = 1;
+        let showPlainExplanation = true;
         let noteSaveTimer = null;
         let currentShareTheme = 'card-theme-sunrise';
         let isStickerEnabled = false;
         let currentGreetingEmoji = '☀️';
         let currentGreetingText = '早安・主恩滿溢';
+        let cachedAppIcon512Url = '';
         const GREETING_EMOJIS = ['☀️', '🕊️', '🙏', '🌸', '🌈', '✨', '❤️', '🌿', '🌙'];
-        let generatedAppIconDataUrl = '';
 
-        // 4 款經文圖卡色系設定 (供預覽與高解析度 JPG Canvas 繪圖共用)
+        // 語音導讀狀態變數與全域函式預先綁定
+        let isSpeaking = false;
+        let speechRateMode = 1;
+        const SPEECH_RATE_OPTIONS = [
+            { rate: 0.82, label: '0.8x', desc: '舒緩慢速' },
+            { rate: 0.96, label: '1.0x', desc: '自然標準' },
+            { rate: 1.15, label: '1.2x', desc: '輕快語速' }
+        ];
+        let preferredZhVoice = null;
+
+        /**
+         * 切換開始或停止語音導讀
+         */
+        window.toggleVerseSpeech = function toggleVerseSpeech() {
+            if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+                showToast('⚠️ 目前的瀏覽器不支援語音朗讀功能');
+                return;
+            }
+            if (isSpeaking) {
+                stopVerseSpeech();
+                showToast('⏹️ 已停止語音導讀');
+                return;
+            }
+            startVerseSpeech();
+        };
+
+        window.cycleSpeechRate = function cycleSpeechRate() {
+            speechRateMode = (speechRateMode + 1) % SPEECH_RATE_OPTIONS.length;
+            try {
+                localStorage.setItem(STORAGE_KEYS.SPEECH_RATE, String(speechRateMode));
+            } catch (e) {}
+            updateSpeechRateLabel();
+            const rateObj = SPEECH_RATE_OPTIONS[speechRateMode];
+            showToast(`🎚️ 語音導讀速度：${rateObj.desc}（${rateObj.label}）`);
+            if (isSpeaking) {
+                startVerseSpeech();
+            }
+        };
+
+        // 4 款經文圖卡色系設定
         const SHARE_CARD_CONFIGS = {
             'card-theme-sunrise': {
                 name: '晨曦暖陽',
@@ -909,13 +982,12 @@
             }
         };
 
-        // 5 組明亮馬卡龍／晨光漸層輪換色系 + 專屬古典花邊與主題書法浮水印
+        // 5 組明亮馬卡龍／晨光漸層輪換色系
         const CARD_ACCENT_PALETTES = [
             {
                 bar: "from-amber-400 via-orange-400 to-yellow-300",
                 pill: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
                 ref: "text-orange-600 dark:text-amber-300",
-                quote: "text-amber-400/60",
                 flourish: "text-amber-400/60 dark:text-amber-300/30",
                 watermarkClass: "text-amber-500/[0.08] dark:text-amber-300/[0.06]",
                 watermarkWord: "恩典"
@@ -924,7 +996,6 @@
                 bar: "from-sky-400 via-cyan-400 to-blue-300",
                 pill: "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-200",
                 ref: "text-sky-600 dark:text-sky-300",
-                quote: "text-sky-400/60",
                 flourish: "text-sky-400/60 dark:text-sky-300/30",
                 watermarkClass: "text-sky-500/[0.08] dark:text-sky-300/[0.06]",
                 watermarkWord: "平安"
@@ -933,7 +1004,6 @@
                 bar: "from-emerald-400 via-teal-400 to-lime-300",
                 pill: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200",
                 ref: "text-emerald-600 dark:text-emerald-300",
-                quote: "text-emerald-400/60",
                 flourish: "text-emerald-400/60 dark:text-emerald-300/30",
                 watermarkClass: "text-emerald-500/[0.08] dark:text-emerald-300/[0.06]",
                 watermarkWord: "喜樂"
@@ -942,7 +1012,6 @@
                 bar: "from-rose-400 via-pink-400 to-orange-300",
                 pill: "bg-rose-100 text-rose-900 dark:bg-rose-900/40 dark:text-rose-200",
                 ref: "text-rose-600 dark:text-rose-300",
-                quote: "text-rose-400/60",
                 flourish: "text-rose-400/60 dark:text-rose-300/30",
                 watermarkClass: "text-rose-500/[0.08] dark:text-rose-300/[0.06]",
                 watermarkWord: "信望愛"
@@ -951,7 +1020,6 @@
                 bar: "from-violet-400 via-purple-400 to-fuchsia-300",
                 pill: "bg-violet-100 text-violet-900 dark:bg-violet-900/40 dark:text-violet-200",
                 ref: "text-violet-600 dark:text-violet-300",
-                quote: "text-violet-400/60",
                 flourish: "text-violet-400/60 dark:text-violet-300/30",
                 watermarkClass: "text-violet-500/[0.08] dark:text-violet-300/[0.06]",
                 watermarkWord: "福音"
@@ -960,7 +1028,6 @@
 
         // 初始化應用程式
         document.addEventListener('DOMContentLoaded', () => {
-            injectHighResShortcutIcons();
             detectBestSystemFonts();
             loadLocalSettings();
             calculateTodayVerse();
@@ -968,204 +1035,12 @@
             renderVerse(todayVerseIndex, false);
             setupSwipeGestures();
             setupNoteAutoSave();
-            setupOfflineSupport();
+            setupAppIconsAndPWA();
+            initSpeechSynthesis();
         });
 
         /**
-         * 動態繪製高解析度 (512x512 & 192x192) 專屬 App 捷徑圖示：
-         * 晨光暖陽漸層底色 + 聖潔光芒圓環 + 立體白金十字架 + 敞開的聖經書卷
-         * 並同時注入 <link rel="apple-touch-icon">、<link rel="icon"> 與 PWA Manifest，確保手機建立桌面捷徑時擁有精美圖示！
-         */
-        function injectHighResShortcutIcons() {
-            try {
-                const icon512Url = renderAppShortcutIconDataUrl(512);
-                const icon192Url = renderAppShortcutIconDataUrl(192);
-                generatedAppIconDataUrl = icon512Url;
-
-                // 1. 注入 Apple iOS / iPadOS 桌面捷徑專用圖示 (apple-touch-icon)
-                const appleSizes = ['180x180', '167x167', '152x152'];
-                appleSizes.forEach(size => {
-                    const link = document.createElement('link');
-                    link.rel = 'apple-touch-icon';
-                    link.sizes = size;
-                    link.href = icon512Url;
-                    document.head.appendChild(link);
-                });
-
-                // 2. 注入高畫質標準 PNG Favicon（供桌面瀏覽器書籤與捷徑使用）
-                const pngIcon32 = document.createElement('link');
-                pngIcon32.rel = 'icon';
-                pngIcon32.type = 'image/png';
-                pngIcon32.sizes = '192x192';
-                pngIcon32.href = icon192Url;
-                document.head.appendChild(pngIcon32);
-
-                // 3. 預先更新教學視窗內的圖示預覽
-                const previewImg = document.getElementById('app-icon-preview-img');
-                if (previewImg) {
-                    previewImg.src = icon512Url;
-                }
-            } catch (e) {
-                console.warn('建立高解析度捷徑圖示時發生錯誤:', e);
-            }
-        }
-
-        /**
-         * 使用 HTML5 Canvas 繪製立體晨光十字架與敞開聖經 App 圖示
-         */
-        function renderAppShortcutIconDataUrl(size) {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const s = size / 512; // 基準縮放比例
-
-            ctx.save();
-            ctx.scale(s, s);
-
-            // 1. 滿版暖陽晨光漸層背景（iOS 系統會自動裁切圓角，滿版鋪色可避免白邊）
-            const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
-            bgGrad.addColorStop(0, '#FCD34D');    // 晨曦亮金
-            bgGrad.addColorStop(0.48, '#F97316'); // 溫暖日出橘
-            bgGrad.addColorStop(1, '#E11D48');    // 朝霞玫瑰紅
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, 512, 512);
-
-            // 2. 頂部柔和光暈與放射晨光線條
-            const haloGrad = ctx.createRadialGradient(256, 200, 15, 256, 200, 230);
-            haloGrad.addColorStop(0, 'rgba(255, 251, 235, 0.75)');
-            haloGrad.addColorStop(0.45, 'rgba(254, 240, 138, 0.28)');
-            haloGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-            ctx.fillStyle = haloGrad;
-            ctx.beginPath();
-            ctx.arc(256, 200, 230, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 12 道細緻聖潔光芒
-            ctx.strokeStyle = 'rgba(255, 253, 240, 0.28)';
-            ctx.lineWidth = 6;
-            ctx.lineCap = 'round';
-            for (let i = 0; i < 12; i++) {
-                const angle = (i * Math.PI) / 6;
-                ctx.beginPath();
-                ctx.moveTo(256 + Math.cos(angle) * 105, 200 + Math.sin(angle) * 105);
-                ctx.lineTo(256 + Math.cos(angle) * 165, 200 + Math.sin(angle) * 165);
-                ctx.stroke();
-            }
-
-            // 3. 繪製聖潔立體十字架（帶柔和暖金陰影）
-            ctx.save();
-            ctx.shadowColor = 'rgba(154, 52, 18, 0.35)';
-            ctx.shadowBlur = 18;
-            ctx.shadowOffsetY = 8;
-
-            const crossGrad = ctx.createLinearGradient(256, 108, 256, 295);
-            crossGrad.addColorStop(0, '#FFFFFF');
-            crossGrad.addColorStop(1, '#FEF3C7');
-            ctx.fillStyle = crossGrad;
-
-            // 十字架直柱
-            drawRoundedRect(ctx, 240, 108, 32, 185, 16);
-            ctx.fill();
-            // 十字架橫樑
-            drawRoundedRect(ctx, 184, 164, 144, 32, 16);
-            ctx.fill();
-            ctx.restore();
-
-            // 4. 繪製下方敞開的聖經書卷（象徵《馬可福音》每日話語）
-            ctx.save();
-            ctx.shadowColor = 'rgba(124, 45, 18, 0.35)';
-            ctx.shadowBlur = 16;
-            ctx.shadowOffsetY = 8;
-
-            // 書本金色底托封面
-            ctx.fillStyle = '#FDE68A';
-            ctx.beginPath();
-            ctx.moveTo(96, 336);
-            ctx.quadraticCurveTo(176, 314, 256, 344);
-            ctx.quadraticCurveTo(336, 314, 416, 336);
-            ctx.lineTo(416, 424);
-            ctx.quadraticCurveTo(336, 402, 256, 432);
-            ctx.quadraticCurveTo(176, 402, 96, 424);
-            ctx.closePath();
-            ctx.fill();
-
-            // 潔白書頁
-            ctx.fillStyle = '#FFFDF9';
-            ctx.beginPath();
-            ctx.moveTo(108, 326);
-            ctx.quadraticCurveTo(182, 304, 256, 336);
-            ctx.quadraticCurveTo(330, 304, 404, 326);
-            ctx.lineTo(404, 410);
-            ctx.quadraticCurveTo(330, 388, 256, 418);
-            ctx.quadraticCurveTo(182, 388, 108, 410);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-
-            // 書頁中線與書籤絲帶
-            ctx.strokeStyle = '#F59E0B';
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(256, 336);
-            ctx.lineTo(256, 418);
-            ctx.stroke();
-
-            // 書頁上的裝飾經文線條
-            ctx.strokeStyle = 'rgba(217, 119, 6, 0.32)';
-            ctx.lineWidth = 5;
-            ctx.lineCap = 'round';
-            // 左頁線條
-            ctx.beginPath();
-            ctx.moveTo(136, 350);
-            ctx.quadraticCurveTo(182, 340, 228, 354);
-            ctx.moveTo(136, 374);
-            ctx.quadraticCurveTo(182, 364, 228, 378);
-            // 右頁線條
-            ctx.moveTo(284, 354);
-            ctx.quadraticCurveTo(330, 340, 376, 350);
-            ctx.moveTo(284, 378);
-            ctx.quadraticCurveTo(330, 364, 376, 374);
-            ctx.stroke();
-
-            // 5. 精緻內光框線
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
-            ctx.lineWidth = 6;
-            drawRoundedRect(ctx, 18, 18, 476, 476, 98);
-            ctx.stroke();
-
-            ctx.restore();
-            return canvas.toDataURL('image/png');
-        }
-
-        /**
-         * 切換桌面捷徑教學視窗
-         */
-        function toggleShortcutGuideModal() {
-            const modal = document.getElementById('shortcut-guide-modal');
-            modal.classList.toggle('hidden');
-        }
-
-        /**
-         * 下載專屬高畫質 PNG Icon 檔案（方便電腦建立捷徑或自訂圖示使用）
-         */
-        function downloadAppIconPng() {
-            try {
-                const url = generatedAppIconDataUrl || renderAppShortcutIconDataUrl(512);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = '馬可福音_晨光捷徑圖示_512px.png';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                showToast('🎨 已下載專屬 512px 捷徑圖示！');
-            } catch (e) {
-                showToast('圖示下載失敗，請再試一次');
-            }
-        }
-
-        /**
-         * 自動偵測目前系統內建有哪些漂亮的中文字型，並自動排定最佳渲染優先順序
+         * 自動偵測目前系統內建有哪些漂亮的中文字型
          */
         function detectBestSystemFonts() {
             try {
@@ -1190,7 +1065,6 @@
                     return testMono !== monoWidth || testSans !== sansWidth;
                 };
 
-                // 1. 偵測最佳宋明體
                 const foundSerifs = SYSTEM_FONT_CANDIDATES.serif.filter(f => isFontInstalled(f.family));
                 if (foundSerifs.length > 0) {
                     const stackList = foundSerifs.map(f => `"${f.family}"`).join(', ');
@@ -1201,7 +1075,6 @@
                     };
                 }
 
-                // 2. 偵測最佳楷書體（蘋果楷體 / 標楷體）
                 const foundKais = SYSTEM_FONT_CANDIDATES.kai.filter(f => isFontInstalled(f.family));
                 if (foundKais.length > 0) {
                     const stackList = foundKais.map(f => `"${f.family}"`).join(', ');
@@ -1218,7 +1091,6 @@
                     };
                 }
 
-                // 3. 偵測最佳現代黑體（蘋方體 / 思源黑體 / 微軟正黑）
                 const foundSans = SYSTEM_FONT_CANDIDATES.sans.filter(f => isFontInstalled(f.family));
                 if (foundSans.length > 0) {
                     const stackList = foundSans.map(f => `"${f.family}"`).join(', ');
@@ -1233,9 +1105,6 @@
             }
         }
 
-        /**
-         * 切換系統內建漂亮字體風格（雅宋 -> 楷書 -> 黑體）
-         */
         function cycleFontStyle() {
             const order = ['serif', 'kai', 'sans'];
             const nextIdx = (order.indexOf(fontStyleMode) + 1) % order.length;
@@ -1246,22 +1115,15 @@
             applyFontStyle(true);
         }
 
-        /**
-         * 將偵測到的最佳系統字體套用到全站經文與圖卡
-         */
         function applyFontStyle(showFeedback = false) {
             const activeFont = resolvedSystemFonts[fontStyleMode] || resolvedSystemFonts.serif;
             document.documentElement.style.setProperty('--active-verse-font', activeFont.stack);
 
             const styleLabelEl = document.getElementById('font-style-label');
-            if (styleLabelEl) {
-                styleLabelEl.textContent = activeFont.label;
-            }
+            if (styleLabelEl) styleLabelEl.textContent = activeFont.label;
 
             const badgeEl = document.getElementById('detected-font-badge');
-            if (badgeEl) {
-                badgeEl.textContent = `和合本・${activeFont.detectedName}`;
-            }
+            if (badgeEl) badgeEl.textContent = `和合本・${activeFont.detectedName}`;
 
             if (showFeedback) {
                 showToast(`✒️ 已切換系統美字：${activeFont.detectedName}`);
@@ -1291,56 +1153,244 @@
                 }
                 applyFontSize();
 
+                const savedShowPlain = localStorage.getItem(STORAGE_KEYS.SHOW_PLAIN);
+                if (savedShowPlain !== null) {
+                    showPlainExplanation = savedShowPlain === 'true';
+                }
+                applyPlainExplanationVisibility();
+
                 const savedFavs = localStorage.getItem(STORAGE_KEYS.FAVORITES);
                 if (savedFavs) {
                     const parsedFavs = JSON.parse(savedFavs);
-                    if (Array.isArray(parsedFavs)) {
-                        favorites = parsedFavs;
-                    }
+                    if (Array.isArray(parsedFavs)) favorites = parsedFavs;
                 }
                 updateFavBadge();
 
                 const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
                 if (savedNotes) {
                     const parsedNotes = JSON.parse(savedNotes);
-                    if (parsedNotes && typeof parsedNotes === 'object') {
-                        notes = parsedNotes;
-                    }
+                    if (parsedNotes && typeof parsedNotes === 'object') notes = parsedNotes;
                 }
+
+                const savedSpeechRate = localStorage.getItem(STORAGE_KEYS.SPEECH_RATE);
+                if (savedSpeechRate !== null && !isNaN(parseInt(savedSpeechRate, 10))) {
+                    speechRateMode = parseInt(savedSpeechRate, 10) % SPEECH_RATE_OPTIONS.length;
+                }
+                updateSpeechRateLabel();
             } catch (e) {
                 console.warn('讀取本機設定時發生錯誤，已套用預設值:', e);
             }
         }
 
         /**
-         * 手機離線使用支援與 PWA Manifest（包含高解析度 192x192 與 512x512 捷徑圖示）
+         * 根據每段馬可福音的章節與語意生成白話文導讀說明
          */
-        function setupOfflineSupport() {
+        function getPlainExplanation(verse) {
+            if (!verse) return '';
+            const text = verse.text;
+            const ref = verse.ref;
+            const chapMatch = ref.match(/馬可福音\s*(\d+):/);
+            const chap = chapMatch ? parseInt(chapMatch[1], 10) : 1;
+
+            if (verse.id === 1) return "馬可福音開門見山宣告核心好消息：耶穌基督就是神的兒子，祂來到世上為我們帶來拯救與盼望的新起頭。";
+            if (verse.id === 8) return "耶穌開始傳講天國的好消息，提醒我們神恩典的時刻已經來到，只要回轉心意信靠福音，就能領受新的生命。";
+            if (verse.id === 9 || verse.id === 10) return "耶穌呼召平凡的漁夫跟隨祂，使他們的生命從單純謀生轉變為傳遞祝福、得著人心的使者。";
+            if (verse.id === 16) return "即使服事再忙碌，耶穌仍清早獨自到安靜處向天父禱告；這提醒我們每天也要留一段安靜與神親近的晨光時刻。";
+            if (verse.id === 20 || verse.id === 21 || verse.id === 22 || verse.id === 23) return "四位朋友不畏阻礙拆開屋頂把癱子送到耶穌面前；耶穌不僅醫治他的身體，更赦免他的罪，展現祂超越一切的權柄與愛。";
+            if (verse.id === 26) return "耶穌像慈愛的醫生來到需要幫助的人中間，不嫌棄我們的軟弱與過犯，主動接納並醫治每顆願意敞開的心。";
+            if (verse.id === 30) return "安息日的本意是讓人得享歇息與祝福，而不是被死板的規條捆綁；耶穌才是帶來真安息的主人。";
+            if (verse.id === 51 || verse.id === 52) return "人生風浪突如其來時，耶穌始終與我們同在船上；一句「住了吧！靜了吧！」平息狂風巨浪，邀請我們在風暴中學習信靠不膽怯。";
+            if (verse.id === 59 || verse.id === 60) return "患病十二年的婦人憑著單純信心觸摸耶穌的衣裳就得著醫治；主看重我們內心真誠的信靠，並賜下平安。";
+            if (verse.id === 61 || verse.id === 62 || verse.id === 63) return "在看似絕望的死蔭幽谷中，耶穌對焦急的父親說：「不要怕，只要信！」並親手拉起孩子，展現勝過死亡的生命大能。";
+            if (verse.id === 74 || verse.id === 75) return "面對五千多人的飢餓，門徒手中只有五餅二魚，但交在耶穌手中祝福擘開後，竟讓眾人吃飽還有餘；我們微小的擺上，神都能成就豐盛。";
+            if (verse.id === 76 || verse.id === 77) return "深夜門徒在海中逆風搖櫓甚苦，耶穌踏海而來安慰他們：「你們放心！是我，不要怕！」在最艱難的夜裡，主總看見我們的勞苦並及時搭救。";
+            if (verse.id === 97) return "跟隨耶穌是一條放下自我執著、背起使命前行的道路；當我們願意為愛與真理擺上自己，反而會得著真正永恆的生命。";
+            if (verse.id === 106) return "面對孩子的重病，父親坦誠呼求：「我信！但我信不足，求主幫助。」就算我們的信心還很微小，只要願意交託，主都樂意扶助成就。";
+            if (verse.id === 110) return "天國裡的真正偉大，不在於地位高低或掌權管人，而在於甘心謙卑下來、彼此服事與成全他人。";
+            if (verse.id === 119) return "耶穌張開雙臂擁抱并祝福小孩子，告訴我們要用像孩子般單純、謙卑與信任的心，才能領受天國的恩典。";
+            if (verse.id === 123) return "靠人自己的力量與財富往往難以跨越生命的限制，但在凡事都能的神面前，沒有什麼救恩是祂無法成就的。";
+            if (verse.id === 127) return "耶穌來到世上不是要享受別人的服事，而是親自服事人，甚至捨去生命作多人的贖價，為我們立下無私之愛的榜樣。";
+            if (verse.id === 128) return "瞎子巴底買不顧旁人阻攔大聲呼求耶穌，主就停下腳步醫治他；只要我們迫切呼求，主必聽見並賜下光明。";
+            if (verse.id === 133 || verse.id === 134) return "禱告時帶著不疑惑的信心信靠神，同時在心裡願意饒恕得罪我們的人，就能經歷天父垂聽禱告的奇妙大能。";
+            if (verse.id === 141 || verse.id === 142) return "全部律法與信仰的核心只有兩件事：盡心、盡性、盡意、盡力愛神，以及愛身邊的人如同愛自己。";
+            if (verse.id === 145) return "神衡量奉獻不在於金額多寡，而在於內心的真誠；窮寡婦把一切養生的兩個小錢全部擺上，在主眼中比所有財主投的更為寶貴。";
+            if (verse.id === 154) return "世上的一切環境與萬物都會隨時間改變消逝，唯有主的話語永遠長存、永不落空，是我們一生最穩固的根基。";
+            if (verse.id === 162) return "在最後的晚餐中，耶穌拿起餅與杯設立聖餐，預表祂將為我們捨身流血，與所有信靠祂的人立下永恆的新約。";
+            if (verse.id === 164) return "在客西馬尼園極度痛苦的禱告中，耶穌雖然心裡憂傷，仍選擇順服天父的旨意：「不要從我的意思，只要從你的意思。」";
+            if (verse.id === 179) return "耶穌在十字架上為世人的罪犧牲斷氣時，聖殿裡隔絕人與神的幔子從上到下裂為兩半，從此人人都可直接來到神面前領受恩典。";
+            if (verse.id === 182) return "安息日過後的清晨，天使向來到墳墓的婦女宣告大喜的信息：釘十字架的耶穌已經戰勝死亡復活了，帶來永生的盼望！";
+            if (verse.id === 185 || verse.id === 186) return "復活的主差遣門徒往普天下去傳揚福音，並應許主必與我們同工、用恩典與神蹟印證所傳的真理，直到地極。";
+
+            const chapterSummaries = {
+                1: "這段經文記載耶穌開始傳道與施恩的行動，顯明祂帶著屬天的權柄醫治疾病、趕逐黑暗，呼召人跟隨祂進入光明的國度。",
+                2: "耶穌透過赦罪與醫治的大能，向人們展現祂不僅關心身體的需要，更看重靈魂的更新，超越僵化的宗教成見。",
+                3: "在面對反對與誤解時，耶穌依然堅持在安息日行善救人，並設立十二使徒常與祂同在，建立彼此相愛、遵行神旨意的新家庭。",
+                4: "耶穌用撒種與芥菜種等生活比喻教導天國的奧祕，鼓勵我們用柔軟好土般的心領受真理，並在風浪中學習完全信靠祂。",
+                5: "無論是被邪靈捆綁、長期患病還是面對死亡絕望的人，只要來到耶穌面前憑信心尋求，都能經歷主徹底的釋放與拯救。",
+                6: "耶穌差遣門徒出去傳道，也在曠野用五餅二魚餵飽五千人、夜裡在海面上行走安慰門徒，顯明祂是供應一切、超越環境的主。",
+                7: "耶穌教導真正的潔淨不在於外表的洗手規矩，而在於內心的真誠與良善；祂也以憐憫醫治外邦婦人的女兒與耳聾舌結的人。",
+                8: "耶穌再次憐憫飢餓的眾人施行奇蹟，並引導門徒認出祂就是基督，教導跟隨祂必須學習放下自我、背起十字架。",
+                9: "耶穌在高山上展現榮耀形像，下山後幫助信心軟弱的父親醫治孩子，並教導門徒在天國裡要彼此和睦、謙卑作眾人的僕人。",
+                10: "耶穌教導婚姻的聖潔、要像小孩子般單純承受神國，並提醒我們不要被錢財捆綁，而要效法主捨己服事人的精神。",
+                11: "耶穌榮耀進入耶路撒冷並潔淨聖殿，教導門徒禱告時要懷著不疑惑的信心，同時學習從心裡饒恕得罪我們的人。",
+                12: "耶穌在聖殿中智慧回應各樣試探，指出信仰最大的誡命就是「愛神」與「愛人如己」，並稱讚窮寡婦全心擺上的奉獻。",
+                13: "耶穌預言末世的挑戰與震動，勉勵信徒不要驚慌，唯有忍耐到底、時刻警醒禱告，並牢記天地會廢去但主的話永不廢去。",
+                14: "在逾越節前夕，耶穌領受馬利亞真哪噠香膏的愛，設立聖餐，在客西馬尼園順服天父禱告，勇敢面對被賣與受審的道路。",
+                15: "耶穌為擔當世人的罪默默承受鞭打、羞辱與十字架的苦刑；當祂斷氣時聖殿幔子裂開，連羅馬百夫長也驚歎祂真是神的兒子。",
+                16: "七日的第一日清晨，耶穌從死裡復活戰勝死亡，向門徒顯現並託付傳福音的大使命，應許主必與跟隨祂的人永遠同工。"
+            };
+
+            return chapterSummaries[chap] || "願這段《馬可福音》的話語成為你今日的亮光與力量，在日常生活的每一步中經歷主的恩典與平安。";
+        }
+
+        function togglePlainExplanation() {
+            showPlainExplanation = !showPlainExplanation;
             try {
-                const icon192 = renderAppShortcutIconDataUrl(192);
-                const icon512 = generatedAppIconDataUrl || renderAppShortcutIconDataUrl(512);
+                localStorage.setItem(STORAGE_KEYS.SHOW_PLAIN, String(showPlainExplanation));
+            } catch (e) {}
+            applyPlainExplanationVisibility();
+        }
+
+        function applyPlainExplanationVisibility() {
+            const plainTextEl = document.getElementById('verse-plain-text');
+            const toggleBtn = document.getElementById('btn-toggle-plain');
+            if (!plainTextEl || !toggleBtn) return;
+
+            if (showPlainExplanation) {
+                plainTextEl.classList.remove('hidden');
+                toggleBtn.textContent = '收合';
+            } else {
+                plainTextEl.classList.add('hidden');
+                toggleBtn.textContent = '展開說明';
+            }
+        }
+
+        /**
+         * 繪製高解析度「晨光十字架與聖經光芒」應用程式圖示 (支援 180 / 192 / 512px)
+         */
+        function drawAppIconCanvas(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return canvas;
+
+            const s = size / 512;
+
+            const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+            bgGrad.addColorStop(0, '#FBBF24');
+            bgGrad.addColorStop(0.52, '#F97316');
+            bgGrad.addColorStop(1, '#E11D48');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            const glowGrad = ctx.createRadialGradient(256 * s, 200 * s, 10 * s, 256 * s, 200 * s, 230 * s);
+            glowGrad.addColorStop(0, 'rgba(254, 249, 195, 0.78)');
+            glowGrad.addColorStop(0.55, 'rgba(253, 224, 71, 0.28)');
+            glowGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = glowGrad;
+            ctx.beginPath();
+            ctx.arc(256 * s, 200 * s, 230 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(256 * s, 198 * s);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+            ctx.lineWidth = 7 * s;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * Math.PI) / 6;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(angle) * 98 * s, Math.sin(angle) * 98 * s);
+                ctx.lineTo(Math.cos(angle) * 142 * s, Math.sin(angle) * 142 * s);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(124, 45, 18, 0.32)';
+            ctx.shadowBlur = 18 * s;
+            ctx.shadowOffsetY = 8 * s;
+            ctx.fillStyle = '#FFFFFF';
+            drawRoundedRect(ctx, 240 * s, 114 * s, 32 * s, 182 * s, 16 * s);
+            ctx.fill();
+            drawRoundedRect(ctx, 186 * s, 168 * s, 140 * s, 32 * s, 16 * s);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(124, 45, 18, 0.28)';
+            ctx.shadowBlur = 16 * s;
+            ctx.shadowOffsetY = 6 * s;
+
+            ctx.fillStyle = '#FDE68A';
+            ctx.beginPath();
+            ctx.moveTo(96 * s, 344 * s);
+            ctx.quadraticCurveTo(176 * s, 320 * s, 256 * s, 354 * s);
+            ctx.quadraticCurveTo(336 * s, 320 * s, 416 * s, 344 * s);
+            ctx.lineTo(416 * s, 424 * s);
+            ctx.quadraticCurveTo(336 * s, 400 * s, 256 * s, 434 * s);
+            ctx.quadraticCurveTo(176 * s, 400 * s, 96 * s, 424 * s);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFDF7';
+            ctx.beginPath();
+            ctx.moveTo(108 * s, 330 * s);
+            ctx.quadraticCurveTo(180 * s, 306 * s, 256 * s, 342 * s);
+            ctx.quadraticCurveTo(332 * s, 306 * s, 404 * s, 330 * s);
+            ctx.lineTo(404 * s, 408 * s);
+            ctx.quadraticCurveTo(332 * s, 384 * s, 256 * s, 420 * s);
+            ctx.quadraticCurveTo(180 * s, 384 * s, 108 * s, 408 * s);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 6 * s;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(256 * s, 344 * s);
+            ctx.lineTo(256 * s, 420 * s);
+            ctx.stroke();
+
+            return canvas;
+        }
+
+        function setupAppIconsAndPWA() {
+            try {
+                const icon180 = drawAppIconCanvas(180).toDataURL('image/png');
+                const icon192 = drawAppIconCanvas(192).toDataURL('image/png');
+                const icon512 = drawAppIconCanvas(512).toDataURL('image/png');
+                cachedAppIcon512Url = icon512;
+
+                const previewImg = document.getElementById('app-icon-preview-img');
+                if (previewImg) previewImg.src = icon512;
+
+                const appleIconLink = document.createElement('link');
+                appleIconLink.rel = 'apple-touch-icon';
+                appleIconLink.sizes = '180x180';
+                appleIconLink.href = icon180;
+                document.head.appendChild(appleIconLink);
+
+                const pngFavicon = document.createElement('link');
+                pngFavicon.rel = 'icon';
+                pngFavicon.type = 'image/png';
+                pngFavicon.sizes = '192x192';
+                pngFavicon.href = icon192;
+                document.head.appendChild(pngFavicon);
 
                 const manifestData = {
-                    name: "馬可福音全文・一天一句",
+                    name: "馬可福音：一天一句｜每日靈修",
                     short_name: "馬可福音",
-                    description: "每日一句馬可福音全文靈修與早安經文圖卡",
+                    description: "每日一句馬可福音全文靈修、白話文導讀、語音朗讀與早安經文圖卡",
                     start_url: location.href,
                     display: "standalone",
                     background_color: "#FFFDF7",
                     theme_color: "#F59E0B",
                     icons: [
-                        {
-                            src: icon192,
-                            sizes: "192x192",
-                            type: "image/png",
-                            purpose: "any maskable"
-                        },
-                        {
-                            src: icon512,
-                            sizes: "512x512",
-                            type: "image/png",
-                            purpose: "any maskable"
-                        }
+                        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
                     ]
                 };
                 const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
@@ -1351,7 +1401,7 @@
 
                 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
                     const swCode = `
-                        const CACHE_NAME = 'mark-gospel-offline-v3';
+                        const CACHE_NAME = 'mark-gospel-offline-v4';
                         self.addEventListener('install', (event) => {
                             self.skipWaiting();
                             event.waitUntil(
@@ -1380,7 +1430,30 @@
                     const swBlob = new Blob([swCode], { type: 'application/javascript' });
                     navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
                 }
-            } catch (e) {}
+            } catch (e) {
+                console.warn('桌面捷徑圖示初始化略過:', e);
+            }
+        }
+
+        function toggleShortcutGuideModal() {
+            const modal = document.getElementById('shortcut-guide-modal');
+            if (!modal) return;
+            modal.classList.toggle('hidden');
+        }
+
+        function downloadAppIconPng() {
+            try {
+                const dataUrl = cachedAppIcon512Url || drawAppIconCanvas(512).toDataURL('image/png');
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = '馬可福音_晨光十字架圖示_512px.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('🎨 已下載 512px 高畫質 PNG 圖示檔！');
+            } catch (e) {
+                showToast('下載失敗，請長按預覽圖片儲存');
+            }
         }
 
         function calculateTodayVerse() {
@@ -1414,17 +1487,14 @@
 
             const dateStr = getFormattedDateString();
             const headerGreetingEl = document.getElementById('header-greeting-date');
-            if (headerGreetingEl) {
-                headerGreetingEl.textContent = `${dateStr}・${greeting}`;
-            }
+            if (headerGreetingEl) headerGreetingEl.textContent = `${dateStr}・${greeting}`;
 
             const cardDateEl = document.getElementById('card-date');
-            if (cardDateEl) {
-                cardDateEl.textContent = dateStr;
-            }
+            if (cardDateEl) cardDateEl.textContent = dateStr;
         }
 
         function renderVerse(index, animate = true) {
+            stopVerseSpeech();
             currentIndex = (index + MARK_VERSES.length) % MARK_VERSES.length;
             const verse = MARK_VERSES[currentIndex];
 
@@ -1440,13 +1510,11 @@
             const topBar = document.getElementById('card-top-bar');
             const chapterPill = document.getElementById('chapter-pill');
             const verseRefEl = document.getElementById('verse-ref');
-            const quoteMark = document.getElementById('quote-mark');
             const watermarkEl = document.getElementById('card-watermark-text');
 
             topBar.className = `absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r ${palette.bar}`;
             chapterPill.className = `inline-flex items-center px-3.5 py-1.5 rounded-full text-sm font-black tracking-wider ${palette.pill}`;
             verseRefEl.className = `dynamic-verse-font font-black text-base ${palette.ref} tracking-widest`;
-            quoteMark.className = `dynamic-verse-font font-black text-5xl leading-none select-none ${palette.quote}`;
 
             const flourishNodes = document.querySelectorAll('.corner-flourish');
             const posClasses = ['top-4 left-3.5', 'top-4 right-3.5', 'bottom-3 left-3.5', 'bottom-3 right-3.5'];
@@ -1459,15 +1527,18 @@
             watermarkEl.className = `dynamic-verse-font pointer-events-none select-none absolute right-3 bottom-14 font-black ${wmSizeClass} leading-none tracking-widest ${palette.watermarkClass}`;
 
             const shareWatermarkEl = document.getElementById('share-card-watermark');
-            if (shareWatermarkEl) {
-                shareWatermarkEl.textContent = palette.watermarkWord;
-            }
+            if (shareWatermarkEl) shareWatermarkEl.textContent = palette.watermarkWord;
 
             const colonIdx = verse.ref.indexOf(':');
             const chapterNum = colonIdx > 5 ? verse.ref.slice(5, colonIdx) : '1';
             chapterPill.textContent = `✦ 馬可福音 第 ${chapterNum} 章`;
 
             document.getElementById('verse-text').textContent = verse.text;
+            const plainEl = document.getElementById('verse-plain-text');
+            if (plainEl) {
+                plainEl.textContent = getPlainExplanation(verse);
+            }
+
             verseRefEl.textContent = verse.ref;
             document.getElementById('verse-index-indicator').textContent = `${currentIndex + 1} / ${MARK_VERSES.length}`;
 
@@ -1513,31 +1584,42 @@
 
         function cycleFontSize() {
             fontSizeLevel = (fontSizeLevel + 1) % 3;
-            localStorage.setItem(STORAGE_KEYS.FONT_SIZE, fontSizeLevel);
+            try {
+                localStorage.setItem(STORAGE_KEYS.FONT_SIZE, fontSizeLevel);
+            } catch (e) {}
             applyFontSize();
         }
 
         function applyFontSize() {
             const textEl = document.getElementById('verse-text');
+            const plainEl = document.getElementById('verse-plain-text');
             const labelEl = document.getElementById('font-size-label');
             
             textEl.classList.remove('text-[24px]', 'text-[28px]', 'text-[32px]', 'leading-[1.65]', 'leading-[1.7]', 'leading-[1.75]');
+            if (plainEl) {
+                plainEl.classList.remove('text-[14.5px]', 'text-[15.5px]', 'text-[17.5px]');
+            }
             
             if (fontSizeLevel === 0) {
                 textEl.classList.add('text-[24px]', 'leading-[1.65]');
+                if (plainEl) plainEl.classList.add('text-[14.5px]');
                 labelEl.textContent = '大字';
             } else if (fontSizeLevel === 1) {
                 textEl.classList.add('text-[28px]', 'leading-[1.7]');
+                if (plainEl) plainEl.classList.add('text-[15.5px]');
                 labelEl.textContent = '特大';
             } else {
                 textEl.classList.add('text-[32px]', 'leading-[1.75]');
+                if (plainEl) plainEl.classList.add('text-[17.5px]');
                 labelEl.textContent = '巨無霸';
             }
         }
 
         function toggleDarkMode() {
             const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            try {
+                localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            } catch (e) {}
             updateThemeIcons();
         }
 
@@ -1559,7 +1641,9 @@
                 showToast('已從收藏清單移除');
             }
             
-            localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+            try {
+                localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+            } catch (e) {}
             updateLikeButtonState(verse.id);
             updateFavBadge();
         }
@@ -1653,7 +1737,9 @@
             const idx = favorites.indexOf(id);
             if (idx !== -1) {
                 favorites.splice(idx, 1);
-                localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+                try {
+                    localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+                } catch (e) {}
                 updateFavBadge();
                 updateLikeButtonState(MARK_VERSES[currentIndex].id);
                 renderFavoritesList();
@@ -1723,9 +1809,10 @@
 
         function copyCurrentVerse() {
             const verse = MARK_VERSES[currentIndex];
-            const copyText = `「${verse.text}」—— ${verse.ref}（和合本）`;
+            const plainText = getPlainExplanation(verse);
+            const copyText = `「${verse.text}」—— ${verse.ref}（和合本）\n\n💡 白話文導讀：${plainText}`;
             copyTextFallback(copyText);
-            showToast('📋 已複製經文與出處');
+            showToast('📋 已複製經文與白話文導讀');
         }
 
         function openShareCardModal() {
@@ -1844,7 +1931,7 @@
         }
 
         /**
-         * 核心繪圖引擎：所見即所得 (WYSIWYG) 繪製高清晰經文圖卡並輸出 JPG（同步套用使用者選擇的系統美字）
+         * 核心繪圖引擎：所見即所得 (WYSIWYG) 繪製高清晰經文圖卡並輸出 JPG
          */
         function generateVerseJpgBlob() {
             const verse = MARK_VERSES[currentIndex];
@@ -1867,7 +1954,6 @@
             const ctx = canvas.getContext('2d', { alpha: false });
             if (!ctx) throw new Error('無法建立 Canvas 繪圖環境');
 
-            // 1. 繪製對角漸層背景
             const bgGrad = ctx.createLinearGradient(0, 0, width, height);
             bgGrad.addColorStop(0, themeCfg.gradStart);
             bgGrad.addColorStop(0.55, themeCfg.gradMid);
@@ -1875,7 +1961,6 @@
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, width, height);
 
-            // 2. 繪製柔和光暈裝飾圓圈
             ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
             ctx.beginPath();
             ctx.arc(width - 65, 65, 175, 0, Math.PI * 2);
@@ -1886,7 +1971,6 @@
             ctx.arc(70, height - 75, 155, 0, Math.PI * 2);
             ctx.fill();
 
-            // 3. 繪製細緻十字星芒幾何底紋
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
             ctx.lineWidth = 1.8;
             ctx.beginPath();
@@ -1901,7 +1985,6 @@
             }
             ctx.stroke();
 
-            // 4. 繪製內層細邊框
             const pad = 32;
             const radius = 48;
             ctx.strokeStyle = themeCfg.borderColor;
@@ -1909,7 +1992,6 @@
             drawRoundedRect(ctx, pad, pad, width - pad * 2, height - pad * 2, radius);
             ctx.stroke();
 
-            // 5. 繪製大型主題書法浮水印
             ctx.fillStyle = themeCfg.watermarkColor;
             const wmSize = palette.watermarkWord.length >= 3 ? 165 : 205;
             ctx.font = `900 ${wmSize}px ${activeFontStack}`;
@@ -1917,7 +1999,6 @@
             ctx.textBaseline = 'bottom';
             ctx.fillText(palette.watermarkWord, width - 55, height - 185);
 
-            // 6. 繪製頂部 GOSPEL OF MARK 標誌與晨光太陽圖示
             const sideMargin = 68;
             const headerY = 82;
             ctx.fillStyle = themeCfg.subTextColor;
@@ -1941,7 +2022,6 @@
             }
             ctx.stroke();
 
-            // 7. 僅在啟用貼圖時繪製早安問候貼圖徽章
             const cleanGreeting = currentGreetingText.trim();
             const hasGreeting = isStickerEnabled && Boolean(cleanGreeting || currentGreetingEmoji);
             let contentTopY = 148;
@@ -1971,7 +2051,6 @@
                 contentTopY = 230;
             }
 
-            // 8. 繪製經文本文（套用目前選定的系統美字）
             ctx.fillStyle = themeCfg.textColor;
             const textLen = verse.text.length;
             const fontSize = textLen > 180 ? 33 : (textLen > 120 ? 37 : (textLen > 75 ? 42 : 48));
@@ -1992,7 +2071,6 @@
                 ctx.fillText(lines[idx], sideMargin, startY + idx * lineHeight);
             }
 
-            // 9. 底部水平分隔線
             ctx.strokeStyle = themeCfg.borderColor;
             ctx.lineWidth = 3;
             ctx.beginPath();
@@ -2000,7 +2078,6 @@
             ctx.lineTo(width - sideMargin, footerLineY);
             ctx.stroke();
 
-            // 10. 底部左側：經文出處與日期
             ctx.fillStyle = themeCfg.textColor;
             ctx.font = `900 34px ${activeFontStack}`;
             ctx.textAlign = 'left';
@@ -2011,7 +2088,6 @@
             ctx.font = '700 23px -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif';
             ctx.fillText(dateStr, sideMargin, footerLineY + 74);
 
-            // 11. 底部右側：一天一句・晨光靈修 膠囊標籤
             const badgeText = '一天一句・晨光靈修';
             ctx.font = `900 23px ${activeFontStack}`;
             const badgeMetrics = ctx.measureText(badgeText);
@@ -2062,9 +2138,7 @@
                     currentLine = testLine;
                 }
             }
-            if (currentLine) {
-                lines.push(currentLine);
-            }
+            if (currentLine) lines.push(currentLine);
             return lines;
         }
 
@@ -2172,9 +2246,7 @@
                             }
                         }
                     } catch (fileShareErr) {
-                        if (fileShareErr && fileShareErr.name === 'AbortError') {
-                            return;
-                        }
+                        if (fileShareErr && fileShareErr.name === 'AbortError') return;
                     }
 
                     if (!sharedSuccess) {
@@ -2254,6 +2326,135 @@
                     }
                 }
             }, { passive: true });
+        }
+
+        /**
+         * 初始化瀏覽器語音合成引擎並自動挑選最自然清晰的台灣繁體中文語音
+         */
+        function initSpeechSynthesis() {
+            if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+            const pickBestChineseVoice = () => {
+                const voices = window.speechSynthesis.getVoices();
+                if (!voices || voices.length === 0) return;
+
+                preferredZhVoice =
+                    voices.find(v => v.lang === 'zh-TW' && (v.name.includes('Meijia') || v.name.includes('HsiaoChen') || v.name.includes('Natural') || v.name.includes('Google'))) ||
+                    voices.find(v => v.lang === 'zh-TW') ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+            };
+
+            pickBestChineseVoice();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = pickBestChineseVoice;
+            }
+
+            window.addEventListener('beforeunload', stopVerseSpeech);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && isSpeaking) {
+                    stopVerseSpeech();
+                }
+            });
+        }
+
+        function startVerseSpeech() {
+            try {
+                window.speechSynthesis.cancel();
+                const verse = MARK_VERSES[currentIndex];
+                const plainEl = document.getElementById('verse-plain-text');
+                const plainNote = getPlainExplanation(verse) || (plainEl ? plainEl.textContent.trim() : '');
+                const rateObj = SPEECH_RATE_OPTIONS[speechRateMode] || SPEECH_RATE_OPTIONS[1];
+
+                const cleanRef = verse.ref.replace(':', '章第').replace('-', '至') + '節';
+                const segments = [
+                    `${cleanRef}。`,
+                    verse.text
+                ];
+
+                if (showPlainExplanation && plainNote) {
+                    segments.push(`白話文導讀：${plainNote}`);
+                }
+
+                isSpeaking = true;
+                updateSpeechButtonUI(true);
+                showToast(`🔊 開始語音導讀（${rateObj.desc}）`);
+
+                let segIdx = 0;
+                const speakNextSegment = () => {
+                    if (!isSpeaking || segIdx >= segments.length) {
+                        stopVerseSpeech();
+                        return;
+                    }
+
+                    const utterance = new SpeechSynthesisUtterance(segments[segIdx]);
+                    utterance.lang = 'zh-TW';
+                    if (preferredZhVoice) {
+                        utterance.voice = preferredZhVoice;
+                    }
+                    utterance.rate = rateObj.rate;
+                    utterance.pitch = 1.02;
+
+                    utterance.onend = () => {
+                        segIdx++;
+                        if (isSpeaking && segIdx < segments.length) {
+                            setTimeout(speakNextSegment, 320);
+                        } else {
+                            stopVerseSpeech();
+                        }
+                    };
+
+                    utterance.onerror = () => {
+                        stopVerseSpeech();
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                };
+
+                speakNextSegment();
+            } catch (err) {
+                console.warn('語音導讀啟動失敗:', err);
+                stopVerseSpeech();
+                showToast('⚠️ 無法啟動語音導讀，請確認裝置音量已開啟');
+            }
+        }
+
+        function stopVerseSpeech() {
+            isSpeaking = false;
+            try {
+                if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            } catch (e) {}
+            updateSpeechButtonUI(false);
+        }
+
+        function updateSpeechButtonUI(speaking) {
+            const btn = document.getElementById('btn-speech-toggle');
+            const iconPlay = document.getElementById('speech-icon-play');
+            const iconStop = document.getElementById('speech-icon-stop');
+            const label = document.getElementById('speech-btn-label');
+            if (!btn || !iconPlay || !iconStop || !label) return;
+
+            if (speaking) {
+                iconPlay.classList.add('hidden');
+                iconStop.classList.remove('hidden');
+                label.textContent = '停止朗讀';
+                btn.classList.remove('bg-amber-50', 'text-amber-900', 'border-amber-300/80');
+                btn.classList.add('bg-rose-100', 'dark:bg-rose-950/60', 'text-rose-700', 'dark:text-rose-300', 'border-rose-300', 'ring-2', 'ring-rose-300/60');
+            } else {
+                iconPlay.classList.remove('hidden');
+                iconStop.classList.add('hidden');
+                label.textContent = '語音導讀';
+                btn.classList.remove('bg-rose-100', 'dark:bg-rose-950/60', 'text-rose-700', 'dark:text-rose-300', 'border-rose-300', 'ring-2', 'ring-rose-300/60');
+                btn.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-300/80');
+            }
+        }
+
+        function updateSpeechRateLabel() {
+            const labelEl = document.getElementById('speech-rate-label');
+            if (labelEl) {
+                labelEl.textContent = SPEECH_RATE_OPTIONS[speechRateMode].label;
+            }
         }
     </script>
 </body>
