@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2.5D 碰碰車競技場 - 獨立霓虹電網旗艦版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Noto Sans TC', sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 45%, #172554 0%, #090d16 70%, #030712 100%); }
+    canvas#arenaCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .glass-hud { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(250, 204, 21, 0.35); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+    .btn-neon { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+    .btn-neon:active { transform: scale(0.95); }
+  </style>
+</head>
+<body class="relative w-full h-full flex flex-col">
+
+  <!-- 頂部競技場控制列 -->
+  <header class="z-20 w-full px-3 pt-3 pointer-events-none">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 glass-hud rounded-2xl px-4 py-2.5 text-white pointer-events-auto">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center text-2xl shadow-lg">🏎️</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-black text-amber-300 tracking-wide">碰碰車競技場</h1>
+            <span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/50 text-sky-300 text-[10px] font-black">2.5D 霓虹電網獨立版</span>
+          </div>
+          <p class="text-[11px] font-bold text-slate-300 mt-0.5">點擊畫布或使用方向鍵 / WASD 親自駕駛 1 號紅焰戰車撞擊對手！</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="px-3 py-1 rounded-xl bg-slate-800/90 border border-amber-400/40 text-center">
+          <div class="text-[10px] font-bold text-slate-400 leading-none">碰撞火花次數</div>
+          <div id="hud-hits" class="text-sm font-black text-amber-400 mt-0.5">⚡ 0</div>
+        </div>
+
+        <button onclick="addArenaCar()" class="btn-neon px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow">
+          ➕ 增加車輛 (<span id="hud-car-count">6</span>)
+        </button>
+
+        <button onclick="triggerTurboBoost()" class="btn-neon px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:brightness-110 text-white font-black text-xs shadow">
+          🔥 全場暴走加速
+        </button>
+
+        <button onclick="toggleArenaSound()" id="btn-sound" class="btn-neon w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-sm">
+          🔉
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主 2.5D 競技場畫布 -->
+  <main class="relative flex-1 w-full h-full overflow-hidden">
+    <canvas id="arenaCanvas"></canvas>
+
+    <!-- 手機/滑鼠快捷操作提示膠囊 -->
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 glass-hud px-4 py-1.5 rounded-full text-[11px] font-bold text-slate-200 flex items-center gap-3 pointer-events-none">
+      <span>🖱️ 點擊/按住場地任意處：引導 1 號紅車衝刺</span>
+      <span class="hidden sm:inline text-amber-300">|</span>
+      <span class="hidden sm:inline">⌨️ WASD / 方向鍵駕駛 • 空白鍵：氮氣衝撞</span>
+    </div>
+  </main>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 獨立音效引擎 (Web Audio API 碰撞電流與火花音效)
+ * ============================================================================
+ */
+class ArenaSound {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.lastHitTime = 0;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  playBump(intensity = 1) {
+    if (this.muted) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastHitTime < 95) return;
+    this.lastHitTime = nowMs;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    const baseFreq = 130 + Math.random() * 60;
+    osc.frequency.setValueAtTime(baseFreq * 1.6, now);
+    osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+
+    const vol = Math.min(0.16, 0.06 * intensity);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+  playBoost() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    [330, 440, 660].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.05);
+      gain.gain.setValueAtTime(0.05, now + i * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.16);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.05);
+      osc.stop(now + i * 0.05 + 0.18);
+    });
+  }
+}
+const arenaSfx = new ArenaSound();
+
+/**
+ * ============================================================================
+ * 2. 2.5D 等角投影與幾何繪製工具
+ * ============================================================================
+ */
+const canvas = document.getElementById('arenaCanvas');
+const ctx = canvas.getContext('2d');
+
+const ARENA_W = 3.2; // 邏輯寬度 (3.2 格)
+const ARENA_H = 2.2; // 邏輯深度 (2.2 格)
+let ISO_W = 190;
+let ISO_H = 100;
+
+function gridToIso(col, row) {
+  return {
+    x: (col - row) * (ISO_W / 2),
+    y: (col + row) * (ISO_H / 2)
+  };
+}
+
+function isoToGrid(ix, iy) {
+  const halfW = ISO_W / 2;
+  const halfH = ISO_H / 2;
+  return {
+    col: (ix / halfW + iy / halfH) / 2,
+    row: (iy / halfH - ix / halfW) / 2
+  };
+}
+
+function shadeColor(hex, percent) {
+  if (!hex || !hex.startsWith('#')) return hex;
+  const num = parseInt(hex.slice(1), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+  const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
+  const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+  return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+}
+
+function drawIsoDiamond(c, r, w, h, fillStyle, strokeStyle = null, lineWidth = 1, liftY = 0) {
+  const pTop = gridToIso(c, r);
+  const pRight = gridToIso(c + w, r);
+  const pBottom = gridToIso(c + w, r + h);
+  const pLeft = gridToIso(c, r + h);
+  ctx.beginPath();
+  ctx.moveTo(pTop.x, pTop.y - liftY);
+  ctx.lineTo(pRight.x, pRight.y - liftY);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY);
+  ctx.lineTo(pLeft.x, pLeft.y - liftY);
+  ctx.closePath();
+  if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+  if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth; ctx.stroke(); }
+}
+
+function drawIsoBox(c, r, w, h, height, topColor, leftColor, rightColor, strokeColor = null, liftY = 0) {
+  const pTop = gridToIso(c, r);
+  const pRight = gridToIso(c + w, r);
+  const pBottom = gridToIso(c + w, r + h);
+  const pLeft = gridToIso(c, r + h);
+
+  ctx.beginPath();
+  ctx.moveTo(pLeft.x, pLeft.y - liftY);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY - height);
+  ctx.lineTo(pLeft.x, pLeft.y - liftY - height);
+  ctx.closePath();
+  ctx.fillStyle = leftColor;
+  ctx.fill();
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.5; ctx.stroke(); }
+
+  ctx.beginPath();
+  ctx.moveTo(pBottom.x, pBottom.y - liftY);
+  ctx.lineTo(pRight.x, pRight.y - liftY);
+  ctx.lineTo(pRight.x, pRight.y - liftY - height);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY - height);
+  ctx.closePath();
+  ctx.fillStyle = rightColor;
+  ctx.fill();
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.5; ctx.stroke(); }
+
+  ctx.beginPath();
+  ctx.moveTo(pTop.x, pTop.y - liftY - height);
+  ctx.lineTo(pRight.x, pRight.y - liftY - height);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY - height);
+  ctx.lineTo(pLeft.x, pLeft.y - liftY - height);
+  ctx.closePath();
+  ctx.fillStyle = topColor;
+  ctx.fill();
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+
+function drawIsoCylinder(cx, cy, rx, ry, height, topCol, bodyLeftCol, bodyRightCol, rimCol = null) {
+  const bodyGrad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+  bodyGrad.addColorStop(0, bodyLeftCol);
+  bodyGrad.addColorStop(0.45, shadeColor(bodyLeftCol, 20));
+  bodyGrad.addColorStop(1, bodyRightCol);
+
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI);
+  ctx.lineTo(cx - rx, cy - height);
+  ctx.ellipse(cx, cy - height, rx, ry, 0, Math.PI, 0, true);
+  ctx.closePath();
+  ctx.fill();
+  if (rimCol) { ctx.strokeStyle = rimCol; ctx.lineWidth = 1.6; ctx.stroke(); }
+
+  ctx.fillStyle = topCol;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - height, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (rimCol) { ctx.strokeStyle = rimCol; ctx.lineWidth = 1.6; ctx.stroke(); }
+}
+
+function drawIsoStar(cx, cy, outerR, innerR, fillCol, strokeCol = '#ffffff') {
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const ang = -Math.PI / 2 + (Math.PI * i) / 5;
+    const x = cx + Math.cos(ang) * r;
+    const y = cy + Math.sin(ang) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fillCol;
+  ctx.fill();
+  if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.4; ctx.stroke(); }
+  ctx.restore();
+}
+
+/**
+ * ============================================================================
+ * 3. 碰碰車競技場狀態與物理模擬
+ * ============================================================================
+ */
+const CAR_PALETTE = [
+  { color: '#ef4444', helmet: '#facc15', label: '1P 紅焰號' },
+  { color: '#38bdf8', helmet: '#ffffff', label: '2號 閃電藍' },
+  { color: '#facc15', helmet: '#ef4444', label: '3號 黃金星' },
+  { color: '#a855f7', helmet: '#38bdf8', label: '4號 紫羅蘭' },
+  { color: '#10b981', helmet: '#fef08a', label: '5號 翡翠風' },
+  { color: '#f43f5e', helmet: '#ffffff', label: '6號 玫瑰粉' },
+  { color: '#fb923c', helmet: '#1e293b', label: '7號 烈日橘' },
+  { color: '#06b6d4', helmet: '#facc15', label: '8號 極光青' }
+];
+
+const arenaState = {
+  hitsCount: 0,
+  turboTimer: 0,
+  cars: [],
+  sparks: [],
+  skidMarks: [],
+  shockwaves: [],
+  pointerTarget: null,
+  keys: {}
+};
+
+function initBumperCars() {
+  arenaState.cars = [];
+  arenaState.skidMarks = [];
+  arenaState.shockwaves = [];
+  for (let i = 0; i < 6; i++) {
+    spawnSingleBumperCar(i);
+  }
+  updateHudStats();
+}
+
+function spawnSingleBumperCar(index) {
+  const theme = CAR_PALETTE[index % CAR_PALETTE.length];
+  const vx = (index % 2 === 0 ? 1 : -1) * (0.22 + (index % 3) * 0.05);
+  const vy = (index < 3 ? 1 : -1) * (0.20 + ((index + 1) % 3) * 0.05);
+  arenaState.cars.push({
+    id: index + 1,
+    isPlayer: index === 0,
+    x: 0.22 + (index % 3) * 0.28,
+    y: 0.28 + (Math.floor(index / 3) % 2) * 0.44,
+    vx,
+    vy,
+    angle: Math.atan2(vy, vx),
+    spinVel: 0,
+    tiltX: 0,
+    tiltY: 0,
+    skidTimer: 0,
+    color: theme.color,
+    helmet: theme.helmet,
+    label: theme.label,
+    sparkTimer: 0
+  });
+}
+
+function addArenaCar() {
+  if (arenaState.cars.length >= 12) return;
+  spawnSingleBumperCar(arenaState.cars.length);
+  updateHudStats();
+  arenaSfx.playBump(0.8);
+}
+
+function updateHudStats() {
+  const hitsEl = document.getElementById('hud-hits');
+  const countEl = document.getElementById('hud-car-count');
+  if (hitsEl) hitsEl.textContent = `⚡ ${arenaState.hitsCount}`;
+  if (countEl) countEl.textContent = `${arenaState.cars.length}`;
+}
+
+function triggerTurboBoost() {
+  arenaState.turboTimer = 3.2;
+  arenaSfx.playBoost();
+  for (const car of arenaState.cars) {
+    const spd = Math.hypot(car.vx, car.vy) || 0.25;
+    car.vx = (car.vx / spd) * 0.48;
+    car.vy = (car.vy / spd) * 0.48;
+    car.sparkTimer = 0.5;
+    emitCollisionSparks(car.x, car.y, 0.7);
+  }
+}
+// ... existing code ... -->
+function emitCollisionSparks(normX, normY, impactForce = 1.0) {
+  arenaState.hitsCount++;
+  updateHudStats();
+  arenaSfx.playBump(Math.min(1.2, 0.6 + impactForce * 0.6));
+
+  arenaState.shockwaves.push({
+    x: normX,
+    y: normY,
+    radius: 0.015,
+    maxRadius: 0.11 + impactForce * 0.04,
+    life: 0.36,
+    maxLife: 0.36
+  });
+
+  const sparkCount = Math.min(20, Math.floor(10 + impactForce * 8));
+  for (let k = 0; k < sparkCount; k++) {
+    const ang = (Math.PI * 2 * k) / sparkCount + Math.random() * 0.35;
+    const spd = 0.18 + Math.random() * (0.32 + impactForce * 0.15);
+    arenaState.sparks.push({
+      x: normX,
+      y: normY,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      vz: 20 + Math.random() * 28,
+      z: 8,
+      size: 1.8 + Math.random() * 1.6,
+      life: 0.45 + Math.random() * 0.2,
+      maxLife: 0.65,
+      color: k % 4 === 0 ? '#ffffff' : k % 3 === 0 ? '#fef08a' : k % 2 === 0 ? '#fb923c' : '#38bdf8'
+    });
+  }
+}
+
+function updateArenaSimulation(dt) {
+  if (arenaState.turboTimer > 0) {
+    arenaState.turboTimer = Math.max(0, arenaState.turboTimer - dt);
+  }
+  const speedMult = arenaState.turboTimer > 0 ? 1.32 : 1.0;
+
+  // 1P 玩家控制邏輯 (方向鍵 / WASD / 滑鼠點擊目標)
+  const playerCar = arenaState.cars[0];
+  if (playerCar) {
+    let ax = 0, ay = 0;
+    if (arenaState.keys['arrowup'] || arenaState.keys['w']) { ax -= 1; ay -= 1; }
+    if (arenaState.keys['arrowdown'] || arenaState.keys['s']) { ax += 1; ay += 1; }
+    if (arenaState.keys['arrowleft'] || arenaState.keys['a']) { ax -= 1; ay += 1; }
+    if (arenaState.keys['arrowright'] || arenaState.keys['d']) { ax += 1; ay -= 1; }
+
+    if (ax !== 0 || ay !== 0) {
+      arenaState.pointerTarget = null;
+      const len = Math.hypot(ax, ay);
+      playerCar.vx += (ax / len) * 0.95 * dt;
+      playerCar.vy += (ay / len) * 0.95 * dt;
+    } else if (arenaState.pointerTarget) {
+      const dx = arenaState.pointerTarget.x - playerCar.x;
+      const dy = arenaState.pointerTarget.y - playerCar.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0.03) {
+        playerCar.vx += (dx / dist) * 1.0 * dt;
+        playerCar.vy += (dy / dist) * 1.0 * dt;
+      } else {
+        arenaState.pointerTarget = null;
+      }
+    }
+
+    const maxSpd = arenaState.turboTimer > 0 ? 0.56 : 0.44;
+    const curSpd = Math.hypot(playerCar.vx, playerCar.vy);
+    if (curSpd > maxSpd) {
+      playerCar.vx = (playerCar.vx / curSpd) * maxSpd;
+      playerCar.vy = (playerCar.vy / curSpd) * maxSpd;
+    }
+  }
+
+  // 更新每台碰碰車位置、車身傾角、胎痕與邊界反彈
+  for (let i = 0; i < arenaState.cars.length; i++) {
+    const car = arenaState.cars[i];
+    if (car.sparkTimer > 0) car.sparkTimer = Math.max(0, car.sparkTimer - dt);
+
+    const prevVx = car.vx;
+    const prevVy = car.vy;
+
+    if (!car.isPlayer && Math.random() < 0.015) {
+      car.vx += (Math.random() - 0.5) * 0.09;
+      car.vy += (Math.random() - 0.5) * 0.09;
+    }
+
+    // 限制 AI 車輛最高速度，讓整體遊玩節奏更溫和流暢
+    if (!car.isPlayer) {
+      const aiSpd = Math.hypot(car.vx, car.vy);
+      if (aiSpd > 0.36) {
+        car.vx = (car.vx / aiSpd) * 0.36;
+        car.vy = (car.vy / aiSpd) * 0.36;
+      }
+    }
+
+    // 計算車身慣性俯仰與側傾（模擬懸吊壓縮感）
+    const dvx = car.vx - prevVx;
+    const dvy = car.vy - prevVy;
+    car.tiltX = car.tiltX * 0.88 + dvx * 10;
+    car.tiltY = car.tiltY * 0.88 + dvy * 10;
+
+    // 平滑車頭朝向角與溫和自旋角速度
+    const spd = Math.hypot(car.vx, car.vy);
+    if (spd > 0.03) {
+      const targetAngle = Math.atan2(car.vy, car.vx);
+      let diff = targetAngle - car.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      car.angle += diff * Math.min(1, dt * 7.5);
+    }
+    car.angle += car.spinVel * dt;
+    car.spinVel *= Math.pow(0.02, dt);
+
+    // 急轉彎產生黑色橡膠胎痕
+    car.skidTimer += dt;
+    if (spd > 0.34 && car.skidTimer >= 0.08) {
+      car.skidTimer = 0;
+      arenaState.skidMarks.push({
+        x: car.x,
+        y: car.y,
+        angle: car.angle,
+        life: 1.4,
+        maxLife: 1.4
+      });
+      if (arenaState.skidMarks.length > 60) arenaState.skidMarks.shift();
+    }
+
+    car.x += car.vx * speedMult * dt;
+    car.y += car.vy * speedMult * dt;
+
+    // 護欄碰撞檢測（溫和彈性反彈）
+    let hitWall = false;
+    let wallImpact = 0;
+    if (car.x < 0.12) { wallImpact = Math.abs(car.vx); car.x = 0.12; car.vx = Math.abs(car.vx) * 0.88; hitWall = true; }
+    if (car.x > 0.88) { wallImpact = Math.abs(car.vx); car.x = 0.88; car.vx = -Math.abs(car.vx) * 0.88; hitWall = true; }
+    if (car.y < 0.15) { wallImpact = Math.abs(car.vy); car.y = 0.15; car.vy = Math.abs(car.vy) * 0.88; hitWall = true; }
+    if (car.y > 0.85) { wallImpact = Math.abs(car.vy); car.y = 0.85; car.vy = -Math.abs(car.vy) * 0.88; hitWall = true; }
+    if (hitWall) {
+      car.sparkTimer = 0.3;
+      car.spinVel += (Math.random() - 0.5) * 2.5;
+      emitCollisionSparks(car.x, car.y, wallImpact * 1.1);
+    }
+
+    // 車與車之間的溫和彈性碰撞檢測
+    for (let j = i + 1; j < arenaState.cars.length; j++) {
+      const other = arenaState.cars[j];
+      const dx = other.x - car.x;
+      const dy = other.y - car.y;
+      const dist = Math.hypot(dx, dy);
+      const minSep = 0.145;
+      if (dist > 0.0001 && dist < minSep) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = (minSep - dist) * 0.52;
+        car.x -= nx * overlap;
+        car.y -= ny * overlap;
+        other.x += nx * overlap;
+        other.y += ny * overlap;
+
+        const relVx = other.vx - car.vx;
+        const relVy = other.vy - car.vy;
+        const impactForce = Math.hypot(relVx, relVy);
+
+        const tvx = car.vx, tvy = car.vy;
+        car.vx = other.vx * 0.94 - nx * 0.08;
+        car.vy = other.vy * 0.94 - ny * 0.08;
+        other.vx = tvx * 0.94 + nx * 0.08;
+        other.vy = tvy * 0.94 + ny * 0.08;
+
+        // 輕微車身擺動感，不會瘋狂打轉
+        const torque = (nx * relVy - ny * relVx) * 4.5;
+        car.spinVel += torque;
+        other.spinVel -= torque;
+
+        car.sparkTimer = 0.42;
+        other.sparkTimer = 0.42;
+        emitCollisionSparks((car.x + other.x) * 0.5, (car.y + other.y) * 0.5, impactForce * 1.1);
+      }
+    }
+  }
+
+  // 更新黑色胎痕淡出
+  for (let i = arenaState.skidMarks.length - 1; i >= 0; i--) {
+    arenaState.skidMarks[i].life -= dt;
+    if (arenaState.skidMarks[i].life <= 0) {
+      arenaState.skidMarks.splice(i, 1);
+    }
+  }
+
+  // 更新地面衝擊波光環
+  for (let i = arenaState.shockwaves.length - 1; i >= 0; i--) {
+    const sw = arenaState.shockwaves[i];
+    sw.life -= dt;
+    const progress = 1 - Math.max(0, sw.life / sw.maxLife);
+    sw.radius = 0.015 + progress * (sw.maxRadius - 0.015);
+    if (sw.life <= 0) {
+      arenaState.shockwaves.splice(i, 1);
+    }
+  }
+
+  // 更新彈跳火花粒子物理
+  for (let i = arenaState.sparks.length - 1; i >= 0; i--) {
+    const sp = arenaState.sparks[i];
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    sp.z += sp.vz * dt;
+    sp.vz -= 95 * dt;
+    if (sp.z < 0) {
+      sp.z = 0;
+      sp.vz = Math.abs(sp.vz) * 0.45;
+      sp.vx *= 0.72;
+      sp.vy *= 0.72;
+    }
+    sp.life -= dt;
+    if (sp.life <= 0) {
+      arenaState.sparks.splice(i, 1);
+    }
+  }
+}
+
+/**
+ * ============================================================================
+ * 4. 2.5D 霓虹電網碰碰車競技場完整渲染器
+ * ============================================================================
+ */
+function renderBumperArena(timeSec) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = rect.width;
+  const H = rect.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const pCenter = gridToIso(ARENA_W / 2, ARENA_H / 2);
+  const offsetX = W / 2 - pCenter.x;
+  const offsetY = H * 0.56 - pCenter.y;
+
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+
+  // 1. 競技場底盤陰影
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+  ctx.beginPath();
+  ctx.ellipse(pCenter.x, pCenter.y + 18, ARENA_W * ISO_W * 0.44, ARENA_H * ISO_H * 0.55, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. 雙層霓虹賽車競技場基座與防撞護欄
+  drawIsoBox(0, 0, ARENA_W, ARENA_H, 16, '#334155', '#ea580c', '#9a3412', '#facc15');
+  drawIsoDiamond(0.08, 0.08, ARENA_W - 0.16, ARENA_H - 0.16, '#0f172a', '#38bdf8', 2.2, 16);
+
+  // 3. 賽道地面黑白方格賽車線
+  const checkCols = 10, checkRows = 7;
+  const innerC0 = 0.12, innerR0 = 0.12;
+  const cellW = (ARENA_W - 0.24) / checkCols, cellH = (ARENA_H - 0.24) / checkRows;
+  for (let cr = 0; cr < checkRows; cr++) {
+    for (let cc = 0; cc < checkCols; cc++) {
+      if ((cc + cr) % 2 === 0) {
+        drawIsoDiamond(innerC0 + cc * cellW, innerR0 + cr * cellH, cellW, cellH, 'rgba(248, 250, 252, 0.11)', null, 0, 16);
+      }
+    }
+  }
+
+  // 地面發光霓虹賽道圓環
+  const ringPulse = 0.55 + 0.45 * Math.sin(timeSec * 4.5);
+  ctx.strokeStyle = `rgba(250, 204, 21, ${ringPulse})`;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.ellipse(pCenter.x, pCenter.y - 16, ARENA_W * ISO_W * 0.28, ARENA_H * ISO_H * 0.34, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = `rgba(56, 189, 248, ${ringPulse})`;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.ellipse(pCenter.x, pCenter.y - 16, ARENA_W * ISO_W * 0.16, ARENA_H * ISO_H * 0.2, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 繪製地面橡膠胎痕
+  for (const sm of arenaState.skidMarks) {
+    const iso = gridToIso(0.14 + sm.x * (ARENA_W - 0.28), 0.14 + sm.y * (ARENA_H - 0.28));
+    ctx.fillStyle = `rgba(2, 6, 23, ${(sm.life / sm.maxLife) * 0.42})`;
+    ctx.beginPath();
+    ctx.ellipse(iso.x, iso.y - 16, 6, 3.2, sm.angle, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 繪製碰撞地面衝擊波光環
+  for (const sw of arenaState.shockwaves) {
+    const iso = gridToIso(0.14 + sw.x * (ARENA_W - 0.28), 0.14 + sw.y * (ARENA_H - 0.28));
+    const alpha = Math.max(0, sw.life / sw.maxLife);
+    ctx.strokeStyle = `rgba(254, 240, 138, ${alpha * 0.9})`;
+    ctx.lineWidth = 2.6 * alpha;
+    ctx.beginPath();
+    ctx.ellipse(iso.x, iso.y - 16, sw.radius * ISO_W * 1.4, sw.radius * ISO_H * 1.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 繪製點擊引導標記（1P 目標點）
+  if (arenaState.pointerTarget) {
+    const tIso = gridToIso(0.14 + arenaState.pointerTarget.x * (ARENA_W - 0.28), 0.14 + arenaState.pointerTarget.y * (ARENA_H - 0.28));
+    const tPulse = 1 + Math.sin(timeSec * 10) * 0.25;
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(tIso.x, tIso.y - 16, 14 * tPulse, 7.5 * tPulse, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 4. 四角霓虹光柱與高壓導電天棚鋼架
+  const roofH = 92;
+  const corners = [
+    gridToIso(0.1, 0.1),
+    gridToIso(ARENA_W - 0.1, 0.1),
+    gridToIso(ARENA_W - 0.1, ARENA_H - 0.1),
+    gridToIso(0.1, ARENA_H - 0.1)
+  ];
+
+  // 後側三根支柱（在車輛後方繪製）
+  [corners[0], corners[1], corners[3]].forEach((cp, idx) => {
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 7.5;
+    ctx.beginPath(); ctx.moveTo(cp.x, cp.y - 16); ctx.lineTo(cp.x, cp.y - 16 - roofH); ctx.stroke();
+    ctx.strokeStyle = idx % 2 === 0 ? '#facc15' : '#38bdf8';
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+  });
+
+  // 5. 場內 2.5D 碰碰車（依等角深度排序）
+  const carScale = Math.max(0.85, Math.min(1.25, ISO_W / 180));
+  const carsToDraw = arenaState.cars.map((car, idx) => {
+    const gc = 0.14 + car.x * (ARENA_W - 0.28);
+    const gr = 0.14 + car.y * (ARENA_H - 0.28);
+    const iso = gridToIso(gc, gr);
+    return { car, idx, iso, depth: gc + gr };
+  }).sort((a, b) => a.depth - b.depth);
+
+  for (const item of carsToDraw) {
+    const { car, idx, iso } = item;
+    const cx = iso.x;
+    const cy = iso.y - 18;
+    const dirX = Math.cos(car.angle) >= 0 ? 1 : -1;
+    const bounce = Math.abs(Math.sin(timeSec * 10 + idx * 1.4)) * 1.2;
+
+    // 車底陰影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 4, 18 * carScale, 10 * carScale, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 導電天線桿直通高壓電網天棚
+    const roofAnchorX = cx - dirX * 10 * carScale;
+    const roofAnchorY = cy - roofH + 4;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.moveTo(cx - dirX * 8 * carScale, cy - 8 * carScale);
+    ctx.lineTo(roofAnchorX, roofAnchorY);
+    ctx.stroke();
+
+    // 天線頂端高壓電網持續閃爍星芒火花與電弧閃電
+    const topSparkPulse = 0.75 + 0.35 * Math.sin(timeSec * 22 + idx * 2.3);
+    drawIsoStar(roofAnchorX, roofAnchorY, 9.5 * carScale * topSparkPulse, 3.2 * carScale, '#38bdf8', '#ffffff');
+    drawIsoStar(roofAnchorX, roofAnchorY, 5.5 * carScale, 1.8 * carScale, '#ffffff', '#fef08a');
+
+    if (Math.sin(timeSec * 20 + idx * 3.1) > -0.25) {
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(roofAnchorX, roofAnchorY);
+      ctx.lineTo(roofAnchorX + (Math.random() - 0.5) * 16, roofAnchorY - 4);
+      ctx.lineTo(roofAnchorX + (Math.random() - 0.5) * 20, roofAnchorY + 3);
+      ctx.stroke();
+    }
+
+    // 1P 玩家專屬腳下動態光環
+    if (car.isPlayer) {
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 2, 22 * carScale, 12 * carScale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 厚實黑色橡膠防撞輪胎環 + 黃色警示條紋
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 1 - bounce, 18.5 * carScale, 10.5 * carScale, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 亮彩烤漆流線車身
+    drawIsoCylinder(
+      cx, cy - bounce,
+      14.5 * carScale, 8.2 * carScale, 9 * carScale,
+      shadeColor(car.color, 24), car.color, shadeColor(car.color, -26), '#ffffff'
+    );
+
+    // 車頭雙 LED 探照大燈與光束
+    const headX = cx + dirX * 12 * carScale;
+    const headY = cy - 3 * carScale - bounce;
+    const beamGrad = ctx.createRadialGradient(headX, headY, 1, headX + dirX * 18 * carScale, headY + 4, 24 * carScale);
+    beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+    beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.ellipse(headX + dirX * 12 * carScale, headY + 3, 20 * carScale, 10 * carScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(cx + dirX * 12.5 * carScale, cy - 3.5 * carScale - bounce, 2.6 * carScale, 0, Math.PI * 2);
+    ctx.arc(cx + dirX * 9.5 * carScale, cy + 1.5 * carScale - bounce, 2.6 * carScale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 車內駕駛員（身體 + 頭部 + 賽車安全帽）
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx, cy - 10 * carScale - bounce, 4.6 * carScale, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffedd5';
+    ctx.beginPath(); ctx.arc(cx, cy - 15 * carScale - bounce, 4.6 * carScale, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = car.helmet;
+    ctx.beginPath(); ctx.arc(cx, cy - 16.5 * carScale - bounce, 4.8 * carScale, Math.PI, Math.PI * 2); ctx.fill();
+
+    // 車輛標籤徽章
+    ctx.font = '900 10px "Noto Sans TC"';
+    const tw = ctx.measureText(car.label).width + 12;
+    const tagY = cy - 29 * carScale - bounce;
+    ctx.fillStyle = car.isPlayer ? 'rgba(220, 38, 38, 0.92)' : 'rgba(15, 23, 42, 0.82)';
+    ctx.beginPath();
+    ctx.roundRect(cx - tw / 2, tagY - 8, tw, 15, 7.5);
+    ctx.fill();
+    ctx.strokeStyle = car.isPlayer ? '#facc15' : 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(car.label, cx, tagY + 3);
+
+    // 碰撞瞬間高亮度雙層星芒火花爆閃
+    if ((car.sparkTimer || 0) > 0) {
+      const sparkX = cx + dirX * 14 * carScale;
+      const sparkY = cy - 5 * carScale;
+      drawIsoStar(sparkX, sparkY, 15 * carScale, 5.5 * carScale, '#fef08a', '#f97316');
+      drawIsoStar(sparkX, sparkY, 8.5 * carScale, 3.0 * carScale, '#ffffff', '#38bdf8');
+    }
+  }
+
+  // 繪製彈跳碰撞火花粒子
+  for (const sp of arenaState.sparks) {
+    const iso = gridToIso(0.14 + sp.x * (ARENA_W - 0.28), 0.14 + sp.y * (ARENA_H - 0.28));
+    const alpha = Math.max(0, sp.life / sp.maxLife);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = sp.color;
+    ctx.beginPath();
+    ctx.arc(iso.x, iso.y - 16 - sp.z, sp.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1.0;
+
+  // 前側角落支柱（呈現真實 2.5D 景深遮擋）
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 8.0;
+  ctx.beginPath(); ctx.moveTo(corners[2].x, corners[2].y - 16); ctx.lineTo(corners[2].x, corners[2].y - 16 - roofH); ctx.stroke();
+  ctx.strokeStyle = '#f43f5e';
+  ctx.lineWidth = 3.4;
+  ctx.stroke();
+
+  // 6. 高壓導電天棚框架、霓虹跑馬燈帶與屋頂皇冠閃電招牌
+  const topLift = 16 + roofH;
+  drawIsoDiamond(0.08, 0.08, ARENA_W - 0.16, ARENA_H - 0.16, 'rgba(15, 23, 42, 0.26)', '#facc15', 3.2, topLift);
+  drawIsoDiamond(0.18, 0.18, ARENA_W - 0.36, ARENA_H - 0.36, 'rgba(56, 189, 248, 0.12)', '#38bdf8', 1.8, topLift);
+
+  // 天棚導電格網線條與頂部高壓電網跳動火花
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+  ctx.lineWidth = 1.5;
+  for (let gStep = 1; gStep <= 5; gStep++) {
+    const t = gStep / 6;
+    const a1 = gridToIso(0.1 + (ARENA_W - 0.2) * t, 0.1);
+    const a2 = gridToIso(0.1 + (ARENA_W - 0.2) * t, ARENA_H - 0.1);
+    ctx.beginPath(); ctx.moveTo(a1.x, a1.y - topLift); ctx.lineTo(a2.x, a2.y - topLift); ctx.stroke();
+
+    const b1 = gridToIso(0.1, 0.1 + (ARENA_H - 0.2) * t);
+    const b2 = gridToIso(ARENA_W - 0.1, 0.1 + (ARENA_H - 0.2) * t);
+    ctx.beginPath(); ctx.moveTo(b1.x, b1.y - topLift); ctx.lineTo(b2.x, b2.y - topLift); ctx.stroke();
+  }
+
+  // 頂部高壓電網交叉點隨機跳動火花與屋頂避雷針星芒
+  for (let sIdx = 0; sIdx < 6; sIdx++) {
+    const gridT1 = 0.22 + ((sIdx * 0.29 + Math.floor(timeSec * 4 + sIdx) * 0.17) % 0.58);
+    const gridT2 = 0.22 + ((sIdx * 0.37 + Math.floor(timeSec * 5 + sIdx) * 0.23) % 0.58);
+    const sparkPos = gridToIso(gridT1 * ARENA_W, gridT2 * ARENA_H);
+    const flash = Math.sin(timeSec * 18 + sIdx * 2.5);
+    if (flash > 0.15) {
+      drawIsoStar(sparkPos.x, sparkPos.y - topLift, 7.5 * flash, 2.5, '#fef08a', '#38bdf8');
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(sparkPos.x, sparkPos.y - topLift, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 四周跑馬燈霓虹燈泡群
+  const bulbCols = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80'];
+  corners.forEach((cp, idx) => {
+    const bCol = bulbCols[(idx + Math.floor(timeSec * 5)) % bulbCols.length];
+    ctx.fillStyle = bCol;
+    ctx.beginPath(); ctx.arc(cp.x, cp.y - topLift, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+
+  // 中央懸浮閃電競技場雙層霓虹招牌與頂端雙向噴發火花
+  const signY = pCenter.y - topLift - 16;
+  const signSparkPulse = 0.85 + 0.25 * Math.sin(timeSec * 16);
+  drawIsoStar(pCenter.x - 74, signY, 10 * signSparkPulse, 3.6, '#fef08a', '#f97316');
+  drawIsoStar(pCenter.x + 74, signY, 10 * signSparkPulse, 3.6, '#fef08a', '#f97316');
+
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath(); ctx.roundRect(pCenter.x - 74, signY - 16, 148, 32, 16); ctx.fill();
+  ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(pCenter.x - 70, signY - 12, 140, 24, 12); ctx.stroke();
+
+  ctx.fillStyle = '#fef08a';
+  ctx.font = '900 14px "Noto Sans TC"';
+  ctx.textAlign = 'center';
+  ctx.fillText('⚡ BUMPER ARENA ⚡', pCenter.x, signY + 5);
+
+  ctx.restore();
+}
+
+/**
+ * ============================================================================
+ * 5. 互動事件與響應式視窗迴圈
+ * ============================================================================
+ */
+function resizeArenaCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(1, Math.floor(rect.width));
+  const h = Math.max(1, Math.floor(rect.height));
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const scaleFit = Math.min(w / 620, h / 420);
+  ISO_W = Math.max(130, Math.min(340, 240 * scaleFit));
+  ISO_H = ISO_W * 0.53;
+}
+
+function handleArenaPointer(clientX, clientY) {
+  arenaSfx.init();
+  const rect = canvas.getBoundingClientRect();
+  const pCenter = gridToIso(ARENA_W / 2, ARENA_H / 2);
+  const offsetX = rect.width / 2 - pCenter.x;
+  const offsetY = rect.height * 0.56 - pCenter.y;
+  const isoX = clientX - rect.left - offsetX;
+  const isoY = clientY - rect.top - offsetY + 16;
+  const g = isoToGrid(isoX, isoY);
+  const normX = Math.max(0.12, Math.min(0.88, (g.col - 0.14) / (ARENA_W - 0.28)));
+  const normY = Math.max(0.15, Math.min(0.85, (g.row - 0.14) / (ARENA_H - 0.28)));
+  arenaState.pointerTarget = { x: normX, y: normY };
+}
+
+let isPointerDown = false;
+canvas.addEventListener('pointerdown', (e) => {
+  isPointerDown = true;
+  handleArenaPointer(e.clientX, e.clientY);
+});
+window.addEventListener('pointermove', (e) => {
+  if (isPointerDown) handleArenaPointer(e.clientX, e.clientY);
+});
+window.addEventListener('pointerup', () => {
+  isPointerDown = false;
+});
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  arenaState.keys[k] = true;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    triggerTurboBoost();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  arenaState.keys[e.key.toLowerCase()] = false;
+});
+
+function toggleArenaSound() {
+  arenaSfx.muted = !arenaSfx.muted;
+  const btn = document.getElementById('btn-sound');
+  if (btn) btn.textContent = arenaSfx.muted ? '🔇' : '🔉';
+}
+
+let lastFrameMs = performance.now();
+function arenaLoop(now) {
+  const dt = Math.min(0.05, (now - lastFrameMs) / 1000);
+  lastFrameMs = now;
+  updateArenaSimulation(dt);
+  renderBumperArena(now / 1000);
+  requestAnimationFrame(arenaLoop);
+}
+
+window.addEventListener('resize', resizeArenaCanvas);
+window.onload = function () {
+  resizeArenaCanvas();
+  initBumperCars();
+  requestAnimationFrame(arenaLoop);
+};
+</script>
+</body>
+</html>

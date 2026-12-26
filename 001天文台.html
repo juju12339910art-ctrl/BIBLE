@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>銀河星象魔法天文台 (星際旗艦科普互動版) - 2.5D 獨立展示</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050814;
+    }
+    canvas#obsCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#obsCanvas:active {
+      cursor: grabbing;
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+    input[type="range"].star-slider {
+      accent-color: #facc15;
+      height: 5px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92) translateY(6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* 自訂捲軸 */
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 8px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(129, 140, 248, 0.5); border-radius: 8px; }
+  </style>
+</head>
+<body class="relative w-full h-full">
+
+  <!-- Top Title & Action HUD -->
+  <header class="fixed top-3 left-3 right-3 z-20 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+    <div class="glass-dark border border-indigo-400/40 rounded-2xl px-4 py-2.5 text-white pointer-events-auto flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-amber-500 flex items-center justify-center text-2xl shadow-lg border border-amber-300/60 shrink-0">
+        🔭
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black tracking-wide text-amber-300">銀河星象魔法天文台</h1>
+          <span class="px-2 py-0.5 rounded-full bg-indigo-600/90 border border-indigo-300/40 text-[10px] font-black text-white">星際旗艦科普版</span>
+        </div>
+        <p class="text-[11px] font-bold text-sky-200/90 mt-0.5">
+          點擊天體鎖定觀測 • 3×3 旗艦工藝 • 星象科普百科
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Action Buttons -->
+    <div class="glass-dark border border-slate-600/60 rounded-2xl p-1.5 pointer-events-auto flex flex-wrap items-center gap-1.5">
+      <button onclick="toggleDomeHatch()" id="btn-hatch" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs transition flex items-center gap-1.5 shadow">
+        <span>🛡️</span>
+        <span id="hatch-label">天窗：開啟</span>
+      </button>
+      <button onclick="toggleDayNight()" id="btn-theme" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition flex items-center gap-1.5 shadow">
+        <span>🌌</span>
+        <span id="theme-label">星空夜幕</span>
+      </button>
+      <button onclick="triggerMeteorShower()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-white font-black text-xs transition flex items-center gap-1.5 shadow">
+        <span>🌠</span>
+        <span>召喚流星雨</span>
+      </button>
+      <button onclick="toggleSciencePanel()" id="btn-science" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-black text-xs transition flex items-center gap-1.5 shadow">
+        <span>📖</span>
+        <span>天文科普百科</span>
+      </button>
+      <button onclick="toggleMute()" id="btn-mute" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-black text-sm border border-slate-600 transition flex items-center justify-center" title="星光音效開關">
+        🔉
+      </button>
+      <button onclick="resetView()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-xs border border-slate-600 transition">
+        🎯 置中
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Toast Banner -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex flex-col items-center gap-1.5"></div>
+
+  <!-- Right Side: Astronomy Science & Celestial Encyclopedia Panel -->
+  <aside id="science-panel" class="fixed top-20 right-3 z-20 w-80 sm:w-96 glass-dark border border-emerald-400/40 rounded-2xl p-4 text-white animate-pop max-h-[calc(100vh-110px)] flex flex-col">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">📖</span>
+        <div>
+          <h2 class="text-sm font-black text-emerald-300 tracking-wide">星際天文觀測站・科普資料庫</h2>
+          <p class="text-[10px] font-bold text-slate-400">點選下方天體目標，金銅望遠鏡將自動轉向鎖定觀測！</p>
+        </div>
+      </div>
+      <button onclick="toggleSciencePanel()" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-black flex items-center justify-center transition">✕</button>
+    </div>
+
+    <!-- Celestial Target Selector Pills -->
+    <div id="target-pills" class="grid grid-cols-3 gap-1.5 my-2.5 shrink-0"></div>
+
+    <!-- Active Celestial Card Content -->
+    <div id="science-content" class="flex-1 overflow-y-auto custom-scroll pr-1 space-y-2.5 text-xs"></div>
+
+    <!-- Interactive Quiz Mini-Box -->
+    <div class="mt-3 pt-2.5 border-t border-slate-700/80 shrink-0">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] font-black text-amber-300">🧠 觀星小測驗 (<span id="quiz-score">0</span> 顆星徽章)</span>
+        <button onclick="nextQuizQuestion()" class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-sky-300 hover:text-white transition">換一題 ↻</button>
+      </div>
+      <div id="quiz-box" class="bg-slate-900/90 rounded-xl p-2.5 border border-indigo-500/30 space-y-1.5"></div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Left Interactive Tuning Controls -->
+  <aside class="fixed bottom-4 left-4 z-20 w-72 sm:w-80 glass-dark border border-indigo-400/40 rounded-2xl p-3.5 text-white space-y-2.5">
+    <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+      <span class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+        <span>🎛️</span> 精密星象儀控制台
+      </span>
+      <span id="status-badge" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+        自動巡天模式
+      </span>
+    </div>
+
+    <div class="space-y-2 text-xs">
+      <div>
+        <div class="flex justify-between font-bold mb-1">
+          <span class="text-sky-300">🪐 行星軌道與渾天儀轉速</span>
+          <span id="val-speed" class="text-amber-300 font-black">1.0x</span>
+        </div>
+        <input type="range" id="slider-speed" min="0" max="3.0" step="0.1" value="1.0" oninput="updateControls()" class="w-full star-slider">
+      </div>
+
+      <div>
+        <div class="flex justify-between font-bold mb-1">
+          <span class="text-purple-300">🔭 金銅主鏡仰角掃描幅度</span>
+          <span id="val-scan" class="text-amber-300 font-black">100%</span>
+        </div>
+        <input type="range" id="slider-scan" min="0" max="1.8" step="0.1" value="1.0" oninput="updateControls()" class="w-full star-slider">
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 pt-1 text-[11px]">
+        <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-200 bg-slate-900/60 px-2 py-1.5 rounded-lg border border-slate-700/60">
+          <input type="checkbox" id="chk-beam" checked onchange="updateControls()" class="accent-amber-400 w-3.5 h-3.5">
+          <span>✨ 雷射導星光束</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-200 bg-slate-900/60 px-2 py-1.5 rounded-lg border border-slate-700/60">
+          <input type="checkbox" id="chk-guests" checked onchange="updateControls()" class="accent-amber-400 w-3.5 h-3.5">
+          <span>👥 觀星遊客與氣泡</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-200 bg-slate-900/60 px-2 py-1.5 rounded-lg border border-slate-700/60">
+          <input type="checkbox" id="chk-constellations" checked onchange="updateControls()" class="accent-amber-400 w-3.5 h-3.5">
+          <span>🌌 星座連線星圖</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-200 bg-slate-900/60 px-2 py-1.5 rounded-lg border border-slate-700/60">
+          <input type="checkbox" id="chk-aurora" checked onchange="updateControls()" class="accent-amber-400 w-3.5 h-3.5">
+          <span>🌈 極光天幕光帶</span>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Zoom Controls (Bottom-Right) -->
+  <div class="fixed bottom-4 right-4 z-20 glass-dark border border-slate-600/60 rounded-2xl p-1.5 flex flex-col gap-1.5">
+    <button onclick="adjustZoom(0.22)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 text-white font-black text-base transition flex items-center justify-center" title="放大檢視細節">+</button>
+    <button onclick="adjustZoom(-0.22)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 text-white font-black text-base transition flex items-center justify-center" title="縮小視角">−</button>
+  </div>
+
+  <!-- Main 2.5D Canvas -->
+  <canvas id="obsCanvas"></canvas>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 輕量化星光音效合成器 (Web Audio API - 無外部音檔依賴)
+ * ============================================================================
+ */
+class StarAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  playTone(freq, type = 'sine', dur = 0.25, vol = 0.05, delay = 0) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.03);
+  }
+  playLockTarget() {
+    this.playTone(523.25, 'sine', 0.18, 0.05, 0);
+    this.playTone(659.25, 'sine', 0.22, 0.05, 0.07);
+    this.playTone(1046.5, 'triangle', 0.35, 0.045, 0.14);
+  }
+  playMeteor() {
+    this.playTone(1174.66, 'sine', 0.35, 0.04, 0);
+    this.playTone(880, 'sine', 0.45, 0.035, 0.08);
+    this.playTone(1567.98, 'sine', 0.5, 0.03, 0.16);
+  }
+  playQuizSuccess() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 'triangle', 0.22, 0.05, i * 0.07));
+  }
+  playHatch() {
+    this.playTone(220, 'triangle', 0.25, 0.045, 0);
+    this.playTone(293.66, 'sine', 0.3, 0.045, 0.1);
+  }
+}
+const starSfx = new StarAudio();
+
+/**
+ * ============================================================================
+ * 2. 天文科普資料庫 & 互動問答題庫
+ * ============================================================================
+ */
+const CELESTIAL_DB = [
+  {
+    id: 'auto',
+    icon: '🌌',
+    shortName: '全天巡航',
+    title: '銀河星象魔法天文台・建築與光學原理',
+    badge: '穹頂反射式光學系統',
+    targetAngle: null,
+    beamColor: 'rgba(125, 211, 252, 0.58)',
+    metrics: [
+      { label: '主鏡口徑', value: '8.2 公尺鍍金反射鏡' },
+      { label: '穹頂結構', value: '360° 雙層開合防風天窗' },
+      { label: '導星系統', value: '鈉雷射自適應光學 (AO)' },
+      { label: '基座刻度', value: '黃道十二宮赤道儀座標' }
+    ],
+    summary: '真實的現代天文台多建於高海拔乾燥山頂，並採用「圓頂開合天窗」設計。觀測時天窗滑開並隨望遠鏡同步旋轉，既能阻擋側風震動，又能減少大氣湍流對星光的干擾。',
+    funFact: '💡 科普冷知識：望遠鏡發射的金色/藍色雷射光束稱為「雷射導星」，用來在 90 公里高空製造人造星星，即時校正大氣層閃爍模糊！'
+  },
+  {
+    id: 'saturn',
+    icon: '🪐',
+    shortName: '土星光環',
+    title: '土星 (Saturn) — 太陽系的珠寶盒',
+    badge: '氣態巨行星 • 距離 14.3 億公里',
+    targetAngle: -0.52,
+    beamColor: 'rgba(250, 204, 21, 0.62)',
+    metrics: [
+      { label: '光環寬度', value: '約 282,000 公里' },
+      { label: '光環厚度', value: '僅約 10～30 公尺' },
+      { label: '已知衛星', value: '146 顆（含泰坦星）' },
+      { label: '平均密度', value: '0.687 g/cm³（比水還輕）' }
+    ],
+    summary: '土星是太陽系第二大行星，最迷人之處在於由無數水冰碎塊、岩石與塵埃組成的壯麗光環系統，包含 A、B、C 等主環以及著名的「卡西尼縫」。',
+    funFact: '💡 科普冷知識：如果宇宙中有一個超級巨大的浴缸能裝下土星，土星因為平均密度小於水，竟然會漂浮在水面上！'
+  },
+  {
+    id: 'nebula',
+    icon: '✨',
+    shortName: '獵戶座星雲',
+    title: '獵戶座大星雲 (M42) — 恆星誕生的搖籃',
+    badge: '發射星雲 • 距離 1,344 光年',
+    targetAngle: -0.82,
+    beamColor: 'rgba(244, 114, 182, 0.62)',
+    metrics: [
+      { label: '星雲跨度', value: '約 24 光年' },
+      { label: '主要成分', value: '電離氫氣 (H II) 與星塵' },
+      { label: '新生恆星', value: '超過 700 顆原恆星' },
+      { label: '肉眼可見', value: '冬季夜空獵戶座腰帶下方' }
+    ],
+    summary: '獵戶座大星雲是距離地球最近的大型恆星形成區之一。星雲內部的氣體雲在重力作用下坍縮點燃核融合，照亮周圍粉紫與青藍交織的夢幻星塵。',
+    funFact: '💡 科普冷知識：我們今晚透過望遠鏡看到的獵戶座星雲光芒，其實是它在西元 680 年左右發出的光，足足飛行了 1,344 年才抵達地球！'
+  },
+  {
+    id: 'jupiter',
+    icon: '🔴',
+    shortName: '木星大紅斑',
+    title: '木星 (Jupiter) — 太陽系巨無霸守護者',
+    badge: '氣態巨行星 • 質量為地球 318 倍',
+    targetAngle: -0.66,
+    beamColor: 'rgba(251, 146, 60, 0.62)',
+    metrics: [
+      { label: '自轉週期', value: '僅 9 小時 55 分（最快）' },
+      { label: '大紅斑', value: '持續超過 350 年的反氣旋風暴' },
+      { label: '伽利略衛星', value: '木衛一、二、三、四' },
+      { label: '引力護盾', value: '偏轉大量外太陽系彗星' }
+    ],
+    summary: '木星是太陽系體積與質量最大的行星，表面擁有色彩斑斕的氨雲帶與標誌性的「大紅斑」超級風暴，其尺寸足以容納整顆地球。',
+    funFact: '💡 科普冷知識：木星強大的重力場像一位宇宙保鑣，經常吸引或偏轉原本可能撞向地球的長週期彗星，保護了地球生命的演化！'
+  },
+  {
+    id: 'moon',
+    icon: '🌙',
+    shortName: '月球環形山',
+    title: '月球 (The Moon) — 地球唯一的天然衛星',
+    badge: '地月距離 • 平均 384,400 公里',
+    targetAngle: -0.44,
+    beamColor: 'rgba(224, 242, 254, 0.65)',
+    metrics: [
+      { label: '表面溫差', value: '白天 +127°C / 夜晚 -173°C' },
+      { label: '潮汐鎖定', value: '永遠以同一面朝向地球' },
+      { label: '月海構造', value: '遠古玄武岩熔岩平原' },
+      { label: '每年遠離', value: '正以每年 3.8 公分遠離地球' }
+    ],
+    summary: '透過天文望遠鏡觀察「明暗交界線」附近的月球最為震撼，斜射陽光會在第谷環形山與哥白尼環形山投下立體長影，展現出清晰的山脈與輻射紋。',
+    funFact: '💡 科普冷知識：月球上沒有大氣層與風雨侵蝕，因此太空人留下的腳印預計可以完好保存數百萬年之久！'
+  },
+  {
+    id: 'blackhole',
+    icon: '🌀',
+    shortName: '銀河系中心',
+    title: '人馬座 A* (Sagittarius A*) — 銀河心臟',
+    badge: '超大質量黑洞 • 400 萬倍太陽質量',
+    targetAngle: -0.92,
+    beamColor: 'rgba(168, 85, 247, 0.65)',
+    metrics: [
+      { label: '距離地球', value: '約 26,000 光年' },
+      { label: '事件視界', value: '直徑約 2,400 萬公里' },
+      { label: '周圍恆星', value: 'S2 恆星以光速 2.5% 繞行' },
+      { label: '觀測成就', value: '事件視界望遠鏡 (EHT) 拍攝' }
+    ],
+    summary: '在銀河系正中央隱藏著一顆質量高達太陽 400 萬倍的超大質量黑洞，周圍被高溫發光的電漿吸積盤環繞，牽引著數千億顆恆星共同旋轉。',
+    funFact: '💡 科普冷知識：如果你靠近黑洞，由於強大重力造成的「重力時間膨脹」，你的時間流逝速度會比遠方的朋友慢得多！'
+  }
+];
+
+const QUIZ_QUESTIONS = [
+  {
+    q: '哪一顆行星因為平均密度比水還小，理論上可以浮在水面上？',
+    options: ['土星 (Saturn)', '火星 (Mars)', '水星 (Mercury)'],
+    ans: 0,
+    explain: '土星主要由氫和氦組成，平均密度僅 0.687 g/cm³，比水的 1.0 g/cm³ 還輕！'
+  },
+  {
+    q: '現代大型天文台向夜空發射雷射光束（導星）的主要用途是什麼？',
+    options: ['校正大氣層擾動造成的星光模糊', '驅趕靠近天文台的飛鳥', '替人造衛星無線充電'],
+    ans: 0,
+    explain: '雷射導星會在高空製造人造參考星，讓「自適應光學系統」每秒數百次微調鏡面消除模糊！'
+  },
+  {
+    q: '太陽系中自轉速度最快（一天不到 10 小時）且擁有「大紅斑」的是哪顆行星？',
+    options: ['天王星', '木星 (Jupiter)', '海王星'],
+    ans: 1,
+    explain: '木星只需 9 小時 55 分就能自轉一圈，快速自轉造就了它明顯的條紋雲帶與大紅斑風暴！'
+  },
+  {
+    q: '透過望遠鏡觀察月球時，哪個區域的環形山與山脈陰影最立體清晰？',
+    options: ['滿月正中央', '明暗交界線（晨昏線）附近', '月球背面'],
+    ans: 1,
+    explain: '明暗交界線處陽光斜射，會拉長環形山壁的陰影，讓地形起伏一覽無遺！'
+  }
+];
+
+/**
+ * ============================================================================
+ * 3. 畫布與互動狀態初始化
+ * ============================================================================
+ */
+const canvas = document.getElementById('obsCanvas');
+const ctx = canvas.getContext('2d');
+
+const ISO_W = 68;
+const ISO_H = 36;
+
+const viewState = {
+  camX: 0,
+  camY: 0,
+  zoom: 2.1,
+  isDragging: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  lastCamX: 0,
+  lastCamY: 0,
+  isNight: true,
+  hatchOpen: true,
+  hatchProgress: 1.0, // 0 = 關閉, 1 = 全開
+  animSpeed: 1.0,
+  scanAmplitude: 1.0,
+  showBeam: true,
+  showGuests: true,
+  showConstellations: true,
+  showAurora: true,
+  animPhase: 0,
+  selectedTargetId: 'auto',
+  currentScopeAngle: -0.68,
+  quizIndex: 0,
+  quizScore: 0,
+  quizAnswered: false
+};
+
+// 背景閃爍星辰
+const bgStars = Array.from({ length: 130 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  r: 0.6 + Math.random() * 1.9,
+  phase: Math.random() * Math.PI * 2,
+  color: Math.random() > 0.35 ? '#ffffff' : (Math.random() > 0.5 ? '#fef08a' : '#bae6fd')
+}));
+
+// 北斗七星與獵戶座背景星座連線（比例座標）
+const CONSTELLATIONS = [
+  {
+    name: '北斗七星 (大熊座)',
+    pts: [
+      { x: 0.12, y: 0.18 }, { x: 0.17, y: 0.21 }, { x: 0.21, y: 0.25 },
+      { x: 0.26, y: 0.28 }, { x: 0.27, y: 0.35 }, { x: 0.34, y: 0.36 }, { x: 0.35, y: 0.29 }
+    ]
+  },
+  {
+    name: '仙后座 (W星群)',
+    pts: [
+      { x: 0.62, y: 0.14 }, { x: 0.66, y: 0.20 }, { x: 0.70, y: 0.16 },
+      { x: 0.74, y: 0.22 }, { x: 0.78, y: 0.15 }
+    ]
+  }
+];
+
+const meteors = [];
+const starDustParticles = Array.from({ length: 28 }, (_, i) => ({
+  angle: (Math.PI * 2 * i) / 28,
+  radius: 18 + (i % 5) * 14,
+  height: 10 + (i % 7) * 12,
+  speed: 0.4 + (i % 4) * 0.25,
+  size: 1.2 + (i % 3) * 0.7,
+  color: i % 2 === 0 ? '#fef08a' : '#7dd3fc'
+}));
+
+// 觀星遊客小人（帶對話氣泡與望遠鏡互動）
+const stargazers = [
+  { c: 0.45, r: 3.45, color: '#fb7185', hair: '#451a03', isVIP: true, phase: 0.2, quote: '哇！土星光環好清晰🪐' },
+  { c: 1.45, r: 3.55, color: '#38bdf8', hair: '#1e293b', isVIP: false, phase: 1.7, quote: '剛剛看到流星雨了🌠' },
+  { c: 2.35, r: 3.45, color: '#a78bfa', hair: '#78350f', isVIP: true, phase: 3.1, quote: '黃道十二宮符文在發光✨' },
+  { c: 3.45, r: 2.15, color: '#fbbf24', hair: '#b45309', isVIP: false, phase: 4.5, quote: '雷射導星光束好帥🔭' },
+  { c: 3.50, r: 1.05, color: '#34d399', hair: '#4338ca', isVIP: false, phase: 5.3, quote: '快看！雙行星在公轉🚀' }
+];
+
+function gridToIso(col, row) {
+  return {
+    x: (col - row) * (ISO_W / 2),
+    y: (col + row) * (ISO_H / 2)
+  };
+}
+
+const shadeCache = new Map();
+function shadeColor(hex, percent) {
+  if (!hex || !hex.startsWith('#')) return hex;
+  const key = hex + percent;
+  if (shadeCache.has(key)) return shadeCache.get(key);
+  const num = parseInt(hex.slice(1), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+  const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
+  const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+  const res = '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+  shadeCache.set(key, res);
+  return res;
+}
+
+function showToast(msg) {
+  const box = document.getElementById('toast-box');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'px-4 py-1.5 rounded-full bg-slate-900/90 border border-amber-400/60 text-amber-200 text-xs font-black shadow-lg animate-pop';
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.25s';
+    setTimeout(() => el.remove(), 260);
+  }, 2200);
+}
+
+/**
+ * ============================================================================
+ * 4. 2.5D 高精細幾何渲染引擎
+ * ============================================================================
+ */
+function drawIsoAmbientShadow(cx, cy, rx, ry, alpha = 0.28) {
+  ctx.fillStyle = `rgba(5, 8, 20, ${alpha})`;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawIsoDiamond(c, r, w, h, fillStyle, strokeStyle = null, lineWidth = 1, liftY = 0) {
+  const pTop = gridToIso(c, r);
+  const pRight = gridToIso(c + w, r);
+  const pBottom = gridToIso(c + w, r + h);
+  const pLeft = gridToIso(c, r + h);
+  ctx.beginPath();
+  ctx.moveTo(pTop.x, pTop.y - liftY);
+  ctx.lineTo(pRight.x, pRight.y - liftY);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY);
+  ctx.lineTo(pLeft.x, pLeft.y - liftY);
+  ctx.closePath();
+  if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+  if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth; ctx.stroke(); }
+}
+
+function drawIsoBox(c, r, w, h, height, topColor, leftColor, rightColor, strokeColor = null, liftY = 0) {
+  const pTop = gridToIso(c, r);
+  const pRight = gridToIso(c + w, r);
+  const pBottom = gridToIso(c + w, r + h);
+  const pLeft = gridToIso(c, r + h);
+
+  ctx.beginPath();
+  ctx.moveTo(pLeft.x, pLeft.y - liftY);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY - height);
+  ctx.lineTo(pLeft.x, pLeft.y - liftY - height);
+  ctx.closePath();
+  ctx.fillStyle = leftColor;
+  ctx.fill();
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.2; ctx.stroke(); }
+
+  ctx.beginPath();
+  ctx.moveTo(pBottom.x, pBottom.y - liftY);
+  ctx.lineTo(pRight.x, pRight.y - liftY);
+  ctx.lineTo(pRight.x, pRight.y - liftY - height);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY - height);
+  ctx.closePath();
+  ctx.fillStyle = rightColor;
+  ctx.fill();
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.2; ctx.stroke(); }
+
+  ctx.beginPath();
+  ctx.moveTo(pTop.x, pTop.y - liftY - height);
+  ctx.lineTo(pRight.x, pRight.y - liftY - height);
+  ctx.lineTo(pBottom.x, pBottom.y - liftY - height);
+  ctx.lineTo(pLeft.x, pLeft.y - liftY - height);
+  ctx.closePath();
+  ctx.fillStyle = topColor;
+  ctx.fill();
+  if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.2; ctx.stroke(); }
+}
+
+function drawIsoCylinder(cx, cy, rx, ry, height, topCol, bodyLeftCol, bodyRightCol, rimCol = null) {
+  const bodyGrad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+  bodyGrad.addColorStop(0, bodyLeftCol);
+  bodyGrad.addColorStop(0.45, shadeColor(bodyLeftCol, 20));
+  bodyGrad.addColorStop(1, bodyRightCol);
+
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI);
+  ctx.lineTo(cx - rx, cy - height);
+  ctx.ellipse(cx, cy - height, rx, ry, 0, Math.PI, 0, true);
+  ctx.closePath();
+  ctx.fill();
+  if (rimCol) { ctx.strokeStyle = rimCol; ctx.lineWidth = 1.3; ctx.stroke(); }
+
+  ctx.fillStyle = topCol;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - height, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (rimCol) { ctx.strokeStyle = rimCol; ctx.lineWidth = 1.3; ctx.stroke(); }
+}
+
+function drawIsoDome(cx, cy, rx, domeH, leftCol, rightCol, stripeCol = null, rimCol = '#facc15') {
+  const grad = ctx.createLinearGradient(cx - rx, cy - domeH, cx + rx, cy);
+  grad.addColorStop(0, shadeColor(leftCol, 24));
+  grad.addColorStop(0.45, leftCol);
+  grad.addColorStop(1, rightCol);
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(cx - rx, cy);
+  ctx.bezierCurveTo(cx - rx, cy - domeH * 1.15, cx + rx, cy - domeH * 1.15, cx + rx, cy);
+  ctx.quadraticCurveTo(cx, cy + rx * 0.42, cx - rx, cy);
+  ctx.closePath();
+  ctx.fill();
+
+  if (stripeCol) {
+    ctx.fillStyle = stripeCol;
+    ctx.beginPath();
+    ctx.moveTo(cx - rx * 0.42, cy + rx * 0.14);
+    ctx.bezierCurveTo(cx - rx * 0.35, cy - domeH * 0.95, cx + rx * 0.35, cy - domeH * 0.95, cx + rx * 0.42, cy + rx * 0.14);
+    ctx.quadraticCurveTo(cx, cy + rx * 0.24, cx - rx * 0.42, cy + rx * 0.14);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (rimCol) {
+    ctx.strokeStyle = rimCol;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cx - rx, cy);
+    ctx.bezierCurveTo(cx - rx, cy - domeH * 1.15, cx + rx, cy - domeH * 1.15, cx + rx, cy);
+    ctx.quadraticCurveTo(cx, cy + rx * 0.42, cx - rx, cy);
+    ctx.stroke();
+  }
+}
+
+function drawIsoStar(cx, cy, outerR, innerR, fillCol, strokeCol = '#ffffff') {
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const ang = -Math.PI / 2 + (Math.PI * i) / 5;
+    const x = cx + Math.cos(ang) * r;
+    const y = cy + Math.sin(ang) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fillCol;
+  ctx.fill();
+  if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.1; ctx.stroke(); }
+  ctx.restore();
+}
+
+/**
+ * 繪製 5x5 浮空星象廣場與庭園造景（宮廷路燈、渾天儀角柱、星光地磚）
+ */
+function drawShowcasePlaza(timeSec) {
+  const startC = -1, startR = -1, size = 5;
+  const pTop = gridToIso(startC, startR);
+  const pRight = gridToIso(startC + size, startR);
+  const pBottom = gridToIso(startC + size, startR + size);
+  const pLeft = gridToIso(startC, startR + size);
+  const cliffDepth = 28;
+
+  // 懸浮空島岩層側壁
+  ctx.beginPath();
+  ctx.moveTo(pLeft.x, pLeft.y);
+  ctx.lineTo(pBottom.x, pBottom.y);
+  ctx.lineTo(pBottom.x, pBottom.y + cliffDepth);
+  ctx.lineTo(pLeft.x, pLeft.y + cliffDepth);
+  ctx.closePath();
+  ctx.fillStyle = '#312e81';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(pBottom.x, pBottom.y);
+  ctx.lineTo(pRight.x, pRight.y);
+  ctx.lineTo(pRight.x, pRight.y + cliffDepth);
+  ctx.lineTo(pBottom.x, pBottom.y + cliffDepth);
+  ctx.closePath();
+  ctx.fillStyle = '#1e1b4b';
+  ctx.fill();
+
+  // 金邊護岸線
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(pLeft.x, pLeft.y);
+  ctx.lineTo(pBottom.x, pBottom.y);
+  ctx.lineTo(pRight.x, pRight.y);
+  ctx.stroke();
+
+  // 5x5 地磚鋪設
+  for (let r = startR; r < startR + size; r++) {
+    for (let c = startC; c < startC + size; c++) {
+      const isCore = c >= 0 && c <= 2 && r >= 0 && r <= 2;
+      if (isCore) {
+        drawIsoDiamond(c, r, 1, 1, '#1e1b4b', '#818cf8', 0.9);
+      } else {
+        const isWalkway = r === 3 || c === 3;
+        if (isWalkway) {
+          drawIsoDiamond(c, r, 1, 1, '#2e2968', '#a5b4fc', 0.95);
+          const pc = gridToIso(c + 0.5, r + 0.5);
+          const glow = 0.45 + 0.45 * Math.sin(timeSec * 3.2 + c + r);
+          ctx.fillStyle = `rgba(250, 204, 21, ${glow})`;
+          ctx.beginPath();
+          ctx.arc(pc.x, pc.y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const grassCol = (c + r) % 2 === 0 ? '#15803d' : '#166534';
+          drawIsoDiamond(c, r, 1, 1, grassCol, 'rgba(74, 222, 128, 0.25)', 0.8);
+          // 點綴發光星辰花叢
+          const fc = gridToIso(c + 0.5, r + 0.5);
+          ctx.fillStyle = (c + r) % 2 === 0 ? '#f472b6' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(fc.x - 4, fc.y - 1, 1.7, 0, Math.PI * 2);
+          ctx.arc(fc.x + 5, fc.y + 1, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  // 四角星光宮廷路燈柱
+  const lampCorners = [
+    { c: -0.65, r: -0.65 },
+    { c: 3.65, r: -0.65 },
+    { c: -0.65, r: 3.65 },
+    { c: 3.65, r: 3.65 }
+  ];
+  lampCorners.forEach((lc, idx) => {
+    const lp = gridToIso(lc.c, lc.r);
+    drawIsoCylinder(lp.x, lp.y, 2.4, 1.4, 20, '#facc15', '#334155', '#0f172a', '#facc15');
+    const pulse = 0.75 + 0.25 * Math.sin(timeSec * 4 + idx);
+    ctx.fillStyle = `rgba(254, 240, 138, ${0.35 * pulse})`;
+    ctx.beginPath();
+    ctx.arc(lp.x, lp.y - 22, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(lp.x, lp.y - 22, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+/**
+ * 繪製超精細版：銀河星象魔法天文台 (3x3 旗艦工藝)
+ */
+function drawObservatory25D(c, r, w, h, timeSec, animPhase) {
+  const pCenter = gridToIso(c + w / 2, r + h / 2);
+
+  // 底部環境陰影與外圍雙重星象陣光環
+  drawIsoAmbientShadow(pCenter.x, pCenter.y + 3, w * 23, h * 12, 0.38);
+  const auraAlpha = 0.3 + 0.18 * Math.sin(timeSec * 3.5);
+  ctx.strokeStyle = `rgba(250, 204, 21, ${auraAlpha + 0.28})`;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.ellipse(pCenter.x, pCenter.y + 2, w * 25.5, h * 13.8, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 1. 星空星象儀三層階梯基座 + 黃道十二宮發光符文盤
+  drawIsoBox(c + 0.04, r + 0.04, w - 0.08, h - 0.08, 6, '#1e1b4b', '#312e81', '#0f172a', '#facc15');
+  drawIsoBox(c + 0.14, r + 0.14, w - 0.28, h - 0.28, 4, '#312e81', '#4338ca', '#1e1b4b', '#818cf8', 6);
+
+  // 黃道十二宮發光符文光圈與星象刻度
+  const zodiacAlpha = 0.6 + 0.35 * Math.sin(timeSec * 3.2);
+  ctx.strokeStyle = `rgba(250, 204, 21, ${zodiacAlpha})`;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(pCenter.x, pCenter.y - 10.5, w * 20.5, h * 11.2, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  for (let z = 0; z < 12; z++) {
+    const za = (Math.PI * 2 * z) / 12 + animPhase * 0.25;
+    const zx = pCenter.x + Math.cos(za) * (w * 19.2);
+    const zy = pCenter.y - 10.5 + Math.sin(za) * (h * 10.5);
+    ctx.fillStyle = z % 3 === 0 ? '#f472b6' : (z % 2 === 0 ? '#fef08a' : '#38bdf8');
+    ctx.beginPath();
+    ctx.arc(zx, zy, z % 3 === 0 ? 2.4 : 1.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 基座前側皇家星象拱門入口與紅毯階梯
+  const doorPos = gridToIso(c + 1.5, r + 2.86);
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath();
+  ctx.arc(doorPos.x, doorPos.y - 17, 6.5, Math.PI, 0);
+  ctx.lineTo(doorPos.x + 6.5, doorPos.y - 10);
+  ctx.lineTo(doorPos.x - 6.5, doorPos.y - 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // 2. 歐風白金星象柱廊與深邃星空塔身
+  const rx = w * 17.5;
+  const ry = h * 9.6;
+  drawIsoCylinder(pCenter.x, pCenter.y - 10, rx, ry, 28, '#312e81', '#4338ca', '#1e1b4b', '#facc15');
+
+  // 塔身星河壁畫點綴
+  for (let sp = 0; sp < 10; sp++) {
+    const sa = (Math.PI * sp) / 10;
+    const sx = pCenter.x + Math.cos(sa) * (rx * 0.85);
+    const sy = pCenter.y - 15 + Math.sin(sa) * (ry * 0.85) - (sp % 3) * 4;
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 環繞塔身的八根白金大理石柱廊（帶金底與柱頭）
+  for (let colI = 0; colI < 8; colI++) {
+    const ca = (Math.PI * 2 * colI) / 8 + 0.2;
+    const cx = pCenter.x + Math.cos(ca) * (rx * 0.94);
+    const cy = pCenter.y - 10 + Math.sin(ca) * (ry * 0.94);
+    drawIsoCylinder(cx, cy, 3.0, 1.8, 28, '#fef08a', '#f8fafc', '#cbd5e1', '#facc15');
+  }
+
+  // 塔身星河觀測窗與黃金腰線
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.ellipse(pCenter.x, pCenter.y - 24, rx * 1.01, ry * 1.01, 0, 0, Math.PI);
+  ctx.stroke();
+
+  [-14, 0, 14].forEach((wx, idx) => {
+    ctx.fillStyle = idx === 1 ? '#fef08a' : '#7dd3fc';
+    ctx.beginPath();
+    ctx.arc(pCenter.x + wx, pCenter.y - 19 + Math.abs(wx) * 0.14, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  });
+
+  // 3. 觀測台黃金陽台護欄與雙層星空穹頂
+  drawIsoCylinder(pCenter.x, pCenter.y - 38, rx * 1.08, ry * 1.08, 4.5, '#fef08a', '#f59e0b', '#b45309', '#ffffff');
+  drawIsoDome(pCenter.x, pCenter.y - 42, rx * 0.96, 32, '#2563eb', '#1e1b4b', '#38bdf8', '#facc15');
+
+  // 天文台觀測天窗開口（可透過按鈕互動開合！）
+  const openRatio = viewState.hatchProgress;
+  if (openRatio > 0.05) {
+    ctx.fillStyle = '#050814';
+    ctx.beginPath();
+    ctx.ellipse(pCenter.x + 8, pCenter.y - 57, 7.8 * openRatio, 13.5, -0.32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  // 4. 自動轉向掃描 / 目標鎖定之巨型金銅光學望遠鏡與星光投影光束
+  const targetObj = CELESTIAL_DB.find(t => t.id === viewState.selectedTargetId) || CELESTIAL_DB[0];
+  const desiredAngle = targetObj.targetAngle !== null
+    ? targetObj.targetAngle + Math.sin(animPhase * 0.8) * 0.03
+    : -0.68 + Math.sin(animPhase * 0.75) * 0.22 * viewState.scanAmplitude;
+
+  // 平滑插值轉向目標天體
+  viewState.currentScopeAngle += (desiredAngle - viewState.currentScopeAngle) * 0.08;
+
+  if (openRatio > 0.25) {
+    const extend = Math.min(1, (openRatio - 0.25) / 0.75);
+    const scopeBaseX = pCenter.x + 7;
+    const scopeBaseY = pCenter.y - 56;
+    const scopeLen = 25 * extend;
+    const scopeTipX = scopeBaseX + Math.cos(viewState.currentScopeAngle) * scopeLen;
+    const scopeTipY = scopeBaseY + Math.sin(viewState.currentScopeAngle) * scopeLen;
+
+    // 星空觀測 / 雷射導星光束錐
+    if (viewState.showBeam && extend > 0.8) {
+      const beamEndX = scopeTipX + Math.cos(viewState.currentScopeAngle) * 48;
+      const beamEndY = scopeTipY + Math.sin(viewState.currentScopeAngle) * 48;
+      const beamGrad = ctx.createLinearGradient(scopeTipX, scopeTipY, beamEndX, beamEndY);
+      beamGrad.addColorStop(0, targetObj.beamColor);
+      beamGrad.addColorStop(0.55, 'rgba(192, 132, 252, 0.25)');
+      beamGrad.addColorStop(1, 'rgba(192, 132, 252, 0)');
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(scopeTipX - 2, scopeTipY - 2);
+      ctx.lineTo(beamEndX - 10, beamEndY - 12);
+      ctx.lineTo(beamEndX + 12, beamEndY + 10);
+      ctx.lineTo(scopeTipX + 2, scopeTipY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // 中心高能雷射細線
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(scopeTipX, scopeTipY);
+      ctx.lineTo(beamEndX, beamEndY);
+      ctx.stroke();
+    }
+
+    // 望遠鏡主鏡筒與金環
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 7.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(scopeBaseX, scopeBaseY);
+    ctx.lineTo(scopeTipX, scopeTipY);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(scopeBaseX + 2, scopeBaseY - 1);
+    ctx.lineTo(scopeTipX, scopeTipY);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+
+    // 藍色光學透鏡物鏡
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(scopeTipX, scopeTipY, 4.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+  }
+
+  // 5. 三層環繞行星軌道環與自轉小行星（含土星光環行星細節）
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.ellipse(pCenter.x, pCenter.y - 49, 46, 14.5, -0.26, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+  ctx.lineWidth = 1.7;
+  ctx.beginPath();
+  ctx.ellipse(pCenter.x, pCenter.y - 49, 39, 12.2, 0.24, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const planetCols = ['#f59e0b', '#38bdf8', '#f43f5e', '#c084fc'];
+  for (let p = 0; p < 4; p++) {
+    const pa = animPhase * 0.95 + (Math.PI * 2 * p) / 4;
+    const px = pCenter.x + Math.cos(pa) * 46;
+    const py = pCenter.y - 49 + Math.sin(pa) * 14.5 - Math.cos(pa) * 11;
+
+    ctx.fillStyle = planetCols[p];
+    ctx.beginPath();
+    ctx.arc(px, py, p === 0 ? 4.2 : 3.0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 第一顆行星加上精緻微型土星光環
+    if (p === 0) {
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(px, py, 7.5, 2.4, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  // 6. 塔頂星象儀八芒星冠與漂浮星座光點
+  drawIsoStar(pCenter.x, pCenter.y - 77, 8.8, 3.9, '#fef08a', '#38bdf8');
+  for (let st = 0; st < 6; st++) {
+    const sa = animPhase * 1.6 + st * 1.05;
+    const sx = pCenter.x + Math.cos(sa) * 32;
+    const sy = pCenter.y - 69 + Math.sin(sa * 1.5) * 8.5;
+    ctx.fillStyle = st % 2 === 0 ? '#fef08a' : '#bae6fd';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2.0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/**
+ * 繪製觀星遊客與浪漫觀星氣泡
+ */
+function drawStargazerGuest(g, timeSec) {
+  const iso = gridToIso(g.c, g.r);
+  const bounce = Math.abs(Math.sin(timeSec * 3.5 + g.phase)) * 1.6;
+  const x = iso.x;
+  const y = iso.y - bounce;
+
+  ctx.fillStyle = 'rgba(5, 8, 20, 0.32)';
+  ctx.beginPath();
+  ctx.ellipse(iso.x, iso.y + 1.5, 5.8, 3.0, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = g.color;
+  ctx.beginPath();
+  ctx.roundRect(x - 4.5, y - 13.5, 9, 10.5, 3.5);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffedd5';
+  ctx.beginPath();
+  ctx.arc(x, y - 17.5, 5.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = g.hair;
+  ctx.beginPath();
+  ctx.arc(x, y - 18.6, 5.3, Math.PI * 0.95, Math.PI * 2.05);
+  ctx.fill();
+
+  if (g.isVIP) {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(x - 3.6, y - 22.8);
+    ctx.lineTo(x - 2.0, y - 27.0);
+    ctx.lineTo(x, y - 24.0);
+    ctx.lineTo(x + 2.0, y - 27.0);
+    ctx.lineTo(x + 3.6, y - 22.8);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 輪流顯示觀星讚嘆小氣泡
+  const cycle = (timeSec * 0.4 + g.phase) % 5;
+  if (cycle < 1.8) {
+    ctx.save();
+    ctx.font = '800 8.5px "Noto Sans TC", sans-serif';
+    const tw = ctx.measureText(g.quote).width;
+    const bw = tw + 12;
+    const bh = 15;
+    const bx = x - bw / 2;
+    const by = y - 41;
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 7.5);
+    ctx.fill();
+    ctx.strokeStyle = g.isVIP ? '#facc15' : '#38bdf8';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fef08a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(g.quote, x, by + bh / 2 + 0.5);
+    ctx.restore();
+  }
+}
+
+/**
+ * ============================================================================
+ * 5. 科普百科 UI 與互動控制邏輯
+ * ============================================================================
+ */
+function selectCelestialTarget(targetId) {
+  viewState.selectedTargetId = targetId;
+  const item = CELESTIAL_DB.find(t => t.id === targetId) || CELESTIAL_DB[0];
+
+  // 自動開啟天窗以便觀測
+  if (!viewState.hatchOpen && targetId !== 'auto') {
+    viewState.hatchOpen = true;
+    document.getElementById('hatch-label').textContent = '天窗：開啟';
+  }
+
+  starSfx.playLockTarget();
+  showToast(`🔭 望遠鏡已鎖定目標：【${item.shortName}】`);
+  renderScienceUI();
+}
+
+function renderScienceUI() {
+  const pillsEl = document.getElementById('target-pills');
+  const contentEl = document.getElementById('science-content');
+  if (!pillsEl || !contentEl) return;
+
+  pillsEl.innerHTML = CELESTIAL_DB.map(t => {
+    const active = viewState.selectedTargetId === t.id;
+    return `
+      <button onclick="selectCelestialTarget('${t.id}')" class="px-2 py-1.5 rounded-xl text-[11px] font-black transition flex items-center justify-center gap-1 border ${
+        active
+          ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-amber-300 shadow-md'
+          : 'bg-slate-900/80 hover:bg-slate-800 text-slate-300 border-slate-700'
+      }">
+        <span>${t.icon}</span>
+        <span class="truncate">${t.shortName}</span>
+      </button>
+    `;
+  }).join('');
+
+  const cur = CELESTIAL_DB.find(t => t.id === viewState.selectedTargetId) || CELESTIAL_DB[0];
+  contentEl.innerHTML = `
+    <div class="bg-gradient-to-br from-indigo-950/90 to-slate-900/90 rounded-2xl p-3 border border-indigo-400/30 space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div class="text-sm font-black text-amber-300 leading-snug">${cur.icon} ${cur.title}</div>
+      </div>
+      <div class="inline-block px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-[10px] font-black text-sky-300">
+        ${cur.badge}
+      </div>
+      <p class="text-[11.5px] text-slate-200 leading-relaxed font-medium">
+        ${cur.summary}
+      </p>
+      <div class="grid grid-cols-2 gap-1.5 pt-1">
+        ${cur.metrics.map(m => `
+          <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-700/70">
+            <div class="text-[10px] font-bold text-slate-400">${m.label}</div>
+            <div class="text-[11px] font-black text-emerald-300 mt-0.5">${m.value}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl p-2.5 text-[11px] font-bold text-amber-200 leading-relaxed">
+        ${cur.funFact}
+      </div>
+    </div>
+  `;
+}
+
+function renderQuizUI() {
+  const box = document.getElementById('quiz-box');
+  const scoreEl = document.getElementById('quiz-score');
+  if (!box) return;
+  if (scoreEl) scoreEl.textContent = viewState.quizScore;
+
+  const qObj = QUIZ_QUESTIONS[viewState.quizIndex % QUIZ_QUESTIONS.length];
+  box.innerHTML = `
+    <div class="text-[11px] font-bold text-slate-100 leading-snug">${qObj.q}</div>
+    <div class="space-y-1 pt-0.5">
+      ${qObj.options.map((opt, idx) => `
+        <button onclick="answerQuiz(${idx})" class="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800/90 hover:bg-indigo-600/80 border border-slate-700 text-slate-200 transition">
+          ${['A', 'B', 'C'][idx]}. ${opt}
+        </button>
+      `).join('')}
+    </div>
+    <div id="quiz-feedback" class="hidden text-[10.5px] font-bold pt-1 leading-snug"></div>
+  `;
+}
+
+function answerQuiz(idx) {
+  const qObj = QUIZ_QUESTIONS[viewState.quizIndex % QUIZ_QUESTIONS.length];
+  const fb = document.getElementById('quiz-feedback');
+  if (!fb) return;
+  fb.classList.remove('hidden');
+
+  if (idx === qObj.ans) {
+    if (!viewState.quizAnswered) {
+      viewState.quizScore += 1;
+      viewState.quizAnswered = true;
+      document.getElementById('quiz-score').textContent = viewState.quizScore;
+      starSfx.playQuizSuccess();
+      triggerMeteorShower();
+    }
+    fb.className = 'text-[10.5px] font-black text-emerald-300 pt-1 leading-snug';
+    fb.textContent = `🎉 答對了！${qObj.explain}`;
+  } else {
+    fb.className = 'text-[10.5px] font-black text-rose-300 pt-1 leading-snug';
+    fb.textContent = `💡 再想想看喔！提示：${qObj.explain}`;
+  }
+}
+
+function nextQuizQuestion() {
+  viewState.quizIndex = (viewState.quizIndex + 1) % QUIZ_QUESTIONS.length;
+  viewState.quizAnswered = false;
+  renderQuizUI();
+}
+
+function toggleSciencePanel() {
+  document.getElementById('science-panel')?.classList.toggle('hidden');
+}
+
+function toggleDomeHatch() {
+  viewState.hatchOpen = !viewState.hatchOpen;
+  document.getElementById('hatch-label').textContent = viewState.hatchOpen ? '天窗：開啟' : '天窗：閉合';
+  starSfx.playHatch();
+  showToast(viewState.hatchOpen ? '🛡️ 觀測穹頂天窗已開啟，主鏡伸出就位！' : '🛡️ 觀測穹頂防護天窗已閉合！');
+}
+
+function toggleDayNight() {
+  viewState.isNight = !viewState.isNight;
+  const label = document.getElementById('theme-label');
+  const btn = document.getElementById('btn-theme');
+  if (viewState.isNight) {
+    label.textContent = '星空夜幕';
+    btn.firstElementChild.textContent = '🌌';
+  } else {
+    label.textContent = '晴空白晝';
+    btn.firstElementChild.textContent = '☀️';
+  }
+}
+
+function toggleMute() {
+  starSfx.muted = !starSfx.muted;
+  document.getElementById('btn-mute').textContent = starSfx.muted ? '🔇' : '🔉';
+}
+
+function triggerMeteorShower() {
+  starSfx.playMeteor();
+  const rect = canvas.getBoundingClientRect();
+  for (let i = 0; i < 16; i++) {
+    meteors.push({
+      x: rect.width * (0.12 + Math.random() * 0.85),
+      y: -30 - Math.random() * 190,
+      vx: -270 - Math.random() * 160,
+      vy: 195 + Math.random() * 125,
+      len: 50 + Math.random() * 48,
+      life: 1.5 + Math.random() * 0.8,
+      color: i % 3 === 0 ? '#fef08a' : (i % 3 === 1 ? '#7dd3fc' : '#f472b6')
+    });
+  }
+}
+
+function updateControls() {
+  viewState.animSpeed = parseFloat(document.getElementById('slider-speed').value);
+  viewState.scanAmplitude = parseFloat(document.getElementById('slider-scan').value);
+  viewState.showBeam = document.getElementById('chk-beam').checked;
+  viewState.showGuests = document.getElementById('chk-guests').checked;
+  viewState.showConstellations = document.getElementById('chk-constellations').checked;
+  viewState.showAurora = document.getElementById('chk-aurora').checked;
+
+  document.getElementById('val-speed').textContent = viewState.animSpeed === 0 ? '暫停' : `${viewState.animSpeed.toFixed(1)}x`;
+  document.getElementById('val-scan').textContent = `${Math.round(viewState.scanAmplitude * 100)}%`;
+
+  const badge = document.getElementById('status-badge');
+  if (viewState.animSpeed === 0) {
+    badge.textContent = '已暫停運轉';
+    badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40';
+  } else {
+    badge.textContent = viewState.selectedTargetId === 'auto' ? '自動巡天模式' : '天體鎖定追蹤中';
+    badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+  }
+}
+
+function adjustZoom(delta) {
+  viewState.zoom = Math.max(0.85, Math.min(3.8, viewState.zoom + delta));
+}
+
+function resetView() {
+  const rect = canvas.getBoundingClientRect();
+  const centerIso = gridToIso(1.5, 1.5);
+  viewState.zoom = Math.min(2.35, Math.max(1.3, Math.min(rect.width, rect.height) / 360));
+  viewState.camX = rect.width * 0.42 - centerIso.x * viewState.zoom;
+  viewState.camY = rect.height * 0.56 - centerIso.y * viewState.zoom;
+}
+
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// 滑鼠／觸控互動
+canvas.addEventListener('pointerdown', (e) => {
+  starSfx.init();
+  viewState.isDragging = true;
+  viewState.dragStartX = e.clientX;
+  viewState.dragStartY = e.clientY;
+  viewState.lastCamX = viewState.camX;
+  viewState.lastCamY = viewState.camY;
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!viewState.isDragging) return;
+  viewState.camX = viewState.lastCamX + (e.clientX - viewState.dragStartX);
+  viewState.camY = viewState.lastCamY + (e.clientY - viewState.dragStartY);
+});
+
+window.addEventListener('pointerup', () => {
+  viewState.isDragging = false;
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  adjustZoom(e.deltaY < 0 ? 0.16 : -0.16);
+}, { passive: false });
+
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  resetView();
+});
+
+/**
+ * ============================================================================
+ * 6. 主渲染迴圈
+ * ============================================================================
+ */
+let lastTime = performance.now();
+function renderLoop(now) {
+  const dt = Math.min(0.1, (now - lastTime) / 1000);
+  lastTime = now;
+  const timeSec = now / 1000;
+
+  viewState.animPhase += dt * 2.5 * viewState.animSpeed;
+
+  // 平滑更新天窗開合進度
+  const targetHatch = viewState.hatchOpen ? 1.0 : 0.0;
+  viewState.hatchProgress += (targetHatch - viewState.hatchProgress) * Math.min(1, dt * 5.5);
+
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+
+  // 1. 背景天空漸層
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+  if (viewState.isNight) {
+    skyGrad.addColorStop(0, '#040711');
+    skyGrad.addColorStop(0.52, '#17153b');
+    skyGrad.addColorStop(1, '#2e236c');
+  } else {
+    skyGrad.addColorStop(0, '#0284c7');
+    skyGrad.addColorStop(0.55, '#7dd3fc');
+    skyGrad.addColorStop(1, '#e0f2fe');
+  }
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. 極光天幕光帶與閃爍星空（夜幕模式下）
+  if (viewState.isNight) {
+    if (viewState.showAurora) {
+      const aurGrad = ctx.createLinearGradient(0, H * 0.08, W * 0.85, H * 0.42);
+      aurGrad.addColorStop(0, 'rgba(52, 211, 153, 0)');
+      aurGrad.addColorStop(0.35, 'rgba(52, 211, 153, 0.14)');
+      aurGrad.addColorStop(0.68, 'rgba(168, 85, 247, 0.15)');
+      aurGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = aurGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.15);
+      ctx.bezierCurveTo(W * 0.3, H * 0.05 + Math.sin(timeSec) * 20, W * 0.65, H * 0.32, W, H * 0.18);
+      ctx.lineTo(W, H * 0.45);
+      ctx.bezierCurveTo(W * 0.6, H * 0.52, W * 0.3, H * 0.28 + Math.cos(timeSec) * 18, 0, H * 0.38);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    for (const st of bgStars) {
+      const alpha = 0.32 + 0.68 * Math.abs(Math.sin(timeSec * 2.2 + st.phase));
+      ctx.fillStyle = st.color;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(st.x * W, st.y * H * 0.78, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1.0;
+
+    // 星座連線星圖
+    if (viewState.showConstellations) {
+      CONSTELLATIONS.forEach(con => {
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        con.pts.forEach((pt, idx) => {
+          const sx = pt.x * W, sy = pt.y * H;
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+
+        con.pts.forEach(pt => {
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(pt.x * W, pt.y * H, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+    }
+  }
+
+  // 3. 流星雨粒子更新與繪製
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i];
+    m.x += m.vx * dt;
+    m.y += m.vy * dt;
+    m.life -= dt;
+    if (m.life <= 0) {
+      meteors.splice(i, 1);
+      continue;
+    }
+    const alpha = Math.min(1, m.life / 0.6);
+    const tailX = m.x - (m.vx / 320) * m.len;
+    const tailY = m.y - (m.vy / 320) * m.len;
+    const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+    grad.addColorStop(0, m.color);
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(m.x, m.y);
+    ctx.lineTo(tailX, tailY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. 2.5D 世界變換矩陣
+  ctx.save();
+  ctx.translate(viewState.camX, viewState.camY);
+  ctx.scale(viewState.zoom, viewState.zoom);
+
+  // 繪製 5x5 星象廣場基座與宮廷路燈
+  drawShowcasePlaza(timeSec);
+
+  // 繪製 3x3 銀河星象魔法天文台主體
+  drawObservatory25D(0, 0, 3, 3, timeSec, viewState.animPhase);
+
+  // 繪製觀星遊客與讚嘆氣泡
+  if (viewState.showGuests) {
+    for (const g of stargazers) {
+      drawStargazerGuest(g, timeSec);
+    }
+  }
+
+  ctx.restore();
+
+  requestAnimationFrame(renderLoop);
+}
+
+// 啟動初始化
+resizeCanvas();
+resetView();
+renderScienceUI();
+renderQuizUI();
+triggerMeteorShower();
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>
