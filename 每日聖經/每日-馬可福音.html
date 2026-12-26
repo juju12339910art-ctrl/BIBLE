@@ -9,10 +9,8 @@
     <meta name="apple-mobile-web-app-title" content="馬可福音">
     <title>馬可福音：一天一句｜每日靈修</title>
 
-    <!-- 內建 SVG Favicon（分頁與支援向量縮圖的裝置） -->
-    <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FBBF24'/%3E%3Cstop offset='55%25' stop-color='%23F97316'/%3E%3Cstop offset='100%25' stop-color='%23FB7185'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='76' r='34' fill='rgba(255,255,255,0.22)'/%3E%3Cpath d='M90 42v68M66 68h48' stroke='%23FFFFFF' stroke-width='11' stroke-linecap='round'/%3E%3Ctext x='90' y='148' text-anchor='middle' fill='%23FFFFFF' font-family='PingFang TC, Songti TC, sans-serif' font-size='32' font-weight='900' letter-spacing='6'%3E馬可%3C/text%3E%3C/svg%3E">
-    <!-- iOS 主畫面捷徑縮圖（啟動後會自動透過 Canvas 替換為高相容 180x180 PNG） -->
-    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FBBF24'/%3E%3Cstop offset='55%25' stop-color='%23F97316'/%3E%3Cstop offset='100%25' stop-color='%23FB7185'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='76' r='34' fill='rgba(255,255,255,0.22)'/%3E%3Cpath d='M90 42v68M66 68h48' stroke='%23FFFFFF' stroke-width='11' stroke-linecap='round'/%3E%3Ctext x='90' y='148' text-anchor='middle' fill='%23FFFFFF' font-family='PingFang TC, Songti TC, sans-serif' font-size='32' font-weight='900' letter-spacing='6'%3E馬可%3C/text%3E%3C/svg%3E">
+    <!-- 預設內嵌 SVG 分頁圖示 (載入瞬間即顯示漂亮圖示，後續由 JS 升級為高解析度 PNG 供手機桌面捷徑使用) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FBBF24'/%3E%3Cstop offset='50%25' stop-color='%23F97316'/%3E%3Cstop offset='100%25' stop-color='%23E11D48'/%3E%3C/linearGradient%3E%3ClinearGradient id='sun' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FEF08A'/%3E%3Cstop offset='100%25' stop-color='%23FDE047'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Ccircle cx='256' cy='210' r='115' fill='url(%23sun)' opacity='0.35'/%3E%3Ccircle cx='256' cy='210' r='74' fill='url(%23sun)'/%3E%3Cpath d='M108 334 C168 310, 224 322, 256 350 C288 322, 344 310, 404 334 L404 408 C344 384, 288 396, 256 424 C224 396, 168 384, 108 408 Z' fill='%23FFFDF7'/%3E%3Cpath d='M256 350 L256 424' stroke='%23F59E0B' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='242' y='132' width='28' height='162' rx='14' fill='%23FFFFFF'/%3E%3Crect x='194' y='182' width='124' height='28' rx='14' fill='%23FFFFFF'/%3E%3C/svg%3E">
 
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -168,12 +166,15 @@
     <!-- 頂部導覽列 -->
     <header class="sticky top-0 z-20 bg-white/95 dark:bg-paper-dark/95 border-b border-amber-200/80 dark:border-paper-darkBorder px-3.5 py-3 shadow-xs">
         <div class="max-w-md mx-auto flex items-center justify-between gap-1.5">
-            <!-- 標題、晨光太陽圖示與親切問候 -->
+            <!-- 標題、晨光十字聖經圖示與親切問候 -->
             <div class="flex items-center space-x-2 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-400 flex items-center justify-center text-white shadow-sm shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.25"/>
-                        <path stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 flex items-center justify-center text-white shadow-sm shrink-0 relative overflow-hidden">
+                    <!-- 晨光十字架與敞開聖經迷你向量圖示 -->
+                    <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="13" r="8" fill="#FEF08A" fill-opacity="0.4"/>
+                        <rect x="14.6" y="6.5" width="2.8" height="12.5" rx="1.4" fill="#FFFFFF"/>
+                        <rect x="10.8" y="10.2" width="10.4" height="2.8" rx="1.4" fill="#FFFFFF"/>
+                        <path d="M6.5 22C10.5 20.4 14 21.2 16 23C18 21.2 21.5 20.4 25.5 22V26.8C21.5 25.2 18 26 16 27.8C14 26 10.5 25.2 6.5 26.8V22Z" fill="#FFFDF7"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
@@ -364,9 +365,14 @@
 
     </main>
 
-    <!-- 頁尾提示 -->
-    <footer class="relative z-10 py-4 px-4 text-center text-xs font-bold text-slate-600 dark:text-slate-400">
+    <!-- 頁尾與加入桌面捷徑小提示 -->
+    <footer class="relative z-10 py-4 px-4 text-center space-y-1.5 text-xs font-bold text-slate-600 dark:text-slate-400">
         <p>左右滑動卡片可切換經文・點擊右上「雅宋/楷書」切換內建美字 ☀️</p>
+        <p>
+            <button onclick="toggleShortcutGuideModal()" class="inline-flex items-center space-x-1 text-amber-700 dark:text-amber-300 underline underline-offset-2 hover:text-orange-600">
+                <span>📱 如何建立「漂亮晨光十字架」手機桌面捷徑？</span>
+            </button>
+        </p>
     </footer>
 
     <!-- ==================== 彈跳視窗 1：我的收藏清單 ==================== -->
@@ -523,6 +529,48 @@
                     關閉
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== 彈跳視窗 3：建立手機桌面捷徑與專屬 Icon 教學 ==================== -->
+    <div id="shortcut-guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-paper-light dark:bg-paper-darkCard w-full max-w-sm rounded-3xl p-5 shadow-xl border border-amber-200 dark:border-paper-darkBorder space-y-4 animate-verse">
+            <div class="flex items-center justify-between">
+                <h3 class="dynamic-verse-font font-black text-lg text-slate-900 dark:text-slate-100">📱 建立專屬桌面捷徑</h3>
+                <button onclick="toggleShortcutGuideModal()" class="btn-bouncy p-1.5 rounded-full bg-amber-100/70 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 專屬 App Icon 預覽與下載按鈕 -->
+            <div class="flex items-center space-x-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-white/5 dark:to-white/5 border border-amber-200/80 dark:border-paper-darkBorder">
+                <img id="app-icon-preview-img" alt="馬可福音專屬捷徑圖示" class="w-16 h-16 rounded-2xl shadow-md shrink-0 bg-amber-400" />
+                <div class="space-y-1">
+                    <p class="text-sm font-black text-slate-900 dark:text-slate-100">馬可福音・晨光十字架</p>
+                    <p class="text-xs font-bold text-slate-600 dark:text-slate-300">已自動嵌入高畫質 512px 桌面捷徑圖示！</p>
+                    <button onclick="downloadAppIconPng()" class="btn-bouncy inline-flex items-center space-x-1 text-xs font-black text-orange-700 dark:text-amber-300 bg-white dark:bg-white/10 px-2.5 py-1 rounded-lg border border-amber-300/80">
+                        <span>⬇️ 下載 PNG 圖示檔</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- iOS & Android 操作說明 -->
+            <div class="space-y-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 leading-relaxed">
+                <div class="p-3 rounded-2xl bg-white dark:bg-paper-dark border border-amber-100 dark:border-paper-darkBorder">
+                    <p class="font-black text-amber-800 dark:text-amber-300 mb-1">🍎 iPhone / iPad (Safari 瀏覽器)：</p>
+                    <p>點擊底部工具列中間的 <span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200">分享按鈕 ⬆️</span> → 往下滑選擇 <span class="font-black">「加入主畫面」</span>，即可看到上方漂亮的晨光十字聖經圖示！</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-white dark:bg-paper-dark border border-amber-100 dark:border-paper-darkBorder">
+                    <p class="font-black text-emerald-800 dark:text-emerald-300 mb-1">🤖 Android 手機 (Chrome / Edge)：</p>
+                    <p>點擊右上角 <span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200">⋮ 選單</span> → 點選 <span class="font-black">「加到主畫面」</span> 或 <span class="font-black">「安裝應用程式」</span> 即可建立捷徑。</p>
+                </div>
+            </div>
+
+            <button onclick="toggleShortcutGuideModal()" class="btn-bouncy w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-black shadow-sm">
+                我知道了 ✨
+            </button>
         </div>
     </div>
 
@@ -811,6 +859,7 @@
         let currentGreetingEmoji = '☀️';
         let currentGreetingText = '早安・主恩滿溢';
         const GREETING_EMOJIS = ['☀️', '🕊️', '🙏', '🌸', '🌈', '✨', '❤️', '🌿', '🌙'];
+        let generatedAppIconDataUrl = '';
 
         // 4 款經文圖卡色系設定 (供預覽與高解析度 JPG Canvas 繪圖共用)
         const SHARE_CARD_CONFIGS = {
@@ -911,6 +960,7 @@
 
         // 初始化應用程式
         document.addEventListener('DOMContentLoaded', () => {
+            injectHighResShortcutIcons();
             detectBestSystemFonts();
             loadLocalSettings();
             calculateTodayVerse();
@@ -920,6 +970,199 @@
             setupNoteAutoSave();
             setupOfflineSupport();
         });
+
+        /**
+         * 動態繪製高解析度 (512x512 & 192x192) 專屬 App 捷徑圖示：
+         * 晨光暖陽漸層底色 + 聖潔光芒圓環 + 立體白金十字架 + 敞開的聖經書卷
+         * 並同時注入 <link rel="apple-touch-icon">、<link rel="icon"> 與 PWA Manifest，確保手機建立桌面捷徑時擁有精美圖示！
+         */
+        function injectHighResShortcutIcons() {
+            try {
+                const icon512Url = renderAppShortcutIconDataUrl(512);
+                const icon192Url = renderAppShortcutIconDataUrl(192);
+                generatedAppIconDataUrl = icon512Url;
+
+                // 1. 注入 Apple iOS / iPadOS 桌面捷徑專用圖示 (apple-touch-icon)
+                const appleSizes = ['180x180', '167x167', '152x152'];
+                appleSizes.forEach(size => {
+                    const link = document.createElement('link');
+                    link.rel = 'apple-touch-icon';
+                    link.sizes = size;
+                    link.href = icon512Url;
+                    document.head.appendChild(link);
+                });
+
+                // 2. 注入高畫質標準 PNG Favicon（供桌面瀏覽器書籤與捷徑使用）
+                const pngIcon32 = document.createElement('link');
+                pngIcon32.rel = 'icon';
+                pngIcon32.type = 'image/png';
+                pngIcon32.sizes = '192x192';
+                pngIcon32.href = icon192Url;
+                document.head.appendChild(pngIcon32);
+
+                // 3. 預先更新教學視窗內的圖示預覽
+                const previewImg = document.getElementById('app-icon-preview-img');
+                if (previewImg) {
+                    previewImg.src = icon512Url;
+                }
+            } catch (e) {
+                console.warn('建立高解析度捷徑圖示時發生錯誤:', e);
+            }
+        }
+
+        /**
+         * 使用 HTML5 Canvas 繪製立體晨光十字架與敞開聖經 App 圖示
+         */
+        function renderAppShortcutIconDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const s = size / 512; // 基準縮放比例
+
+            ctx.save();
+            ctx.scale(s, s);
+
+            // 1. 滿版暖陽晨光漸層背景（iOS 系統會自動裁切圓角，滿版鋪色可避免白邊）
+            const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+            bgGrad.addColorStop(0, '#FCD34D');    // 晨曦亮金
+            bgGrad.addColorStop(0.48, '#F97316'); // 溫暖日出橘
+            bgGrad.addColorStop(1, '#E11D48');    // 朝霞玫瑰紅
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // 2. 頂部柔和光暈與放射晨光線條
+            const haloGrad = ctx.createRadialGradient(256, 200, 15, 256, 200, 230);
+            haloGrad.addColorStop(0, 'rgba(255, 251, 235, 0.75)');
+            haloGrad.addColorStop(0.45, 'rgba(254, 240, 138, 0.28)');
+            haloGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = haloGrad;
+            ctx.beginPath();
+            ctx.arc(256, 200, 230, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 12 道細緻聖潔光芒
+            ctx.strokeStyle = 'rgba(255, 253, 240, 0.28)';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * Math.PI) / 6;
+                ctx.beginPath();
+                ctx.moveTo(256 + Math.cos(angle) * 105, 200 + Math.sin(angle) * 105);
+                ctx.lineTo(256 + Math.cos(angle) * 165, 200 + Math.sin(angle) * 165);
+                ctx.stroke();
+            }
+
+            // 3. 繪製聖潔立體十字架（帶柔和暖金陰影）
+            ctx.save();
+            ctx.shadowColor = 'rgba(154, 52, 18, 0.35)';
+            ctx.shadowBlur = 18;
+            ctx.shadowOffsetY = 8;
+
+            const crossGrad = ctx.createLinearGradient(256, 108, 256, 295);
+            crossGrad.addColorStop(0, '#FFFFFF');
+            crossGrad.addColorStop(1, '#FEF3C7');
+            ctx.fillStyle = crossGrad;
+
+            // 十字架直柱
+            drawRoundedRect(ctx, 240, 108, 32, 185, 16);
+            ctx.fill();
+            // 十字架橫樑
+            drawRoundedRect(ctx, 184, 164, 144, 32, 16);
+            ctx.fill();
+            ctx.restore();
+
+            // 4. 繪製下方敞開的聖經書卷（象徵《馬可福音》每日話語）
+            ctx.save();
+            ctx.shadowColor = 'rgba(124, 45, 18, 0.35)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 8;
+
+            // 書本金色底托封面
+            ctx.fillStyle = '#FDE68A';
+            ctx.beginPath();
+            ctx.moveTo(96, 336);
+            ctx.quadraticCurveTo(176, 314, 256, 344);
+            ctx.quadraticCurveTo(336, 314, 416, 336);
+            ctx.lineTo(416, 424);
+            ctx.quadraticCurveTo(336, 402, 256, 432);
+            ctx.quadraticCurveTo(176, 402, 96, 424);
+            ctx.closePath();
+            ctx.fill();
+
+            // 潔白書頁
+            ctx.fillStyle = '#FFFDF9';
+            ctx.beginPath();
+            ctx.moveTo(108, 326);
+            ctx.quadraticCurveTo(182, 304, 256, 336);
+            ctx.quadraticCurveTo(330, 304, 404, 326);
+            ctx.lineTo(404, 410);
+            ctx.quadraticCurveTo(330, 388, 256, 418);
+            ctx.quadraticCurveTo(182, 388, 108, 410);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 書頁中線與書籤絲帶
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(256, 336);
+            ctx.lineTo(256, 418);
+            ctx.stroke();
+
+            // 書頁上的裝飾經文線條
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.32)';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            // 左頁線條
+            ctx.beginPath();
+            ctx.moveTo(136, 350);
+            ctx.quadraticCurveTo(182, 340, 228, 354);
+            ctx.moveTo(136, 374);
+            ctx.quadraticCurveTo(182, 364, 228, 378);
+            // 右頁線條
+            ctx.moveTo(284, 354);
+            ctx.quadraticCurveTo(330, 340, 376, 350);
+            ctx.moveTo(284, 378);
+            ctx.quadraticCurveTo(330, 364, 376, 374);
+            ctx.stroke();
+
+            // 5. 精緻內光框線
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+            ctx.lineWidth = 6;
+            drawRoundedRect(ctx, 18, 18, 476, 476, 98);
+            ctx.stroke();
+
+            ctx.restore();
+            return canvas.toDataURL('image/png');
+        }
+
+        /**
+         * 切換桌面捷徑教學視窗
+         */
+        function toggleShortcutGuideModal() {
+            const modal = document.getElementById('shortcut-guide-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        /**
+         * 下載專屬高畫質 PNG Icon 檔案（方便電腦建立捷徑或自訂圖示使用）
+         */
+        function downloadAppIconPng() {
+            try {
+                const url = generatedAppIconDataUrl || renderAppShortcutIconDataUrl(512);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = '馬可福音_晨光捷徑圖示_512px.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('🎨 已下載專屬 512px 捷徑圖示！');
+            } catch (e) {
+                showToast('圖示下載失敗，請再試一次');
+            }
+        }
 
         /**
          * 自動偵測目前系統內建有哪些漂亮的中文字型，並自動排定最佳渲染優先順序
@@ -968,7 +1211,6 @@
                         stack: `${stackList}, ${resolvedSystemFonts.serif.stack}`
                     };
                 } else {
-                    // 若裝置（如部分 Android）未內建楷體，自動將「楷書」降級為最佳宋明體，確保顯示不破版
                     resolvedSystemFonts.kai = {
                         label: '雅宋',
                         detectedName: resolvedSystemFonts.serif.detectedName,
@@ -1031,28 +1273,24 @@
          */
         function loadLocalSettings() {
             try {
-                // 1. 讀取深色模式設定
                 const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
                 if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark');
                 }
                 updateThemeIcons();
 
-                // 2. 讀取字體風格設定
                 const savedStyle = localStorage.getItem(STORAGE_KEYS.FONT_STYLE);
                 if (savedStyle && ['serif', 'kai', 'sans'].includes(savedStyle)) {
                     fontStyleMode = savedStyle;
                 }
                 applyFontStyle(false);
 
-                // 3. 讀取字體大小設定
                 const savedFont = localStorage.getItem(STORAGE_KEYS.FONT_SIZE);
                 if (savedFont !== null && !isNaN(parseInt(savedFont, 10))) {
                     fontSizeLevel = parseInt(savedFont, 10);
                 }
                 applyFontSize();
 
-                // 4. 讀取收藏清單
                 const savedFavs = localStorage.getItem(STORAGE_KEYS.FAVORITES);
                 if (savedFavs) {
                     const parsedFavs = JSON.parse(savedFavs);
@@ -1062,7 +1300,6 @@
                 }
                 updateFavBadge();
 
-                // 5. 讀取靈修筆記
                 const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
                 if (savedNotes) {
                     const parsedNotes = JSON.parse(savedNotes);
@@ -1076,80 +1313,12 @@
         }
 
         /**
-         * 產生高相容 PNG 主畫面捷徑縮圖（180x180 與 512x512），供 iOS apple-touch-icon 與 Android PWA manifest 使用
-         */
-        function createAppIconPngDataUrl(size) {
-            try {
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return null;
-
-                // 1. 晨光暖陽漸層背景
-                const grad = ctx.createLinearGradient(0, 0, size, size);
-                grad.addColorStop(0, '#FBBF24');
-                grad.addColorStop(0.55, '#F97316');
-                grad.addColorStop(1, '#FB7185');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, size, size);
-
-                // 2. 柔光圓圈光暈
-                const cx = size * 0.5;
-                const cy = size * 0.42;
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-                ctx.beginPath();
-                ctx.arc(cx, cy, size * 0.23, 0, Math.PI * 2);
-                ctx.fill();
-
-                // 3. 白色晨光十字架
-                ctx.strokeStyle = '#FFFFFF';
-                ctx.lineCap = 'round';
-                ctx.lineWidth = Math.max(6, size * 0.065);
-                const arm = size * 0.19;
-                ctx.beginPath();
-                ctx.moveTo(cx, cy - arm);
-                ctx.lineTo(cx, cy + arm);
-                ctx.moveTo(cx - arm * 0.78, cy - arm * 0.14);
-                ctx.lineTo(cx + arm * 0.78, cy - arm * 0.14);
-                ctx.stroke();
-
-                // 4. 底部「馬可」主題書法字樣
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = `900 ${Math.round(size * 0.18)}px "PingFang TC", "Songti TC", "Microsoft JhengHei", sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('馬可', cx, size * 0.81);
-
-                return canvas.toDataURL('image/png');
-            } catch (e) {
-                return null;
-            }
-        }
-
-        /**
-         * 將生成的 PNG 縮圖套用到 iOS apple-touch-icon 與網頁圖示
-         */
-        function setupAppIcons() {
-            const icon180 = createAppIconPngDataUrl(180);
-            const icon512 = createAppIconPngDataUrl(512);
-
-            if (icon180) {
-                const appleLink = document.getElementById('apple-touch-icon');
-                if (appleLink) appleLink.href = icon180;
-            }
-            return { icon180, icon512 };
-        }
-
-        /**
-         * 手機離線使用支援 (PWA Manifest 與內嵌 Service Worker 快取)
+         * 手機離線使用支援與 PWA Manifest（包含高解析度 192x192 與 512x512 捷徑圖示）
          */
         function setupOfflineSupport() {
-            const { icon180, icon512 } = setupAppIcons();
             try {
-                const icons = [];
-                if (icon180) icons.push({ src: icon180, sizes: '180x180', type: 'image/png', purpose: 'any maskable' });
-                if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+                const icon192 = renderAppShortcutIconDataUrl(192);
+                const icon512 = generatedAppIconDataUrl || renderAppShortcutIconDataUrl(512);
 
                 const manifestData = {
                     name: "馬可福音全文・一天一句",
@@ -1159,9 +1328,22 @@
                     display: "standalone",
                     background_color: "#FFFDF7",
                     theme_color: "#F59E0B",
-                    icons
+                    icons: [
+                        {
+                            src: icon192,
+                            sizes: "192x192",
+                            type: "image/png",
+                            purpose: "any maskable"
+                        },
+                        {
+                            src: icon512,
+                            sizes: "512x512",
+                            type: "image/png",
+                            purpose: "any maskable"
+                        }
+                    ]
                 };
-                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
                 const manifestLink = document.createElement('link');
                 manifestLink.rel = 'manifest';
                 manifestLink.href = URL.createObjectURL(manifestBlob);
