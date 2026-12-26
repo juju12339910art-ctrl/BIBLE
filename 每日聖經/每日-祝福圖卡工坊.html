@@ -622,6 +622,17 @@
             flex-direction: column;
             gap: 8px;
         }
+        .env-alert-box {
+            background: #FFE5EC;
+            border: 2.5px solid #FF4D6D;
+            color: #9D0208;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 900;
+            text-align: left;
+            line-height: 1.5;
+        }
 
         /* 捲軸美化 */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -645,7 +656,6 @@
                 </div>
             </div>
             <div class="header-actions">
-                <button id="installAppBtn" onclick="triggerPwaInstall()" class="btn-pop btn-sm" style="background:#3B82F6; color:#FFFFFF;" title="將圖卡工坊安裝到手機或電腦桌面">📲 安裝到桌面</button>
                 <button id="undoBtn" onclick="undo()" disabled class="btn-pop btn-sm" style="background:#FFD166; color:#2D232E;" title="復原上一步 (Ctrl+Z)">↩️ 上一步</button>
                 <button onclick="openResetModal()" class="btn-pop btn-sm" style="background:#F3F4F6; color:#2D232E;">重設</button>
                 <button onclick="downloadJPG()" class="btn-pop btn-sm" style="background:#00C49A; color:#FFFFFF;">儲存圖片</button>
@@ -868,14 +878,24 @@
 
     <!-- PWA 安裝教學與專屬 App Icon 預覽彈窗 -->
     <div id="pwaInstallModal" class="modal-backdrop">
-        <div class="modal-box">
-            <img id="pwaModalIconPreview" src="" alt="專屬 App Icon" style="width:88px; height:88px; margin:0 auto; border-radius:22px; border:3px solid var(--ink-dark); box-shadow:0 6px 14px rgba(0,0,0,0.18);">
-            <h3 style="font-size:19px; font-weight:900;">📲 安裝「元氣祝福圖卡」到桌面</h3>
-            <p style="font-size:12px; font-weight:800; color:#555;">安裝後無需打開瀏覽器，點選桌面圖示即可秒開，並支援完全離線製作！</p>
+        <div class="modal-box" style="max-height: 88vh; overflow-y: auto;">
+            <img id="pwaModalIconPreview" src="" alt="專屬 App Icon" style="width:82px; height:82px; margin:0 auto; border-radius:20px; border:3px solid var(--ink-dark); box-shadow:0 6px 14px rgba(0,0,0,0.18);">
+            <h3 style="font-size:19px; font-weight:900;">📲 安裝「元氣福卡」到手機桌面</h3>
+
+            <!-- 動態環境偵測提醒 -->
+            <div id="pwaEnvNotice" class="env-alert-box" style="display:none;"></div>
+
+            <!-- 一鍵複製網址工具列 -->
+            <div id="copyUrlBox" style="display:flex; gap:6px; align-items:center; background:#F3F4F6; padding:8px; border-radius:12px; border:2px solid var(--ink-dark);">
+                <input id="currentPageUrlInput" type="text" readonly style="flex:1; border:none; background:transparent; font-size:12px; font-weight:800; color:#333; outline:none;">
+                <button onclick="copyCurrentUrl()" class="mini-btn" style="background:#FFD166; flex-shrink:0;">📋 複製網址</button>
+            </div>
+
             <div class="pwa-guide-list">
-                <div>🍎 <strong>iPhone / iPad (Safari)：</strong><br>點擊底部工具列的 <strong>「分享 (方框向上箭頭)」</strong> → 往下滑點選 <strong>「加入主畫面」</strong>。</div>
-                <div>🤖 <strong>Android 手機 (Chrome)：</strong><br>點擊右上角 <strong>「⋮ 選單」</strong> → 點選 <strong>「安裝應用程式」</strong> 或 <strong>「加到主畫面」</strong>。</div>
-                <div>💻 <strong>電腦版 (Chrome / Edge)：</strong><br>點擊網址列右側的 <strong>「安裝圖示 (電腦向下箭頭)」</strong> 即可建立桌面捷徑。</div>
+                <div>💬 <strong>從 LINE / FB 點開找不到三個點？</strong><br>請點畫面右下角或右上角的 <strong>「⋮ / ⋯ / 分享圖示」</strong> → 選擇 <strong>「使用預設瀏覽器開啟 (Safari / Chrome)」</strong>，跳轉後即可安裝！</div>
+                <div>🍎 <strong>iPhone / iPad (Safari 瀏覽器)：</strong><br>找不到三個點是正常的！請點螢幕<strong>最下方正中央的「分享按鈕 (方框↑)」</strong> → 往下滑點選 <strong>「加入主畫面」</strong>。</div>
+                <div>🤖 <strong>Android 手機 (Chrome 瀏覽器)：</strong><br>點擊網址列右側的 <strong>「⋮ 三個點」</strong> → 點選 <strong>「加到主畫面」</strong> 或 <strong>「安裝應用程式」</strong>。</div>
+                <div>📂 <strong>若您是直接點開下載的 .html 檔案：</strong><br>手機系統限制本機檔案無法直接建立桌面捷徑，建議將檔案上傳至免費網頁空間（如 GitHub Pages、Netlify 或 Vercel）取得 <code>https://</code> 網址即可一鍵安裝！</div>
             </div>
             <button onclick="closeModal('pwaInstallModal')" class="btn-pop btn-sm" style="width:100%; background:#FF9E00; color:#FFFFFF;">我知道了！</button>
         </div>
@@ -1050,12 +1070,12 @@
                     headerBadge.innerHTML = `<img src="${icon192}" alt="元氣福卡圖示">`;
                 }
 
-                // 動態建立 Web App Manifest Blob URL
+                // 動態建立高相容性 Web App Manifest（直接內嵌於單一 HTML，免額外檔案）
                 const manifestObj = {
                     name: '元氣滿滿｜萬用祝福圖卡工坊',
                     short_name: '元氣福卡',
                     description: '早安、生日、新年、水墨詩詞與精緻貼圖一鍵製作，支援離線使用！',
-                    start_url: location.href.split('#')[0],
+                    start_url: './',
                     scope: './',
                     display: 'standalone',
                     orientation: 'portrait',
@@ -1067,42 +1087,31 @@
                     ]
                 };
 
-                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
                 const manifestLink = document.getElementById('pwa-manifest');
-                if (manifestLink) manifestLink.href = manifestUrl;
+                if (manifestLink) manifestLink.href = manifestDataUrl;
 
-                // 註冊單檔 Service Worker 以支援離線快取（HTTP/HTTPS 環境自動啟用）
+                // 同時啟用 LocalStorage 離線狀態快取與單檔 Service Worker
                 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
                     const swCode = `
-                        const CACHE_NAME = 'genki-card-pwa-v1';
+                        const CACHE_NAME = 'genki-card-single-v2';
                         self.addEventListener('install', (event) => {
                             self.skipWaiting();
-                            event.waitUntil(
-                                caches.open(CACHE_NAME).then((cache) => {
-                                    return cache.addAll([self.registration.scope]).catch(() => {});
-                                })
-                            );
                         });
                         self.addEventListener('activate', (event) => {
-                            event.waitUntil(
-                                caches.keys().then((keys) =>
-                                    Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-                                ).then(() => self.clients.claim())
-                            );
+                            event.waitUntil(self.clients.claim());
                         });
                         self.addEventListener('fetch', (event) => {
                             if (event.request.method !== 'GET') return;
                             event.respondWith(
                                 caches.match(event.request).then((cached) => {
-                                    const networkFetch = fetch(event.request).then((response) => {
+                                    return fetch(event.request).then((response) => {
                                         if (response && response.status === 200) {
                                             const clone = response.clone();
                                             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
                                         }
                                         return response;
                                     }).catch(() => cached);
-                                    return cached || networkFetch;
                                 })
                             );
                         });
@@ -1169,7 +1178,47 @@
                     deferredInstallPrompt = null;
                 }
             } else {
+                updatePwaModalGuide();
                 document.getElementById('pwaInstallModal').classList.add('open');
+            }
+        }
+
+        function updatePwaModalGuide() {
+            const ua = navigator.userAgent || '';
+            const noticeEl = document.getElementById('pwaEnvNotice');
+            const urlInput = document.getElementById('currentPageUrlInput');
+            const copyBox = document.getElementById('copyUrlBox');
+            const href = location.href;
+
+            if (urlInput) urlInput.value = href;
+
+            const isInApp = /Line|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+            const isIOS = /iPhone|iPad|iPod/i.test(ua);
+            const isLocalFile = location.protocol === 'file:' || location.protocol === 'blob:' || location.protocol === 'about:';
+
+            noticeEl.style.display = 'block';
+            if (isInApp) {
+                noticeEl.innerHTML = '⚠️ 偵測到您正使用「App 內建瀏覽器（如 LINE / FB）」開啟！內建瀏覽器會隱藏安裝功能，請先點下方「複製網址」，再到手機的 Safari 或 Chrome 貼上開啟。';
+            } else if (isLocalFile) {
+                noticeEl.innerHTML = '⚠️ 偵測到目前為「預覽視窗或本機 HTML 檔案」，因此瀏覽器選單不會顯示「安裝 App」。請透過正式 https:// 網址開啟即可安裝！';
+                if (copyBox) copyBox.style.display = 'none';
+            } else if (isIOS) {
+                noticeEl.innerHTML = '🍎 偵測到您使用 iPhone / iPad：iOS 沒有「三個點」選單，請直接點擊 Safari 底部正中央的「方框向上箭頭（分享）」→「加入主畫面」！';
+            } else {
+                noticeEl.innerHTML = '💡 若找不到瀏覽器的「⋮ 三個點」，可能是處於全螢幕預覽模式，請點擊下方「複製網址」並貼到獨立的 Chrome 分頁開啟。';
+            }
+        }
+
+        function copyCurrentUrl() {
+            const input = document.getElementById('currentPageUrlInput');
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 已複製網址！請貼到 Chrome 或 Safari 開啟');
+            } catch (e) {
+                showToast('請長按網址列手動複製喔！');
             }
         }
 
