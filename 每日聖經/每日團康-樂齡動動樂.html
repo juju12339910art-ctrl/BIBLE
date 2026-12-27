@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日一團康｜樂齡動動樂</title>
+    <!-- PWA 專屬設定（支援安裝與專屬圖示，保留瀏覽器控制列不鎖定全螢幕） -->
+    <meta name="theme-color" content="#059669">
+    <meta name="description" content="專為 70 歲以上長輩設計的每日教室簡單團康、手指腦力操與坐姿養生運動，附帶計時器與節拍器">
+    <meta name="apple-mobile-web-app-title" content="每日一團康">
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="pwa-icon" rel="icon" type="image/png" href="">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        /* 卡片平滑切換動畫 */
+        .card-transition {
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+        .card-hidden {
+            opacity: 0;
+            transform: translateY(10px) scale(0.99);
+        }
+        .card-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        /* 隱藏橫向捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 節拍燈號彈跳效果 */
+        .beat-active {
+            transform: scale(1.2);
+            background-color: #059669 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+        }
+        /* 特大字模式微調 */
+        body.extra-large-text #act-title {
+            font-size: 2.35rem;
+            line-height: 1.3;
+        }
+        body.extra-large-text #act-steps {
+            font-size: 1.45rem;
+            line-height: 1.8;
+        }
+        body.extra-large-text #tips-content {
+            font-size: 1.25rem;
+            line-height: 1.75;
+        }
+
+        /* === 火柴人動作示範動畫系統 === */
+        .stick-stage {
+            --speed: 1;
+        }
+        .stick-stage.demo-slow {
+            --speed: 1.85;
+        }
+        .stick-stage.demo-paused * {
+            animation-play-state: paused !important;
+        }
+        .sf-line {
+            stroke: #1e293b;
+            stroke-width: 5.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+        .sf-chair {
+            stroke: #94a3b8;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+        .sf-accent {
+            stroke: #059669;
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            fill: none;
+        }
+
+        /* 1. 雙手交替舉高（摘蘋果／舉手） */
+        @keyframes reachL {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(125deg); }
+            50% { transform: rotate(0deg); }
+        }
+        @keyframes reachR {
+            0%, 50%, 100% { transform: rotate(0deg); }
+            75% { transform: rotate(-125deg); }
+        }
+        .anim-reach-l { animation: reachL calc(2.4s * var(--speed)) ease-in-out infinite; }
+        .anim-reach-r { animation: reachR calc(2.4s * var(--speed)) ease-in-out infinite; }
+
+        /* 2. 雙手交替變換（開槍比四／猜拳／數數） */
+        @keyframes switchL {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(18deg); }
+        }
+        @keyframes switchR {
+            0%, 100% { transform: translateY(-10px) rotate(-18deg); }
+            50% { transform: translateY(0px) rotate(0deg); }
+        }
+        .anim-switch-l { animation: switchL calc(1.4s * var(--speed)) ease-in-out infinite; }
+        .anim-switch-r { animation: switchR calc(1.4s * var(--speed)) ease-in-out infinite; }
+
+        /* 3. 彈鋼琴／虎口對敲 */
+        @keyframes tapL {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-22deg); }
+        }
+        @keyframes tapR {
+            0%, 100% { transform: rotate(-22deg); }
+            50% { transform: rotate(0deg); }
+        }
+        .anim-tap-l { animation: tapL calc(0.8s * var(--speed)) ease-in-out infinite; }
+        .anim-tap-r { animation: tapR calc(0.8s * var(--speed)) ease-in-out infinite; }
+
+        /* 4. 拍頭揉肚子 */
+        @keyframes patHead {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(18deg); }
+        }
+        @keyframes rubBelly {
+            0% { transform: translate(0px, 0px); }
+            25% { transform: translate(5px, -4px); }
+            50% { transform: translate(0px, -8px); }
+            75% { transform: translate(-5px, -4px); }
+            100% { transform: translate(0px, 0px); }
+        }
+        .anim-pat-head { animation: patHead calc(0.9s * var(--speed)) ease-in-out infinite; }
+        .anim-rub-belly { animation: rubBelly calc(1.2s * var(--speed)) linear infinite; }
+
+        /* 5. 搓熱敷眼梳頭／揉耳 */
+        @keyframes rubFaceL {
+            0%, 100% { transform: translate(0px, 0px); }
+            50% { transform: translate(3px, -7px); }
+        }
+        @keyframes rubFaceR {
+            0%, 100% { transform: translate(0px, 0px); }
+            50% { transform: translate(-3px, -7px); }
+        }
+        .anim-rub-face-l { animation: rubFaceL calc(1.3s * var(--speed)) ease-in-out infinite; }
+        .anim-rub-face-r { animation: rubFaceR calc(1.3s * var(--speed)) ease-in-out infinite; }
+
+        /* 6. 墊腳尖勾腳背 */
+        @keyframes anklePump {
+            0%, 100% { transform: rotate(-22deg); }
+            50% { transform: rotate(22deg); }
+        }
+        .anim-ankle { animation: anklePump calc(1.6s * var(--speed)) ease-in-out infinite; }
+
+        /* 7. 開門見山擴胸深呼吸 */
+        @keyframes chestL {
+            0%, 100% { transform: scaleX(0.35); }
+            50% { transform: scaleX(1.1); }
+        }
+        @keyframes chestR {
+            0%, 100% { transform: scaleX(0.35); }
+            50% { transform: scaleX(1.1); }
+        }
+        .anim-chest-l { animation: chestL calc(2.6s * var(--speed)) ease-in-out infinite; }
+        .anim-chest-r { animation: chestR calc(2.6s * var(--speed)) ease-in-out infinite; }
+
+        /* 8. 聳肩丟包袱 */
+        @keyframes shrug {
+            0%, 100% { transform: translateY(0px); }
+            40%, 60% { transform: translateY(-12px); }
+            72% { transform: translateY(3px); }
+        }
+        .anim-shrug { animation: shrug calc(2.2s * var(--speed)) ease-in-out infinite; }
+
+        /* 9. 坐姿踏步抬膝 */
+        @keyframes marchL {
+            0%, 100% { transform: translateY(0px); }
+            25% { transform: translateY(-16px); }
+            50% { transform: translateY(0px); }
+        }
+        @keyframes marchR {
+            0%, 50%, 100% { transform: translateY(0px); }
+            75% { transform: translateY(-16px); }
+        }
+        .anim-march-l { animation: marchL calc(1.6s * var(--speed)) ease-in-out infinite; }
+        .anim-march-r { animation: marchR calc(1.6s * var(--speed)) ease-in-out infinite; }
+
+        /* 10. 坐姿膝蓋伸直撐5秒 */
+        @keyframes legExtend {
+            0%, 100% { transform: rotate(0deg); }
+            30%, 70% { transform: rotate(-78deg); }
+        }
+        .anim-leg-ext { animation: legExtend calc(3s * var(--speed)) ease-in-out infinite; }
+
+        /* 11. 健口操／發聲／大笑 */
+        @keyframes mouthTalk {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1.25); }
+        }
+        @keyframes soundWave {
+            0% { opacity: 0.15; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.08); }
+            100% { opacity: 0.15; transform: scale(0.85); }
+        }
+        .anim-mouth { animation: mouthTalk calc(0.9s * var(--speed)) ease-in-out infinite; }
+        .anim-wave { animation: soundWave calc(0.9s * var(--speed)) ease-in-out infinite; }
+
+        /* 12. 坐姿溫和轉腰 */
+        @keyframes twistTorso {
+            0%, 100% { transform: scaleX(1) translateX(0px); }
+            25% { transform: scaleX(0.72) translateX(-8px); }
+            50% { transform: scaleX(1) translateX(0px); }
+            75% { transform: scaleX(0.72) translateX(8px); }
+        }
+        .anim-twist { animation: twistTorso calc(3.2s * var(--speed)) ease-in-out infinite; }
+
+        /* 13. 律動拍拍樂 */
+        @keyframes clapL {
+            0%, 100% { transform: rotate(-28deg); }
+            50% { transform: rotate(24deg); }
+        }
+        @keyframes clapR {
+            0%, 100% { transform: rotate(28deg); }
+            50% { transform: rotate(-24deg); }
+        }
+        .anim-clap-l { animation: clapL calc(1.1s * var(--speed)) ease-in-out infinite; }
+        .anim-clap-r { animation: clapR calc(1.1s * var(--speed)) ease-in-out infinite; }
+
+        /* 14. 坐姿划龍舟 */
+        @keyframes rowBoat {
+            0%, 100% { transform: rotate(-18deg) translateX(-4px); }
+            50% { transform: rotate(22deg) translateX(10px); }
+        }
+        .anim-row { animation: rowBoat calc(1.6s * var(--speed)) ease-in-out infinite; }
+
+        /* 15. 海草搖擺雨刷 */
+        @keyframes waveSway {
+            0%, 100% { transform: rotate(-22deg); }
+            50% { transform: rotate(22deg); }
+        }
+        .anim-sway { animation: waveSway calc(2.2s * var(--speed)) ease-in-out infinite; }
+
+        /* 16. 圈圈叉叉／大小西瓜 */
+        @keyframes oxL {
+            0%, 40%, 100% { transform: rotate(125deg); }
+            55%, 88% { transform: rotate(-28deg); }
+        }
+        @keyframes oxR {
+            0%, 40%, 100% { transform: rotate(-125deg); }
+            55%, 88% { transform: rotate(28deg); }
+        }
+        .anim-ox-l { animation: oxL calc(2.6s * var(--speed)) ease-in-out infinite; }
+        .anim-ox-r { animation: oxR calc(2.6s * var(--speed)) ease-in-out infinite; }
+
+        /* 17. 雙人互動（傳球／猜拳按摩／照鏡子） */
+        @keyframes pairWaveL {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-35deg); }
+        }
+        @keyframes pairWaveR {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(35deg); }
+        }
+        @keyframes passBall {
+            0%, 100% { transform: translateX(-22px) translateY(0px); }
+            50% { transform: translateX(22px) translateY(-10px); }
+        }
+        .anim-pair-l { animation: pairWaveL calc(1.4s * var(--speed)) ease-in-out infinite; }
+        .anim-pair-r { animation: pairWaveR calc(1.4s * var(--speed)) ease-in-out infinite; }
+        .anim-pass-ball { animation: passBall calc(1.4s * var(--speed)) ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 bg-gradient-to-br from-emerald-50 via-stone-50 to-amber-50/80 text-slate-800 selection:bg-emerald-200">
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full max-w-2xl flex justify-between items-center py-2 gap-2">
+        <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-200 shrink-0">
+                <i data-lucide="sun" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900">每日一團康｜樂齡動動樂</h1>
+                <p id="current-date" class="text-sm sm:text-base text-slate-500 font-medium"></p>
+            </div>
+        </div>
+
+        <!-- 右側按鈕群：字體大小切換＋活動口袋 -->
+        <div class="flex items-center space-x-2 shrink-0">
+            <button id="btn-font-size" onclick="toggleFontSize()" class="flex items-center space-x-1 px-3 py-2.5 rounded-xl bg-white/90 hover:bg-white shadow-sm border border-stone-200 transition-all active:scale-95 text-slate-700 text-sm sm:text-base font-bold" aria-label="切換字體大小" title="切換大字／特大字">
+                <span>字＋</span>
+            </button>
+            <button onclick="toggleSavedModal()" class="relative flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-white/90 hover:bg-white shadow-sm border border-stone-200 transition-all active:scale-95 text-slate-700" aria-label="活動口袋">
+                <i data-lucide="bookmark" class="w-5 h-5 text-emerald-600"></i>
+                <span class="text-base font-bold hidden sm:inline">活動口袋</span>
+                <span id="saved-badge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-xs font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center shadow">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="w-full max-w-2xl my-auto py-4 flex flex-col items-center">
+
+        <!-- 分類標籤選擇列 -->
+        <div class="w-full overflow-x-auto no-scrollbar pb-3 mb-2">
+            <div class="flex items-center sm:justify-center space-x-2 min-w-max px-1" id="category-bar">
+                <!-- 由 JS 動態渲染分類按鈕 -->
+            </div>
+        </div>
+
+        <!-- 活動主卡片 -->
+        <div id="activity-card" class="w-full bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-xl shadow-emerald-900/5 border border-stone-200/80 card-transition card-visible">
+
+            <!-- 頂部資訊徽章列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="act-category-badge" class="px-4 py-1.5 rounded-full text-base font-bold bg-emerald-100 text-emerald-800">
+                        手指腦力操
+                    </span>
+                    <span id="act-posture-badge" class="px-3.5 py-1.5 rounded-full text-base font-medium bg-amber-50 text-amber-800 border border-amber-200/60">
+                        🪑 全程坐姿安全
+                    </span>
+                    <span id="act-duration-badge" class="px-3.5 py-1.5 rounded-full text-base font-medium bg-stone-100 text-stone-600">
+                        ⏱️ 約 3~5 分鐘
+                    </span>
+                </div>
+                <span id="played-tag" class="hidden items-center space-x-1 text-sm sm:text-base font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>已帶過</span>
+                </span>
+            </div>
+
+            <!-- 活動名稱與語音朗讀按鈕 -->
+            <div class="mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <h2 id="act-title" class="text-3xl sm:text-4xl font-black text-slate-900 leading-snug">
+                        載入活動中...
+                    </h2>
+                    <!-- 一鍵語音朗讀按鈕 -->
+                    <button id="btn-speak" onclick="toggleSpeakActivity()" class="shrink-0 inline-flex items-center justify-center space-x-2 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-200 transition-all active:scale-95 text-base sm:text-lg font-bold">
+                        <i id="icon-speak" data-lucide="volume-2" class="w-5 h-5"></i>
+                        <span id="text-speak">語音朗讀</span>
+                    </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-base sm:text-lg text-emerald-800 font-bold bg-emerald-50/80 px-4 py-3 rounded-2xl border border-emerald-100">
+                    <span id="act-benefit">✨ 好處：活化大腦與手眼協調</span>
+                    <span id="act-props" class="text-slate-700">🙌 道具：免道具</span>
+                </div>
+            </div>
+
+            <!-- 火柴人動作示範區 -->
+            <div class="mb-6 p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/70 border border-emerald-200/70">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="flex items-center space-x-2 text-base sm:text-lg font-bold text-emerald-900">
+                        <i data-lucide="person-standing" class="w-5 h-5 text-emerald-600"></i>
+                        <span>火柴人動作示範</span>
+                    </span>
+                    <div class="flex items-center space-x-2">
+                        <button id="btn-demo-speed" onclick="toggleDemoSpeed()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 text-sm font-bold text-slate-700 transition-colors active:scale-95">
+                            🐢 慢速示範
+                        </button>
+                        <button id="btn-demo-play" onclick="toggleDemoPlay()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors active:scale-95">
+                            ⏸ 暫停
+                        </button>
+                    </div>
+                </div>
+                <div id="stick-figure-stage" class="stick-stage w-full flex flex-col items-center justify-center bg-white/90 rounded-2xl border border-stone-200/70 py-3 px-4 overflow-hidden">
+                    <!-- 由 JS 動態填入對應的火柴人 SVG 動畫 -->
+                </div>
+                <p id="stick-figure-caption" class="mt-2.5 text-center text-sm sm:text-base font-bold text-emerald-800">
+                    跟著小火柴人一起輕鬆動一動！
+                </p>
+            </div>
+
+            <!-- 帶領與動作步驟 -->
+            <div class="mb-6">
+                <h3 class="text-base sm:text-lg font-bold text-slate-600 tracking-wider mb-3.5 flex items-center space-x-2">
+                    <i data-lucide="list-ordered" class="w-5 h-5 text-emerald-600"></i>
+                    <span>簡單步驟這樣帶</span>
+                </h3>
+                <ol id="act-steps" class="space-y-4 text-lg sm:text-xl text-slate-800 leading-relaxed font-medium">
+                    <!-- 由 JS 動態填入步驟 -->
+                </ol>
+            </div>
+
+            <!-- 帶動小撇步與安全叮嚀（可收合） -->
+            <div class="mb-6 rounded-2xl bg-amber-50/80 border border-amber-200/80 overflow-hidden">
+                <button onclick="toggleTips()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-amber-100/50 transition-colors">
+                    <span class="flex items-center space-x-2 text-base sm:text-lg font-bold text-amber-900">
+                        <i data-lucide="lightbulb" class="w-5 h-5 text-amber-600"></i>
+                        <span>帶動加分撇步＆長輩安全叮嚀</span>
+                    </span>
+                    <i id="tips-chevron" data-lucide="chevron-up" class="w-5 h-5 text-amber-700 transition-transform duration-200"></i>
+                </button>
+                <div id="tips-content" class="px-4 pb-4 pt-1 space-y-2.5 text-slate-700 text-base sm:text-lg leading-relaxed">
+                    <p id="act-tip"></p>
+                    <p id="act-safety" class="text-rose-700 font-bold"></p>
+                </div>
+            </div>
+
+            <!-- 教室實用小工具：計時器與 1-2-3-4 節拍器 -->
+            <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-stone-50 border border-stone-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <!-- 左側：簡易倒數計時器 -->
+                    <div class="flex flex-col space-y-2.5">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="timer" class="w-5 h-5 text-emerald-600"></i>
+                            <span class="text-base font-bold text-slate-700">教室計時器</span>
+                            <span id="timer-display" class="text-xl sm:text-2xl font-black font-mono text-emerald-700 bg-white px-3 py-0.5 rounded-lg border border-stone-200">01:00</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="startTimer(30)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 text-sm sm:text-base font-bold text-slate-700 transition-colors active:scale-95">30秒</button>
+                            <button onclick="startTimer(60)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 text-sm sm:text-base font-bold text-slate-700 transition-colors active:scale-95">1分鐘</button>
+                            <button onclick="startTimer(180)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 text-sm sm:text-base font-bold text-slate-700 transition-colors active:scale-95">3分鐘</button>
+                            <button id="btn-timer-toggle" onclick="toggleTimerPause()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-bold transition-colors active:scale-95">開始</button>
+                            <button onclick="resetTimer()" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-slate-700 text-sm sm:text-base font-bold transition-colors active:scale-95">重設</button>
+                        </div>
+                    </div>
+
+                    <!-- 分隔線 -->
+                    <div class="hidden sm:block w-px h-16 bg-stone-200"></div>
+
+                    <!-- 右側：1-2-3-4 節拍喊數燈號 -->
+                    <div class="flex flex-col space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2">
+                            <div class="flex items-center space-x-1.5">
+                                <i data-lucide="music" class="w-5 h-5 text-amber-600"></i>
+                                <span class="text-base font-bold text-slate-700">節拍喊數</span>
+                            </div>
+                            <button id="btn-beat-toggle" onclick="toggleMetronome()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm sm:text-base font-bold transition-colors active:scale-95">
+                                啟動節拍
+                            </button>
+                            <label class="inline-flex items-center space-x-1.5 text-sm sm:text-base font-bold text-slate-700 cursor-pointer select-none bg-white px-2.5 py-1 rounded-xl border border-stone-200">
+                                <input id="beat-voice-toggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded">
+                                <span>🗣️ 語音喊數</span>
+                            </label>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div id="beat-1" class="w-10 h-10 rounded-full bg-white border border-stone-300 flex items-center justify-center text-base font-black text-slate-500 transition-all">1</div>
+                            <div id="beat-2" class="w-10 h-10 rounded-full bg-white border border-stone-300 flex items-center justify-center text-base font-black text-slate-500 transition-all">2</div>
+                            <div id="beat-3" class="w-10 h-10 rounded-full bg-white border border-stone-300 flex items-center justify-center text-base font-black text-slate-500 transition-all">3</div>
+                            <div id="beat-4" class="w-10 h-10 rounded-full bg-white border border-stone-300 flex items-center justify-center text-base font-black text-slate-500 transition-all">4</div>
+                            <select id="beat-speed" onchange="updateMetronomeSpeed()" class="ml-1 px-2.5 py-2 rounded-xl bg-white border border-stone-200 text-sm sm:text-base font-bold text-slate-700" aria-label="節拍速度">
+                                <option value="950">慢拍</option>
+                                <option value="750" selected>中拍</option>
+                                <option value="550">快拍</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 卡片底部操作按鈕區 -->
+            <div class="pt-5 border-t border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- 左側輔助按鈕 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-played" onclick="togglePlayed()" class="flex items-center space-x-1.5 px-4 py-3 rounded-xl bg-stone-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition-all active:scale-95 text-base font-bold">
+                        <i data-lucide="check" class="w-5 h-5"></i>
+                        <span id="text-played">已帶過</span>
+                    </button>
+
+                    <button id="btn-save" onclick="toggleSave()" class="flex items-center space-x-1.5 px-4 py-3 rounded-xl bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 transition-all active:scale-95 text-base font-bold">
+                        <i data-lucide="bookmark" class="w-5 h-5"></i>
+                        <span id="text-save">收藏</span>
+                    </button>
+
+                    <button onclick="copyActivityForLine()" class="flex items-center space-x-1.5 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all active:scale-95 text-base font-bold">
+                        <i data-lucide="share-2" class="w-5 h-5"></i>
+                        <span>複製傳到 LINE</span>
+                    </button>
+                </div>
+
+                <!-- 右側主要換題按鈕 -->
+                <button onclick="nextActivity()" class="flex items-center justify-center space-x-2 px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-200 hover:shadow-lg transition-all active:scale-95 text-lg font-bold">
+                    <i data-lucide="shuffle" class="w-5 h-5"></i>
+                    <span>換一個活動</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 進度統計與重置列 -->
+        <div class="w-full mt-5 flex flex-wrap items-center justify-between gap-2 px-2 text-base text-slate-600">
+            <span id="progress-text" class="font-bold">樂齡團康已帶過 0 / 50 個</span>
+            <button onclick="resetPlayed()" class="underline hover:text-emerald-700 transition-colors font-medium">
+                清除已帶過紀錄
+            </button>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full text-center py-2 text-sm sm:text-base text-slate-500 font-medium">
+        每天動一動、笑一笑，健康快樂沒煩惱 🌿
+    </footer>
+
+    <!-- 提示訊息框 (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <div class="bg-slate-900/95 text-white px-5 py-3 rounded-full shadow-xl text-sm sm:text-base font-medium flex items-center space-x-2 whitespace-nowrap">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toast-message">已複製到剪貼簿</span>
+        </div>
+    </div>
+
+    <!-- 收藏口袋彈出視窗 (Modal) -->
+    <div id="saved-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[82vh] flex flex-col shadow-2xl overflow-hidden text-slate-800 border border-stone-200">
+            <div class="px-6 py-4 border-b border-stone-100 flex justify-between items-center bg-emerald-50/50">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="bookmark" class="w-5 h-5 text-emerald-600 fill-emerald-600"></i>
+                    <h3 class="text-lg font-bold text-slate-900">我的活動口袋</h3>
+                </div>
+                <button onclick="toggleSavedModal()" class="p-2 rounded-full hover:bg-stone-200/70 transition-colors" aria-label="關閉視窗">
+                    <i data-lucide="x" class="w-5 h-5 text-slate-500"></i>
+                </button>
+            </div>
+            <div id="saved-list" class="p-5 overflow-y-auto space-y-3 flex-1">
+                <!-- 由 JS 動態填入收藏列表 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 專為 70 歲以上長輩設計的 50 個教室簡單團康、暖場小遊戲與養生運動資料庫
+        const activitiesData = [
+            // === 🖐️ 手指腦力操（10個）===
+            {
+                id: 1,
+                category: "手指腦力操",
+                title: "左手「開槍」右手「比四」",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "活化左右腦連結、預防健忘與手部退化",
+                steps: [
+                    "請大家雙手伸出來：左手比「槍」（大拇指＋食指），右手比「數字四」（四根手指打開）。",
+                    "老師喊「換！」的時候，兩手立刻互換：變成左手比「四」、右手比「槍」。",
+                    "一開始放慢速度（每 3 秒換一次），熟練後可以配合節拍器「1、2、3、換！」慢慢加快。"
+                ],
+                tip: "做錯沒關係，大家一起笑出來效果更好！進階版可以改成「一手比石頭、一手比布」互換。",
+                safety: "手指關節若有僵硬或疼痛，動作輕柔即可，不用勉強用力伸直。"
+            },
+            {
+                id: 2,
+                category: "手指腦力操",
+                title: "十指彈鋼琴＋手指爬樓梯",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "刺激末梢神經、促進手部血液循環",
+                steps: [
+                    "雙手放在大腿上或桌面上，像彈鋼琴一樣，從小指頭依序敲到大拇指，再從大拇指敲回小指。",
+                    "接著做「手指爬樓梯」：左手大拇指碰右手食指，再翻轉讓右手大拇指碰左手食指，像蜘蛛一樣往上爬。",
+                    "配合大家最愛的台語老歌節奏，一起輕快地動動十根手指頭！"
+                ],
+                tip: "可以問大家：「今天要彈哪一首歌？《望春風》還是《甜蜜蜜》？」邊哼歌邊敲桌面氣氛超棒！",
+                safety: "敲擊桌面力道放輕，感覺指尖微微發熱就代表氣血通暢囉。"
+            },
+            {
+                id: 3,
+                category: "手指腦力操",
+                title: "抓烏龜（鄰座反應大考驗）",
+                posture: "🪑 坐姿雙人/圍圈",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具",
+                benefit: "訓練專注力、聽覺反應與增進同學感情",
+                steps: [
+                    "大家坐成一排或圍成圓圈，左手掌心朝上打開，右手伸出食指「輕輕點在右邊同學的左手掌心裡」。",
+                    "老師開始講一個簡短生活故事，並約定一個關鍵字（例如：「烏龜」或「吃飯」）。",
+                    "只要聽到關鍵字，左手要立刻「合起來抓」左邊同學的手指，右手則要「趕快抽走」不被抓到！"
+                ],
+                tip: "老師可以故意講很像的詞來騙大家，例如「烏魚子、烏龍茶、烏…鴉！」全場一定笑翻天！",
+                safety: "請提醒長輩抽手時動作輕巧，不要指甲刮傷或拉扯到鄰居手指。"
+            },
+            {
+                id: 4,
+                category: "手指腦力操",
+                title: "一手拍頭、一手揉肚子",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "挑戰大腦多工處理、提升專注力與協調度",
+                steps: [
+                    "先用右手在肚子上順時針「輕輕畫圓揉肚子」，做 5 圈熟悉感覺。",
+                    "右手繼續揉肚子不要停，這時把左手舉起來，輕輕地「一拍一拍點頭頂」。",
+                    "維持 10 秒鐘後，喊「停！左右交換！」換成左手揉肚子、右手拍頭頂。"
+                ],
+                tip: "很多人一換手就會變成「揉頭、拍肚子」，這就是大腦正在努力長新神經的證明喔！",
+                safety: "肩膀舉高若會痠痛，拍頭改成「輕拍胸口或大腿」一樣有效。"
+            },
+            {
+                id: 5,
+                category: "手指腦力操",
+                title: "左右手「一到五」逆向數數",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "強化手腦協調、刺激前額葉防退化",
+                steps: [
+                    "雙手舉在胸前：左手從 1 數到 5（依序伸出手指），同時右手從 5 倒數到 1（依序收起手指）。",
+                    "老師慢慢喊口令：「左 1 右 5」、「左 2 右 4」、「左 3 右 3」、「左 4 右 2」、「左 5 右 1」。",
+                    "熟練之後再倒回來數一次，看看誰的十根手指頭最聽話！"
+                ],
+                tip: "剛開始可以讓長輩眼睛看著自己的雙手慢慢比，邊比邊大聲念出數字效果加倍。",
+                safety: "坐姿端正、自然呼吸，專注時記得不要憋氣喔。"
+            },
+            {
+                id: 21,
+                category: "手指腦力操",
+                title: "左手「剪刀」右手「布」互換操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "雙側協調與反應訓練，預防大腦退化",
+                steps: [
+                    "雙手伸在胸前：左手比「剪刀（耶）」，右手比「布（五指張開）」。",
+                    "老師喊「換！」時，兩手同時互換：變成左手比「布」、右手比「剪刀」。",
+                    "熟練後可以改成「一手石頭、一手剪刀」互換，並配合節拍器慢慢加速！"
+                ],
+                tip: "剛開始可以邊比邊念口訣：「左剪刀、右打開，換！」，用嘴巴帶動雙手會更容易成功。",
+                safety: "手指關節若有退化或僵硬，比出大概手勢即可，不需過度用力。"
+            },
+            {
+                id: 22,
+                category: "手指腦力操",
+                title: "「虎口對敲＋掌根拍拍」穴道健腦操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "刺激合谷穴與手部經絡、促進末梢氣血循環",
+                steps: [
+                    "第一動：雙手張開，用兩手的「虎口（大拇指與食指之間）」互相輕輕對敲 20 下。",
+                    "第二動：雙手五指微張，用兩手「手掌最下方的掌根」互相對拍 20 下。",
+                    "第三動：十根手指頭「指尖對指尖」互相輕輕對點 20 下，感受雙手暖呼呼！"
+                ],
+                tip: "這是台灣社區據點超受歡迎的「手部經絡拍拍操」，冬天上課前做這招，全場手馬上暖起來！",
+                safety: "力道以微熱微麻、舒服為主，切勿用力互撞造成瘀青。"
+            },
+            {
+                id: 23,
+                category: "手指腦力操",
+                title: "「數鈔票」十指靈活點點操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "訓練手指精細動作、保持日常扣鈕扣與拿筷子能力",
+                steps: [
+                    "想像手裡拿著一疊厚厚的新台幣大鈔！用大拇指依序去輕點「食指、中指、無名指、小指」。",
+                    "點到小指後，再倒回來點「無名指、中指、食指」，雙手同時一起做 5 趟。",
+                    "進階挑戰：左手從食指開始往小指點，右手同時從小指往食指點！"
+                ],
+                tip: "可以笑著問大家：「今天數了幾張一千元？數越快領越多喔！」，長輩馬上卯起來動手指！",
+                safety: "肩膀放鬆自然下垂，專注在指尖輕觸即可。"
+            },
+            {
+                id: 24,
+                category: "手指腦力操",
+                title: "左手「畫圓」右手「上下切菜」",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "挑戰左右腦獨立運作、活化大腦皮質",
+                steps: [
+                    "先用右手在胸前空中「一上一下」像切菜一樣直線移動 5 下。",
+                    "右手繼續切菜不要停，左手舉起來在空中「畫圓圈」，兩手一起維持 10 秒！",
+                    "喊「交換！」後，變成左手切菜、右手畫圓圈，看看誰的圓圈變成三角形啦！"
+                ],
+                tip: "這招跟拍頭揉肚子一樣超容易「打結」，只要有人畫歪大家笑成一團，大腦就成功被激活了！",
+                safety: "動作幅度不用太大，避免手肘揮到旁邊的同學。"
+            },
+            {
+                id: 25,
+                category: "手指腦力操",
+                title: "「OK 與勝利 V」雙手變變變",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "強化手指分化控制與專注力",
+                steps: [
+                    "左手比「OK」（大拇指碰食指成圓圈，其餘三指伸直），右手比「勝利 V（比耶）」。",
+                    "老師喊「1、2、3、換！」的時候，兩手立刻對調：左手比「V」、右手比「OK」。",
+                    "先慢速練習 6 次，最後可以挑戰拍一下大腿再互換手勢！"
+                ],
+                tip: "比完可以請大家保持動作定格，讓老師或志工幫大家拍一張可愛的大合照！",
+                safety: "動作輕鬆愉快即可，手指微痠就甩甩手放鬆。"
+            },
+
+            // === 🪑 椅子養生操（10個）===
+            {
+                id: 6,
+                category: "椅子養生操",
+                title: "坐姿「伸手摘蘋果」伸展操",
+                posture: "🪑 坐穩椅子前2/3",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "伸展側腰與肩胛骨、改善駝背與肩頸緊繃",
+                steps: [
+                    "雙腳穩穩踩平地板，想像頭頂上方有一棵結滿紅蘋果的大樹。",
+                    "吸氣時右手慢慢向上伸直，用力抓一下「摘一顆蘋果」，再吐氣慢慢放回大腿旁。",
+                    "換左手向上伸直摘蘋果，左右輪流各做 8 次，最後雙手一起往上伸個大懶腰！"
+                ],
+                tip: "可以配合想像情境：「左邊這顆比較大顆喔～再伸高一點點！」讓伸展變得生動有趣。",
+                safety: "手臂舉到自己覺得微痠、舒服的高度即可，有五十肩的長輩切勿勉強硬拉。"
+            },
+            {
+                id: 7,
+                category: "椅子養生操",
+                title: "搓熱雙手「敷眼＋十指梳頭功」",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "舒緩眼睛疲勞、刺激頭皮穴道提神醒腦",
+                steps: [
+                    "雙手掌心相對，快速用力互相摩擦 20 下，直到掌心感覺溫熱發燙。",
+                    "輕輕閉上眼睛，將溫熱的掌心「空心蓋在雙眼上」停留 10 秒，感受溫暖放鬆眼球。",
+                    "接著張開十指微彎像梳子，用「指腹」從前額髮際線往後腦勺慢慢梳頭 20 下。"
+                ],
+                tip: "這個養生操非常適合剛上課醒腦，或下午點心時間後提神，長輩回饋通常超級好！",
+                safety: "敷眼時掌心輕蓋即可，切勿壓迫眼球；梳頭請用指腹，避免指甲抓傷頭皮。"
+            },
+            {
+                id: 8,
+                category: "椅子養生操",
+                title: "椅子「墊腳尖＋勾腳背」促循環",
+                posture: "🪑 雙手扶穩椅面",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "鍛鍊小腿肌力、預防下肢水腫與抽筋",
+                steps: [
+                    "坐穩椅子，雙手輕扶椅子兩側或大腿，雙腳平放地面與肩同寬。",
+                    "第一動：雙腳腳跟用力往上抬高（墊腳尖），停 2 秒後慢慢放下，重複 10 次。",
+                    "第二動：改為腳跟著地，雙腳腳尖用力往上勾起來（勾腳背），感覺小腿拉緊，重複 10 次。"
+                ],
+                tip: "小腿是人的「第二心臟」！可以搭配下方節拍器，1-2 抬起來、3-4 慢慢放，超有節奏感。",
+                safety: "椅子請選擇穩固、沒有輪子的靠背椅，動作平穩不急促。"
+            },
+            {
+                id: 9,
+                category: "椅子養生操",
+                title: "「開門見山」擴胸深呼吸",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "增加肺活量、打開胸腔改善圓肩與胸悶",
+                steps: [
+                    "雙手在胸前合掌或手肘靠攏，像把一扇大門關起來，同時慢慢把氣吐乾淨。",
+                    "鼻子深深吸氣，雙手向左右兩側大大張開，挺起胸膛、肩胛骨往後夾緊，像「推開大門看高山」。",
+                    "停留 2 秒後，嘴巴嘟起來慢慢吐氣，雙手收回胸前。重複 6～8 次。"
+                ],
+                tip: "帶動時可以引導：「把煩惱通通吐出去～把新鮮空氣和福氣吸進來！」",
+                safety: "深呼吸節奏放慢，若長輩感到微微頭暈，請先恢復自然呼吸休息一下。"
+            },
+            {
+                id: 10,
+                category: "椅子養生操",
+                title: "肩頸「聳肩丟包袱」放鬆操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "快速釋放肩頸壓力、舒緩痠痛僵硬",
+                steps: [
+                    "雙手自然垂在身體兩側，吸氣時將兩邊肩膀用力往上聳起，盡量靠近耳朵，停留 3 秒。",
+                    "嘴巴吐氣同時喊一聲「呼——！」，把肩膀瞬間放鬆往下掉，像把沉重包袱丟掉一樣。",
+                    "重複 6 次後，雙手搭在肩膀上，手肘畫大圓圈：往前轉 5 圈、再往後轉 5 圈。"
+                ],
+                tip: "最後可以請大家自己用右手拍拍左肩、左手拍拍右肩，順便跟自己說一句「辛苦了！」。",
+                safety: "肩膀往後畫圈時保持背部挺直，切勿用力甩動脖子。"
+            },
+            {
+                id: 26,
+                category: "椅子養生操",
+                title: "坐姿「原地踏步抬膝」防跌肌力操",
+                posture: "🪑 坐穩椅子前2/3",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "國健署推薦防跌動作，強化大腿前側與髖關節肌力",
+                steps: [
+                    "坐穩椅子、背部挺直不靠椅背，雙手輕扶椅子兩側或自然擺動。",
+                    "跟著節拍器（慢拍或中拍），像行軍一樣「左腳抬高、放下；右腳抬高、放下」坐姿原地踏步。",
+                    "做 16 下後休息 10 秒，熟練的長輩可以搭配雙手自然擺動，再做一組 16 下！"
+                ],
+                tip: "抬腳的時候可以想像「跨過門檻」，這正是平常走路最能預防絆倒的關鍵肌群喔！",
+                safety: "椅子務必穩固無輪子；若大腿容易痠，抬離地面約 5～10 公分就很有效果了。"
+            },
+            {
+                id: 27,
+                category: "椅子養生操",
+                title: "坐姿「膝蓋伸直撐 5 秒」護膝操",
+                posture: "🪑 雙手扶穩椅面",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "物理治療經典護膝運動，強化股四頭肌減輕膝蓋負擔",
+                steps: [
+                    "坐穩靠背椅，雙手扶住椅子兩側穩定身體。",
+                    "慢慢將「右腳往前伸直」、腳尖稍微往自己方向勾起，全班一起大聲數「1、2、3、4、5」後慢慢放下。",
+                    "換「左腳往前伸直」撐 5 秒後放下。左右腳輪流各做 6～8 次。"
+                ],
+                tip: "大聲數 1 到 5 剛好可以防止長輩憋氣！做完記得雙手輕輕拍打大腿正面放鬆肌肉。",
+                safety: "膝蓋伸直時若感到關節刺痛，請微彎一點點、不要鎖死關節，以大腿微痠為原則。"
+            },
+            {
+                id: 28,
+                category: "椅子養生操",
+                title: "「揉耳朵＋捏耳垂」中醫養生操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "中醫耳穴養生法，促進頭部血液循環與安神放鬆",
+                steps: [
+                    "用雙手大拇指和食指，從耳朵最上方的耳廓開始，沿著邊緣慢慢往下揉捏到耳垂，重複 5 趟。",
+                    "接著用食指與中指比「剪刀」，把耳朵夾在中間（一指在耳前、一指在耳後），上下輕輕搓揉 20 下。",
+                    "最後雙手輕輕往下拉一拉「耳垂」10 下，感受耳朵暖呼呼、全身都放鬆！"
+                ],
+                tip: "可以幽默地跟大家說：「拉拉耳垂像彌勒佛一樣有福氣喔！」非常適合當作收心放鬆操。",
+                safety: "配戴耳環或助聽器的長輩，請避開配戴位置，力道放輕以免不適。"
+            },
+            {
+                id: 29,
+                category: "椅子養生操",
+                title: "「趴、他、卡、拉」健口防嗆發聲操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "衛福部與日本推廣之口腔機能健口操，鍛鍊嘴唇舌頭防嗆咳",
+                steps: [
+                    "喝水吃飯怕嗆到，平常要練口腔肌肉！請大家坐挺、嘴巴張大，跟著老師唸四個神奇發音：",
+                    "「趴（Pa）」用力閉唇再打開（練嘴唇）、「他（Ta）」舌尖頂上排牙齒（練舌尖）、「卡（Ka）」用喉嚨深處發音（練吞嚥）、「拉（La）」捲舌彈開（練舌頭靈活）。",
+                    "先單字各唸 5 次，最後連起來大聲唸：「趴、他、卡、拉！」重複 8 次，越唸越響亮！"
+                ],
+                tip: "每天吃飯前唸一分鐘「趴、他、卡、拉」，不只幫助分泌口水好消化，說話也會更有中氣喔！",
+                safety: "自然發聲不需吼叫傷喉嚨，做完記得喝一口溫開水潤潤喉。"
+            },
+            {
+                id: 30,
+                category: "椅子養生操",
+                title: "坐姿「溫和轉腰看後面」伸展操",
+                posture: "🪑 雙腳踩穩地板",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "放鬆下背與脊椎僵硬、溫和按摩腹部助消化",
+                steps: [
+                    "雙腳穩穩平踩地板，腰背挺直。右手扶在「左邊大腿外側」，左手輕扶椅子後方或左邊椅背。",
+                    "吸氣把脊椎拉長，吐氣時上半身慢慢往「左後方」轉動，眼睛順勢往後看，停留 5 秒自然呼吸。",
+                    "慢慢轉回正面，換邊往「右後方」轉動停留 5 秒。左右各做 4 次。"
+                ],
+                tip: "可以開玩笑說：「轉頭看看後面同學有沒有在偷笑呀～」，讓伸展過程充滿笑聲！",
+                safety: "轉動速度務必放慢，切忌突然用力甩腰；有嚴重骨質疏鬆或脊椎術後長輩僅需微微側轉即可。"
+            },
+
+            // === 🎉 教室破冰團康（10個）===
+            {
+                id: 11,
+                category: "教室破冰團康",
+                title: "坐姿「水果大風吹」舉手版",
+                posture: "🪑 全程坐姿免跑動",
+                duration: "⏱️ 約 5~8 分鐘",
+                props: "免道具",
+                benefit: "零跌倒風險的破冰互動、訓練聽力與反應",
+                steps: [
+                    "安全改良版大風吹！不需要搶椅子跑來跑去，只要符合條件就「雙手舉高大喊：有！」",
+                    "老師喊：「大風吹～吹什麼？吹『今天早餐有吃蛋』的人！」符合的長輩立刻舉高雙手喊「有！」。",
+                    "可以越出越有趣：吹「穿花衣服的」、吹「家裡有孫子的」、吹「愛看歌仔戲的」、吹「今天心情很好的」！"
+                ],
+                tip: "最後一題一定要出「吹『最帥最美、身體最健康』的人！」，讓全場所有人一起舉手歡呼拍手！",
+                safety: "全程坐著舉手即可，完全避免傳統大風吹起身碰撞或跌倒的風險。"
+            },
+            {
+                id: 12,
+                category: "教室破冰團康",
+                title: "「老師說」趣味指令考驗",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具",
+                benefit: "提升專注力與聽覺辨識、全場笑聲不斷",
+                steps: [
+                    "規則很簡單：只有聽到開頭有「老師說」三個字的動作才要做，沒有講「老師說」就不能動！",
+                    "示範：「老師說摸耳朵！」（大家摸耳朵）、「老師說舉右手！」（大家舉右手）、「摸鼻子！」（沒講老師說，動了就笑一笑拍拍手）。",
+                    "進階搞笑版：可以讓班長或長輩輪流當小老師出題，大家會玩得更投入！"
+                ],
+                tip: "出題時動作要簡單安全（摸頭、眨眼、比讚、笑一個、抱抱自己），不要出站立跳躍動作。",
+                safety: "純娛樂不懲罰，做錯的長輩只要大家給他「愛的鼓勵」就好，保持輕鬆愉快。"
+            },
+            {
+                id: 13,
+                category: "教室破冰團康",
+                title: "「懷舊生活」比手畫腳猜猜看",
+                posture: "🪑 坐姿輪流比劃",
+                duration: "⏱️ 約 6~8 分鐘",
+                props: "免道具（或小紙條）",
+                benefit: "喚起生活記憶、鼓勵肢體表達與團隊合作",
+                steps: [
+                    "由老師或志工（或熱情的長輩）在前面不說話，只用動作比劃出大家最熟悉的生活畫面。",
+                    "推薦超好猜的懷舊題目：切菜炒菜、騎腳踏車、拿扇子搧風、拜拜燒香、泡老人茶、包肉粽、釣魚、掃地。",
+                    "台下長輩可以隨時舉手搶答，猜對了全場一起幫比劃的人和猜對的人拍手喝采！"
+                ],
+                tip: "也可以改成「全班一起比」：老師喊「包肉粽！」，大家一起用動作比出怎麼包肉粽，順便聊聊做法！",
+                safety: "在前方比劃的長輩若想坐著比也完全可以，避免劇烈轉身或後退。"
+            },
+            {
+                id: 14,
+                category: "教室破冰團康",
+                title: "「傳福氣球」音樂停分享",
+                posture: "🪑 全程坐姿傳遞",
+                duration: "⏱️ 約 5~8 分鐘",
+                props: "輕氣球、軟球或一包衛生紙",
+                benefit: "訓練手眼傳遞、鼓勵開口表達與自我介紹",
+                steps: [
+                    "大家圍坐一圈，拿一顆輕軟的球（或一包袖珍面紙當作「福氣包」）。",
+                    "大家一起拍手唱歌（或播放輕快老歌），一邊把福氣包依序傳給下一位同學。",
+                    "老師喊「停！」的時候，拿到福氣包的長輩要回答一個簡單小問題（例如：說一種你最愛吃的水果、或說一句吉祥話）。"
+                ],
+                tip: "問題越生活化越好答，例如「今天中午想吃什麼？」、「說出一個台灣縣市」，答不出來鄰居可以幫忙提示喔！",
+                safety: "請用「雙手輕輕傳遞」不要用丟的，避免長輩接球閃到腰或打到眼鏡。"
+            },
+            {
+                id: 15,
+                category: "教室破冰團康",
+                title: "「菜市場買菜」聯想接龍",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具",
+                benefit: "刺激語言記憶與詞彙提取、活絡大腦思考",
+                steps: [
+                    "設定一個大家最熟的主題，例如：「今天去菜市場買青菜！」或「講出一種紅色的食物！」",
+                    "大家依座位順序，每個人輪流大聲講出一樣不重複的東西（高麗菜、空心菜、菠菜、地瓜葉…）。",
+                    "一輪結束後可以換主題：台灣水果、古早味零食、台灣地名、台語歌名，看看全班能接龍幾個！"
+                ],
+                tip: "如果某位長輩一時想不起來，旁邊同學可以給「提示」（例如：長長綠綠的、炒蒜頭很好吃），營造互助溫暖的氣氛！",
+                safety: "不限時催促，讓每位長輩都有從容思考與被掌聲鼓勵的機會。"
+            },
+            {
+                id: 31,
+                category: "教室破冰團康",
+                title: "「大西瓜、小西瓜」口手相反大考驗",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具",
+                benefit: "認知抑制控制訓練，笑聲不斷的經典健腦團康",
+                steps: [
+                    "先暖身正常版：老師喊「大西瓜」，大家雙手張大比大圓；喊「小西瓜」，雙手比小圓。",
+                    "正式挑戰「相反版」：嘴巴跟著喊，但雙手要「反著比」！喊「大西瓜」要比小小圓，喊「小西瓜」要比大大圓！",
+                    "進階版還可以玩「舉右手、舉左手」相反指令，老師喊「舉右手」，大家要趕快舉起左手！"
+                ],
+                tip: "老師可以故意用很快的速度連喊三次「大西瓜、大西瓜、小西瓜！」，看大家手忙腳亂超歡樂！",
+                safety: "全程坐姿手臂平舉即可，無須起身。"
+            },
+            {
+                id: 32,
+                category: "教室破冰團康",
+                title: "「懷舊金曲」猜歌＋大家一起接唱",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 6~8 分鐘",
+                props: "免道具（或手機播音樂）",
+                benefit: "喚起長期記憶與愉悅情緒、自然開嗓練肺活量",
+                steps: [
+                    "由老師清唱或哼出經典老歌的前兩句（例如：《望春風》、《月亮代表我的心》、《愛拚才會贏》、《甜蜜蜜》、《思慕的人》）。",
+                    "台下長輩聽到就知道歌名的，立刻舉手搶答歌名，並帶著全班一起把下一句大聲接唱出來！",
+                    "每首唱完一段，全班一起拍手喝采，還可以問大家「最愛哪一首老歌」當下一題！"
+                ],
+                tip: "音樂記憶是人類保存最久的記憶之一，很多平常害羞少說話的長輩，一聽到老歌就會笑著跟著唱喔！",
+                safety: "輕鬆歡唱即可，不強迫單獨上台獨唱。"
+            },
+            {
+                id: 33,
+                category: "教室破冰團康",
+                title: "「台語俗諺／吉祥話」趣味接龍",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具",
+                benefit: "激發生活智慧與語言記憶、提升長輩自信與成就感",
+                steps: [
+                    "老師唸出台語俗諺或吉祥話的上半句，請全班搶答或齊聲喊出下半句！",
+                    "精選題目：「吃果子…（拜樹頭）」、「三分天註定…（七分靠打拚）」、「歡喜做…（甘願受）」、「家有一老…（如有一寶）」、「嚴官府…（出厚賊）」。",
+                    "也可以反過來請長輩出題考考年輕老師或志工，讓長輩當一回智慧大師！"
+                ],
+                tip: "長輩對這些諺語比年輕人懂得多，讓他們來教老師或分享俗諺的意思，長輩會超級有成就感！",
+                safety: "鼓勵大家自由分享，不計分、不比較。"
+            },
+            {
+                id: 34,
+                category: "教室破冰團康",
+                title: "「幸運九宮格」簡易數字賓果",
+                posture: "🪑 全程坐姿書寫",
+                duration: "⏱️ 約 8 分鐘",
+                props: "每人一張紙與一支筆",
+                benefit: "訓練數字辨識、專注力與期待驚喜感",
+                steps: [
+                    "發給每人一張白紙畫上「井字九宮格」，請大家把數字 1 到 9 隨意填入 9 個格子裡（字寫大一點）。",
+                    "依座位順序，每位長輩輪流當小主持人，大聲喊出一個 1～9 的數字，大家在紙上把該數字圈起來。",
+                    "只要圈起來的數字連成「兩條線」（橫、直、斜皆可），就舉高雙手大喊「賓果！」，全班幫他拍手！"
+                ],
+                tip: "用 1～9 九宮格比傳統 25 格快又好認，視力不好的長輩也能輕鬆玩完一輪！",
+                safety: "志工可從旁協助不會寫數字或視力較弱的長輩一起畫格填數字。"
+            },
+            {
+                id: 35,
+                category: "教室破冰團康",
+                title: "「紅白旗舉手」視覺反應挑戰",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具（或左右手各拿一張色紙）",
+                benefit: "訓練聽覺指令轉換與上肢靈活反應",
+                steps: [
+                    "不用真的買旗子！大家把右手當作「紅旗」、左手當作「白旗」（或各拿一張不同顏色的紙）。",
+                    "老師喊指令：「紅旗舉起來！」（舉右手）、「白旗舉起來！」（舉左手）、「紅旗不要放，白旗放下來！」。",
+                    "速度由慢漸快，偶爾加一句「紅旗不要舉起來！」考驗大家的專注力，保證笑聲滿滿！"
+                ],
+                tip: "可以把紅白旗改成「右手是蘋果、左手是香蕉」，老師喊水果名字大家就舉對應的手，更有變化！",
+                safety: "舉手高度依個人肩膀舒適度即可，舉到胸前一樣算過關。"
+            },
+
+            // === 🎵 律動拍拍樂（10個）===
+            {
+                id: 16,
+                category: "律動拍拍樂",
+                title: "坐姿「頭、肩、膝、腳」變速拍拍",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "活動上半身大關節、訓練節奏感與身體認知",
+                steps: [
+                    "大家坐穩椅子，跟著四拍節奏，雙手依序輕拍自己的「頭（1）、肩膀（2）、大腿/膝蓋（3）、拍手（4）」。",
+                    "第一輪用「慢拍」穩穩做 4 次，邊拍邊大聲念出來：「頭、肩、膝、拍！」。",
+                    "第二輪切換成「中拍」再做 4 次，最後可以挑戰「反向」：從膝蓋拍回頭頂！"
+                ],
+                tip: "為了安全，原本要彎腰摸腳趾的動作改成「拍拍手」或「拍膝蓋」，既安全又響亮！",
+                safety: "身體保持端正，不需過度彎腰低頭，避免長輩起身頭暈。"
+            },
+            {
+                id: 17,
+                category: "律動拍拍樂",
+                title: "「拍腿、拍手、比個讚」四拍操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "訓練手部節律、提升自信與正向情緒",
+                steps: [
+                    "開啟下方的「節拍喊數（中拍）」，跟著 1、2、3、4 的節奏一起做：",
+                    "第 1 拍：雙手拍大腿；第 2 拍：雙手拍掌心；第 3 拍：右手對右邊鄰居比個「讚」；第 4 拍：左手對左邊鄰居比個「讚」。",
+                    "熟練後可以一邊做、一邊對著左右鄰居微笑說：「你真棒！」"
+                ],
+                tip: "這個動作配上《快樂的出航》或《桃花過渡》當背景音樂，整個教室氣氛會瞬間嗨起來！",
+                safety: "拍大腿力道適中，剛好可以順便按摩大腿肌肉促進循環。"
+            },
+            {
+                id: 18,
+                category: "律動拍拍樂",
+                title: "「愛的鼓勵」創意變奏版",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "凝聚班級默契、刺激手掌穴道與歡樂感",
+                steps: [
+                    "大家先一起做一次最標準的「愛的鼓勵」（啪啪、啪啪啪、啪啪啪啪、啪啪！）。",
+                    "接著玩創意變化：第一遍「慢動作版」（超慢速拍）、第二遍「小小聲蚊子版」（只用兩根手指點）。",
+                    "第三遍「大聲公歡呼版」（最後一拍雙手舉高喊：讚！），大家默契十足超有成就感！"
+                ],
+                tip: "非常適合當作一整堂課結束前的「收尾大合照暖身」，拍完大家笑容最自然！",
+                safety: "手掌輕拍即可，不需過於用力拍到紅痛。"
+            },
+            {
+                id: 19,
+                category: "律動拍拍樂",
+                title: "「雙手拍拍＋摸鼻抓耳」大挑戰",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "經典防失智交叉動作、鍛鍊雙手協調性",
+                steps: [
+                    "第 1 拍：雙手輕拍大腿；第 2 拍：雙手拍手；第 3 拍：「右手摸鼻子、左手跨過去抓右耳」。",
+                    "第 4 拍：雙手拍手；接著換邊：「左手摸鼻子、右手跨過去抓左耳」。",
+                    "先不用開節拍器慢慢練習 5 次，抓到訣竅後再開「慢拍」跟著節奏一起玩！"
+                ],
+                tip: "這是連年輕人都常會手忙腳亂的趣味挑戰！記得告訴長輩：「越不會做、大腦動得越厲害！」",
+                safety: "雙手交叉時慢慢來，避免眼鏡被手揮到或抓太用力。"
+            },
+            {
+                id: 20,
+                category: "律動拍拍樂",
+                title: "「哈哈笑笑功」減壓拍手操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "促進腦內啡分泌、訓練橫膈膜與肺活量、趕走鬱悶",
+                steps: [
+                    "俗話說「笑一笑，十年少」！大家坐挺，準備一起用肚子發出開心的笑聲。",
+                    "跟著拍手節奏喊出：「拍兩下（呵、呵）！拍三下（哈、哈、哈）！」重複 4 次。",
+                    "最後大家一起吸一口氣，雙手高舉畫個大愛心，放聲「哈哈哈哈哈——！」大笑 5 秒鐘！"
+                ],
+                tip: "剛開始假笑沒關係，聽到旁邊同學一起「呵呵哈哈哈」的聲音，通常 10 秒內全場都會變成真的笑到停不下來！",
+                safety: "大笑時量力而為，若有高血壓或剛吃飽，溫和微笑出聲即可。"
+            },
+            {
+                id: 36,
+                category: "律動拍拍樂",
+                title: "「拍肩、拍膝、拍雙手」八拍律動操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "活動肩關節與跨中線協調，適合搭配任何老歌帶動",
+                steps: [
+                    "開啟下方節拍器（中拍），跟著 1-2-3-4 做兩組（共八拍）：",
+                    "前四拍：第 1 拍右手拍左肩、第 2 拍左手拍右肩、第 3 拍右手拍右膝、第 4 拍左手拍左膝。",
+                    "後四拍：第 5、6 拍雙手拍拍手兩下，第 7、8 拍雙手舉起來左右搖擺像打招呼！"
+                ],
+                tip: "這個萬用八拍節奏，搭《四季紅》、《甜蜜蜜》或《快樂的出航》全部都對得上拍子喔！",
+                safety: "動作輕快平穩，坐姿端正不向前傾倒。"
+            },
+            {
+                id: 37,
+                category: "律動拍拍樂",
+                title: "坐姿「划龍舟」團體節奏操",
+                posture: "🪑 坐穩椅子前2/3",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "鍛鍊核心肌群與手臂肌力、激發團隊向心力",
+                steps: [
+                    "大家想像全班正坐在一艘大龍舟上！雙手握拳像抓著船槳，準備一起往前划。",
+                    "跟著四拍節奏喊口號：「左邊划（1、2）、右邊划（3、4）」，身體跟著手臂微微側轉划水。",
+                    "老師喊「衝刺囉！」時，大家加快一點點節奏連划 8 下，最後大喊「耶！第一名！」雙手舉高歡呼！"
+                ],
+                tip: "可以配合喊出「嘿咻！嘿咻！」的口號，整個教室瞬間充滿端午節划龍舟的熱血活力！",
+                safety: "上半身微傾划槳即可，屁股務必坐穩在椅子上，避免往前滑落。"
+            },
+            {
+                id: 38,
+                category: "律動拍拍樂",
+                title: "「雨聲交響曲」雙手拍打變奏",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "訓練聽覺專注、控制手部力道與團隊默契",
+                steps: [
+                    "全班一起用雙手變出「下大雨」的聲音！請大家跟著老師的手勢與口令變化：",
+                    "「起風了」雙手掌心輕輕互搓、「毛毛雨」兩根手指輕點掌心、「下小雨」四根手指拍掌心、「傾盆大雨」雙手快速拍大腿！",
+                    "最後雨慢慢停了：從拍大腿→拍掌心→兩指點掌心→「太陽出來了！」雙手在頭頂畫個大圓圈！"
+                ],
+                tip: "全班二、三十個人一起做「雨聲交響曲」時，閉上眼睛聽真的超像外面在下雨，長輩每次玩都超驚喜！",
+                safety: "拍大腿時力道放輕、加快頻率就有逼真雨聲，不需要用力打痛大腿。"
+            },
+            {
+                id: 39,
+                category: "律動拍拍樂",
+                title: "「海草搖擺＋雨刷」肩背律動操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "舒展側腰與背部肌肉、放鬆緊繃心情",
+                steps: [
+                    "雙手輕鬆舉高（高度到頭頂或耳朵旁皆可），像海底的海草或汽車雨刷一樣。",
+                    "開啟節拍器（慢拍），第 1、2 拍雙手一起往左邊輕輕擺動，第 3、4 拍往右邊輕輕擺動。",
+                    "左右擺動 8 次後，雙手慢慢像「下雪一樣」手指頭抖動著飄回大腿上，深吸一口氣放鬆。"
+                ],
+                tip: "這個動作溫柔又優雅，非常適合在激烈團康之後當作「緩和收操」使用。",
+                safety: "有五十肩或舉手會痛的長輩，雙手舉到胸前高度左右擺動一樣很有效果！"
+            },
+            {
+                id: 40,
+                category: "律動拍拍樂",
+                title: "「拍手送祝福」吉祥話收尾操",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "提升正向情緒、增進同學情誼與快樂收尾",
+                steps: [
+                    "開啟節拍器（中拍），大家一起跟著四拍節奏邊動邊大聲唸出四字吉祥話：",
+                    "第 1 拍雙手拍大腿、第 2 拍雙手拍掌心、第 3、4 拍雙手朝前推開（送福氣給大家），一邊唸：「平、安、健、康！」。",
+                    "接著換詞重複做：「快、樂、長、壽！」、「心、想、事、成！」、「天、天、開、心！」，最後大家互相握手或揮手說再見！"
+                ],
+                tip: "最後一輪可以把手朝向「左邊鄰居」送祝福、再朝向「右邊鄰居」送祝福，全班感情瞬間升溫！",
+                safety: "坐姿平穩、語氣開心洪亮即可，讓大家帶著滿滿笑意結束活動。"
+            },
+
+            // === 🎲 暖場小遊戲（10個）===
+            {
+                id: 41,
+                category: "暖場小遊戲",
+                title: "「猜拳按摩樂」雙人暖場互動",
+                posture: "🪑 坐姿雙人互動",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "瞬間拉近鄰座距離、舒緩肩頸並帶動全場笑聲",
+                steps: [
+                    "請大家兩兩一組面對面或側身坐好，跟旁邊的同學先微笑握手說「今天真高興看到你！」。",
+                    "兩人一起喊「剪刀、石頭、布！」猜拳，輸的人要當貼心按摩師，幫贏的人「輕輕捏肩膀或拍手臂」5 秒鐘。",
+                    "玩 3 輪後再換另一邊的同學猜拳，最後不管輸贏，兩個人互相幫對方拍拍手說「辛苦了！」"
+                ],
+                tip: "這招破冰效果百分百！剛進教室還很安靜的時候，只要一玩猜拳按摩，30 秒內全場立刻熱鬧起來！",
+                safety: "提醒長輩按摩力道務必輕柔，避開頸椎骨頭，輕拍肩膀或上臂最安全舒服。"
+            },
+            {
+                id: 42,
+                category: "暖場小遊戲",
+                title: "「見三就拍手」趣味報數挑戰",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "快速集中注意力、刺激數字反應與聽覺專注",
+                steps: [
+                    "大家從 1 開始輪流報數（或全班一起慢慢數），但有一個神奇規則：只要遇到「3、6、9、12、15…」或是有「3」的數字，嘴巴不能唸出來，要「拍手一下」代替！",
+                    "先全班一起練習一遍：「1、2、（拍手）、4、5、（拍手）、7、8、（拍手）…」。",
+                    "熟練後再依座位順序輪流報數，不小心唸出數字也沒關係，全班幫他拍拍手笑一笑再從 1 重新開始！"
+                ],
+                tip: "剛開始可以只玩「遇到 5 和 10 就拍手」當熱身，建立信心後再挑戰「見三就拍手」！",
+                safety: "純趣味暖場不懲罰，讓長輩在輕鬆無壓力的氣氛下動動腦。"
+            },
+            {
+                id: 43,
+                category: "暖場小遊戲",
+                title: "「圈圈叉叉」生活常識快問快答",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具",
+                benefit: "活絡大腦思考、順便伸展手臂舉高活動筋骨",
+                steps: [
+                    "老師出生活常識或懷舊小題目，覺得「對」的人雙手舉高在頭頂比一個大圓圈「O」，覺得「錯」的人雙手在胸前交叉比「X」！",
+                    "推薦題目：「香蕉長在樹上是頭朝下還是朝上？」、「喝水要小口慢慢喝對身體比較好？（O）」、「台灣最高峰是阿里山？（X，是玉山）」。",
+                    "每題公布答案後，答對的人歡呼比讚，還可以問問大家為什麼知道答案，順便開啟聊天話題！"
+                ],
+                tip: "可以穿插 1～2 題跟班上或在地有關的題目（例如：「今天是星期幾？」、「老師今天穿白色衣服嗎？」），趣味性倍增！",
+                safety: "比大圓圈「O」時，若長輩舉高肩膀不適，改在胸前雙手圍成小圈圈一樣算分喔。"
+            },
+            {
+                id: 44,
+                category: "暖場小遊戲",
+                title: "「眼明手快找顏色」教室小尋寶",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "訓練視覺搜尋、反應速度與觀察周遭環境",
+                steps: [
+                    "老師大聲喊出一種顏色，例如：「請在 5 秒內，用手指指出教室裡『紅色』的東西！」（衣服、水壺、包包、海報都可以）。",
+                    "大家指好後保持不動，老師笑著點點看大家都找到什麼有趣的東西。",
+                    "接著換顏色：「藍色！」、「綠色！」、「黃色！」，最後一題出「請指一位今天笑得最開心的人！」"
+                ],
+                tip: "這招不需要離開座位，卻能讓長輩的眼睛和上半身自然轉動起來，非常適合剛坐定位的開場暖場！",
+                safety: "請長輩坐穩椅子用手指一指即可，不需起身走動去摸遠處物品。"
+            },
+            {
+                id: 45,
+                category: "暖場小遊戲",
+                title: "「古早味謎語」猜謎大挑戰",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具",
+                benefit: "喚起傳統文化記憶、提升長輩搶答成就感",
+                steps: [
+                    "老師唸出經典古早味謎語，請大家動腦猜猜看，知道答案的立刻舉手大聲搶答！",
+                    "精選謎題 1：「麻屋子、紅帳子，裡面住著白胖子（猜一種食物）」→ 答案：花生！",
+                    "精選謎題 2：「頭戴紅帽子、身穿白袍子，走路擺架子、說話伸脖子（猜一種動物）」→ 答案：鵝！；謎題 3：「有腳不會走、有嘴不會說，每天陪大家吃飯（猜一種家具）」→ 答案：桌子！"
+                ],
+                tip: "猜完這幾題，可以問長輩：「有沒有誰也記得小時候聽過的台語猜謎，來考考老師？」長輩會超級熱烈！",
+                safety: "鼓勵大家自由聯想、互相提示，重點在動腦開心。"
+            },
+            {
+                id: 46,
+                category: "暖場小遊戲",
+                title: "「全場猜拳王」幸運爭霸戰",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3~4 分鐘",
+                props: "免道具",
+                benefit: "快速炒熱全場高潮、零門檻人人都能參與",
+                steps: [
+                    "全班同學一起坐著跟前面老師猜拳！老師喊「剪刀、石頭、布！」大家同時伸手出拳。",
+                    "規則：只留下「贏過老師」的人繼續高舉雙手進入下一輪，平手或輸的人先放下手幫忙喊加油！",
+                    "連續猜 3～4 輪，直到選出最後 1～3 位今日「超級幸運猜拳王」，全班給他們熱烈的愛的鼓勵！"
+                ],
+                tip: "如果第一輪大家太快全軍覆沒，老師可以笑著喊「不算不算，再給大家一次復活機會！」，氣氛會超歡樂！",
+                safety: "全程坐著出拳舉手，手舉累了可以先放桌上等喊口令再舉。"
+            },
+            {
+                id: 47,
+                category: "暖場小遊戲",
+                title: "「微笑點名」拍手認識你",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 5 分鐘",
+                props: "免道具",
+                benefit: "幫助新舊同學快速熟絡、建立溫暖歸屬感",
+                steps: [
+                    "全班一起打簡單的二拍節奏（拍大腿、拍手、拍大腿、拍手），依序輪流用一句話介紹自己。",
+                    "格式超簡單：「大家好，我叫『〇〇』，我最愛吃『〇〇』！」（例如：我叫阿美，我最愛吃地瓜葉！）。",
+                    "每當一位長輩講完，全班立刻一起大聲回應：「〇〇早安（午安），你真棒！」並比出大拇指讚！"
+                ],
+                tip: "加入「最愛吃的食物」或「最愛做的事」，不只打破尷尬，大家還會忍不住笑說「我也最愛吃那個！」。",
+                safety: "如果長輩一時害羞，老師可以溫柔陪著一起唸名字，給予滿滿掌聲鼓勵。"
+            },
+            {
+                id: 48,
+                category: "暖場小遊戲",
+                title: "「照鏡子」雙人慢動作模仿秀",
+                posture: "🪑 坐姿雙人面對面",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "訓練專注觀察、肢體協調與雙人默契互動",
+                steps: [
+                    "兩人一組坐著面對面，決定一位先當「主角」、一位當「魔鏡」。",
+                    "主角用「超慢動作」做出日常表情或手部動作（例如：慢慢梳頭、擦擦臉、端茶喝一口、揮手打招呼、比愛心），「魔鏡」要像鏡子一樣同步跟著模仿！",
+                    "玩 1 分鐘後喊「角色互換！」，換另一位當主角出招，看看誰最像真人鏡子！"
+                ],
+                tip: "提醒主角動作要「慢～慢～的～」鏡子才跟得上，偶爾做個眨眼或燦爛大笑，兩個人一定笑到不行！",
+                safety: "動作皆以輕鬆坐姿手部與臉部表情為主，不需大幅度彎腰。"
+            },
+            {
+                id: 49,
+                category: "暖場小遊戲",
+                title: "「心情溫度計」十指打分數",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 3 分鐘",
+                props: "免道具",
+                benefit: "快速關心長輩今日狀態、轉換成正向好心情",
+                steps: [
+                    "老師溫柔問大家：「今天來到教室，覺得自己心情有幾分呢？請用雙手手指頭比出 1 到 10 分！」",
+                    "看看大家比的分數：比 8～10 分的人，請大家幫他拍拍手分享好心情；比 7 分以下的人，我們一起給他一個大大的擁抱手勢！",
+                    "最後老師帶領全班把雙手從 5 分慢慢張開舉高喊：「一、二、三，心情衝到一百分！讚！」"
+                ],
+                tip: "這招同時能讓老師一眼觀察出今天有沒有哪位長輩精神較累或心情悶悶的，課中可以多給予關心喔！",
+                safety: "溫馨關懷為主，不強迫長輩解釋為什麼給低分，用全場正能量陪伴即可。"
+            },
+            {
+                id: 50,
+                category: "暖場小遊戲",
+                title: "「一隻青蛙」趣味接龍數數",
+                posture: "🪑 全程坐姿安全",
+                duration: "⏱️ 約 4 分鐘",
+                props: "免道具",
+                benefit: "活化心算與語言記憶、引發全場開心笑聲",
+                steps: [
+                    "大家坐挺一起玩經典口訣接龍：「一隻青蛙，一張嘴，兩隻眼睛，四條腿，撲通跳下水！」（講到撲通時雙手拍一下大腿）。",
+                    "接著全班一起挑戰「兩隻青蛙」：「兩隻青蛙，兩張嘴，四隻眼睛，八條腿，撲通、撲通跳下水！」。",
+                    "再往下挑戰「三隻青蛙」和「四隻青蛙」，算到腿的數量時大家一定會七嘴八舌算超熱鬧！"
+                ],
+                tip: "不需要算到太難，通常數到三隻、四隻青蛙大家就會開始笑場，這時候順勢拍手進入正式課程剛剛好！",
+                safety: "以全班齊聲同樂為主，不單獨點名考試，避免長輩緊張。"
+            }
+        ];
+
+        // 分類按鈕設定
+        const categories = [
+            { value: '全部', label: '全部活動' },
+            { value: '暖場小遊戲', label: '🎲 暖場小遊戲' },
+            { value: '手指腦力操', label: '🖐️ 手指腦力操' },
+            { value: '椅子養生操', label: '🪑 椅子養生操' },
+            { value: '教室破冰團康', label: '🎉 教室破冰團康' },
+            { value: '律動拍拍樂', label: '🎵 律動拍拍樂' }
+        ];
+
+        // 安全的 localStorage 讀寫工具
+        function safeGetStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeSetStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                // 忽略受限環境錯誤
+            }
+        }
+
+        // 應用程式狀態
+        let currentCategory = '全部';
+        let currentActivity = null;
+        let isTipsOpen = true;
+        let isDemoPlaying = true;
+        let isDemoSlow = false;
+        let isExtraLargeText = safeGetStorage('daily_activity_xl_text_v1', false);
+        let savedIds = safeGetStorage('daily_activity_saved_v1', []);
+        let playedIds = safeGetStorage('daily_activity_played_v1', []);
+
+        // 計時器、節拍器、語音與音效狀態變數
+        let timerSeconds = 60;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let isBeatRunning = false;
+        let beatInterval = null;
+        let currentBeat = 0;
+        let isSpeaking = false;
+        let audioCtx = null;
+
+        // 安全刷新 Lucide 圖示
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // 50 個活動對應的火柴人示範動畫設定
+        const activityAnimMap = {
+            1:  { type: 'hands_switch', caption: '雙手在胸前交替變換「開槍」與「比四」' },
+            2:  { type: 'piano_fingers', caption: '十根手指頭在桌面上輕快彈鋼琴、爬樓梯' },
+            3:  { type: 'pair_interact', caption: '與鄰座同學伸手互動，聽到關鍵字快抓快閃' },
+            4:  { type: 'pat_head_rub_belly', caption: '一手輕輕拍頭頂、一手畫圓揉肚子' },
+            5:  { type: 'hands_switch', caption: '雙手一到五逆向比出手指數字' },
+            6:  { type: 'reach_up', caption: '坐穩椅子，左右手輪流往上高舉摘蘋果' },
+            7:  { type: 'rub_eyes_head', caption: '雙手搓熱輕敷雙眼，再十指輕輕梳頭' },
+            8:  { type: 'ankle_pump', caption: '坐穩椅子，雙腳輪流墊腳尖、勾腳背' },
+            9:  { type: 'open_chest', caption: '吸氣雙手大大張開擴胸，吐氣慢慢收回' },
+            10: { type: 'shrug_shoulders', caption: '肩膀用力往上聳起，再瞬間放鬆往下掉' },
+            11: { type: 'reach_up', caption: '符合條件就坐著高舉雙手大喊「有！」' },
+            12: { type: 'clap_rhythm', caption: '專心聽「老師說」口令，開心跟著比動作' },
+            13: { type: 'open_chest', caption: '用雙手生動比手畫腳，讓大家猜猜看' },
+            14: { type: 'pair_interact', caption: '雙手輕輕傳遞福氣包，音樂停就分享一句話' },
+            15: { type: 'mouth_exercise', caption: '動腦想一想，依序大聲開口接龍！' },
+            16: { type: 'clap_rhythm', caption: '跟著四拍節奏輕拍頭、肩、膝與拍手' },
+            17: { type: 'clap_rhythm', caption: '拍大腿、拍掌心，再向左右鄰居比讚' },
+            18: { type: 'clap_rhythm', caption: '全班默契十足一起拍出愛的鼓勵！' },
+            19: { type: 'pat_head_rub_belly', caption: '拍手後左右手交叉摸鼻子與抓耳朵' },
+            20: { type: 'mouth_exercise', caption: '拍手搭配肚子發聲，開懷哈哈大笑！' },
+            21: { type: 'hands_switch', caption: '左手剪刀、右手布，喊換就雙手互換' },
+            22: { type: 'piano_fingers', caption: '雙手虎口輕輕對敲、掌根互相對拍' },
+            23: { type: 'piano_fingers', caption: '大拇指依序點四指，像開心數鈔票一樣' },
+            24: { type: 'pat_head_rub_belly', caption: '一手空中畫圓圈、一手上下切菜' },
+            25: { type: 'hands_switch', caption: '雙手在胸前交替變換 OK 與勝利 V' },
+            26: { type: 'march_sit', caption: '坐穩椅子不靠背，左右腳輪流原地踏步抬膝' },
+            27: { type: 'leg_extend', caption: '坐穩扶椅面，單腳往前伸直撐住 5 秒' },
+            28: { type: 'rub_eyes_head', caption: '雙手沿著耳朵輕輕揉捏、拉拉耳垂' },
+            29: { type: 'mouth_exercise', caption: '坐挺張大嘴，響亮唸出「趴、他、卡、拉」' },
+            30: { type: 'twist_waist', caption: '雙腳踩穩地板，上半身慢慢左右轉腰看後面' },
+            31: { type: 'ox_quiz', caption: '喊大西瓜比小圓、喊小西瓜比大圓！' },
+            32: { type: 'mouth_exercise', caption: '聽到懷舊前奏，大家一起開心拍手接唱' },
+            33: { type: 'mouth_exercise', caption: '齊聲接出下半句台語俗諺與吉祥話' },
+            34: { type: 'piano_fingers', caption: '在紙上寫下 1～9 九宮格，喊到號碼圈起來' },
+            35: { type: 'reach_up', caption: '聽口令靈活高舉右手紅旗或左手白旗' },
+            36: { type: 'clap_rhythm', caption: '交叉拍肩、拍膝蓋、拍拍手八拍律動' },
+            37: { type: 'row_boat', caption: '雙手握船槳，左右輪流用力划龍舟' },
+            38: { type: 'clap_rhythm', caption: '從搓手到拍大腿，全班合奏雨聲交響曲' },
+            39: { type: 'wave_sway', caption: '雙手舉高像海草或雨刷，左右溫柔搖擺' },
+            40: { type: 'open_chest', caption: '拍手後雙手朝前推出，大聲送出吉祥祝福' },
+            41: { type: 'pair_interact', caption: '雙人坐姿猜拳，輸的人幫對方輕捏肩膀' },
+            42: { type: 'clap_rhythm', caption: '專心報數，遇到 3、6、9 就用拍手代替' },
+            43: { type: 'ox_quiz', caption: '覺得對就頭頂比 O，覺得錯就胸前比 X' },
+            44: { type: 'reach_up', caption: '眼明手快轉頭找顏色，伸手比出來！' },
+            45: { type: 'mouth_exercise', caption: '聽古早味謎語，想到答案就大聲搶答' },
+            46: { type: 'hands_switch', caption: '全場一起坐著跟老師出拳「剪刀石頭布」' },
+            47: { type: 'clap_rhythm', caption: '拍大腿、拍手打節奏，微笑點名認識你' },
+            48: { type: 'pair_interact', caption: '兩人面對面，慢動作同步模仿照鏡子' },
+            49: { type: 'hands_switch', caption: '伸出雙手手指頭，比出今天的心情分數' },
+            50: { type: 'clap_rhythm', caption: '唸青蛙口訣，講到「撲通」雙手拍大腿' }
+        };
+
+        // 依據動畫類型產生對應的可愛坐姿火柴人 SVG
+        function getStickFigureSVG(type) {
+            // 共用：正面坐姿椅子與下半身（含膝蓋與雙腳）
+            const frontChairAndLegs = `
+                <line x1="28" y1="150" x2="212" y2="150" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                <!-- 正面椅子 -->
+                <rect x="82" y="108" width="76" height="8" rx="4" fill="#cbd5e1"/>
+                <line x1="90" y1="116" x2="90" y2="150" class="sf-chair"/>
+                <line x1="150" y1="116" x2="150" y2="150" class="sf-chair"/>
+                <!-- 正面坐姿雙腿 -->
+                <path d="M108 106 L96 122 L96 147 M96 147 L88 147" class="sf-line"/>
+                <path d="M132 106 L144 122 L144 147 M144 147 L152 147" class="sf-line"/>
+            `;
+
+            // 共用：正面笑臉頭與身體
+            const frontHeadAndBody = `
+                <line x1="120" y1="54" x2="120" y2="106" class="sf-line"/>
+                <circle cx="120" cy="36" r="16" fill="#fef3c7" stroke="#1e293b" stroke-width="4.5"/>
+                <circle cx="114" cy="33" r="2.2" fill="#1e293b"/>
+                <circle cx="126" cy="33" r="2.2" fill="#1e293b"/>
+                <path d="M113 41 Q120 47 127 41" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+            `;
+
+            switch (type) {
+                case 'reach_up':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        <!-- 可愛小星星／蘋果提示 -->
+                        <circle cx="88" cy="18" r="6" fill="#f59e0b" opacity="0.85"/>
+                        <circle cx="152" cy="18" r="6" fill="#ef4444" opacity="0.85"/>
+                        ${frontHeadAndBody}
+                        <!-- 左手（畫面左側）交替高舉 -->
+                        <g class="anim-reach-l" style="transform-origin: 120px 64px;">
+                            <path d="M120 64 L92 80 L88 94" class="sf-line"/>
+                            <circle cx="88" cy="94" r="4" fill="#059669"/>
+                        </g>
+                        <!-- 右手（畫面右側）交替高舉 -->
+                        <g class="anim-reach-r" style="transform-origin: 120px 64px;">
+                            <path d="M120 64 L148 80 L152 94" class="sf-line"/>
+                            <circle cx="152" cy="94" r="4" fill="#059669"/>
+                        </g>
+                    </svg>`;
+
+                case 'hands_switch':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        ${frontHeadAndBody}
+                        <!-- 雙手在胸前交替變換 -->
+                        <g class="anim-switch-l" style="transform-origin: 102px 76px;">
+                            <path d="M120 64 L96 82 L82 68" class="sf-line"/>
+                            <circle cx="80" cy="65" r="7" fill="#10b981"/>
+                            <path d="M74 52 L70 46 M86 52 L90 46" class="sf-accent"/>
+                        </g>
+                        <g class="anim-switch-r" style="transform-origin: 138px 76px;">
+                            <path d="M120 64 L144 82 L158 68" class="sf-line"/>
+                            <circle cx="160" cy="65" r="7" fill="#f59e0b"/>
+                            <path d="M154 52 L150 46 M166 52 L170 46" class="sf-accent"/>
+                        </g>
+                    </svg>`;
+
+                case 'piano_fingers':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        ${frontHeadAndBody}
+                        <!-- 桌面線 -->
+                        <line x1="68" y1="96" x2="172" y2="96" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 5"/>
+                        <g class="anim-tap-l" style="transform-origin: 120px 66px;">
+                            <path d="M120 66 L96 84 L90 92" class="sf-line"/>
+                            <circle cx="88" cy="92" r="5" fill="#059669"/>
+                        </g>
+                        <g class="anim-tap-r" style="transform-origin: 120px 66px;">
+                            <path d="M120 66 L144 84 L150 92" class="sf-line"/>
+                            <circle cx="152" cy="92" r="5" fill="#059669"/>
+                        </g>
+                    </svg>`;
+
+                case 'pat_head_rub_belly':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        ${frontHeadAndBody}
+                        <!-- 一手輕拍頭頂 -->
+                        <g class="anim-pat-head" style="transform-origin: 120px 62px;">
+                            <path d="M120 62 L88 46 L112 18" class="sf-line"/>
+                            <circle cx="114" cy="17" r="5" fill="#059669"/>
+                        </g>
+                        <!-- 一手畫圓揉肚子 -->
+                        <circle cx="122" cy="88" r="10" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>
+                        <g class="anim-rub-belly">
+                            <path d="M120 64 L148 80 L124 88" class="sf-line"/>
+                            <circle cx="122" cy="88" r="5" fill="#f59e0b"/>
+                        </g>
+                    </svg>`;
+
+                case 'rub_eyes_head':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        ${frontHeadAndBody}
+                        <g class="anim-rub-face-l">
+                            <path d="M120 64 L88 64 L104 38" class="sf-line"/>
+                            <circle cx="105" cy="36" r="5" fill="#059669"/>
+                        </g>
+                        <g class="anim-rub-face-r">
+                            <path d="M120 64 L152 64 L136 38" class="sf-line"/>
+                            <circle cx="135" cy="36" r="5" fill="#059669"/>
+                        </g>
+                        <!-- 溫暖發熱波紋 -->
+                        <path d="M98 18 Q120 8 142 18" class="sf-accent anim-wave" style="transform-origin: 120px 16px;"/>
+                    </svg>`;
+
+                case 'ankle_pump':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        <line x1="28" y1="150" x2="212" y2="150" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                        <!-- 側面椅子 -->
+                        <path d="M76 58 L76 112 L124 112 M82 112 L82 150 M118 112 L118 150" class="sf-chair"/>
+                        <!-- 側面坐姿身體與手扶椅子 -->
+                        <line x1="92" y1="54" x2="92" y2="106" class="sf-line"/>
+                        <circle cx="94" cy="36" r="15" fill="#fef3c7" stroke="#1e293b" stroke-width="4.5"/>
+                        <circle cx="101" cy="33" r="2.2" fill="#1e293b"/>
+                        <path d="M99 41 Q104 44 107 40" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                        <path d="M92 64 L106 88 L114 108" class="sf-line"/>
+                        <!-- 大腿與小腿 -->
+                        <path d="M92 106 L142 106 L142 144" class="sf-line"/>
+                        <!-- 墊腳尖勾腳背的腳掌動畫 -->
+                        <g class="anim-ankle" style="transform-origin: 142px 144px;">
+                            <line x1="142" y1="144" x2="168" y2="144" stroke="#059669" stroke-width="6.5" stroke-linecap="round"/>
+                        </g>
+                        <path d="M174 130 L180 124 L186 130 M180 124 L180 144" class="sf-accent"/>
+                    </svg>`;
+
+                case 'open_chest':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        ${frontHeadAndBody}
+                        <!-- 雙手開合擴胸 -->
+                        <g class="anim-chest-l" style="transform-origin: 120px 66px;">
+                            <path d="M120 66 L74 66" class="sf-line"/>
+                            <circle cx="72" cy="66" r="5" fill="#059669"/>
+                        </g>
+                        <g class="anim-chest-r" style="transform-origin: 120px 66px;">
+                            <path d="M120 66 L166 66" class="sf-line"/>
+                            <circle cx="168" cy="66" r="5" fill="#059669"/>
+                        </g>
+                        <path d="M62 56 L54 66 L62 76 M178 56 L186 66 L178 76" class="sf-accent anim-wave" style="transform-origin: 120px 66px;"/>
+                    </svg>`;
+
+                case 'shrug_shoulders':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        <line x1="120" y1="54" x2="120" y2="106" class="sf-line"/>
+                        <circle cx="120" cy="36" r="16" fill="#fef3c7" stroke="#1e293b" stroke-width="4.5"/>
+                        <circle cx="114" cy="33" r="2.2" fill="#1e293b"/>
+                        <circle cx="126" cy="33" r="2.2" fill="#1e293b"/>
+                        <path d="M113 41 Q120 47 127 41" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                        <!-- 聳肩動畫 -->
+                        <g class="anim-shrug">
+                            <path d="M94 64 L146 64" class="sf-line"/>
+                            <path d="M94 64 L88 96 M146 64 L152 96" class="sf-line"/>
+                            <path d="M80 56 L80 42 M75 47 L80 42 L85 47" class="sf-accent"/>
+                            <path d="M160 56 L160 42 M155 47 L160 42 L165 47" class="sf-accent"/>
+                        </g>
+                    </svg>`;
+
+                case 'march_sit':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        <line x1="28" y1="150" x2="212" y2="150" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="82" y="108" width="76" height="8" rx="4" fill="#cbd5e1"/>
+                        <line x1="90" y1="116" x2="90" y2="150" class="sf-chair"/>
+                        <line x1="150" y1="116" x2="150" y2="150" class="sf-chair"/>
+                        ${frontHeadAndBody}
+                        <!-- 雙手扶椅子 -->
+                        <path d="M120 64 L94 84 L92 108 M120 64 L146 84 L148 108" class="sf-line"/>
+                        <!-- 左右腿交替抬高踏步 -->
+                        <g class="anim-march-l">
+                            <path d="M108 106 L96 120 L96 146 M96 146 L88 146" stroke="#059669" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </g>
+                        <g class="anim-march-r">
+                            <path d="M132 106 L144 120 L144 146 M144 146 L152 146" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </g>
+                    </svg>`;
+
+                case 'leg_extend':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        <line x1="28" y1="150" x2="212" y2="150" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M76 58 L76 112 L124 112 M82 112 L82 150 M118 112 L118 150" class="sf-chair"/>
+                        <line x1="92" y1="54" x2="92" y2="106" class="sf-line"/>
+                        <circle cx="94" cy="36" r="15" fill="#fef3c7" stroke="#1e293b" stroke-width="4.5"/>
+                        <circle cx="101" cy="33" r="2.2" fill="#1e293b"/>
+                        <path d="M99 41 Q104 44 107 40" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                        <path d="M92 64 L106 88 L114 108" class="sf-line"/>
+                        <!-- 另一隻腳平踩地面 -->
+                        <path d="M92 106 L136 106 L136 146 L148 146" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <!-- 往前伸直的小腿 -->
+                        <line x1="92" y1="106" x2="140" y2="106" class="sf-line"/>
+                        <g class="anim-leg-ext" style="transform-origin: 140px 106px;">
+                            <path d="M140 106 L140 144 L152 144" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </g>
+                    </svg>`;
+
+                case 'mouth_exercise':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        <line x1="120" y1="62" x2="120" y2="106" class="sf-line"/>
+                        <path d="M120 72 L94 94 L102 106 M120 72 L146 94 L138 106" class="sf-line"/>
+                        <!-- 放大笑臉凸顯發聲與開心口型 -->
+                        <circle cx="120" cy="40" r="22" fill="#fef3c7" stroke="#1e293b" stroke-width="4.5"/>
+                        <circle cx="112" cy="34" r="2.5" fill="#1e293b"/>
+                        <circle cx="128" cy="34" r="2.5" fill="#1e293b"/>
+                        <ellipse cx="120" cy="47" rx="7" ry="6" fill="#ef4444" class="anim-mouth" style="transform-origin: 120px 47px;"/>
+                        <!-- 聲波符號 -->
+                        <g class="anim-wave" style="transform-origin: 158px 40px;">
+                            <path d="M150 32 Q158 40 150 48 M158 26 Q170 40 158 54" class="sf-accent"/>
+                        </g>
+                        <g class="anim-wave" style="transform-origin: 82px 40px;">
+                            <path d="M90 32 Q82 40 90 48 M82 26 Q70 40 82 54" class="sf-accent"/>
+                        </g>
+                    </svg>`;
+
+                case 'twist_waist':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        <!-- 上半身溫和左右轉動 -->
+                        <g class="anim-twist" style="transform-origin: 120px 106px;">
+                            ${frontHeadAndBody}
+                            <path d="M120 66 L90 78 L98 98 M120 66 L150 78 L142 98" class="sf-line"/>
+                        </g>
+                        <!-- 轉向箭頭 -->
+                        <path d="M68 74 Q58 84 68 94 M172 74 Q182 84 172 94" class="sf-accent"/>
+                    </svg>`;
+
+                case 'row_boat':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        <line x1="28" y1="150" x2="212" y2="150" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 6"/>
+                        <path d="M76 58 L76 112 L124 112 M82 112 L82 150 M118 112 L118 150" class="sf-chair"/>
+                        <path d="M92 106 L138 106 L138 146 L150 146" class="sf-line"/>
+                        <!-- 划龍舟上半身與船槳 -->
+                        <g class="anim-row" style="transform-origin: 92px 106px;">
+                            <line x1="92" y1="54" x2="92" y2="106" class="sf-line"/>
+                            <circle cx="94" cy="36" r="15" fill="#fef3c7" stroke="#1e293b" stroke-width="4.5"/>
+                            <circle cx="101" cy="33" r="2.2" fill="#1e293b"/>
+                            <path d="M92 66 L132 76 L146 68" class="sf-line"/>
+                            <!-- 綠色船槳 -->
+                            <line x1="128" y1="54" x2="158" y2="132" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
+                            <ellipse cx="160" cy="136" rx="5" ry="10" transform="rotate(-22 160 136)" fill="#059669"/>
+                        </g>
+                    </svg>`;
+
+                case 'wave_sway':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        ${frontHeadAndBody}
+                        <!-- 雙手高舉像海草左右搖擺 -->
+                        <g class="anim-sway" style="transform-origin: 120px 64px;">
+                            <path d="M120 64 L96 42 L102 16" class="sf-line"/>
+                            <path d="M120 64 L144 42 L138 16" class="sf-line"/>
+                            <circle cx="102" cy="16" r="4.5" fill="#059669"/>
+                            <circle cx="138" cy="16" r="4.5" fill="#059669"/>
+                        </g>
+                    </svg>`;
+
+                case 'ox_quiz':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        ${frontHeadAndBody}
+                        <!-- 頭頂比 O 與胸前比 X 切換 -->
+                        <g class="anim-ox-l" style="transform-origin: 120px 64px;">
+                            <path d="M120 64 L94 78 L112 92" class="sf-line"/>
+                            <circle cx="112" cy="92" r="4.5" fill="#059669"/>
+                        </g>
+                        <g class="anim-ox-r" style="transform-origin: 120px 64px;">
+                            <path d="M120 64 L146 78 L128 92" class="sf-line"/>
+                            <circle cx="128" cy="92" r="4.5" fill="#f59e0b"/>
+                        </g>
+                    </svg>`;
+
+                case 'pair_interact':
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        <line x1="20" y1="150" x2="220" y2="150" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                        <!-- 左側同學 -->
+                        <path d="M46 66 L46 112 L78 112 M52 112 L52 150 M74 112 L74 150" class="sf-chair"/>
+                        <line x1="60" y1="58" x2="60" y2="108" class="sf-line"/>
+                        <circle cx="62" cy="42" r="13" fill="#fef3c7" stroke="#1e293b" stroke-width="4"/>
+                        <path d="M60 108 L90 108 L90 146 L98 146" class="sf-line"/>
+                        <g class="anim-pair-l" style="transform-origin: 60px 68px;">
+                            <path d="M60 68 L94 78" class="sf-line"/>
+                        </g>
+                        <!-- 右側同學 -->
+                        <path d="M194 66 L194 112 L162 112 M188 112 L188 150 M166 112 L166 150" class="sf-chair"/>
+                        <line x1="180" y1="58" x2="180" y2="108" class="sf-line"/>
+                        <circle cx="178" cy="42" r="13" fill="#dcfce7" stroke="#1e293b" stroke-width="4"/>
+                        <path d="M180 108 L150 108 L150 146 L142 146" class="sf-line"/>
+                        <g class="anim-pair-r" style="transform-origin: 180px 68px;">
+                            <path d="M180 68 L146 78" class="sf-line"/>
+                        </g>
+                        <!-- 中間互動小球／愛心 -->
+                        <circle cx="120" cy="70" r="8" fill="#f59e0b" class="anim-pass-ball"/>
+                    </svg>`;
+
+                case 'clap_rhythm':
+                default:
+                    return `<svg viewBox="0 0 240 160" class="w-full max-w-[260px] h-40">
+                        ${frontChairAndLegs}
+                        ${frontHeadAndBody}
+                        <!-- 律動拍拍樂雙手 -->
+                        <g class="anim-clap-l" style="transform-origin: 120px 66px;">
+                            <path d="M120 66 L90 76 L112 80" class="sf-line"/>
+                            <circle cx="114" cy="80" r="4.5" fill="#059669"/>
+                        </g>
+                        <g class="anim-clap-r" style="transform-origin: 120px 66px;">
+                            <path d="M120 66 L150 76 L128 80" class="sf-line"/>
+                            <circle cx="126" cy="80" r="4.5" fill="#059669"/>
+                        </g>
+                        <!-- 拍手火花線 -->
+                        <path d="M120 68 L120 60 M112 72 L106 66 M128 72 L134 66" class="sf-accent anim-wave" style="transform-origin: 120px 72px;"/>
+                    </svg>`;
+            }
+        }
+
+        // 渲染火柴人示範區塊
+        function renderStickFigure(activityId) {
+            const stage = document.getElementById('stick-figure-stage');
+            const captionEl = document.getElementById('stick-figure-caption');
+            if (!stage) return;
+
+            const config = activityAnimMap[activityId] || { type: 'clap_rhythm', caption: '跟著小火柴人一起輕鬆動一動！' };
+            stage.innerHTML = getStickFigureSVG(config.type);
+            if (captionEl) captionEl.textContent = `示範重點：${config.caption}`;
+            applyDemoControlUI();
+        }
+
+        // 切換火柴人示範播放／暫停
+        function toggleDemoPlay() {
+            isDemoPlaying = !isDemoPlaying;
+            applyDemoControlUI();
+        }
+
+        // 切換火柴人示範慢速／正常速度
+        function toggleDemoSpeed() {
+            isDemoSlow = !isDemoSlow;
+            applyDemoControlUI();
+        }
+
+        function applyDemoControlUI() {
+            const stage = document.getElementById('stick-figure-stage');
+            const playBtn = document.getElementById('btn-demo-play');
+            const speedBtn = document.getElementById('btn-demo-speed');
+
+            if (stage) {
+                stage.classList.toggle('demo-paused', !isDemoPlaying);
+                stage.classList.toggle('demo-slow', isDemoSlow);
+            }
+            if (playBtn) {
+                playBtn.textContent = isDemoPlaying ? '⏸ 暫停' : '▶ 繼續播放';
+                playBtn.className = isDemoPlaying
+                    ? 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors active:scale-95'
+                    : 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold transition-colors active:scale-95';
+            }
+            if (speedBtn) {
+                speedBtn.textContent = isDemoSlow ? '⚡ 恢復正常' : '🐢 慢速示範';
+                speedBtn.className = isDemoSlow
+                    ? 'px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-sm font-bold transition-colors active:scale-95'
+                    : 'px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 text-sm font-bold text-slate-700 transition-colors active:scale-95';
+            }
+        }
+
+        // 頁面初始化
+        window.onload = function() {
+            initPWA();
+            applyFontSizeUI();
+            displayCurrentDate();
+            renderCategoryBar();
+            updateSavedBadge();
+            updateProgressText();
+            updateTimerDisplay();
+
+            // 依今天日期決定預設推薦活動
+            const today = new Date();
+            const dayIndex = (today.getFullYear() + today.getMonth() + today.getDate()) % activitiesData.length;
+            renderActivity(activitiesData[dayIndex], false);
+            refreshIcons();
+        };
+
+        // 切換「大字／特大字」模式
+        function toggleFontSize() {
+            isExtraLargeText = !isExtraLargeText;
+            safeSetStorage('daily_activity_xl_text_v1', isExtraLargeText);
+            applyFontSizeUI();
+            showToast(isExtraLargeText ? '已切換為「特大字」模式 🔍' : '已切換為「大字」模式');
+        }
+
+        function applyFontSizeUI() {
+            const btn = document.getElementById('btn-font-size');
+            if (isExtraLargeText) {
+                document.body.classList.add('extra-large-text');
+                if (btn) {
+                    btn.innerHTML = '<span>字－</span>';
+                    btn.className = 'flex items-center space-x-1 px-3 py-2.5 rounded-xl bg-emerald-600 text-white shadow-sm transition-all active:scale-95 text-sm sm:text-base font-bold';
+                }
+            } else {
+                document.body.classList.remove('extra-large-text');
+                if (btn) {
+                    btn.innerHTML = '<span>字＋</span>';
+                    btn.className = 'flex items-center space-x-1 px-3 py-2.5 rounded-xl bg-white/90 hover:bg-white shadow-sm border border-stone-200 transition-all active:scale-95 text-slate-700 text-sm sm:text-base font-bold';
+                }
+            }
+        }
+
+        // === 語音朗讀功能（使用瀏覽器內建 Web Speech API，繁體中文慢速清晰發音）===
+        function toggleSpeakActivity() {
+            if (isSpeaking) {
+                stopSpeaking();
+            } else {
+                speakCurrentActivity();
+            }
+        }
+
+        function speakCurrentActivity() {
+            if (!currentActivity) return;
+            if (!('speechSynthesis' in window)) {
+                showToast('您的瀏覽器目前不支援語音朗讀功能');
+                return;
+            }
+
+            // 若正在開節拍器，先暫停以免聲音重疊
+            if (isBeatRunning) stopMetronome();
+            window.speechSynthesis.cancel();
+
+            const a = currentActivity;
+            const stepsSpeech = a.steps.map((s, i) => `第${i + 1}步，${s}`).join('。');
+            const fullText = `今日團康活動，${a.title}。這項活動的好處是，${a.benefit}。簡單步驟如下：${stepsSpeech}。安全叮嚀，${a.safety}`;
+
+            const utterance = new SpeechSynthesisUtterance(fullText);
+            utterance.lang = 'zh-TW';
+            utterance.rate = 0.88; // 稍微放慢語速，長輩聽得更清楚
+            utterance.pitch = 1.02;
+
+            // 嘗試挑選台灣中文語音
+            const voices = window.speechSynthesis.getVoices();
+            const zhTwVoice = voices.find(v => v.lang === 'zh-TW' || v.lang === 'zh_TW') || voices.find(v => v.lang.startsWith('zh'));
+            if (zhTwVoice) utterance.voice = zhTwVoice;
+
+            utterance.onstart = () => {
+                isSpeaking = true;
+                updateSpeakButtonUI();
+            };
+            utterance.onend = () => {
+                isSpeaking = false;
+                updateSpeakButtonUI();
+            };
+            utterance.onerror = () => {
+                isSpeaking = false;
+                updateSpeakButtonUI();
+            };
+
+            isSpeaking = true;
+            updateSpeakButtonUI();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            updateSpeakButtonUI();
+        }
+
+        function updateSpeakButtonUI() {
+            const btn = document.getElementById('btn-speak');
+            const textEl = document.getElementById('text-speak');
+            const iconEl = document.getElementById('icon-speak');
+            if (!btn || !textEl) return;
+
+            if (isSpeaking) {
+                btn.className = 'shrink-0 inline-flex items-center justify-center space-x-2 px-4 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white shadow-md shadow-rose-200 transition-all active:scale-95 text-base sm:text-lg font-bold';
+                textEl.textContent = '停止朗讀';
+                if (iconEl) iconEl.setAttribute('data-lucide', 'square');
+            } else {
+                btn.className = 'shrink-0 inline-flex items-center justify-center space-x-2 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-200 transition-all active:scale-95 text-base sm:text-lg font-bold';
+                textEl.textContent = '語音朗讀';
+                if (iconEl) iconEl.setAttribute('data-lucide', 'volume-2');
+            }
+            refreshIcons();
+        }
+
+        // 簡短語音播報（用於節拍器喊數或計時完成提醒）
+        function speakShortText(text, rate = 1.05) {
+            try {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'zh-TW';
+                u.rate = rate;
+                window.speechSynthesis.speak(u);
+            } catch (e) {
+                // 忽略語音播放限制
+            }
+        }
+
+        // === PWA 專屬 App Icon 與 Manifest 設定（不鎖定全螢幕）===
+        function getAppIconSVG() {
+            return `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                    <defs>
+                        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#047857"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+                    <!-- 溫暖笑臉太陽 -->
+                    <circle cx="256" cy="256" r="108" fill="#fef3c7"/>
+                    <!-- 太陽光芒 -->
+                    <g stroke="#fde68a" stroke-width="24" stroke-linecap="round">
+                        <line x1="256" y1="74" x2="256" y2="112"/>
+                        <line x1="256" y1="400" x2="256" y2="438"/>
+                        <line x1="74" y1="256" x2="112" y2="256"/>
+                        <line x1="400" y1="256" x2="438" y2="256"/>
+                        <line x1="128" y1="128" x2="155" y2="155"/>
+                        <line x1="357" y1="357" x2="384" y2="384"/>
+                        <line x1="384" y1="128" x2="357" y2="155"/>
+                        <line x1="155" y1="357" x2="128" y2="384"/>
+                    </g>
+                    <!-- 開心笑臉 -->
+                    <circle cx="218" cy="236" r="14" fill="#047857"/>
+                    <circle cx="294" cy="236" r="14" fill="#047857"/>
+                    <path d="M206 278 Q256 326 306 278" fill="none" stroke="#047857" stroke-width="18" stroke-linecap="round"/>
+                </svg>
+            `.trim();
+        }
+
+        function generateIconDataUrl(size) {
+            return new Promise((resolve) => {
+                try {
+                    const svg = getAppIconSVG();
+                    const img = new Image();
+                    const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(svgBlob);
+
+                    img.onload = function() {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = size;
+                            canvas.height = size;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, size, size);
+                            URL.revokeObjectURL(url);
+                            resolve(canvas.toDataURL('image/png'));
+                        } catch (e) {
+                            URL.revokeObjectURL(url);
+                            resolve('');
+                        }
+                    };
+                    img.onerror = function() {
+                        URL.revokeObjectURL(url);
+                        resolve('');
+                    };
+                    img.src = url;
+                } catch (e) {
+                    resolve('');
+                }
+            });
+        }
+
+        async function initPWA() {
+            try {
+                const [icon192, icon512] = await Promise.all([
+                    generateIconDataUrl(192),
+                    generateIconDataUrl(512)
+                ]);
+
+                if (icon192) {
+                    const iconLink = document.getElementById('pwa-icon');
+                    const appleIconLink = document.getElementById('pwa-apple-icon');
+                    if (iconLink) iconLink.href = icon192;
+                    if (appleIconLink) appleIconLink.href = icon192;
+                }
+
+                const manifest = {
+                    name: "每日一團康｜樂齡動動樂",
+                    short_name: "每日一團康",
+                    description: "專為 70 歲以上長輩設計的每日教室團康與簡易養生運動",
+                    start_url: ".",
+                    display: "minimal-ui",
+                    display_override: ["minimal-ui", "browser"],
+                    background_color: "#ecfdf5",
+                    theme_color: "#059669",
+                    icons: [
+                        ...(icon192 ? [{ src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" }] : []),
+                        ...(icon512 ? [{ src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }] : [])
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest');
+                if (manifestLink) manifestLink.href = manifestUrl;
+
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'daily-activity-v1';
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (e) {
+                // 忽略受限環境限制
+            }
+        }
+
+        // === 簡易音效產生器（使用 Web Audio API，無須外部音檔）===
+        function playTone(freq, duration = 0.08, type = 'sine', volume = 0.15) {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // 忽略音效播放失敗
+            }
+        }
+
+        // === 教室倒數計時器功能 ===
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            if (!display) return;
+            const mins = Math.floor(timerSeconds / 60);
+            const secs = timerSeconds % 60;
+            display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function startTimer(seconds) {
+            clearInterval(timerInterval);
+            timerSeconds = seconds;
+            isTimerRunning = true;
+            updateTimerDisplay();
+            updateTimerButtonUI();
+
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                    if (timerSeconds === 0) {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        updateTimerButtonUI();
+                        // 響起柔和完成鈴聲並語音提醒
+                        playTone(587.33, 0.25, 'sine', 0.2);
+                        setTimeout(() => playTone(880, 0.45, 'sine', 0.2), 200);
+                        setTimeout(() => speakShortText('時間到囉，大家給自己拍拍手！', 0.95), 450);
+                        showToast('時間到囉！大家給自己拍拍手 👏');
+                    }
+                }
+            }, 1000);
+        }
+
+        function toggleTimerPause() {
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                updateTimerButtonUI();
+            } else {
+                if (timerSeconds <= 0) timerSeconds = 60;
+                startTimer(timerSeconds);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerSeconds = 60;
+            updateTimerDisplay();
+            updateTimerButtonUI();
+        }
+
+        function updateTimerButtonUI() {
+            const btn = document.getElementById('btn-timer-toggle');
+            if (!btn) return;
+            btn.textContent = isTimerRunning ? '暫停' : '開始';
+        }
+
+        // === 1-2-3-4 節拍喊數器功能 ===
+        function toggleMetronome() {
+            if (isBeatRunning) {
+                stopMetronome();
+            } else {
+                startMetronome();
+            }
+        }
+
+        function startMetronome() {
+            stopMetronome();
+            if (isSpeaking) stopSpeaking();
+            isBeatRunning = true;
+            currentBeat = 0;
+            const btn = document.getElementById('btn-beat-toggle');
+            if (btn) {
+                btn.textContent = '停止節拍';
+                btn.className = 'px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm sm:text-base font-bold transition-colors active:scale-95';
+            }
+
+            const speedEl = document.getElementById('beat-speed');
+            const intervalMs = speedEl ? parseInt(speedEl.value, 10) : 750;
+
+            tickBeat();
+            beatInterval = setInterval(tickBeat, intervalMs);
+        }
+
+        function tickBeat() {
+            currentBeat = (currentBeat % 4) + 1;
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`beat-${i}`);
+                if (dot) {
+                    if (i === currentBeat) {
+                        dot.classList.add('beat-active');
+                    } else {
+                        dot.classList.remove('beat-active');
+                    }
+                }
+            }
+            // 第一拍高音木魚聲，二三四拍柔和低音
+            if (currentBeat === 1) {
+                playTone(760, 0.08, 'triangle', 0.18);
+            } else {
+                playTone(520, 0.06, 'triangle', 0.12);
+            }
+
+            // 若有勾選「語音喊數」，同步唸出「一、二、三、四」
+            const voiceToggle = document.getElementById('beat-voice-toggle');
+            if (voiceToggle && voiceToggle.checked) {
+                const beatWords = ['', '一', '二', '三', '四'];
+                speakShortText(beatWords[currentBeat], 1.15);
+            }
+        }
+
+        function stopMetronome() {
+            clearInterval(beatInterval);
+            isBeatRunning = false;
+            currentBeat = 0;
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`beat-${i}`);
+                if (dot) dot.classList.remove('beat-active');
+            }
+            const btn = document.getElementById('btn-beat-toggle');
+            if (btn) {
+                btn.textContent = '啟動節拍';
+                btn.className = 'px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm sm:text-base font-bold transition-colors active:scale-95';
+            }
+        }
+
+        function updateMetronomeSpeed() {
+            if (isBeatRunning) {
+                startMetronome();
+            }
+        }
+
+        // === 介面顯示與核心互動 ===
+        function displayCurrentDate() {
+            const dateEl = document.getElementById('current-date');
+            if (!dateEl) return;
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            dateEl.textContent = now.toLocaleDateString('zh-TW', options);
+        }
+
+        function renderCategoryBar() {
+            const bar = document.getElementById('category-bar');
+            if (!bar) return;
+
+            bar.innerHTML = categories.map(cat => {
+                const isActive = cat.value === currentCategory;
+                const activeClasses = isActive
+                    ? 'bg-emerald-700 text-white shadow-sm font-bold'
+                    : 'bg-white/85 hover:bg-white text-slate-700 border border-stone-200 font-bold';
+                return `
+                    <button onclick="selectCategory('${cat.value}')" class="px-4 py-2.5 rounded-full text-base sm:text-lg transition-all active:scale-95 ${activeClasses}">
+                        ${cat.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            renderCategoryBar();
+            nextActivity();
+        }
+
+        function nextActivity() {
+            const pool = currentCategory === '全部'
+                ? activitiesData
+                : activitiesData.filter(a => a.category === currentCategory);
+
+            if (pool.length === 0) return;
+
+            // 優先抽尚未帶過且非當前的活動
+            let candidates = pool.filter(a => !playedIds.includes(a.id) && (!currentActivity || a.id !== currentActivity.id));
+            if (candidates.length === 0) {
+                candidates = pool.filter(a => !currentActivity || a.id !== currentActivity.id);
+            }
+            if (candidates.length === 0) {
+                candidates = pool;
+            }
+
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            renderActivity(chosen, true);
+        }
+
+        function renderActivity(activity, animate = true) {
+            if (!activity) return;
+            if (isSpeaking) stopSpeaking();
+            currentActivity = activity;
+            const card = document.getElementById('activity-card');
+
+            if (animate && card) {
+                card.classList.remove('card-visible');
+                card.classList.add('card-hidden');
+                setTimeout(() => {
+                    updateActivityDOM(activity);
+                    card.classList.remove('card-hidden');
+                    card.classList.add('card-visible');
+                }, 220);
+            } else {
+                updateActivityDOM(activity);
+            }
+        }
+
+        function updateActivityDOM(act) {
+            const setTxt = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+
+            setTxt('act-category-badge', act.category);
+            setTxt('act-posture-badge', act.posture);
+            setTxt('act-duration-badge', act.duration);
+            setTxt('act-title', act.title);
+            setTxt('act-benefit', `✨ 好處：${act.benefit}`);
+            setTxt('act-props', `🙌 道具：${act.props}`);
+            setTxt('act-tip', `💡 帶動撇步：${act.tip}`);
+            setTxt('act-safety', `❤️ 安全叮嚀：${act.safety}`);
+
+            renderStickFigure(act.id);
+
+            const stepsEl = document.getElementById('act-steps');
+            if (stepsEl) {
+                stepsEl.innerHTML = act.steps.map((step, idx) => `
+                    <li class="flex items-start space-x-3.5">
+                        <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-black text-base flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                        <span>${step}</span>
+                    </li>
+                `).join('');
+            }
+
+            updateActionButtons();
+            refreshIcons();
+        }
+
+        function toggleTips() {
+            isTipsOpen = !isTipsOpen;
+            const content = document.getElementById('tips-content');
+            const chevron = document.getElementById('tips-chevron');
+            if (!content || !chevron) return;
+
+            if (isTipsOpen) {
+                content.classList.remove('hidden');
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        function togglePlayed() {
+            if (!currentActivity) return;
+            const idx = playedIds.indexOf(currentActivity.id);
+            if (idx === -1) {
+                playedIds.push(currentActivity.id);
+                showToast('已標記為帶過，下次抽題會優先避開 ✓');
+            } else {
+                playedIds.splice(idx, 1);
+                showToast('已取消「已帶過」標記');
+            }
+            safeSetStorage('daily_activity_played_v1', playedIds);
+            updateActionButtons();
+            updateProgressText();
+        }
+
+        function toggleSave() {
+            if (!currentActivity) return;
+            const idx = savedIds.indexOf(currentActivity.id);
+            if (idx === -1) {
+                savedIds.unshift(currentActivity.id);
+                showToast('已存入活動口袋 📌');
+            } else {
+                savedIds.splice(idx, 1);
+                showToast('已從活動口袋移除');
+            }
+            safeSetStorage('daily_activity_saved_v1', savedIds);
+            updateActionButtons();
+            updateSavedBadge();
+        }
+
+        function updateActionButtons() {
+            if (!currentActivity) return;
+            const isPlayed = playedIds.includes(currentActivity.id);
+            const isSaved = savedIds.includes(currentActivity.id);
+
+            const playedTag = document.getElementById('played-tag');
+            const btnPlayed = document.getElementById('btn-played');
+            const textPlayed = document.getElementById('text-played');
+
+            if (playedTag) {
+                if (isPlayed) {
+                    playedTag.classList.remove('hidden');
+                    playedTag.classList.add('inline-flex');
+                } else {
+                    playedTag.classList.add('hidden');
+                    playedTag.classList.remove('inline-flex');
+                }
+            }
+            if (btnPlayed && textPlayed) {
+                if (isPlayed) {
+                    btnPlayed.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-100 text-emerald-800 transition-all active:scale-95 text-sm sm:text-base font-bold';
+                    textPlayed.textContent = '取消已帶';
+                } else {
+                    btnPlayed.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition-all active:scale-95 text-sm sm:text-base font-medium';
+                    textPlayed.textContent = '已帶過';
+                }
+            }
+
+            const btnSave = document.getElementById('btn-save');
+            const textSave = document.getElementById('text-save');
+            if (btnSave && textSave) {
+                if (isSaved) {
+                    btnSave.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-rose-100 text-rose-700 transition-all active:scale-95 text-sm sm:text-base font-bold';
+                    textSave.textContent = '已收藏';
+                } else {
+                    btnSave.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 transition-all active:scale-95 text-sm sm:text-base font-medium';
+                    textSave.textContent = '收藏';
+                }
+            }
+        }
+
+        function updateSavedBadge() {
+            const badge = document.getElementById('saved-badge');
+            if (!badge) return;
+            if (savedIds.length > 0) {
+                badge.textContent = savedIds.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function updateProgressText() {
+            const progressEl = document.getElementById('progress-text');
+            if (!progressEl) return;
+            const count = activitiesData.filter(a => playedIds.includes(a.id)).length;
+            progressEl.textContent = `樂齡團康已帶過 ${count} / ${activitiesData.length} 個`;
+        }
+
+        function resetPlayed() {
+            playedIds = [];
+            safeSetStorage('daily_activity_played_v1', playedIds);
+            updateActionButtons();
+            updateProgressText();
+            showToast('已清除「已帶過」紀錄 🔄');
+        }
+
+        // 一鍵複製活動腳本傳到 LINE 群組
+        function copyActivityForLine() {
+            if (!currentActivity) return;
+            const a = currentActivity;
+            const stepsText = a.steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
+            const shareText = `【🌿 樂齡動動樂｜今日團康】\n📌 活動：${a.title}（${a.category}）\n✨ 好處：${a.benefit}\n🪑 姿勢：${a.posture}｜${a.duration}\n\n📋 簡單步驟：\n${stepsText}\n\n💡 小撇步：${a.tip}\n❤️ 安全叮嚀：${a.safety}`;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = shareText;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('已複製活動腳本！可直接貼到 LINE 群組 💬');
+            } catch (e) {
+                showToast('複製失敗，請手動選取文字');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // 提示訊息框
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // 活動口袋彈窗
+        function toggleSavedModal() {
+            const modal = document.getElementById('saved-modal');
+            if (!modal) return;
+            const isHidden = modal.classList.contains('hidden');
+            if (isHidden) {
+                renderSavedList();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function renderSavedList() {
+            const container = document.getElementById('saved-list');
+            if (!container) return;
+
+            const savedItems = savedIds
+                .map(id => activitiesData.find(a => a.id === id))
+                .filter(Boolean);
+
+            if (savedItems.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i data-lucide="bookmark" class="w-12 h-12 mx-auto mb-3 opacity-30"></i>
+                        <p class="text-base font-medium">活動口袋還是空的喔！</p>
+                        <p class="text-sm mt-1">看到好玩的團康或養生操，按一下「收藏」就能存起來備用。</p>
+                    </div>
+                `;
+                refreshIcons();
+                return;
+            }
+
+            container.innerHTML = savedItems.map(item => `
+                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 hover:border-emerald-300 transition-all">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">${item.category} · ${item.posture}</span>
+                        <div class="flex items-center space-x-1.5">
+                            <button onclick="viewSavedActivity(${item.id})" class="px-3 py-1 rounded-lg bg-white border border-stone-200 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition-colors">
+                                顯示
+                            </button>
+                            <button onclick="removeSavedActivity(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors" aria-label="移除收藏">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-base font-bold text-slate-800">${item.title}</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${item.benefit}</p>
+                </div>
+            `).join('');
+            refreshIcons();
+        }
+
+        function viewSavedActivity(id) {
+            const target = activitiesData.find(a => a.id === id);
+            if (!target) return;
+            renderActivity(target, true);
+            toggleSavedModal();
+        }
+
+        function removeSavedActivity(id) {
+            savedIds = savedIds.filter(itemId => itemId !== id);
+            safeSetStorage('daily_activity_saved_v1', savedIds);
+            renderSavedList();
+            updateSavedBadge();
+            updateActionButtons();
+        }
+
+        // 點擊彈窗背景關閉
+        const savedModalEl = document.getElementById('saved-modal');
+        if (savedModalEl) {
+            savedModalEl.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    toggleSavedModal();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
