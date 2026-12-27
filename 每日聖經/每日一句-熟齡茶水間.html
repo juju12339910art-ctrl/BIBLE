@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日一話題｜樂齡與熟齡茶水間</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        /* 卡片切換動畫 */
+        .card-transition {
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+        .card-hidden {
+            opacity: 0;
+            transform: translateY(10px) scale(0.99);
+        }
+        .card-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        /* 隱藏分類橫向捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 bg-gradient-to-br from-amber-50 via-stone-50 to-orange-100/70 text-slate-800 selection:bg-amber-200">
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full max-w-2xl flex justify-between items-center py-2">
+        <div class="flex items-center space-x-3">
+            <div class="bg-amber-600 text-white p-2.5 rounded-xl shadow-md shadow-amber-200">
+                <i data-lucide="coffee" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 id="app-title" class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 leading-tight">每日一話題｜新竹人茶水間</h1>
+                <span id="current-date" class="text-xs sm:text-sm text-slate-500 font-medium"></span>
+            </div>
+        </div>
+
+        <!-- 收藏口袋按鈕 -->
+        <button onclick="toggleSavedModal()" class="relative flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-white/90 hover:bg-white shadow-sm border border-stone-200 transition-all active:scale-95 text-slate-700" aria-label="話題口袋">
+            <i data-lucide="bookmark" class="w-5 h-5 text-amber-600"></i>
+            <span class="text-sm font-medium hidden sm:inline">話題口袋</span>
+            <span id="saved-badge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-xs font-bold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center shadow">0</span>
+        </button>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="w-full max-w-2xl my-auto py-4 flex flex-col items-center">
+
+        <!-- 主題世代切換列 (可自由切換 新竹人記憶、70+ 樂齡與 50+ 熟齡題庫) -->
+        <div class="mb-4 inline-flex flex-wrap justify-center gap-1 p-1.5 rounded-2xl bg-white/90 border border-stone-200 shadow-sm">
+            <button onclick="selectAgeMode('hsinchu')" id="age-btn-hsinchu" class="px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold bg-amber-600 text-white shadow transition-all">
+                🌬️ 新竹人記憶
+            </button>
+            <button onclick="selectAgeMode('70')" id="age-btn-70" class="px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-medium text-slate-600 hover:text-amber-700 transition-all">
+                🌿 70+ 樂齡
+            </button>
+            <button onclick="selectAgeMode('50')" id="age-btn-50" class="px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-medium text-slate-600 hover:text-amber-700 transition-all">
+                ☕ 50+ 熟齡
+            </button>
+        </div>
+
+        <!-- 分類標籤選擇列 (依目前主題動態切換) -->
+        <div class="w-full overflow-x-auto no-scrollbar pb-3 mb-2">
+            <div class="flex items-center sm:justify-center space-x-2 min-w-max px-1" id="category-bar">
+                <!-- 由 JS 動態渲染分類按鈕 -->
+            </div>
+        </div>
+
+        <!-- 話題主卡片 -->
+        <div id="topic-card" class="w-full bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-9 shadow-xl shadow-amber-900/5 border border-stone-200/80 card-transition card-visible">
+
+            <!-- 卡片頂部標籤 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center space-x-2">
+                    <span id="topic-category-badge" class="px-3.5 py-1.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800">
+                        經典明星
+                    </span>
+                    <span id="topic-depth-badge" class="px-3 py-1.5 rounded-full text-sm font-medium bg-stone-100 text-stone-600">
+                        🎵 經典金曲
+                    </span>
+                </div>
+                <span id="discussed-tag" class="hidden items-center space-x-1 text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>已聊過</span>
+                </span>
+            </div>
+
+            <!-- 核心話題文字 -->
+            <div class="min-h-[120px] flex items-center mb-6">
+                <h2 id="topic-question" class="text-xl sm:text-2xl md:text-[1.7rem] font-bold text-slate-900 leading-relaxed tracking-normal">
+                    載入話題中...
+                </h2>
+            </div>
+
+            <!-- 延伸追問區塊 -->
+            <div class="mb-7 rounded-2xl bg-amber-50/70 border border-amber-200/70 overflow-hidden">
+                <button onclick="toggleFollowUp()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-amber-100/50 transition-colors">
+                    <span class="flex items-center space-x-2 text-sm sm:text-base font-bold text-amber-900">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-amber-600"></i>
+                        <span>想多聊兩句？可以接著這樣問</span>
+                    </span>
+                    <i id="followup-chevron" data-lucide="chevron-up" class="w-5 h-5 text-amber-700 transition-transform duration-200"></i>
+                </button>
+                <div id="followup-content" class="px-4 pb-4 pt-1 space-y-2.5 text-slate-700 text-base leading-relaxed">
+                    <!-- 由 JS 動態填入追問清單 -->
+                </div>
+            </div>
+
+            <!-- 卡片底部操作按鈕區 -->
+            <div class="pt-5 border-t border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- 左側輔助按鈕 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-discussed" onclick="toggleDiscussed()" class="flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition-all active:scale-95 text-sm sm:text-base font-medium">
+                        <i id="icon-discussed" data-lucide="check" class="w-4 h-4"></i>
+                        <span id="text-discussed">已聊過</span>
+                    </button>
+
+                    <button id="btn-save" onclick="toggleSave()" class="flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 transition-all active:scale-95 text-sm sm:text-base font-medium">
+                        <i id="icon-save" data-lucide="bookmark" class="w-4 h-4"></i>
+                        <span id="text-save">收藏</span>
+                    </button>
+
+                    <button onclick="copyTopicForLine()" class="flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all active:scale-95 text-sm sm:text-base font-medium">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>複製傳到 LINE</span>
+                    </button>
+                </div>
+
+                <!-- 右側主要換題按鈕 -->
+                <button onclick="nextTopic()" class="flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-200 hover:shadow-lg transition-all active:scale-95 text-base font-bold">
+                    <i data-lucide="shuffle" class="w-5 h-5"></i>
+                    <span>換一個話題</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 進度統計與重置列 -->
+        <div class="w-full mt-5 flex flex-wrap items-center justify-between gap-2 px-2 text-sm text-slate-500">
+            <span id="progress-text" class="font-medium">70+ 樂齡話題已聊過 0 / 30 題</span>
+            <button onclick="resetDiscussed()" class="underline hover:text-amber-700 transition-colors">
+                清除已聊過紀錄
+            </button>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full text-center py-2 text-xs sm:text-sm text-slate-500">
+        泡杯熱茶，把好話題傳到群組跟老朋友敘敘舊吧 ☕
+    </footer>
+
+    <!-- 提示訊息框 (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <div class="bg-slate-900/95 text-white px-5 py-3 rounded-full shadow-xl text-sm sm:text-base font-medium flex items-center space-x-2 whitespace-nowrap">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toast-message">已複製到剪貼簿</span>
+        </div>
+    </div>
+
+    <!-- 收藏口袋彈出視窗 (Modal) -->
+    <div id="saved-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[82vh] flex flex-col shadow-2xl overflow-hidden text-slate-800 border border-stone-200">
+            <div class="px-6 py-4 border-b border-stone-100 flex justify-between items-center bg-amber-50/50">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="bookmark" class="w-5 h-5 text-amber-600 fill-amber-600"></i>
+                    <h3 class="text-lg font-bold text-slate-900">我的話題口袋</h3>
+                </div>
+                <button onclick="toggleSavedModal()" class="p-2 rounded-full hover:bg-stone-200/70 transition-colors" aria-label="關閉視窗">
+                    <i data-lucide="x" class="w-5 h-5 text-slate-500"></i>
+                </button>
+            </div>
+            <div id="saved-list" class="p-5 overflow-y-auto space-y-3 flex-1">
+                <!-- 由 JS 動態填入收藏列表 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 依年齡層區分的高共鳴話題資料庫（70+ 與 50+ 各 30 題，共 60 題）
+        const topicsByAge = {
+            // === 🌿 70+ 樂齡話題（30 題，五大分類各 6 題）===
+            '70': [
+                // 經典明星 (6題)
+                {
+                    id: 301,
+                    category: "經典明星",
+                    depth: "🎵 經典金曲",
+                    question: "鄧麗君、鳳飛飛、劉文正、青山…以前收音機和黑膠唱片天天放的歌，你最常哼的是哪一首？現在是不是前奏一出來就會跟著唱？",
+                    followUps: [
+                        "鄧麗君的《月亮代表我的心》、《甜蜜蜜》，跟鳳飛飛的《掌聲響起》、《流水年華》，你當年最愛誰？",
+                        "以前去歌廳或看《群星會》電視節目，你現場看過哪一位大明星本人？"
+                    ]
+                },
+                {
+                    id: 302,
+                    category: "經典明星",
+                    depth: "🎭 歌仔戲迷",
+                    question: "以前每天晚上六點半準時守在電視機前看「楊麗花歌仔戲」或「葉青歌仔戲」！當年家裡是不是連飯菜都要端到電視前面配著吃？",
+                    followUps: [
+                        "楊麗花、許秀年、小鳳仙、葉青…你最喜歡哪一對螢幕搭檔？",
+                        "除了歌仔戲，黃俊雄的布袋戲《雲州大儒俠》史艷文跟藏鏡人，你當年是不是也迷到不行？"
+                    ]
+                },
+                {
+                    id: 303,
+                    category: "經典明星",
+                    depth: "🎬 瓊瑤銀幕",
+                    question: "「二秦二林」（秦漢、秦祥林、林青霞、林鳳嬌）的文藝愛情電影！當年去戲院看電影還要買票排長龍，你印象最深的是哪一部片？",
+                    followUps: [
+                        "以前看電影開演前還要全體起立唱國歌，你有沒有遇過偷吃甘蔗或嗑瓜子被旁邊唸的經驗？",
+                        "那時候的男明星秦漢、柯俊雄、秦祥林，跟女明星甄珍、林青霞，你覺得誰最有氣質？"
+                    ]
+                },
+                {
+                    id: 304,
+                    category: "經典明星",
+                    depth: "📻 廣播記憶",
+                    question: "以前還沒什麼娛樂，中午或晚上聽收音機「吳樂天講古《廖添丁》」或點歌節目，你當年最愛聽哪一個廣播節目？",
+                    followUps: [
+                        "收音機裡常播的賣藥廣告跟電台台語老歌，你現在還記得哪一句順口溜？",
+                        "以前聽廣播都是邊做手工、邊煮飯或種田邊聽，現在還會聽收音機嗎？"
+                    ]
+                },
+                {
+                    id: 321,
+                    category: "經典明星",
+                    depth: "🎭 秀場歡笑",
+                    question: "以前看豬哥亮、賀一航、康弘、黃西田的「餐廳秀」或歌廳秀錄影帶，那種又唱又鬧的喜劇風格，你當年最愛看哪一位的表演？",
+                    followUps: [
+                        "當年你有沒有親自去過藍寶石大歌廳，或是去夜市租過一捲捲的歌廳秀錄影帶回家全家人一起笑？",
+                        "以前秀場主持人開玩笑都很犀利，現在看電視綜藝節目，會不會覺得還是以前的最好笑？"
+                    ]
+                },
+                {
+                    id: 322,
+                    category: "經典明星",
+                    depth: "🚌 遊覽車金曲",
+                    question: "葉啟田《愛拚才會贏》、余天《榕樹下》、陳雷《歡喜就好》、蔡秋鳳《金包銀》…搭進香團遊覽車或吃喜酒時，哪一首歌一播大家一定會搶著拿麥克風？",
+                    followUps: [
+                        "你是那種敢上台大方高歌一曲的人，還是喜歡在台下幫忙打拍子、喝茶聽歌的人？",
+                        "以前學唱歌都要去買歌本抄歌詞，現在手機一查就有，你有沒有在用手機練唱老歌？"
+                    ]
+                },
+
+                // 小孩那些事 (6題)
+                {
+                    id: 305,
+                    category: "小孩那些事",
+                    depth: "👶 含飴弄孫",
+                    question: "人家說「孫子來的時候好開心，孫子回去的時候更輕鬆」！幫兒女帶孫子或陪孫子玩，你有沒有過又甜蜜又腰痠背痛的經驗？",
+                    followUps: [
+                        "孫子有沒有說過什麼童言童語，讓你笑到眼淚流出來、到現在還常拿出來講？",
+                        "你覺得當阿公阿嬤之後，是不是比以前當爸爸媽媽的時候更有耐心、更捨不得罵小孩？"
+                    ]
+                },
+                {
+                    id: 306,
+                    category: "小孩那些事",
+                    depth: "🍼 隔代教養",
+                    question: "現在年輕人帶小孩規矩一大堆：不能餵大人食物、冷氣溫度要固定、不能說教…看在我們以前「照豬養也平安長大」的眼裡，你心裡會偷偷嘀咕嗎？",
+                    followUps: [
+                        "遇到跟兒子、媳婦或女婿觀念不同的時候，你都選擇「睜一隻眼閉一隻眼」，還是會找機會委婉提醒？",
+                        "你覺得現在當爸媽比較辛苦，還是我們以前物資缺乏的年代比較辛苦？"
+                    ]
+                },
+                {
+                    id: 307,
+                    category: "小孩那些事",
+                    depth: "📞 報喜不報憂",
+                    question: "有時候想打電話給兒女聊聊天，電話拿起來卻又怕吵到他們上班或忙小孩；兒女打來問「最近好不好」，你是不是也總是回「我都很好，不用擔心」？",
+                    followUps: [
+                        "你比較喜歡兒女直接打電話聽聲音，還是傳 LINE 照片跟貼圖報平安？",
+                        "兒女做過哪一件貼心的小事，讓你心裡暖呼呼記到現在？"
+                    ]
+                },
+                {
+                    id: 308,
+                    category: "小孩那些事",
+                    depth: "🍱 塞滿後車廂",
+                    question: "每次兒女放假回家吃飯，你是不是一定會提前兩天去市場買菜，煮滿一整桌他們愛吃的，臨走前還要把滷肉、青菜、水果塞滿整個後車廂？",
+                    followUps: [
+                        "兒女最愛吃你的哪一道拿手好菜？是不是每次回來都會指定點菜？",
+                        "現在年紀大了，煮一大桌會不會覺得太累，其實偶爾全家去外面餐廳吃也不錯？"
+                    ]
+                },
+                {
+                    id: 323,
+                    category: "小孩那些事",
+                    depth: "📱 孫子小老師",
+                    question: "請孫子幫忙弄手機或教新功能時，有沒有遇過他手指點得飛快，三秒弄好就說「阿公/阿嬤這樣會了嗎？」，結果你根本還沒看清楚？",
+                    followUps: [
+                        "現在小朋友人手一支手機或平板，你看到孫子一直滑手機，會忍不住出聲唸他，還是交給他爸媽管？",
+                        "你手機裡存最多的照片，是不是都是孫子從小到大的可愛模樣？"
+                    ]
+                },
+                {
+                    id: 324,
+                    category: "小孩那些事",
+                    depth: "🎁 嘴硬心軟",
+                    question: "兒女買新衣服、新鞋或保健品送你的時候，你是不是嘴上先唸一句「亂花錢、我又不需要」，轉過頭卻開心地逢人就說「這我女兒/兒子買的啦」？",
+                    followUps: [
+                        "兒女送過你的禮物裡，哪一樣是你最寶貝、一直用到現在的？",
+                        "過年或母親節、父親節，你比較喜歡兒女直接包紅包，還是全家人一起去吃一頓好料？"
+                    ]
+                },
+
+                // 家庭與老伴 (6題)
+                {
+                    id: 309,
+                    category: "家庭與老伴",
+                    depth: "💑 半世紀老伴",
+                    question: "牽手走過四、五十年，從年輕時為柴米油鹽打拚，到現在兩個人互相提醒吃藥、看醫生！你覺得身邊這位老伴，比較像「老戰友」還是「老冤家」？",
+                    followUps: [
+                        "還記得當年你們兩個是怎麼認識的嗎？是媒人介紹相親，還是自己自由戀愛？",
+                        "如果現在要對老伴說一句平常不好意思講的感謝，你會想說什麼？"
+                    ]
+                },
+                {
+                    id: 310,
+                    category: "家庭與老伴",
+                    depth: "📷 傳家寶物",
+                    question: "家裡抽屜或衣櫃深處，有沒有一樣你留了三、四十年捨不得丟的「老寶貝」？（像是黑白老相簿、結婚嫁妝、老大同電鍋，還是當年的手錶？）",
+                    followUps: [
+                        "偶爾翻出以前泛黃的黑白照片，看到年輕時苗條又帥氣的自己，會不會忍不住笑出來？",
+                        "有沒有哪一件老東西，兒女說要幫你丟掉換新的，但你堅持一定要留著？"
+                    ]
+                },
+                {
+                    id: 311,
+                    category: "家庭與老伴",
+                    depth: "🧧 過年炊粿",
+                    question: "以前逢年過節，家裡要自己磨米漿炊年糕、包肉粽、拜天公、殺雞拔毛，忙到腰都直不起來！現在通通去市場買現成的，你覺得輕鬆真好，還是有點懷念以前的年味？",
+                    followUps: [
+                        "你們家以前過年有沒有哪一道「一定要拜、一定要吃」的傳統年菜？",
+                        "以前大年初一全村互相拜年、放鞭炮，跟現在過年大家各自出國旅遊，差別是不是超大？"
+                    ]
+                },
+                {
+                    id: 312,
+                    category: "家庭與老伴",
+                    depth: "🍵 鄰居串門子",
+                    question: "以前住在平房或老鄰里，大門常常沒關，晚餐後大家搬張小板凳在巷口乘涼聊天、互相送自家煮的菜！你懷念那種「遠親不如近鄰」的感情嗎？",
+                    followUps: [
+                        "以前左鄰右舍誰家煮了什麼好料，都會端一碗過來分享，你記得最常跟哪位老鄰居往來嗎？",
+                        "現在住大樓大家都關著鐵門，你平常都去哪裡（公園、社區關懷據點、市場）跟朋友聊天？"
+                    ]
+                },
+                {
+                    id: 325,
+                    category: "家庭與老伴",
+                    depth: "📺 遙控器之爭",
+                    question: "家裡客廳的「電視遙控器」現在是誰在掌權？兩個人一個想看新聞、一個想看本土劇或歌仔戲，最後都怎麼和平解決？",
+                    followUps: [
+                        "你們家會不會兩個人坐在沙發上看電視，結果不到半小時，兩個人都各自打起瞌睡來？",
+                        "以前客廳只有一台電視全家搶，現在改看手機或平板後，反而比較少吵架了嗎？"
+                    ]
+                },
+                {
+                    id: 326,
+                    category: "家庭與老伴",
+                    depth: "🏮 辦桌人情",
+                    question: "以前家裡辦喜事或神明生，在三合院或巷口搭起紅白帆布棚「辦桌」，左鄰右舍全部來幫忙洗菜、端盤子！你還記得那種熱鬧滾滾的場面嗎？",
+                    followUps: [
+                        "以前辦桌總舖師煮出來的羹湯、紅蟳米糕、封肉，你最懷念哪一道古早味？",
+                        "現在辦喜酒都在大飯店吹冷氣，你覺得飯店舒服，還是懷念以前巷口辦桌的人情味？"
+                    ]
+                },
+
+                // 時代記憶 (6題)
+                {
+                    id: 313,
+                    category: "時代記憶",
+                    depth: "⚾ 少棒之夜",
+                    question: "當年半夜三更不睡覺，全村的人擠在唯一有「黑白電視機」的鄰居家客廳或廟口，一起看金龍少棒、七虎少棒打「威廉波特少棒賽」！你還記得贏球放鞭炮的感動嗎？",
+                    followUps: [
+                        "你們家買「第一台電視機」是什麼時候？還記得那時候電視機外面還有木頭拉門嗎？",
+                        "除了少棒賽，以前還有哪一件全台灣一起瘋狂的大事讓你印象深刻？"
+                    ]
+                },
+                {
+                    id: 314,
+                    category: "時代記憶",
+                    depth: "🍠 番薯簽年代",
+                    question: "小時候吃「番薯簽飯」、穿「美援麵粉袋」改的內褲、去雜貨店買一毛錢的糖果抽當…回頭看那個克難的年代，你最難忘哪一個生活畫面？",
+                    followUps: [
+                        "以前白米飯很珍貴，過年或生病才吃得到，現在反而流行吃地瓜養生，是不是覺得很奇妙？",
+                        "你小時候下課後，是不是都要先回家幫忙顧弟妹、煮飯、撿柴火或下田幫忙？"
+                    ]
+                },
+                {
+                    id: 315,
+                    category: "時代記憶",
+                    depth: "🍧 廟口野台戲",
+                    question: "以前最期待的就是廟口謝神演「野台戲」或露天電影！搬著小板凳去卡位，順便買一支五毛錢的枝仔冰或一包甘草芭樂，那時候的快樂是不是好單純？",
+                    followUps: [
+                        "小時候在鄉下或巷子裡玩過的遊戲：打彈珠、尪仔標、跳房子、灌蟋蟀，你最拿手哪一樣？",
+                        "以前夏天沒有冷氣，晚上在屋頂或竹床上鋪涼蓆扇扇子睡覺，你還記得那種涼風嗎？"
+                    ]
+                },
+                {
+                    id: 316,
+                    category: "時代記憶",
+                    depth: "🏭 打拚歲月",
+                    question: "台灣經濟起飛的那二、三十年，很多人北上打拚、在加工區加班，或是把「客廳即工廠」全家一起穿珠子、做聖誕燈泡！你年輕時最拚的工作是什麼？",
+                    followUps: [
+                        "還記得你人生第一份工作一個月薪水是多少錢嗎？領到錢第一個拿去買了什麼？",
+                        "以前那個年代雖然辛苦，但只要肯做就能買房養大一家人，你是不是很以那時候的自己為榮？"
+                    ]
+                },
+                {
+                    id: 327,
+                    category: "時代記憶",
+                    depth: "🚂 鐵道歲月",
+                    question: "以前還沒高鐵和捷運，出遠門搭「平快車」開窗吹風、吃台鐵排骨便當，或是搭「金馬號」客運給漂亮車掌小姐剪票…你最難忘哪一趟遠行？",
+                    followUps: [
+                        "你還記得以前搭火車過山洞的時候，大家要趕快把窗戶拉下來，不然煤煙會吹得滿臉黑嗎？",
+                        "現在搭高鐵台北到高雄只要一個多小時，跟以前搭夜車晃好幾個鐘頭比起來，是不是覺得時代變好快？"
+                    ]
+                },
+                {
+                    id: 328,
+                    category: "時代記憶",
+                    depth: "🧴 家庭神藥",
+                    question: "以前家裡抽屜一定必備的「家庭神藥」：白花油、萬金油、綠油精、正露丸、張國周強胃散…哪一罐是你從年輕用到現在、聞到味道就很安心的？",
+                    followUps: [
+                        "小時候肚子痛、跌倒擦傷，長輩有沒有用過什麼讓你印象超深的「古早偏方」（像收驚、抹紫藥水）？",
+                        "現在出門旅遊，你的隨身包包裡是不是也一定會放一小罐提神或防暈車的藥油？"
+                    ]
+                },
+
+                // 熟齡真心話 (6題)
+                {
+                    id: 317,
+                    category: "熟齡真心話",
+                    depth: "🩺 老友見面",
+                    question: "現在跟老同學、老朋友聚餐，大家開頭是不是都在聊「血壓、血糖、膝蓋、哪家醫院的醫生比較好」？聊完健康之後，你們最開心聊什麼？",
+                    followUps: [
+                        "你現在還有保持聯絡、認識超過四十年的老朋友嗎？見面時是不是瞬間變回年輕模樣？",
+                        "有沒有什麼你私藏的「養生小秘訣」（像每天散步、拉筋、泡茶），覺得真的很有用？"
+                    ]
+                },
+                {
+                    id: 318,
+                    category: "熟齡真心話",
+                    depth: "🌅 早起日常",
+                    question: "年紀大了以後，不用設鬧鐘清晨五、六點就自動醒來！你早上起床後，最享受的一段「晨間儀式」是什麼？（去公園甩手散步、泡壺老人茶，還是去買熱騰騰的豆漿燒餅？）",
+                    followUps: [
+                        "你平常習慣去公園或操場運動嗎？有沒有在那裡認識一群固定打招呼的「早起球友/舞友」？",
+                        "現在每天下午，你是不是也會固定小睡一下午覺，精神才會特別好？"
+                    ]
+                },
+                {
+                    id: 319,
+                    category: "熟齡真心話",
+                    depth: "📱 數位生活",
+                    question: "以前出門只要帶錢包跟鑰匙，現在去餐廳要掃碼、搭車要用悠遊卡、看醫生要掛號 App…學這些新科技，哪一樣讓你最有成就感，哪一樣最讓你頭大？",
+                    followUps: [
+                        "學會用 LINE 跟遠方親友視訊、傳孫子照片之後，是不是覺得手機其實也滿好玩的？",
+                        "平常手機遇到不會按的地方，你都找兒女問、找孫子教，還是去問身邊同樣愛學的朋友？"
+                    ]
+                },
+                {
+                    id: 320,
+                    category: "熟齡真心話",
+                    depth: "✈️ 七十心願",
+                    question: "俗話說「人生七十才開始」！趁著現在身體還硬朗、腳力還夠，你心裡還有沒有一個「一直想去走走的地方」或「想學的新東西」？",
+                    followUps: [
+                        "你比較喜歡搭遊覽車跟社區鄰居去台灣各地進香旅遊，還是跟家人慢慢自由行？",
+                        "如果有機會坐時光機回到三十歲，你最想拍拍那時候的自己說哪一句話？"
+                    ]
+                },
+                {
+                    id: 329,
+                    category: "熟齡真心話",
+                    depth: "🥬 市場老交情",
+                    question: "去傳統菜市場買菜，你有沒有「固定光顧幾十年」的菜攤、豬肉攤或水果攤？老闆不只會多塞一把蔥，連你家孫子幾歲都知道！",
+                    followUps: [
+                        "你買菜是「貨比三家、精打細算」型，還是「跟熟識老闆聊開心最重要」型？",
+                        "菜市場裡有沒有哪一攤古早味點心（油飯、菜包、米苔目、紅豆湯），是你每次逛完必買的獎勵？"
+                    ]
+                },
+                {
+                    id: 330,
+                    category: "熟齡真心話",
+                    depth: "☁️ 放寬心哲學",
+                    question: "走到七十歲這個人生階段，看盡起起落落，你現在最常拿來安慰自己、讓心情保持愉快的一句「人生座右銘」是什麼？",
+                    followUps: [
+                        "像是「兒孫自有兒孫福」、「活一天賺一天」、「平安健康就是福」，哪一句你現在最有感觸？",
+                        "如果心情悶悶的時候，你通常會找誰聊天，或是做什麼事讓自己很快開心起來？"
+                    ]
+                }
+            ],
+
+            // === ☕ 50+ 熟齡話題（30 題，五大分類各 6 題）===
+            '50': [
+                // 經典明星 (6題)
+                {
+                    id: 201,
+                    category: "經典明星",
+                    depth: "🌟 四大天王",
+                    question: "香港「四大天王」劉德華、張學友、郭富城、黎明！你當年是哪一派的忠實粉絲？書包、課本或房間牆上貼過誰的海報？",
+                    followUps: [
+                        "除了四大天王，當年「小虎隊」、金城武、林志穎，或是玉女周慧敏、蘇慧倫，誰是你心目中的第一名？",
+                        "你人生買的第一捲卡帶或第一張 CD 是誰的專輯？現在還記得裡面哪首歌嗎？"
+                    ]
+                },
+                {
+                    id: 202,
+                    category: "經典明星",
+                    depth: "📺 經典八點檔",
+                    question: "以前晚上八點全家準時守在電視前：《包青天》、《新白娘子傳奇》、《浴火鳳凰》、《花系列》、《台灣霹靂火》！哪一部戲的主題曲你到現在還會背？",
+                    followUps: [
+                        "當年《還珠格格》或《流星花園》紅遍大街小巷時，你是不是也跟著每天追播？",
+                        "以前電視廣告時間大家都會衝去上廁所或切水果，現在看網路追劇反而不習慣等廣告了嗎？"
+                    ]
+                },
+                {
+                    id: 203,
+                    category: "經典明星",
+                    depth: "🎤 歌壇天后天王",
+                    question: "江蕙、費玉清、張清芳、齊秦、伍佰、張惠妹…如果現在去 KTV 只能點一首「必唱拿手老歌」，你第一個會點誰的哪一首歌？",
+                    followUps: [
+                        "你有沒有搶過江蕙封麥演唱會、張學友或劉德華演唱會的門票？現場聽的感覺是不是超震撼？",
+                        "現在聽到廣播或賣場放九零年代老歌，會不會忍不住跟著小聲哼起來？"
+                    ]
+                },
+                {
+                    id: 204,
+                    category: "經典明星",
+                    depth: "🎬 黃金女神",
+                    question: "九零年代的絕世美女：林青霞、王祖賢、鍾楚紅、邱淑貞、周慧敏、關之琳…在那個沒有修圖和濾鏡的年代，你覺得誰美得最讓人忘不了？",
+                    followUps: [
+                        "當年去租錄影帶看《倩女幽魂》、《賭神》、《東方不敗》，是不是每個週末最期待的娛樂？",
+                        "你覺得以前的明星比較有個人特色，還是現在的偶像比較厲害？"
+                    ]
+                },
+                {
+                    id: 221,
+                    category: "經典明星",
+                    depth: "🎬 港片金句",
+                    question: "周星馳的《唐伯虎點秋香》、《九品芝麻官》、《食神》！電影台重播一百遍還是會停下來看，你現在背得出來哪一句經典台詞？",
+                    followUps: [
+                        "像「小強！你不能死啊！」、「包龍星」、「只要有心，人人都可以是食神」…你最愛星爺哪一部電影？",
+                        "除了周星馳，當年成龍、李連杰、林正英殭屍片，哪一個系列的港片陪你度過最多週末？"
+                    ]
+                },
+                {
+                    id: 222,
+                    category: "經典明星",
+                    depth: "📺 童年卡通",
+                    question: "以前下午放學衝回家搶電視看卡通：《科學小飛俠》、《無敵鐵金剛》、《小甜甜》、《小叮噹》、《灌籃高手》！你當年最迷哪一部？",
+                    followUps: [
+                        "你還記得《科學小飛俠》或《小甜甜》的主題曲怎麼唱嗎？以前卡通歌是不是都超級洗腦！",
+                        "當年你有沒有偷偷跟同學借漫畫（《七龍珠》、《尼羅河女兒》、《灌籃高手》）夾在課本裡偷看？"
+                    ]
+                },
+
+                // 小孩那些事 (6題)
+                {
+                    id: 205,
+                    category: "小孩那些事",
+                    depth: "💬 親子 LINE 互動",
+                    question: "傳了一大段關心訊息給小孩，結果他過了半天只回一個「嗯」、「好」或一個敷衍貼圖…你當下心裡會默默翻白眼，還是已經修煉到看開了？",
+                    followUps: [
+                        "小孩通常在什麼時候傳訊息最熱情？（是不是要匯生活費、還是要找東西的時候？）",
+                        "你們家小孩長大後，跟你的相處是變得像朋友，還是話越來越少？"
+                    ]
+                },
+                {
+                    id: 206,
+                    category: "小孩那些事",
+                    depth: "🏠 同住與距離",
+                    question: "小孩長大成家或出社會後，你是希望「住在一起互相照應」，還是覺得「住附近喝湯不會涼、但各自有空間」才是最完美的距離？",
+                    followUps: [
+                        "如果將來小孩要買房，你覺得父母應該「量力幫忙出一點」，還是「留好自己的退休養老金」最重要？",
+                        "你會不會常提醒自己：以後當公婆或岳父母，絕對不要做哪些讓年輕人壓力大的事？"
+                    ]
+                },
+                {
+                    id: 207,
+                    category: "小孩那些事",
+                    depth: "🎒 育兒黑歷史",
+                    question: "回想小孩還小的時候，哪一件事曾經把你氣到血壓飆高、差點拿愛的小手出來，但現在回頭想起來卻覺得超級好笑？",
+                    followUps: [
+                        "像是半夜才說隔天美勞課要帶材料、還是考卷藏在床底下…你遇過哪一種崩潰現場？",
+                        "小孩長大後，有沒有主動跟你聊過小時候被你管最嚴的事？"
+                    ]
+                },
+                {
+                    id: 208,
+                    category: "小孩那些事",
+                    depth: "🎓 聚會比小孩",
+                    question: "同學會或親友聚餐時，聽到別人在炫耀小孩「考上頂大、進科技業年薪幾百萬、嫁多好」…你心裡的真實反應是什麼？",
+                    followUps: [
+                        "過了五十歲以後，你是不是越來越覺得小孩「平安健康、不用父母操心」就已經贏過 90% 的人了？",
+                        "如果小孩選擇一條穩定但賺不多的路，你會支持還是忍不住替他擔心？"
+                    ]
+                },
+                {
+                    id: 223,
+                    category: "小孩那些事",
+                    depth: "🗣️ 世代流行語",
+                    question: "現在年輕人嘴上常掛著「破防」、「社恐」、「情緒價值」、「躺平」、「YYDS」…這些流行語你聽得懂幾個，還是每次都要邊笑邊偷偷查 Google？",
+                    followUps: [
+                        "小孩跟你分享網路梗或短影音的時候，你會跟著一起笑，還是心裡想說「這到底哪裡好笑」？",
+                        "反過來，我們以前常講的「LKK」、「機車」、「炫斃了」、「酷斃了」，小孩現在聽是不是也覺得很復古？"
+                    ]
+                },
+                {
+                    id: 224,
+                    category: "小孩那些事",
+                    depth: "🕊️ 空巢小確幸",
+                    question: "小孩在外地念書或工作，週末傳訊息來說「這禮拜不回家喔」！你當下心裡是「有點失落想念」，還是偷偷開心「太好了，這週末不用煮飯可以去約會」？",
+                    followUps: [
+                        "小孩長大離家後，家裡突然安靜下來，你花了多久才習慣這種「兩人世界」或「獨處自由」？",
+                        "沒有小孩在家煩的週末，你最喜歡怎麼安排放風行程？"
+                    ]
+                },
+
+                // 家庭與老伴 (6題)
+                {
+                    id: 209,
+                    category: "家庭與老伴",
+                    depth: "🛏️ 熟齡分房睡",
+                    question: "結婚二、三十年後，很多熟齡夫妻因為打呼、作息不同或淺眠開始「分房睡」，你覺得分房睡是感情變淡，還是「維持婚姻和平的神器」？",
+                    followUps: [
+                        "老伴有沒有一個講了二十年、到現在還是改不掉的生活小習慣（像襪子亂丟、擠牙膏、開冷氣溫度）？",
+                        "你們現在吵架通常多久會和好？是不是常常吵完隔天問一句「晚餐吃什麼」就沒事了？"
+                    ]
+                },
+                {
+                    id: 210,
+                    category: "家庭與老伴",
+                    depth: "🧊 冰箱黑洞",
+                    question: "打開你們家的冰箱冷凍庫，有沒有那種「不知道冰了幾年、已經變成冰河時期化石」的神秘塑膠袋，而且誰也不敢隨便丟掉？",
+                    followUps: [
+                        "你們家是不是也有一個專門收集「百貨紙袋、外帶橡皮筋、免洗筷、醬油包」的神秘抽屜？",
+                        "過年大掃除清理冰箱或衣櫃時，家裡最常上演哪一種「這個還能用不要丟」的拉鋸戰？"
+                    ]
+                },
+                {
+                    id: 211,
+                    category: "家庭與老伴",
+                    depth: "🍲 過年圍爐",
+                    question: "講到過年圍爐或家庭聚餐，你們家現在是「自己在家煮滿滿一桌」，還是乾脆「直接訂年菜或去餐廳吃」省得洗碗？",
+                    followUps: [
+                        "以前過年媽媽或婆婆總是在廚房忙到最後一刻才上桌，現在輪到我們當家，你都怎麼安排？",
+                        "過年放長假，你最喜歡宅在家追劇補眠，還是出門走春人擠人？"
+                    ]
+                },
+                {
+                    id: 212,
+                    category: "家庭與老伴",
+                    depth: "🚗 副駕與駕駛",
+                    question: "夫妻一起開車出門，坐在副駕駛座的那個人，是不是常常忍不住一直指揮「前面紅燈！開太快了！剛才那裡應該轉彎！」，結果車內瞬間氣氛降到冰點？",
+                    followUps: [
+                        "你們家出門是誰負責開車、誰負責看導航？有沒有因為迷路在車上吵過架？",
+                        "現在有 Google 地圖語音導航之後，夫妻在車上吵架的次數有變少嗎？"
+                    ]
+                },
+                {
+                    id: 225,
+                    category: "家庭與老伴",
+                    depth: "🧳 旅遊磨合",
+                    question: "跟老伴出國或國內兩天一夜小旅行，兩個人最容易在「哪一個環節」擦出火花？（迷路不肯問路、嫌對方拍照太醜、行李收太慢，還是行程排太滿？）",
+                    followUps: [
+                        "出門旅遊的時候，你們家是誰負責查資料訂飯店、誰負責當「跟著走就好」的快樂團員？",
+                        "你覺得現在跟另一半出遊，參加跟團遊覽車比較不會吵架，還是兩個人自由行比較好玩？"
+                    ]
+                },
+                {
+                    id: 226,
+                    category: "家庭與老伴",
+                    depth: "❄️ 冷氣大戰",
+                    question: "夏天的家庭冷氣溫度大戰！一個喊「好熱要開 24 度」，一個喊「冷死了要蓋大棉被」，你們家最後都是誰妥協？",
+                    followUps: [
+                        "除了冷氣溫度，生活上還有哪種「步調完全相反」的事（例如一個早睡早起、一個熬夜追劇）？",
+                        "結婚這麼多年，你們是怎麼找到「互不干擾、各自舒服」的相處默契的？"
+                    ]
+                },
+
+                // 時代記憶 (6題)
+                {
+                    id: 213,
+                    category: "時代記憶",
+                    depth: "☎️ 青春暗號",
+                    question: "以前還沒有手機的年代，打市內電話給暗戀對象或同學，最怕聽到「對方爸爸接電話」！你當年有沒有拉長電話線躲進房間或棉被講悄悄話的經驗？",
+                    followUps: [
+                        "那時候約見面沒有手機聯絡，只要對方遲到半小時，你是不是只能在西門町或火車站乾等？",
+                        "你以前用過 BB Call 嗎？還記得「520」、「530」或自己跟朋友約定的數字暗號嗎？"
+                    ]
+                },
+                {
+                    id: 214,
+                    category: "時代記憶",
+                    depth: "🏍️ 聯誼抽鑰匙",
+                    question: "大學或年輕時的「抽鑰匙聯誼」、烤肉、救國團活動、去冰宮溜冰或去 MTV 包廂看電影！哪一個青春回憶一講出來，同學群馬上炸鍋？",
+                    followUps: [
+                        "當年騎名流 100、追風、王牌或兜風去陽明山看夜景，你還記得那種吹風的熱血嗎？",
+                        "以前去泡沫紅茶店點一杯珍珠奶茶配厚片吐司，可以跟朋友打撲克牌聊一整個下午！"
+                    ]
+                },
+                {
+                    id: 215,
+                    category: "時代記憶",
+                    depth: "🍜 物價回憶殺",
+                    question: "以前陽春麵一碗 15 元、滷肉飯 10 元、珍珠奶茶 25 元、雞排 35 元…現在去夜市或菜市場，哪一樣東西漲價漲到讓你覺得「怎麼買得下手」？",
+                    followUps: [
+                        "以前帶一百塊去夜市可以吃撐還找錢，現在帶五百塊好像轉一圈就沒了，你最有感的是哪一樣？",
+                        "有沒有哪一家你從年輕吃到現在、味道都沒變的老店，是你心中的私房美食？"
+                    ]
+                },
+                {
+                    id: 216,
+                    category: "時代記憶",
+                    depth: "📼 錄影帶與漫畫",
+                    question: "以前去錄影帶店租片，還片前忘了「倒帶」還會被老闆罰錢！你當年最常去租什麼片，或是窩在租書店看一整天漫畫跟武俠小說？",
+                    followUps: [
+                        "以前聽卡帶最崩潰的就是「捲帶」，還要拿原子筆插進洞裡慢慢轉回去，你做過嗎？",
+                        "那時候拍底片相機都要等洗出來才知道有沒有閉眼睛，跟現在手機連拍一百張差別真大！"
+                    ]
+                },
+                {
+                    id: 227,
+                    category: "時代記憶",
+                    depth: "💻 網路初期",
+                    question: "以前電腦剛普及的年代：撥接上網「逼——嘟嘟嘟」的聲音、MSN 敲人「震動視窗」、奇摩家族、無名小站…你還記得自己第一個網路暱稱嗎？",
+                    followUps: [
+                        "以前用 MSN 聊天，是不是最怕有人一直按「來電震動」，或是偷看誰上線卻故意顯示「離線」？",
+                        "那時候還要去光華商場買空白光碟片燒錄 MP3，現在全部變串流音樂，是不是覺得科技進步超誇張？"
+                    ]
+                },
+                {
+                    id: 228,
+                    category: "時代記憶",
+                    depth: "🥤 古早飲料",
+                    question: "以前手搖飲還不流行的年代，夏天最解渴的是「玻璃瓶黑松沙士、津津蘆筍汁、蘋果西打、生活泡沫紅茶、健健美」…你最懷念哪一樣冰涼滋味？",
+                    followUps: [
+                        "以前喝完玻璃瓶汽水，還可以拿空瓶去雜貨店退兩塊錢，你有沒有幹過這件事？",
+                        "現在路上手搖飲一杯動輒六、七十塊，你現在會常買，還是自己在家泡茶最順口？"
+                    ]
+                },
+
+                // 熟齡真心話 (6題)
+                {
+                    id: 217,
+                    category: "熟齡真心話",
+                    depth: "🏃 高級曬衣架",
+                    question: "老實招來！家裡有沒有買過哪一台「當初發誓要天天用」的跑步機、腳踏車、健腹器或氣炸鍋，結果最後變成最貴的「高級曬衣架」或積灰塵神器？",
+                    followUps: [
+                        "過了五十歲之後，你目前真的有持續做下去的運動是什麼？（超慢跑、健走、爬山還是重訓？）",
+                        "有沒有買過哪一樣東西，當初被大家勸退，結果買了以後覺得「早買早享受」超值得？"
+                    ]
+                },
+                {
+                    id: 218,
+                    category: "熟齡真心話",
+                    depth: "👓 身體有感",
+                    question: "哪一個瞬間讓你突然驚覺「唉呀，真的過五十歲了」？（看手機要拿很遠、剛站起來忘了要拿什麼、還是拿著手機在到處找手機？）",
+                    followUps: [
+                        "現在出門吃飯看到燈光很暗、字很小的菜單，是不是馬上開啟手機手電筒加拍照放大？",
+                        "以前熬夜唱 KTV 隔天照樣上班，現在過十一點沒睡就覺得隔天元氣大傷！"
+                    ]
+                },
+                {
+                    id: 219,
+                    category: "熟齡真心話",
+                    depth: "💰 專屬一百萬",
+                    question: "如果突然多出一筆 100 萬獎金，規定「不准存起來、不准留給小孩、不准還房貸，半年內只能花在自己身上」，你最想怎麼花掉它？",
+                    followUps: [
+                        "辛苦了大半輩子，你平常捨不捨得花錢對自己好一點（像搭商務艙、住五星飯店、吃大餐）？",
+                        "有沒有一個你年輕時想去、到現在還沒去成的夢想旅遊清單？"
+                    ]
+                },
+                {
+                    id: 220,
+                    category: "熟齡真心話",
+                    depth: "📲 群組文化",
+                    question: "手機裡加了一堆家族群、同學群、社區群…每天早上的「長輩早安圖」跟轉傳文章，你都是認真看完，還是滑過去一鍵已讀？",
+                    followUps: [
+                        "你有沒有退過哪個群組，或是把好幾個群組都按了「關閉提醒」？",
+                        "收到朋友傳長輩圖時，你通常會回貼圖、回一句話，還是已讀放在心裡？"
+                    ]
+                },
+                {
+                    id: 229,
+                    category: "熟齡真心話",
+                    depth: "🎨 第二人生",
+                    question: "聊到退休或半退休生活，你比較擔心「退休金夠不夠用」，還是擔心「每天在家閒到發慌、失去生活重心」？",
+                    followUps: [
+                        "你有沒有偷偷規劃過一個「退休後想學的興趣」？（像是畫畫、種花、學樂器、當志工、學外語或考張證照？）",
+                        "你覺得退休後繼續找份輕鬆的兼職或當志工，保持跟社會接觸，是不是比較不容易老？"
+                    ]
+                },
+                {
+                    id: 230,
+                    category: "熟齡真心話",
+                    depth: "👕 穿搭進化",
+                    question: "過了五十歲以後去買衣服或鞋子，你的標準是不是已經從「好看、顯瘦、追流行」，徹底變成「材質舒服、透氣、好穿脫、有口袋、鞋底軟」最重要？",
+                    followUps: [
+                        "衣櫃裡是不是還掛著幾件「想說等我瘦下來就能穿」、結果已經掛了五年的衣服？",
+                        "現在出門如果只要穿一套最舒服的衣服，你的「熟齡制服」通常長什麼樣子？"
+                    ]
+                }
+            ],
+
+            // === 🌬️ 新竹人共同記憶（15 題，五大分類各 3 題）===
+            'hsinchu': [
+                // 城隍廟美食 (3題)
+                {
+                    id: 401,
+                    category: "城隍廟美食",
+                    depth: "🍢 廟口大戰",
+                    question: "講到城隍廟口吃小吃：阿城號米粉、柳家肉燥飯、王記蚵仔煎、郭家潤餅、鄭家魚丸燕圓、西市汕頭館…老新竹人帶朋友去城隍廟，你心目中的「必吃口袋名單」是哪幾攤？",
+                    followUps: [
+                        "鴨肉許（北門街、中正路、中央路）跟廟口鴨香飯，你平常都吃哪一家？是不是還要加一顆半熟荷包蛋？",
+                        "城隍廟裡面的米粉炒跟槓丸湯，你覺得跟以前小時候吃到的味道一樣嗎？"
+                    ]
+                },
+                {
+                    id: 402,
+                    category: "城隍廟美食",
+                    depth: "🍡 在地老字號",
+                    question: "新竹人的伴手禮跟市場老味：海瑞槓丸、石家魚丸、新復珍竹塹餅、淵明水蒸蛋糕、福源花生醬、黑貓包…哪一樣是你從小吃到大、外地親友來一定會幫忙買的？",
+                    followUps: [
+                        "以前去中央市場、東門市場或南門市場買菜、買布做衣服，你最懷念市場裡哪一攤古早味（像糯米餃、紅糟肉圓、菜包）？",
+                        "海瑞槓丸跟進益槓丸，還有飛龍肉圓跟鷹王肉圓，你們家都固定買哪一家？"
+                    ]
+                },
+                {
+                    id: 403,
+                    category: "城隍廟美食",
+                    depth: "🍧 814 冰棒",
+                    question: "夏天一定要去買一大袋「814 麗香冰店」的枝仔冰！紅豆、綠豆、百香果、芋頭、花生…你最愛哪一種口味？小時候是不是還吃過空軍 814 福利社最早賣的冰棒？",
+                    followUps: [
+                        "除了 814 冰棒，以前逛完市區去吃「阿忠冰店」的鳳梨糖水刨冰，或是雙星甜不辣，是不是滿滿的青春回憶？",
+                        "現在夏天吃冰選擇一大堆，但咬到傳統硬梆梆的 814 枝仔冰，還是覺得最消暑對吧？"
+                    ]
+                },
+
+                // 老戲院與地標 (3題)
+                {
+                    id: 404,
+                    category: "老戲院與地標",
+                    depth: "🎬 老戲院巡禮",
+                    question: "以前新竹市區電影院超多：新復珍戲院（樓下買餅樓上看二輪片）、國際戲院、中興戲院、國民大戲院（現在的影像博物館）、新世界戲院…你年輕時約會最常去哪一家看電影？",
+                    followUps: [
+                        "當年去新復珍看二輪片，買一張票可以從早看到晚，你還記得偷帶滷味或鹽酥雞進場的經驗嗎？",
+                        "以前看電影散場後，大家一定會在中正台夜市或東門城附近逛街吃宵夜，你最常去哪裡續攤？"
+                    ]
+                },
+                {
+                    id: 405,
+                    category: "老戲院與地標",
+                    depth: "🏬 消失的百貨",
+                    question: "中興百貨、站前 SOGO、太平洋百貨、還有以前有室內運河跟遊樂場的「風城購物中心」…這些陪新竹人長大的老地標，哪一個熄燈的時候讓你最捨不得？",
+                    followUps: [
+                        "以前中興百貨剛開幕的時候，去那裡逛街喝咖啡是不是覺得全台灣最時髦？",
+                        "現在大家假日都往巨城跑，你還記得巨城的前身「風城」當年剛開幕時人山人海的盛況嗎？"
+                    ]
+                },
+                {
+                    id: 406,
+                    category: "老戲院與地標",
+                    depth: "🌳 麗池與動物園",
+                    question: "新竹公園、麗池湖畔划船、新竹市立動物園、孔廟廣場…以前學校遠足、過年走春或帶小孩放電，是不是每個人相簿裡都有一張在麗池九曲橋或動物園門口拍的老照片？",
+                    followUps: [
+                        "以前新竹動物園裡的大象「綾子」、河馬「樂樂」，你還記得帶小孩或小時候去餵動物的畫面嗎？",
+                        "現在新竹公園和動物園改建得超漂亮，櫻花季的時候你還會去那邊散步賞花嗎？"
+                    ]
+                },
+
+                // 風城生活 (3題)
+                {
+                    id: 407,
+                    category: "風城生活",
+                    depth: "🌬️ 九降風威力",
+                    question: "新竹「九降風」真的不是叫假的！騎腳踏車或機車經過頭前溪橋、中華路、經國路或清交大附近，你有沒有被風吹到原地定格、雨傘瞬間開花，或是頭髮吹成瘋婆子的慘痛經驗？",
+                    followUps: [
+                        "老新竹人都知道，冬天在新竹穿羽絨衣不如穿一件「防風外套」，風一灌進來真的冷到骨子裡！",
+                        "雖然大家常抱怨新竹風太大，但九降風吹出來的「新竹米粉」跟「新埔柿餅」，是不是全台最好吃？"
+                    ]
+                },
+                {
+                    id: 408,
+                    category: "風城生活",
+                    depth: "🌉 難忘鳳凰橋",
+                    question: "老新竹人的約會與踏青聖地：「十八尖山」早起爬山喝茶賞花，還有「青草湖」划船、看靈隱寺走鳳凰橋！以前那首台語老歌《難忘的鳳凰橋》，你是不是到現在還會哼？",
+                    followUps: [
+                        "以前青草湖還沒淤積的時候，去那裡划小船、吃烤香腸，是不是年輕人最浪漫的行程？",
+                        "現在你還會早起去十八尖山運動，或是去南寮漁港看海買魚貨嗎？"
+                    ]
+                },
+                {
+                    id: 409,
+                    category: "風城生活",
+                    depth: "🍜 南勢米粉寮",
+                    question: "以前經過南勢「米粉寮」，整條街跟大廣場鋪滿一排排雪白米粉在曬太陽，空氣中都是米香！還有秋天去新埔看滿場金黃色曬柿餅，你還記得那種壯觀的畫面嗎？",
+                    followUps: [
+                        "老新竹人煮炒米粉，是不是有自己一套「不會炒斷、不會太乾」的獨門秘訣？",
+                        "以前去南寮還沒現在的波光市集跟魚鱗天梯，大家都是去漁港直接喊價買現撈仔，你買過嗎？"
+                    ]
+                },
+
+                // 青春與變遷 (3題)
+                {
+                    id: 410,
+                    category: "青春與變遷",
+                    depth: "🏫 青春校園記",
+                    question: "竹中、竹女、竹工、竹商、磐石、光復、曙光…以前每天早上新竹火車站前滿滿都是各校制服的學生！你當年是哪一間學校畢業的？最懷念校門口哪一攤點心或中正台逛街的時光？",
+                    followUps: [
+                        "以前新竹中學辛志平校長的自由學風、竹女的小沂園，或是下課去補習街搶位子，哪段學生記憶最鮮明？",
+                        "現在回母校附近走一圈，當年常吃的乾麵店或冰果室還在嗎？"
+                    ]
+                },
+                {
+                    id: 411,
+                    category: "青春與變遷",
+                    depth: "✈️ 空軍與眷村",
+                    question: "身為新竹人，抬頭看到戰鬥機低空呼嘯而過、轟隆隆震到窗戶都在響，早就習以為常！以前新竹的空軍基地跟忠貞、金城等眷村文化，留給你最深的印象是什麼？",
+                    followUps: [
+                        "以前眷村裡面的山東饅頭、牛肉麵、水餃、臘肉，你心目中最好吃的是哪一家？",
+                        "現在很多老眷村都改建成國宅或文創園區（像將軍村），走進去是不是還是特別有親切感？"
+                    ]
+                },
+                {
+                    id: 412,
+                    category: "青春與變遷",
+                    depth: "🏗️ 竹科與竹北",
+                    question: "回想三、四十年前，金山面、關東橋跟科學園區那一片原本都是茶園、紅土坡跟稻田，竹北更是一望無際的田埂！看著新竹從純樸小城變成全台科技重鎮，你最大的感觸是什麼？",
+                    followUps: [
+                        "當年有沒有親戚朋友說「竹北或園區附近地好便宜要不要買一塊」，結果沒買到現在捶心肝的故事？",
+                        "雖然新竹變繁華、薪水高了，但物價跟房價也跟著飆漲，你會懷念以前慢步調的老新竹嗎？"
+                    ]
+                },
+
+                // 新竹真心話 (3題)
+                {
+                    id: 413,
+                    category: "新竹真心話",
+                    depth: "🍽️ 美食沙漠平反",
+                    question: "外地人老愛開玩笑說「新竹是美食沙漠、麥當勞最好吃」！身為道地新竹人聽到這句話，你會笑笑不爭辯，還是忍不住立刻報出三家「只有在地人才懂吃」的隱藏老店幫新竹平反？",
+                    followUps: [
+                        "其實新竹真正好吃的都藏在巷弄、市場裡（像老牌麵店、客家粄條、鴨肉麵、古早味早餐），你最推哪一間？",
+                        "你覺得外地人之所以覺得新竹沒東西吃，是不是因為他們只逛了火車站前跟城隍廟外圍？"
+                    ]
+                },
+                {
+                    id: 414,
+                    category: "新竹真心話",
+                    depth: "🎡 巨城集合點",
+                    question: "大家都笑說「新竹人週末不是在巨城，就是在去巨城的路上」！下雨去巨城、夏天太熱去巨城、冬天風太大還是去巨城…你這個月已經去過幾次巨城了？",
+                    followUps: [
+                        "去巨城你最常做什麼？（吹冷氣散步、美食街吃飯、買菜、看電影，還是純粹去巧遇親朋好友？）",
+                        "你真的有在巨城逛街逛到一半，隨便一轉角就遇到老同學或老鄰居的經驗嗎？"
+                    ]
+                },
+                {
+                    id: 415,
+                    category: "新竹真心話",
+                    depth: "🚗 塞車日常",
+                    question: "光復路、慈雲路、經國大橋、竹北交流道…每天上下班時間塞車塞到懷疑人生！以前在市區騎腳踏車到處趴趴走多輕鬆，現在在新竹出門，哪一條路是你最不想開進去的？",
+                    followUps: [
+                        "老新竹人出門是不是都有自己一套「避開光復路跟塞車路段」的獨家巷弄小路？",
+                        "如果現在請你用一句話形容「住在風城新竹的感覺」，你會怎麼說？"
+                    ]
+                }
+            ]
+        };
+
+        // 各模式的分類按鈕設定
+        const categoriesByMode = {
+            'hsinchu': [
+                { value: '全部', label: '全部話題' },
+                { value: '城隍廟美食', label: '🍢 城隍廟美食' },
+                { value: '老戲院與地標', label: '🎬 老戲院與地標' },
+                { value: '風城生活', label: '🌬️ 風城生活' },
+                { value: '青春與變遷', label: '🏫 青春與變遷' },
+                { value: '新竹真心話', label: '💬 新竹真心話' }
+            ],
+            '70': [
+                { value: '全部', label: '全部話題' },
+                { value: '經典明星', label: '🌟 經典明星' },
+                { value: '小孩那些事', label: '👨‍👩‍👧‍👦 小孩那些事' },
+                { value: '家庭與老伴', label: '🏡 家庭與老伴' },
+                { value: '時代記憶', label: '📺 時代記憶' },
+                { value: '熟齡真心話', label: '☕ 熟齡真心話' }
+            ],
+            '50': [
+                { value: '全部', label: '全部話題' },
+                { value: '經典明星', label: '🌟 經典明星' },
+                { value: '小孩那些事', label: '👨‍👩‍👧‍👦 小孩那些事' },
+                { value: '家庭與老伴', label: '🏡 家庭與老伴' },
+                { value: '時代記憶', label: '📺 時代記憶' },
+                { value: '熟齡真心話', label: '☕ 熟齡真心話' }
+            ]
+        };
+
+        // 安全的 localStorage 讀寫工具，避免在受限環境下報錯
+        function safeGetStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeSetStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                // 忽略私密瀏覽或沙盒環境限制
+            }
+        }
+
+        // 應用程式狀態
+        let currentAgeMode = safeGetStorage('daily_topic_age_mode_v3', 'hsinchu');
+        if (!['hsinchu', '70', '50'].includes(currentAgeMode)) currentAgeMode = 'hsinchu';
+        let currentCategory = '全部';
+        let currentTopic = null;
+        let isFollowUpOpen = true;
+        let savedIds = safeGetStorage('daily_topic_saved_v2', []);
+        let discussedIds = safeGetStorage('daily_topic_discussed_v2', []);
+
+        // 取得所有題目清單（供收藏口袋跨模式查詢）
+        function getAllTopics() {
+            return [
+                ...topicsByAge['hsinchu'].map(t => ({ ...t, ageMode: 'hsinchu' })),
+                ...topicsByAge['70'].map(t => ({ ...t, ageMode: '70' })),
+                ...topicsByAge['50'].map(t => ({ ...t, ageMode: '50' }))
+            ];
+        }
+
+        // 安全刷新 Lucide 圖示
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // 初始化頁面
+        window.onload = function() {
+            displayCurrentDate();
+            updateAgeModeUI();
+            renderCategoryBar();
+            updateSavedBadge();
+            updateProgressText();
+
+            // 依今天日期決定預設推薦話題
+            const list = topicsByAge[currentAgeMode];
+            const today = new Date();
+            const dayIndex = (today.getFullYear() + today.getMonth() + today.getDate()) % list.length;
+            renderTopic(list[dayIndex], false);
+            refreshIcons();
+        };
+
+        // 顯示今日日期
+        function displayCurrentDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            const dateEl = document.getElementById('current-date');
+            if (dateEl) {
+                dateEl.textContent = now.toLocaleDateString('zh-TW', options);
+            }
+        }
+
+        // 切換主題模式 (新竹人記憶 / 70+ / 50+)
+        function selectAgeMode(mode) {
+            if (!['hsinchu', '70', '50'].includes(mode)) return;
+            currentAgeMode = mode;
+            currentCategory = '全部';
+            safeSetStorage('daily_topic_age_mode_v3', mode);
+            updateAgeModeUI();
+            renderCategoryBar();
+            updateProgressText();
+            nextTopic(true);
+        }
+
+        // 動態渲染目前模式的分類標籤列
+        function renderCategoryBar() {
+            const bar = document.getElementById('category-bar');
+            const cats = categoriesByMode[currentAgeMode] || categoriesByMode['hsinchu'];
+            bar.innerHTML = cats.map(c => {
+                const isActive = c.value === currentCategory;
+                const cls = isActive
+                    ? 'cat-pill px-4 py-2 rounded-full text-sm sm:text-base font-bold bg-amber-600 text-white shadow-sm transition-all'
+                    : 'cat-pill px-4 py-2 rounded-full text-sm sm:text-base font-medium bg-white/85 hover:bg-white text-slate-700 border border-stone-200 transition-all';
+                return `<button onclick="selectCategory('${c.value}')" data-cat="${c.value}" class="${cls}">${c.label}</button>`;
+            }).join('');
+        }
+
+        // 更新模式切換按鈕與標題外觀
+        function updateAgeModeUI() {
+            const btnHsinchu = document.getElementById('age-btn-hsinchu');
+            const btn70 = document.getElementById('age-btn-70');
+            const btn50 = document.getElementById('age-btn-50');
+            const titleEl = document.getElementById('app-title');
+
+            const activeCls = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold bg-amber-600 text-white shadow transition-all';
+            const inactiveCls = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-medium text-slate-600 hover:text-amber-700 transition-all';
+
+            btnHsinchu.className = currentAgeMode === 'hsinchu' ? activeCls : inactiveCls;
+            btn70.className = currentAgeMode === '70' ? activeCls : inactiveCls;
+            btn50.className = currentAgeMode === '50' ? activeCls : inactiveCls;
+
+            if (currentAgeMode === 'hsinchu') {
+                titleEl.textContent = '每日一話題｜新竹人茶水間';
+            } else if (currentAgeMode === '70') {
+                titleEl.textContent = '每日一話題｜70+ 樂齡茶水間';
+            } else {
+                titleEl.textContent = '每日一話題｜50+ 熟齡茶水間';
+            }
+        }
+
+        // 切換分類標籤
+        function selectCategory(category) {
+            currentCategory = category;
+
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-pill px-4 py-2 rounded-full text-sm sm:text-base font-bold bg-amber-600 text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'cat-pill px-4 py-2 rounded-full text-sm sm:text-base font-medium bg-white/85 hover:bg-white text-slate-700 border border-stone-200 transition-all';
+                }
+            });
+
+            nextTopic();
+        }
+
+        // 抽取下一個話題（優先挑選尚未聊過的題目）
+        function nextTopic(allowSame = false) {
+            const ageList = topicsByAge[currentAgeMode];
+            const pool = currentCategory === '全部'
+                ? ageList
+                : ageList.filter(t => t.category === currentCategory);
+
+            if (!pool || pool.length === 0) return;
+
+            // 優先過濾出未聊過的題目
+            const unDiscussedPool = pool.filter(t => !discussedIds.includes(t.id));
+            const targetPool = unDiscussedPool.length > 0 ? unDiscussedPool : pool;
+
+            let candidate;
+            if (targetPool.length === 1) {
+                candidate = targetPool[0];
+            } else {
+                let guard = 0;
+                do {
+                    const idx = Math.floor(Math.random() * targetPool.length);
+                    candidate = targetPool[idx];
+                    guard++;
+                } while (!allowSame && currentTopic && candidate.id === currentTopic.id && guard < 15);
+            }
+
+            renderTopic(candidate, true);
+        }
+
+        // 渲染話題卡片（含切換動畫）
+        function renderTopic(topicObj, animate = true) {
+            currentTopic = topicObj;
+            const card = document.getElementById('topic-card');
+
+            if (animate && card) {
+                card.classList.remove('card-visible');
+                card.classList.add('card-hidden');
+                setTimeout(() => {
+                    updateTopicDOM(topicObj);
+                    card.classList.remove('card-hidden');
+                    card.classList.add('card-visible');
+                }, 220);
+            } else {
+                updateTopicDOM(topicObj);
+            }
+        }
+
+        // 更新話題卡片內容
+        function updateTopicDOM(topicObj) {
+            document.getElementById('topic-category-badge').textContent = topicObj.category;
+            document.getElementById('topic-depth-badge').textContent = topicObj.depth;
+            document.getElementById('topic-question').textContent = topicObj.question;
+
+            const followUpContainer = document.getElementById('followup-content');
+            followUpContainer.innerHTML = topicObj.followUps.map((text, idx) => `
+                <div class="flex items-start space-x-2">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-200/80 text-amber-900 text-xs font-bold shrink-0 mt-0.5">${idx + 1}</span>
+                    <p>${text}</p>
+                </div>
+            `).join('');
+
+            updateActionButtons();
+            refreshIcons();
+        }
+
+        // 收合 / 展開延伸追問區塊
+        function toggleFollowUp() {
+            isFollowUpOpen = !isFollowUpOpen;
+            const content = document.getElementById('followup-content');
+            const chevron = document.getElementById('followup-chevron');
+
+            if (isFollowUpOpen) {
+                content.classList.remove('hidden');
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // 標記 / 取消標記「已聊過」
+        function toggleDiscussed() {
+            if (!currentTopic) return;
+            const idx = discussedIds.indexOf(currentTopic.id);
+            if (idx === -1) {
+                discussedIds.push(currentTopic.id);
+                showToast('已標記為「已聊過」✅');
+            } else {
+                discussedIds.splice(idx, 1);
+                showToast('已取消「已聊過」標記');
+            }
+            safeSetStorage('daily_topic_discussed_v2', discussedIds);
+            updateActionButtons();
+            updateProgressText();
+        }
+
+        // 收藏 / 取消收藏話題
+        function toggleSave() {
+            if (!currentTopic) return;
+            const idx = savedIds.indexOf(currentTopic.id);
+            if (idx === -1) {
+                savedIds.unshift(currentTopic.id);
+                showToast('已收進話題口袋 📌');
+            } else {
+                savedIds.splice(idx, 1);
+                showToast('已從話題口袋移除');
+            }
+            safeSetStorage('daily_topic_saved_v2', savedIds);
+            updateActionButtons();
+            updateSavedBadge();
+        }
+
+        // 更新按鈕與狀態標籤外觀
+        function updateActionButtons() {
+            if (!currentTopic) return;
+
+            const isDiscussed = discussedIds.includes(currentTopic.id);
+            const isSaved = savedIds.includes(currentTopic.id);
+
+            const discussedTag = document.getElementById('discussed-tag');
+            const btnDiscussed = document.getElementById('btn-discussed');
+            const textDiscussed = document.getElementById('text-discussed');
+
+            if (isDiscussed) {
+                discussedTag.classList.remove('hidden');
+                discussedTag.classList.add('inline-flex');
+                btnDiscussed.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-100 text-emerald-800 transition-all active:scale-95 text-sm sm:text-base font-bold';
+                textDiscussed.textContent = '已聊過';
+            } else {
+                discussedTag.classList.add('hidden');
+                discussedTag.classList.remove('inline-flex');
+                btnDiscussed.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition-all active:scale-95 text-sm sm:text-base font-medium';
+                textDiscussed.textContent = '標記已聊';
+            }
+
+            const btnSave = document.getElementById('btn-save');
+            const textSave = document.getElementById('text-save');
+
+            if (isSaved) {
+                btnSave.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-rose-100 text-rose-700 transition-all active:scale-95 text-sm sm:text-base font-bold';
+                textSave.textContent = '已收藏';
+            } else {
+                btnSave.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 transition-all active:scale-95 text-sm sm:text-base font-medium';
+                textSave.textContent = '收藏';
+            }
+        }
+
+        // 更新底部進度文字
+        function updateProgressText() {
+            const list = topicsByAge[currentAgeMode];
+            const count = list.filter(t => discussedIds.includes(t.id)).length;
+            const labelMap = {
+                'hsinchu': '新竹人記憶話題',
+                '70': '70+ 樂齡話題',
+                '50': '50+ 熟齡話題'
+            };
+            document.getElementById('progress-text').textContent = `${labelMap[currentAgeMode]}已聊過 ${count} / ${list.length} 題`;
+        }
+
+        // 清除當前世代的已聊過紀錄
+        function resetDiscussed() {
+            const currentModeIds = new Set(topicsByAge[currentAgeMode].map(t => t.id));
+            discussedIds = discussedIds.filter(id => !currentModeIds.has(id));
+            safeSetStorage('daily_topic_discussed_v2', discussedIds);
+            updateActionButtons();
+            updateProgressText();
+            showToast('已清除本區聊過紀錄 🔄');
+        }
+
+        // 更新右上角收藏數量徽章
+        function updateSavedBadge() {
+            const badge = document.getElementById('saved-badge');
+            if (savedIds.length > 0) {
+                badge.textContent = savedIds.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // 一鍵複製成適合傳到 LINE 群組接龍的格式
+        function copyTopicForLine() {
+            if (!currentTopic) return;
+            const followUpText = currentTopic.followUps.map((f, i) => `${i + 1}. ${f}`).join('\n');
+            const shareText = `☕【今日茶水間話題｜${currentTopic.category}】\n\n「${currentTopic.question}」\n\n👇 大家來聊聊：\n${followUpText}\n\n歡迎大家接龍分享喔！😊`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = shareText;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('已複製好！直接去 LINE 群組貼上吧 💬');
+            } catch (e) {
+                showToast('複製失敗，請手動選取文字');
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        // 開關收藏口袋視窗
+        function toggleSavedModal() {
+            const modal = document.getElementById('saved-modal');
+            const isHidden = modal.classList.contains('hidden');
+
+            if (isHidden) {
+                renderSavedList();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // 渲染收藏口袋清單
+        function renderSavedList() {
+            const container = document.getElementById('saved-list');
+            const allTopics = getAllTopics();
+            const savedItems = savedIds
+                .map(id => allTopics.find(t => t.id === id))
+                .filter(Boolean);
+
+            if (savedItems.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i data-lucide="bookmark" class="w-12 h-12 mx-auto mb-3 opacity-30"></i>
+                        <p class="text-base font-medium">話題口袋還是空的喔！</p>
+                        <p class="text-sm mt-1">看到喜歡的話題，點一下「收藏」就能存起來慢慢聊。</p>
+                    </div>
+                `;
+                refreshIcons();
+                return;
+            }
+
+            container.innerHTML = savedItems.map(item => `
+                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 hover:border-amber-300 transition-all">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${item.ageMode === 'hsinchu' ? 'bg-sky-100 text-sky-800' : item.ageMode === '70' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${item.ageMode === 'hsinchu' ? '🌬️ 新竹記憶' : item.ageMode === '70' ? '70+ 樂齡' : '50+ 熟齡'}
+                            </span>
+                            <span class="text-xs font-medium text-slate-500">${item.category}</span>
+                        </div>
+                        <button onclick="removeSavedTopic(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors" title="移除收藏">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-slate-800 font-bold text-base leading-relaxed mb-3">${item.question}</p>
+                    <button onclick="viewSavedTopic(${item.id}, '${item.ageMode}')" class="w-full py-2 rounded-xl bg-white border border-stone-200 hover:bg-amber-50 hover:border-amber-300 text-amber-800 text-sm font-bold transition-colors">
+                        顯示這道話題
+                    </button>
+                </div>
+            `).join('');
+
+            refreshIcons();
+        }
+
+        // 從收藏口袋直接跳轉顯示該題
+        function viewSavedTopic(id, ageMode) {
+            if (ageMode && ageMode !== currentAgeMode) {
+                currentAgeMode = ageMode;
+                currentCategory = '全部';
+                safeSetStorage('daily_topic_age_mode_v3', ageMode);
+                updateAgeModeUI();
+                renderCategoryBar();
+                updateProgressText();
+            }
+            const target = topicsByAge[currentAgeMode].find(t => t.id === id);
+            if (target) {
+                renderTopic(target, true);
+                toggleSavedModal();
+            }
+        }
+
+        // 從收藏口袋中移除
+        function removeSavedTopic(id) {
+            savedIds = savedIds.filter(item => item !== id);
+            safeSetStorage('daily_topic_saved_v2', savedIds);
+            renderSavedList();
+            updateActionButtons();
+            updateSavedBadge();
+        }
+
+        // 顯示提示訊息 (Toast)
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // 點擊 Modal 背景關閉收藏視窗
+        document.getElementById('saved-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                toggleSavedModal();
+            }
+        });
+    </script>
+</body>
+</html>
