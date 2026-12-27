@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>每日一話題｜樂齡與熟齡茶水間</title>
+    <!-- PWA 專屬設定與行動裝置主畫面支援（保留可安裝與專屬圖示，不鎖定全螢幕） -->
+    <meta name="theme-color" content="#d97706">
+    <meta name="description" content="專為新竹人、70+ 樂齡與 50+ 熟齡設計的每日共鳴話題茶水間，支援離線閱讀與一鍵傳 LINE">
+    <meta name="apple-mobile-web-app-title" content="每日一話題">
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="pwa-icon" rel="icon" type="image/png" href="">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts: Noto Sans TC -->
@@ -43,12 +50,12 @@
     <!-- 頂部導覽列 -->
     <header class="w-full max-w-2xl flex justify-between items-center py-2">
         <div class="flex items-center space-x-3">
-            <div class="bg-amber-600 text-white p-2.5 rounded-xl shadow-md shadow-amber-200">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white flex items-center justify-center shadow-md shadow-amber-200 shrink-0">
                 <i data-lucide="coffee" class="w-6 h-6"></i>
             </div>
             <div>
-                <h1 id="app-title" class="font-bold text-lg sm:text-xl tracking-tight text-slate-900 leading-tight">每日一話題｜新竹人茶水間</h1>
-                <span id="current-date" class="text-xs sm:text-sm text-slate-500 font-medium"></span>
+                <h1 id="app-title" class="text-lg sm:text-xl font-black tracking-tight text-slate-900">每日一話題｜新竹人茶水間</h1>
+                <p id="current-date" class="text-xs sm:text-sm text-slate-500 font-medium"></p>
             </div>
         </div>
 
@@ -1057,6 +1064,7 @@
 
         // 初始化頁面
         window.onload = function() {
+            initPWA();
             displayCurrentDate();
             updateAgeModeUI();
             renderCategoryBar();
@@ -1071,148 +1079,273 @@
             refreshIcons();
         };
 
-        // 顯示今日日期
-        function displayCurrentDate() {
-            const now = new Date();
-            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
-            const dateEl = document.getElementById('current-date');
-            if (dateEl) {
-                dateEl.textContent = now.toLocaleDateString('zh-TW', options);
+        // === PWA 專屬 App Icon 與 Manifest 設定 ===
+
+        // 建立專屬「每日一話題｜茶水間」SVG 圖示字串（暖琥珀漸層＋熱茶杯＋聊天氣泡）
+        function getAppIconSVG() {
+            return `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                    <defs>
+                        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+                    <!-- 熱茶蒸氣 -->
+                    <path d="M196 150 C186 125, 206 105, 196 80" fill="none" stroke="#fef3c7" stroke-width="18" stroke-linecap="round"/>
+                    <path d="M256 140 C246 115, 266 95, 256 70" fill="none" stroke="#fef3c7" stroke-width="18" stroke-linecap="round"/>
+                    <!-- 對話氣泡 -->
+                    <circle cx="352" cy="148" r="56" fill="#fef3c7"/>
+                    <polygon points="318,186 300,214 342,198" fill="#fef3c7"/>
+                    <circle cx="332" cy="148" r="8" fill="#d97706"/>
+                    <circle cx="352" cy="148" r="8" fill="#d97706"/>
+                    <circle cx="372" cy="148" r="8" fill="#d97706"/>
+                    <!-- 白色熱茶杯 -->
+                    <path d="M128 208 H332 V312 C332 368, 286 410, 230 410 C174 410, 128 368, 128 312 Z" fill="#ffffff"/>
+                    <path d="M332 232 H364 C394 232, 414 254, 414 282 C414 310, 394 332, 364 332 H332" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+                    <!-- 杯盤 -->
+                    <rect x="108" y="424" width="244" height="22" rx="11" fill="#fde68a"/>
+                </svg>
+            `.trim();
+        }
+
+        // 將 SVG 繪製到 Canvas 並轉換為指定尺寸的 PNG Data URL
+        function generateIconDataUrl(size) {
+            return new Promise((resolve) => {
+                try {
+                    const svg = getAppIconSVG();
+                    const img = new Image();
+                    const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(svgBlob);
+
+                    img.onload = function() {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = size;
+                            canvas.height = size;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, size, size);
+                            URL.revokeObjectURL(url);
+                            resolve(canvas.toDataURL('image/png'));
+                        } catch (e) {
+                            URL.revokeObjectURL(url);
+                            resolve('');
+                        }
+                    };
+                    img.onerror = function() {
+                        URL.revokeObjectURL(url);
+                        resolve('');
+                    };
+                    img.src = url;
+                } catch (e) {
+                    resolve('');
+                }
+            });
+        }
+
+        // 初始化 PWA：注入專屬 Icon、動態 Manifest 與註冊 Service Worker
+        async function initPWA() {
+            try {
+                const [icon192, icon512] = await Promise.all([
+                    generateIconDataUrl(192),
+                    generateIconDataUrl(512)
+                ]);
+
+                if (icon192) {
+                    const iconLink = document.getElementById('pwa-icon');
+                    const appleIconLink = document.getElementById('pwa-apple-icon');
+                    if (iconLink) iconLink.href = icon192;
+                    if (appleIconLink) appleIconLink.href = icon192;
+                }
+                // 動態生成 Web App Manifest（使用 minimal-ui 保留安裝資格與基本瀏覽器控制列，不鎖定全螢幕）
+                const manifest = {
+                    name: "每日一話題｜新竹人與熟齡茶水間",
+                    short_name: "每日一話題",
+                    description: "專為新竹人、70+ 樂齡與 50+ 熟齡設計的每日共鳴話題茶水間",
+                    start_url: ".",
+                    display: "minimal-ui",
+                    display_override: ["minimal-ui", "browser"],
+                    background_color: "#fffbeb",
+                    theme_color: "#d97706",
+                    icons: [
+                        ...(icon192 ? [{ src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" }] : []),
+                        ...(icon512 ? [{ src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }] : [])
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest');
+                if (manifestLink) manifestLink.href = manifestUrl;
+
+                // 僅在 HTTPS 或 localhost 環境下嘗試註冊 Service Worker
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'daily-topic-v1';
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(
+                                fetch(e.request).catch(() => caches.match(e.request))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (e) {
+                // 忽略受限預覽環境中的 PWA 限制
             }
         }
 
-        // 切換主題模式 (新竹人記憶 / 70+ / 50+)
+        // === 介面顯示與核心互動功能 ===
+
+        // 顯示今日日期
+        function displayCurrentDate() {
+            const dateEl = document.getElementById('current-date');
+            if (!dateEl) return;
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            dateEl.textContent = now.toLocaleDateString('zh-TW', options);
+        }
+
+        // 切換主題模式（新竹人記憶 / 70+ 樂齡 / 50+ 熟齡）
         function selectAgeMode(mode) {
-            if (!['hsinchu', '70', '50'].includes(mode)) return;
+            if (!topicsByAge[mode] || currentAgeMode === mode) return;
             currentAgeMode = mode;
             currentCategory = '全部';
             safeSetStorage('daily_topic_age_mode_v3', mode);
+
             updateAgeModeUI();
             renderCategoryBar();
             updateProgressText();
-            nextTopic(true);
-        }
-
-        // 動態渲染目前模式的分類標籤列
-        function renderCategoryBar() {
-            const bar = document.getElementById('category-bar');
-            const cats = categoriesByMode[currentAgeMode] || categoriesByMode['hsinchu'];
-            bar.innerHTML = cats.map(c => {
-                const isActive = c.value === currentCategory;
-                const cls = isActive
-                    ? 'cat-pill px-4 py-2 rounded-full text-sm sm:text-base font-bold bg-amber-600 text-white shadow-sm transition-all'
-                    : 'cat-pill px-4 py-2 rounded-full text-sm sm:text-base font-medium bg-white/85 hover:bg-white text-slate-700 border border-stone-200 transition-all';
-                return `<button onclick="selectCategory('${c.value}')" data-cat="${c.value}" class="${cls}">${c.label}</button>`;
-            }).join('');
-        }
-
-        // 更新模式切換按鈕與標題外觀
-        function updateAgeModeUI() {
-            const btnHsinchu = document.getElementById('age-btn-hsinchu');
-            const btn70 = document.getElementById('age-btn-70');
-            const btn50 = document.getElementById('age-btn-50');
-            const titleEl = document.getElementById('app-title');
-
-            const activeCls = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold bg-amber-600 text-white shadow transition-all';
-            const inactiveCls = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-medium text-slate-600 hover:text-amber-700 transition-all';
-
-            btnHsinchu.className = currentAgeMode === 'hsinchu' ? activeCls : inactiveCls;
-            btn70.className = currentAgeMode === '70' ? activeCls : inactiveCls;
-            btn50.className = currentAgeMode === '50' ? activeCls : inactiveCls;
-
-            if (currentAgeMode === 'hsinchu') {
-                titleEl.textContent = '每日一話題｜新竹人茶水間';
-            } else if (currentAgeMode === '70') {
-                titleEl.textContent = '每日一話題｜70+ 樂齡茶水間';
-            } else {
-                titleEl.textContent = '每日一話題｜50+ 熟齡茶水間';
-            }
-        }
-
-        // 切換分類標籤
-        function selectCategory(category) {
-            currentCategory = category;
-
-            document.querySelectorAll('.cat-pill').forEach(btn => {
-                if (btn.dataset.cat === category) {
-                    btn.className = 'cat-pill px-4 py-2 rounded-full text-sm sm:text-base font-bold bg-amber-600 text-white shadow-sm transition-all';
-                } else {
-                    btn.className = 'cat-pill px-4 py-2 rounded-full text-sm sm:text-base font-medium bg-white/85 hover:bg-white text-slate-700 border border-stone-200 transition-all';
-                }
-            });
-
             nextTopic();
         }
 
-        // 抽取下一個話題（優先挑選尚未聊過的題目）
-        function nextTopic(allowSame = false) {
-            const ageList = topicsByAge[currentAgeMode];
-            const pool = currentCategory === '全部'
-                ? ageList
-                : ageList.filter(t => t.category === currentCategory);
-
-            if (!pool || pool.length === 0) return;
-
-            // 優先過濾出未聊過的題目
-            const unDiscussedPool = pool.filter(t => !discussedIds.includes(t.id));
-            const targetPool = unDiscussedPool.length > 0 ? unDiscussedPool : pool;
-
-            let candidate;
-            if (targetPool.length === 1) {
-                candidate = targetPool[0];
-            } else {
-                let guard = 0;
-                do {
-                    const idx = Math.floor(Math.random() * targetPool.length);
-                    candidate = targetPool[idx];
-                    guard++;
-                } while (!allowSame && currentTopic && candidate.id === currentTopic.id && guard < 15);
+        // 更新頂部標題與主題按鈕樣式
+        function updateAgeModeUI() {
+            const titleEl = document.getElementById('app-title');
+            const titles = {
+                'hsinchu': '每日一話題｜新竹人茶水間',
+                '70': '每日一話題｜70+ 樂齡茶水間',
+                '50': '每日一話題｜50+ 熟齡茶水間'
+            };
+            if (titleEl) {
+                titleEl.textContent = titles[currentAgeMode] || '每日一話題｜茶水間';
             }
 
-            renderTopic(candidate, true);
+            ['hsinchu', '70', '50'].forEach(mode => {
+                const btn = document.getElementById(`age-btn-${mode}`);
+                if (!btn) return;
+                if (mode === currentAgeMode) {
+                    btn.className = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-bold bg-amber-600 text-white shadow transition-all';
+                } else {
+                    btn.className = 'px-4 sm:px-5 py-2 rounded-xl text-sm sm:text-base font-medium text-slate-600 hover:text-amber-700 transition-all';
+                }
+            });
         }
 
-        // 渲染話題卡片（含切換動畫）
-        function renderTopic(topicObj, animate = true) {
-            currentTopic = topicObj;
+        // 動態渲染分類標籤列
+        function renderCategoryBar() {
+            const bar = document.getElementById('category-bar');
+            if (!bar) return;
+            const categories = categoriesByMode[currentAgeMode] || [];
+
+            bar.innerHTML = categories.map(cat => {
+                const isActive = cat.value === currentCategory;
+                const activeClasses = isActive
+                    ? 'bg-slate-800 text-white shadow-sm font-bold'
+                    : 'bg-white/85 hover:bg-white text-slate-700 border border-stone-200 font-medium';
+                return `
+                    <button onclick="selectCategory('${cat.value}')" class="px-4 py-2 rounded-full text-sm transition-all active:scale-95 ${activeClasses}">
+                        ${cat.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 選擇分類
+        function selectCategory(category) {
+            currentCategory = category;
+            renderCategoryBar();
+            nextTopic();
+        }
+
+        // 抽取下一個話題（優先避開已聊過與當前顯示的題目）
+        function nextTopic() {
+            const modeTopics = topicsByAge[currentAgeMode] || [];
+            const pool = currentCategory === '全部'
+                ? modeTopics
+                : modeTopics.filter(t => t.category === currentCategory);
+
+            if (pool.length === 0) return;
+
+            // 優先從尚未聊過且非當前的題目抽取
+            let candidates = pool.filter(t => !discussedIds.includes(t.id) && (!currentTopic || t.id !== currentTopic.id));
+
+            // 若全部都聊過，則從整個分類池（排除當前題目）抽取
+            if (candidates.length === 0) {
+                candidates = pool.filter(t => !currentTopic || t.id !== currentTopic.id);
+            }
+            if (candidates.length === 0) {
+                candidates = pool;
+            }
+
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            renderTopic(chosen, true);
+        }
+
+        // 渲染話題卡片（含平滑切換動畫）
+        function renderTopic(topic, animate = true) {
+            if (!topic) return;
+            currentTopic = topic;
             const card = document.getElementById('topic-card');
 
             if (animate && card) {
                 card.classList.remove('card-visible');
                 card.classList.add('card-hidden');
                 setTimeout(() => {
-                    updateTopicDOM(topicObj);
+                    updateTopicDOM(topic);
                     card.classList.remove('card-hidden');
                     card.classList.add('card-visible');
                 }, 220);
             } else {
-                updateTopicDOM(topicObj);
+                updateTopicDOM(topic);
             }
         }
 
-        // 更新話題卡片內容
-        function updateTopicDOM(topicObj) {
-            document.getElementById('topic-category-badge').textContent = topicObj.category;
-            document.getElementById('topic-depth-badge').textContent = topicObj.depth;
-            document.getElementById('topic-question').textContent = topicObj.question;
+        // 更新卡片內所有文字與按鈕狀態
+        function updateTopicDOM(topic) {
+            const catBadge = document.getElementById('topic-category-badge');
+            const depthBadge = document.getElementById('topic-depth-badge');
+            const questionEl = document.getElementById('topic-question');
+            const followUpEl = document.getElementById('followup-content');
 
-            const followUpContainer = document.getElementById('followup-content');
-            followUpContainer.innerHTML = topicObj.followUps.map((text, idx) => `
-                <div class="flex items-start space-x-2">
-                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-200/80 text-amber-900 text-xs font-bold shrink-0 mt-0.5">${idx + 1}</span>
-                    <p>${text}</p>
-                </div>
-            `).join('');
+            if (catBadge) catBadge.textContent = topic.category;
+            if (depthBadge) depthBadge.textContent = topic.depth;
+            if (questionEl) questionEl.textContent = topic.question;
+
+            if (followUpEl) {
+                followUpEl.innerHTML = (topic.followUps || []).map(item => `
+                    <div class="flex items-start space-x-2">
+                        <span class="text-amber-600 font-bold mt-0.5">•</span>
+                        <span>${item}</span>
+                    </div>
+                `).join('');
+            }
 
             updateActionButtons();
             refreshIcons();
         }
 
-        // 收合 / 展開延伸追問區塊
+        // 展開 / 收合延伸追問區塊
         function toggleFollowUp() {
             isFollowUpOpen = !isFollowUpOpen;
             const content = document.getElementById('followup-content');
             const chevron = document.getElementById('followup-chevron');
+            if (!content || !chevron) return;
 
             if (isFollowUpOpen) {
                 content.classList.remove('hidden');
@@ -1223,13 +1356,13 @@
             }
         }
 
-        // 標記 / 取消標記「已聊過」
+        // 切換「已聊過」狀態
         function toggleDiscussed() {
             if (!currentTopic) return;
             const idx = discussedIds.indexOf(currentTopic.id);
             if (idx === -1) {
                 discussedIds.push(currentTopic.id);
-                showToast('已標記為「已聊過」✅');
+                showToast('已標記為聊過，下次抽題會優先避開 ✓');
             } else {
                 discussedIds.splice(idx, 1);
                 showToast('已取消「已聊過」標記');
@@ -1239,13 +1372,13 @@
             updateProgressText();
         }
 
-        // 收藏 / 取消收藏話題
+        // 切換「收藏」狀態
         function toggleSave() {
             if (!currentTopic) return;
             const idx = savedIds.indexOf(currentTopic.id);
             if (idx === -1) {
                 savedIds.unshift(currentTopic.id);
-                showToast('已收進話題口袋 📌');
+                showToast('已存入話題口袋 📌');
             } else {
                 savedIds.splice(idx, 1);
                 showToast('已從話題口袋移除');
@@ -1255,10 +1388,9 @@
             updateSavedBadge();
         }
 
-        // 更新按鈕與狀態標籤外觀
+        // 更新「已聊過」與「收藏」按鈕外觀
         function updateActionButtons() {
             if (!currentTopic) return;
-
             const isDiscussed = discussedIds.includes(currentTopic.id);
             const isSaved = savedIds.includes(currentTopic.id);
 
@@ -1266,55 +1398,42 @@
             const btnDiscussed = document.getElementById('btn-discussed');
             const textDiscussed = document.getElementById('text-discussed');
 
-            if (isDiscussed) {
-                discussedTag.classList.remove('hidden');
-                discussedTag.classList.add('inline-flex');
-                btnDiscussed.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-100 text-emerald-800 transition-all active:scale-95 text-sm sm:text-base font-bold';
-                textDiscussed.textContent = '已聊過';
-            } else {
-                discussedTag.classList.add('hidden');
-                discussedTag.classList.remove('inline-flex');
-                btnDiscussed.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition-all active:scale-95 text-sm sm:text-base font-medium';
-                textDiscussed.textContent = '標記已聊';
+            if (discussedTag) {
+                if (isDiscussed) {
+                    discussedTag.classList.remove('hidden');
+                    discussedTag.classList.add('inline-flex');
+                } else {
+                    discussedTag.classList.add('hidden');
+                    discussedTag.classList.remove('inline-flex');
+                }
+            }
+            if (btnDiscussed && textDiscussed) {
+                if (isDiscussed) {
+                    btnDiscussed.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-100 text-emerald-800 transition-all active:scale-95 text-sm sm:text-base font-bold';
+                    textDiscussed.textContent = '取消已聊';
+                } else {
+                    btnDiscussed.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition-all active:scale-95 text-sm sm:text-base font-medium';
+                    textDiscussed.textContent = '已聊過';
+                }
             }
 
             const btnSave = document.getElementById('btn-save');
             const textSave = document.getElementById('text-save');
-
-            if (isSaved) {
-                btnSave.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-rose-100 text-rose-700 transition-all active:scale-95 text-sm sm:text-base font-bold';
-                textSave.textContent = '已收藏';
-            } else {
-                btnSave.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 transition-all active:scale-95 text-sm sm:text-base font-medium';
-                textSave.textContent = '收藏';
+            if (btnSave && textSave) {
+                if (isSaved) {
+                    btnSave.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-rose-100 text-rose-700 transition-all active:scale-95 text-sm sm:text-base font-bold';
+                    textSave.textContent = '已收藏';
+                } else {
+                    btnSave.className = 'flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 transition-all active:scale-95 text-sm sm:text-base font-medium';
+                    textSave.textContent = '收藏';
+                }
             }
-        }
-
-        // 更新底部進度文字
-        function updateProgressText() {
-            const list = topicsByAge[currentAgeMode];
-            const count = list.filter(t => discussedIds.includes(t.id)).length;
-            const labelMap = {
-                'hsinchu': '新竹人記憶話題',
-                '70': '70+ 樂齡話題',
-                '50': '50+ 熟齡話題'
-            };
-            document.getElementById('progress-text').textContent = `${labelMap[currentAgeMode]}已聊過 ${count} / ${list.length} 題`;
-        }
-
-        // 清除當前世代的已聊過紀錄
-        function resetDiscussed() {
-            const currentModeIds = new Set(topicsByAge[currentAgeMode].map(t => t.id));
-            discussedIds = discussedIds.filter(id => !currentModeIds.has(id));
-            safeSetStorage('daily_topic_discussed_v2', discussedIds);
-            updateActionButtons();
-            updateProgressText();
-            showToast('已清除本區聊過紀錄 🔄');
         }
 
         // 更新右上角收藏數量徽章
         function updateSavedBadge() {
             const badge = document.getElementById('saved-badge');
+            if (!badge) return;
             if (savedIds.length > 0) {
                 badge.textContent = savedIds.length;
                 badge.classList.remove('hidden');
@@ -1323,34 +1442,77 @@
             }
         }
 
-        // 一鍵複製成適合傳到 LINE 群組接龍的格式
+        // 更新底部進度文字
+        function updateProgressText() {
+            const progressEl = document.getElementById('progress-text');
+            if (!progressEl) return;
+            const list = topicsByAge[currentAgeMode] || [];
+            const discussedCount = list.filter(t => discussedIds.includes(t.id)).length;
+            const labels = {
+                'hsinchu': '新竹人記憶話題',
+                '70': '70+ 樂齡話題',
+                '50': '50+ 熟齡話題'
+            };
+            progressEl.textContent = `${labels[currentAgeMode] || '話題'}已聊過 ${discussedCount} / ${list.length} 題`;
+        }
+
+        // 清除目前主題模式的已聊過紀錄
+        function resetDiscussed() {
+            const list = topicsByAge[currentAgeMode] || [];
+            const modeIds = new Set(list.map(t => t.id));
+            discussedIds = discussedIds.filter(id => !modeIds.has(id));
+            safeSetStorage('daily_topic_discussed_v2', discussedIds);
+            updateActionButtons();
+            updateProgressText();
+            showToast('已清除本區「已聊過」紀錄 🔄');
+        }
+
+        // 一鍵複製成適合 LINE 群組接龍的格式
         function copyTopicForLine() {
             if (!currentTopic) return;
-            const followUpText = currentTopic.followUps.map((f, i) => `${i + 1}. ${f}`).join('\n');
-            const shareText = `☕【今日茶水間話題｜${currentTopic.category}】\n\n「${currentTopic.question}」\n\n👇 大家來聊聊：\n${followUpText}\n\n歡迎大家接龍分享喔！😊`;
+            const modeTag = currentAgeMode === 'hsinchu' ? '🌬️ 新竹人茶水間' : (currentAgeMode === '70' ? '🌿 70+ 樂齡茶水間' : '☕ 50+ 熟齡茶水間');
+            const followText = (currentTopic.followUps || []).map(f => `👉 ${f}`).join('\n');
+            const shareText = `【${modeTag}｜今日話題】\n${currentTopic.question}\n\n💬 想多聊兩句：\n${followText}\n\n大家快來留言接龍分享喔！👇`;
 
-            const textarea = document.createElement('textarea');
-            textarea.value = shareText;
-            textarea.style.position = 'fixed';
-            textarea.style.left = '-9999px';
-            document.body.appendChild(textarea);
-            textarea.select();
+            const textArea = document.createElement('textarea');
+            textArea.value = shareText;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
 
             try {
                 document.execCommand('copy');
-                showToast('已複製好！直接去 LINE 群組貼上吧 💬');
+                showToast('已複製！直接到 LINE 群組貼上就能聊 💬');
             } catch (e) {
                 showToast('複製失敗，請手動選取文字');
             }
-
-            document.body.removeChild(textarea);
+            document.body.removeChild(textArea);
         }
 
-        // 開關收藏口袋視窗
+        // 顯示底部提示訊息 (Toast)
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // 開關「話題口袋」彈出視窗
         function toggleSavedModal() {
             const modal = document.getElementById('saved-modal');
+            if (!modal) return;
             const isHidden = modal.classList.contains('hidden');
-
             if (isHidden) {
                 renderSavedList();
                 modal.classList.remove('hidden');
@@ -1361,9 +1523,11 @@
             }
         }
 
-        // 渲染收藏口袋清單
+        // 渲染「話題口袋」清單
         function renderSavedList() {
             const container = document.getElementById('saved-list');
+            if (!container) return;
+
             const allTopics = getAllTopics();
             const savedItems = savedIds
                 .map(id => allTopics.find(t => t.id === id))
@@ -1374,84 +1538,75 @@
                     <div class="text-center py-12 text-slate-400">
                         <i data-lucide="bookmark" class="w-12 h-12 mx-auto mb-3 opacity-30"></i>
                         <p class="text-base font-medium">話題口袋還是空的喔！</p>
-                        <p class="text-sm mt-1">看到喜歡的話題，點一下「收藏」就能存起來慢慢聊。</p>
+                        <p class="text-sm mt-1">看到有共鳴的話題，按一下「收藏」就能存起來。</p>
                     </div>
                 `;
                 refreshIcons();
                 return;
             }
 
+            const modeBadges = {
+                'hsinchu': '🌬️ 新竹人',
+                '70': '🌿 70+ 樂齡',
+                '50': '☕ 50+ 熟齡'
+            };
+
             container.innerHTML = savedItems.map(item => `
                 <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 hover:border-amber-300 transition-all">
                     <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${modeBadges[item.ageMode] || ''} · ${item.category}</span>
                         <div class="flex items-center space-x-1.5">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${item.ageMode === 'hsinchu' ? 'bg-sky-100 text-sky-800' : item.ageMode === '70' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                                ${item.ageMode === 'hsinchu' ? '🌬️ 新竹記憶' : item.ageMode === '70' ? '70+ 樂齡' : '50+ 熟齡'}
-                            </span>
-                            <span class="text-xs font-medium text-slate-500">${item.category}</span>
+                            <button onclick="viewSavedTopic(${item.id})" class="px-3 py-1 rounded-lg bg-white border border-stone-200 hover:bg-amber-50 text-xs font-bold text-slate-700 transition-colors">
+                                顯示
+                            </button>
+                            <button onclick="removeSavedTopic(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors" aria-label="移除收藏">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
                         </div>
-                        <button onclick="removeSavedTopic(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors" title="移除收藏">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
                     </div>
-                    <p class="text-slate-800 font-bold text-base leading-relaxed mb-3">${item.question}</p>
-                    <button onclick="viewSavedTopic(${item.id}, '${item.ageMode}')" class="w-full py-2 rounded-xl bg-white border border-stone-200 hover:bg-amber-50 hover:border-amber-300 text-amber-800 text-sm font-bold transition-colors">
-                        顯示這道話題
-                    </button>
+                    <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">${item.question}</p>
                 </div>
             `).join('');
-
             refreshIcons();
         }
 
-        // 從收藏口袋直接跳轉顯示該題
-        function viewSavedTopic(id, ageMode) {
-            if (ageMode && ageMode !== currentAgeMode) {
-                currentAgeMode = ageMode;
+        // 從話題口袋點選顯示某則話題
+        function viewSavedTopic(id) {
+            const allTopics = getAllTopics();
+            const target = allTopics.find(t => t.id === id);
+            if (!target) return;
+
+            if (target.ageMode && target.ageMode !== currentAgeMode) {
+                currentAgeMode = target.ageMode;
                 currentCategory = '全部';
-                safeSetStorage('daily_topic_age_mode_v3', ageMode);
+                safeSetStorage('daily_topic_age_mode_v3', currentAgeMode);
                 updateAgeModeUI();
                 renderCategoryBar();
                 updateProgressText();
             }
-            const target = topicsByAge[currentAgeMode].find(t => t.id === id);
-            if (target) {
-                renderTopic(target, true);
-                toggleSavedModal();
-            }
+
+            renderTopic(target, true);
+            toggleSavedModal();
         }
 
-        // 從收藏口袋中移除
+        // 從話題口袋中刪除指定收藏
         function removeSavedTopic(id) {
-            savedIds = savedIds.filter(item => item !== id);
+            savedIds = savedIds.filter(itemId => itemId !== id);
             safeSetStorage('daily_topic_saved_v2', savedIds);
             renderSavedList();
-            updateActionButtons();
             updateSavedBadge();
+            updateActionButtons();
         }
 
-        // 顯示提示訊息 (Toast)
-        let toastTimer;
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-message').textContent = message;
-
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
-
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 2500);
+        // 點擊彈窗背景自動關閉話題口袋
+        const savedModalEl = document.getElementById('saved-modal');
+        if (savedModalEl) {
+            savedModalEl.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    toggleSavedModal();
+                }
+            });
         }
-
-        // 點擊 Modal 背景關閉收藏視窗
-        document.getElementById('saved-modal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                toggleSavedModal();
-            }
-        });
     </script>
 </body>
 </html>
